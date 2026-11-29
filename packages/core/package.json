@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "框架无关的开发者调试工具：环境配置、网络、存储、日志与插件扩展",
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "README.md"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist",
+    "prepack": "pnpm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

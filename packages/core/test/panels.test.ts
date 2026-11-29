@@ -419,7 +419,7 @@ describe('设置面板', () => {
     devtools.open('settings')
     const about = q('.rdt-about').textContent ?? ''
     expect(about).toContain('v1.2.3')
-    expect(about).toContain('alt+shift+d')
+    expect(about).toContain('⌥⇧D')
     expect(about).toContain('panel-settings')
   })
 

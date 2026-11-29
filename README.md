@@ -5,7 +5,11 @@
 - 内核只依赖 DOM，**Vue / React / Svelte / 原生页面同一套能力**
 - UI 运行在 Shadow DOM，宿主样式与组件库互不污染
 - 深色 / 浅色主题，右侧 / 左侧 / 底部停靠，悬浮球可拖拽吸附
-- 网络面板支持复制 cURL、重放请求；配置面板 schema 驱动、即时生效
+- 网络面板支持复制 cURL、重放请求，1000 条记录虚拟滚动
+- 配置面板 schema 驱动、即时生效；`persist: false` 的敏感值不落 localStorage
+- 快捷键与底部停靠高度可在设置面板修改并持久化
+- 严格 CSP 站点通过 `styleNonce` 接入
+- 只支持 Chromium 内核（Chrome / Edge 111+），不承诺 Firefox / Safari
 - 内置面板与业务插件同构，新增一个面板 ≤ 40 行
 
 ![内置面板](./docs/assets/panel-dark.png)
@@ -62,7 +66,22 @@ app.use(createVueDevtools({ appName: 'My App', config: [...] }))
 const { values, open } = useDevtools()
 ```
 
-快捷键 `alt+shift+d`，或点击右下角悬浮球。
+React 18+：
+
+```tsx
+import { createReactDevtools, useDevtools } from '@rinova/devtools-react'
+
+const { Provider } = createReactDevtools({ appName: 'My App', config: [...] })
+
+root.render(<Provider><App /></Provider>)
+
+function App() {
+  const { values } = useDevtools()
+  return <span>{String(values.gateway)}</span>
+}
+```
+
+快捷键 `alt+shift+d`，或点击右下角悬浮球。快捷键、停靠高度都可以在设置面板里改，用户改动会持久化。
 
 ## 包
 
@@ -70,7 +89,8 @@ const { values, open } = useDevtools()
 | --- | --- |
 | `packages/core` → `@rinova/devtools` | 框架无关内核：Shell、配置、网络、日志、内置面板、插件系统 |
 | `packages/vue` → `@rinova/devtools-vue` | Vue 3 插件、`useDevtools()`、`<RinovaDevtools>` 组件 |
-| `examples/playground` | Vue 3 演示（`/`）与纯 DOM 演示（`/vanilla.html`） |
+| `packages/react` → `@rinova/devtools-react` | React Provider、`useDevtools()`、`<RinovaDevtools>` 组件 |
+| `examples/playground` | Vue 3 演示（`/`）、纯 DOM 演示（`/vanilla.html`）、React 演示（`/react.html`） |
 
 ## 本地开发
 
@@ -78,11 +98,15 @@ const { values, open } = useDevtools()
 pnpm install
 pnpm dev          # http://localhost:5178
 pnpm typecheck
-pnpm test         # core 117 + vue 5
+pnpm test         # core 163 + vue 5 + react 11
 pnpm test:coverage
-pnpm test:isolation
+pnpm test:isolation  # 生产摇树
+pnpm test:pack       # tarball / node16 类型消费者 / ESM 导入
+pnpm test:csp        # 严格 CSP nonce 实机检查（需本机 Chrome）
+pnpm test:e2e        # 真实 Chrome 跑三个示例（19 项断言）
 pnpm build
-pnpm verify       # typecheck + test + build
+pnpm verify       # build + typecheck + test
+pnpm release      # verify + 全部发布前检查
 ```
 
 要求 Node ≥ 22.12，pnpm 12。
@@ -100,9 +124,17 @@ pnpm verify       # typecheck + test + build
 - [决策与路线图](./docs/07-决策与路线图.md)
 - [测试计划与用例](./docs/08-测试计划与用例.md)
 
+## 浏览器支持
+
+只支持 **Chromium 内核 111+**（Chrome、Edge 及同内核浏览器）：
+
+- 构建目标固定为 `chrome111`；CSS 使用 `color-mix()`（Chrome 111 起）与 `dvh`（108 起）。
+- 测试基线是真实 Chrome 156：`pnpm test:e2e` 跑 19 项 UI 断言，`pnpm test:csp` 跑严格 CSP。
+- 不承诺 Firefox / Safari；这两者的问题不作为发布门槛。
+
 ## 技术栈
 
-TypeScript 5.9 · Vite 8（lib 模式）· Less 4.9 · lucide 1.68 · Vue 3.5（仅适配器与示例）· Vitest 5
+TypeScript 5.9 · Vite 8（lib 模式）· Less 4.9 · lucide 1.68 · Vue 3.5（仅适配器与示例）· React 19（仅适配器与示例）· Vitest 5
 
 无 UI 组件库、无 CSS 框架、无远程资源、无遥测。
 

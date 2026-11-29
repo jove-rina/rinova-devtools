@@ -17,8 +17,9 @@ import { Emitter } from './core/emitter'
 import { NetworkCapture } from './core/network-capture'
 import type { ResolvedOptions, Runtime } from './core/runtime'
 import { SafeStorage, copyText } from './core/storage'
+import { isValidHotkey } from './utils/hotkey'
 import { createBuiltinPlugins } from './plugins'
-import { Shell, type ShellUiState } from './ui/shell'
+import { Shell, clampDockHeight, type ShellUiState } from './ui/shell'
 import { VERSION } from './version'
 
 const DEFAULT_PREFIX = 'rinova-devtools'
@@ -27,6 +28,8 @@ interface PersistedUi {
   theme?: DevtoolsTheme
   dock?: DockSide
   width?: number
+  height?: number | null
+  shortcut?: string | false
   activePlugin?: string
   launcher?: { x: number; y: number } | null
 }
@@ -101,6 +104,14 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     theme: isTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
     dock: isDock(persistedUi.dock) ? persistedUi.dock : resolved.dock,
     width: typeof persistedUi.width === 'number' ? persistedUi.width : resolved.width,
+    height:
+      typeof persistedUi.height === 'number' && Number.isFinite(persistedUi.height)
+        ? clampDockHeight(persistedUi.height)
+        : null,
+    shortcut:
+      persistedUi.shortcut === false || isValidHotkey(persistedUi.shortcut)
+        ? persistedUi.shortcut
+        : undefined,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
     launcher:
       persistedUi.launcher && Number.isFinite(persistedUi.launcher.x) && Number.isFinite(persistedUi.launcher.y)
@@ -144,6 +155,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       getTheme: () => ui.theme,
       getDock: () => ui.dock,
       getWidth: () => ui.width,
+      getHeight: () => ui.height,
+      getShortcut: () => {
+        const shortcut = ui.shortcut === undefined ? resolved.shortcut : ui.shortcut
+        return shortcut === false || isValidHotkey(shortcut) ? shortcut : false
+      },
       setTheme: (theme) => {
         if (ui.theme === theme) return
         ui.theme = theme
@@ -162,6 +178,20 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ width: clamped })
         bus.emit('ui:width', { width: clamped })
       },
+      setHeight: (height) => {
+        const next = height === null ? null : clampDockHeight(height)
+        if (ui.height === next) return
+        ui.height = next
+        saveUi({ height: next })
+        bus.emit('ui:height', { height: next })
+      },
+      setShortcut: (shortcut) => {
+        const next = shortcut === null ? undefined : shortcut
+        if (ui.shortcut === next) return
+        ui.shortcut = next
+        saveUi({ shortcut: next })
+        bus.emit('ui:shortcut', { shortcut: next === undefined ? resolved.shortcut : next })
+      },
       resetLauncher: () => {
         ui.launcher = null
         saveUi({ launcher: null })
@@ -173,12 +203,16 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.theme = resolved.theme
         ui.dock = resolved.dock
         ui.width = resolved.width
+        ui.height = null
+        ui.shortcut = undefined
         ui.activePlugin = ''
         ui.launcher = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
         bus.emit('ui:dock', { dock: ui.dock })
         bus.emit('ui:width', { width: ui.width })
+        bus.emit('ui:height', { height: null })
+        bus.emit('ui:shortcut', { shortcut: resolved.shortcut })
         bus.emit('ui:reset', undefined)
       },
       activePlugin: () => ui.activePlugin,

@@ -1,0 +1,117 @@
+import { act, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createReactDevtools, RinovaDevtools, useDevtools } from '../src/index'
+
+let container: HTMLDivElement | null = null
+let root: Root | null = null
+
+function render(node: ReactNode): void {
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+  act(() => {
+    root!.render(node)
+  })
+}
+
+function host(): Element | null {
+  return document.body.querySelector('rinova-devtools')
+}
+
+beforeEach(() => {
+  localStorage.clear()
+})
+
+afterEach(() => {
+  act(() => root?.unmount())
+  container?.remove()
+  container = null
+  root = null
+})
+
+describe('React Provider', () => {
+  it('挂载后创建宿主，useDevtools 读取并响应配置变化', () => {
+    const { devtools, Provider } = createReactDevtools({
+      appName: 'React Test',
+      storagePrefix: 'react-ctx',
+      config: [{ key: 'token', type: 'text', label: 'TOKEN', defaultValue: 'a', persist: false }]
+    })
+
+    function Probe() {
+      const { values, isOpen, setValue } = useDevtools()
+      return (
+        <div>
+          <span data-testid="value">{String(values.token)}</span>
+          <span data-testid="open">{String(isOpen)}</span>
+          <button type="button" id="set" onClick={() => setValue('token', 'b')}>
+            set
+          </button>
+        </div>
+      )
+    }
+
+    render(
+      <Provider>
+        <Probe />
+      </Provider>
+    )
+
+    expect(host()).toBeTruthy()
+    expect(container?.querySelector('[data-testid="value"]')?.textContent).toBe('a')
+    expect(container?.querySelector('[data-testid="open"]')?.textContent).toBe('false')
+
+    act(() => {
+      ;(container?.querySelector('#set') as HTMLButtonElement).click()
+    })
+    expect(container?.querySelector('[data-testid="value"]')?.textContent).toBe('b')
+    expect(devtools.getValue('token')).toBe('b')
+
+    act(() => devtools.open())
+    expect(container?.querySelector('[data-testid="open"]')?.textContent).toBe('true')
+    act(() => devtools.close())
+    expect(container?.querySelector('[data-testid="open"]')?.textContent).toBe('false')
+  })
+
+  it('卸载 Provider 时销毁实例', () => {
+    const { Provider } = createReactDevtools({ storagePrefix: 'react-unmount', enabled: true })
+    render(<Provider>{null}</Provider>)
+    expect(host()).toBeTruthy()
+    act(() => root?.unmount())
+    expect(host()).toBeNull()
+    root = null
+  })
+
+  it('Provider 外部调用 useDevtools 抛错', () => {
+    function Bad() {
+      useDevtools()
+      return null
+    }
+    expect(() => render(<Bad />)).toThrow(/未找到实例/)
+  })
+})
+
+describe('<RinovaDevtools> 组件', () => {
+  it('包裹子组件时提供服务，卸载后清理宿主', () => {
+    function Probe() {
+      const { values } = useDevtools()
+      return <span data-testid="gateway">{String(values.gateway)}</span>
+    }
+
+    render(
+      <RinovaDevtools
+        appName="Component Test"
+        storagePrefix="react-component"
+        config={[{ key: 'gateway', type: 'text', label: '网关', defaultValue: 'local' }]}
+      >
+        <Probe />
+      </RinovaDevtools>
+    )
+
+    expect(host()).toBeTruthy()
+    expect(container?.querySelector('[data-testid="gateway"]')?.textContent).toBe('local')
+    act(() => root?.unmount())
+    expect(document.body.querySelector('rinova-devtools')).toBeNull()
+    root = null
+  })
+})

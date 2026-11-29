@@ -273,6 +273,21 @@ describe('NetworkCapture / fetch', () => {
     instance.clear()
     expect(count).toBe(1)
   })
+
+  it('同一 tick 内的批量采集只通知一次', async () => {
+    window.fetch = vi.fn(() => new Promise<Response>(() => {})) as never
+    const instance = start({ maxEntries: 100 })
+    let count = 0
+    instance.subscribeChange(() => {
+      count += 1
+    })
+    for (let index = 0; index < 20; index++) {
+      void window.fetch(`/api/batch/${index}`)
+    }
+    await wait(0)
+    expect(count).toBe(1)
+    expect(instance.entries()).toHaveLength(20)
+  })
 })
 
 describe('NetworkCapture / XHR', () => {

@@ -71,14 +71,16 @@ export default defineConfig({
   resolve: {
     alias: {
       '@rinova/devtools': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
-      '@rinova/devtools-vue': fileURLToPath(new URL('../../packages/vue/src/index.ts', import.meta.url))
+      '@rinova/devtools-vue': fileURLToPath(new URL('../../packages/vue/src/index.ts', import.meta.url)),
+      '@rinova/devtools-react': fileURLToPath(new URL('../../packages/react/src/index.tsx', import.meta.url))
     }
   },
   build: {
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
-        vanilla: fileURLToPath(new URL('vanilla.html', import.meta.url))
+        vanilla: fileURLToPath(new URL('vanilla.html', import.meta.url)),
+        react: fileURLToPath(new URL('react.html', import.meta.url))
       }
     }
   }

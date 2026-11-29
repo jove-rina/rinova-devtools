@@ -1,5 +1,7 @@
 import type { Runtime } from '../core/runtime'
+import { formatHotkey, hotkeyFromEvent } from '../utils/hotkey'
 import { button, h, segmented } from '../ui/dom'
+import { defaultDockHeight } from '../ui/shell'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
@@ -80,6 +82,109 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           row('面板宽度', '也可以直接拖拽面板边缘调整', h('div', { class: 'rdt-setting__range' }, [range, widthValue]))
         )
 
+        if (dock === 'bottom') {
+          const currentHeight = rt.ui.getHeight() ?? defaultDockHeight()
+          const heightValue = h('span', { class: 'rdt-tag', text: `${currentHeight}px` })
+          const heightRange = h('input', {
+            class: 'rdt-range',
+            type: 'range',
+            min: '220',
+            max: String(Math.max(220, Math.round(window.innerHeight * 0.9))),
+            step: '10',
+            value: String(currentHeight),
+            'aria-label': '面板高度'
+          })
+          heightRange.addEventListener('input', () => {
+            heightValue.textContent = `${heightRange.value}px`
+            rt.ui.setHeight(Number(heightRange.value))
+          })
+          body.appendChild(
+            row(
+              '面板高度',
+              '仅底部停靠生效，刷新后保留',
+              h('div', { class: 'rdt-setting__range' }, [
+                heightRange,
+                heightValue,
+                button('自动', {
+                  tone: 'ghost',
+                  title: '恢复为按视口自动计算',
+                  onClick: () => {
+                    rt.ui.setHeight(null)
+                    render()
+                  }
+                })
+              ])
+            )
+          )
+        }
+
+        const shortcut = rt.ui.getShortcut()
+        const shortcutInput = h('input', {
+          class: 'rdt-input rdt-mono rdt-shortcut',
+          type: 'text',
+          readonly: true,
+          value: shortcut ? formatHotkey(shortcut) : '已关闭',
+          title: '点击后按下组合键，Backspace 关闭、Esc 取消',
+          'aria-label': '打开 / 关闭面板的快捷键',
+          'data-rdt-shortcut-recorder': 'true'
+        })
+        let recording = false
+        const paintShortcut = () => {
+          const current = rt.ui.getShortcut()
+          shortcutInput.value = current ? formatHotkey(current) : '已关闭'
+        }
+        shortcutInput.addEventListener('focus', () => {
+          recording = true
+          shortcutInput.dataset.recording = 'true'
+          shortcutInput.value = '按下快捷键…'
+        })
+        shortcutInput.addEventListener('blur', () => {
+          recording = false
+          delete shortcutInput.dataset.recording
+          paintShortcut()
+        })
+        shortcutInput.addEventListener('keydown', (event: KeyboardEvent) => {
+          if (!recording) return
+          event.preventDefault()
+          event.stopPropagation()
+          if (event.key === 'Escape') {
+            shortcutInput.blur()
+            return
+          }
+          if (event.key === 'Backspace' || event.key === 'Delete') {
+            rt.ui.setShortcut(false)
+            shortcutInput.blur()
+            ctx.toast('快捷键已关闭', 'success')
+            return
+          }
+          const next = hotkeyFromEvent(event)
+          if (!next) {
+            ctx.toast('需要至少一个修饰键', 'warning')
+            return
+          }
+          rt.ui.setShortcut(next)
+          shortcutInput.blur()
+          ctx.toast(`快捷键已改为 ${formatHotkey(next)}`, 'success')
+        })
+        body.appendChild(
+          row(
+            '快捷键',
+            '点击输入框后直接按组合键；Backspace 关闭，Esc 取消',
+            h('div', { class: 'rdt-setting__range' }, [
+              shortcutInput,
+              button('默认', {
+                tone: 'ghost',
+                title: `恢复为 ${formatHotkey(rt.options.shortcut)}`,
+                onClick: () => {
+                  rt.ui.setShortcut(null)
+                  paintShortcut()
+                  ctx.toast('已恢复默认快捷键', 'success')
+                }
+              })
+            ])
+          )
+        )
+
         body.appendChild(
           row(
             '悬浮球位置',
@@ -121,9 +226,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-about' }, [
             h('div', { text: `Rinova Devtools v${rt.options.version}` }),
             h('div', { text: '框架无关内核 · 任意技术栈通过 DOM 挂载' }),
-            h('div', {
-              text: rt.options.shortcut ? `快捷键：${rt.options.shortcut}` : '快捷键已关闭'
-            }),
+            h('div', { text: `快捷键：${formatHotkey(rt.ui.getShortcut())}` }),
             h('div', { text: `存储命名空间：${rt.options.storagePrefix}` })
           ])
         )
@@ -132,7 +235,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       render()
       ctx.on('ui:theme', () => render())
       ctx.on('ui:dock', () => render())
-      ctx.on('ui:width', () => render())
+      ctx.on('ui:shortcut', () => render())
       ctx.onDispose(() => {
         if (resetTimer) clearTimeout(resetTimer)
       })

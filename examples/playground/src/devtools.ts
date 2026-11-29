@@ -128,7 +128,7 @@ export const TOKEN_SAMPLE =
 
 export const devtoolsPlugin = createVueDevtools({
   appName: 'PoleMoment 报价工作台',
-  version: '0.1.0-demo',
+  version: '0.2.0-demo',
   enabled: true,
   theme: 'dark',
   dock: 'right',
@@ -136,6 +136,7 @@ export const devtoolsPlugin = createVueDevtools({
   shortcut: 'alt+shift+d',
   storagePrefix: 'polemoment-devtools',
   exposeGlobal: true,
+  network: { maxEntries: 1000 },
   groups: [
     { id: 'iface', label: '接口', description: '网关与灰度' },
     { id: 'debug', label: '调试开关', description: '按需开启，刷新后保留' }

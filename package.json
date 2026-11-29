@@ -1,6 +1,6 @@
 {
   "name": "rinova-devtools-monorepo",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.15.0",
@@ -9,13 +9,18 @@
   },
   "scripts": {
     "dev": "pnpm --filter @rinova/devtools-playground dev",
-    "build": "pnpm --filter @rinova/devtools build && pnpm --filter @rinova/devtools-vue build",
+    "build": "pnpm --filter @rinova/devtools build && pnpm --filter @rinova/devtools-vue build && pnpm --filter @rinova/devtools-react build",
     "build:core": "pnpm --filter @rinova/devtools build",
+    "prepare": "pnpm build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:coverage": "pnpm --filter @rinova/devtools test:coverage",
     "test:isolation": "node scripts/check-prod-isolation.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm build"
+    "test:pack": "node scripts/check-packages.mjs",
+    "test:csp": "node scripts/check-csp.mjs",
+    "test:e2e": "node scripts/e2e-browser.mjs",
+    "verify": "pnpm build && pnpm typecheck && pnpm test",
+    "release": "pnpm verify && pnpm test:isolation && pnpm test:pack && pnpm test:e2e && pnpm test:csp"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

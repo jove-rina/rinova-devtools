@@ -9,7 +9,7 @@ export default defineConfig({
     },
     cssCodeSplit: false,
     sourcemap: true,
-    target: 'es2020',
+    target: 'chrome111',
     rollupOptions: {
       output: {}
     }

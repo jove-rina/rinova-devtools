@@ -481,9 +481,20 @@
 }
 
 .rdt-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--rdt-dim);
   font-size: 11px;
   font-weight: 500;
+}
+
+.rdt-field__badge {
+  height: 15px;
+  padding: 0 4px;
+  background: var(--rdt-warn-soft);
+  color: var(--rdt-warn);
+  font-size: 9px;
 }
 
 .rdt-field__hint {
@@ -570,9 +581,22 @@
 }
 
 .rdt-netlist {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
+}
+
+.rdt-netlist__spacer {
+  position: relative;
+  width: 100%;
+}
+
+.rdt-netlist__window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
 }
 
 .rdt-netrow {
@@ -1009,6 +1033,19 @@
   border-radius: 50%;
   background: var(--rdt-accent);
   cursor: pointer;
+}
+
+.rdt-shortcut {
+  width: 132px;
+  text-align: center;
+  cursor: pointer;
+  caret-color: transparent;
+}
+
+.rdt-shortcut[data-recording='true'] {
+  border-color: var(--rdt-accent-line);
+  box-shadow: 0 0 0 2px var(--rdt-accent-soft);
+  color: var(--rdt-accent-strong);
 }
 
 .rdt-setting {

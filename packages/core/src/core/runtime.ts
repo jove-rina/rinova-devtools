@@ -31,9 +31,16 @@ export interface RuntimeUi {
   getTheme(): DevtoolsTheme
   getDock(): DockSide
   getWidth(): number
+  /** 底部停靠时的自定义高度；null 表示按视口自动 */
+  getHeight(): number | null
+  /** 生效中的快捷键（已合并用户覆盖与 options 默认值） */
+  getShortcut(): string | false
   setTheme(theme: DevtoolsTheme): void
   setDock(dock: DockSide): void
   setWidth(width: number): void
+  setHeight(height: number | null): void
+  /** null 表示恢复 options.shortcut */
+  setShortcut(shortcut: string | false | null): void
   resetLauncher(): void
   resetAll(): void
   activePlugin(): string

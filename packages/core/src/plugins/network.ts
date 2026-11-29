@@ -46,12 +46,23 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       })
       searchInput.addEventListener('input', () => {
         query = searchInput.value.trim().toLowerCase()
-        renderList()
+        renderList(true)
       })
 
       const countEl = h('span', { class: 'rdt-count' })
       const listEl = h('div', { class: 'rdt-netlist rdt-scroll' })
+      const spacerEl = h('div', { class: 'rdt-netlist__spacer' })
+      const windowEl = h('div', { class: 'rdt-netlist__window' })
+      spacerEl.appendChild(windowEl)
+      listEl.appendChild(spacerEl)
       const filterbar = h('div', { class: 'rdt-filterbar' })
+
+      /** 固定行高，虚拟列表按 scrollTop 计算窗口，1000 条只渲染可视区 */
+      const ROW_HEIGHT = 30
+      const OVERSCAN = 6
+      let visible: NetworkEntry[] = []
+      let windowStart = -1
+      let detailSignature = ''
 
       const captureSwitch = h('button', {
         class: 'rdt-switch',
@@ -64,7 +75,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           const next = captureSwitch.getAttribute('aria-checked') !== 'true'
           ctx.network.setCapturing(next)
           captureSwitch.setAttribute('aria-checked', String(next))
-          renderList()
+          renderList(true)
         }
       })
 
@@ -80,7 +91,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           onClick: () => {
             ctx.network.clear()
             selectedId = null
-            renderAll()
+            detailSignature = ''
+            renderAll(true)
           }
         })
       ])
@@ -124,7 +136,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               type: 'button',
               onClick: () => {
                 filter = item.id
-                renderList()
+                renderList(true)
               }
             },
             [h('span', { text: item.label }), h('span', { class: 'rdt-count', text: String(item.count) })]
@@ -133,57 +145,99 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       }
 
-      const renderList = () => {
+      const createRow = (entry: NetworkEntry, index: number) =>
+        h(
+          'div',
+          {
+            class: `rdt-netrow${selectedId === entry.id ? ' is-active' : ''}`,
+            role: 'button',
+            tabindex: '0',
+            dataset: { index: String(index), id: entry.id },
+            onClick: () => openDetail(entry.id),
+            onKeydown: (event: KeyboardEvent) => {
+              if (event.key === 'Enter' || event.key === ' ') openDetail(entry.id)
+            }
+          },
+          [
+            h('span', { class: 'rdt-netrow__method', text: entry.method, dataset: { method: entry.method } }),
+            h('span', {
+              class: 'rdt-netrow__status',
+              text: statusText(entry),
+              dataset: {
+                error: String(!entry.pending && (!entry.ok || Boolean(entry.error))),
+                pending: String(entry.pending)
+              }
+            }),
+            h('span', { class: 'rdt-netrow__url', title: entry.url }, pathLabel(entry.url)),
+            h('span', {
+              class: 'rdt-netrow__time',
+              text: entry.pending ? '…' : formatDuration(entry.duration)
+            })
+          ]
+        )
+
+      /** 只重建可视窗口内的行；滚动时不重算过滤，也不碰详情 */
+      const renderWindow = (force: boolean) => {
+        const total = visible.length
+        if (!total) return
+        const viewport = listEl.clientHeight || 12 * ROW_HEIGHT
+        const windowSize = Math.ceil(viewport / ROW_HEIGHT) + OVERSCAN * 2
+        const maxStart = Math.max(0, total - windowSize)
+        const start = Math.min(maxStart, Math.max(0, Math.floor(listEl.scrollTop / ROW_HEIGHT) - OVERSCAN))
+        const end = Math.min(total, start + windowSize)
+        if (!force && start === windowStart && windowEl.childElementCount === end - start) return
+        windowStart = start
+        clear(windowEl)
+        for (let index = start; index < end; index++) {
+          windowEl.appendChild(createRow(visible[index], index))
+        }
+        windowEl.style.transform = `translateY(${start * ROW_HEIGHT}px)`
+      }
+
+      let emptyEl: HTMLElement | null = null
+      const clearEmpty = () => {
+        if (emptyEl) {
+          emptyEl.remove()
+          emptyEl = null
+        }
+      }
+
+      const renderList = (resetScroll = false) => {
         const entries = rt.network.entries()
-        const scrollTop = listEl.scrollTop
-        clear(listEl)
+        clearEmpty()
         countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
         renderFilterbar()
 
         if (!entries.length) {
-          listEl.appendChild(empty('还没有请求记录。触发一次接口调用后，这里会自动出现。', 'activity'))
+          visible = []
+          windowStart = -1
+          clear(windowEl)
+          spacerEl.style.height = '0px'
+          listEl.scrollTop = 0
+          emptyEl = empty('还没有请求记录。触发一次接口调用后，这里会自动出现。', 'activity')
+          listEl.appendChild(emptyEl)
           return
         }
 
-        const filtered = entries.filter(matches)
-        if (!filtered.length) {
-          listEl.appendChild(empty('没有匹配当前条件的请求。', 'search'))
+        visible = entries.filter(matches)
+        windowStart = -1
+        clear(windowEl)
+
+        if (!visible.length) {
+          spacerEl.style.height = '0px'
+          listEl.scrollTop = 0
+          emptyEl = empty('没有匹配当前条件的请求。', 'search')
+          listEl.appendChild(emptyEl)
           return
         }
 
-        for (const entry of filtered) {
-          const row = h(
-            'div',
-            {
-              class: `rdt-netrow${selectedId === entry.id ? ' is-active' : ''}`,
-              role: 'button',
-              tabindex: '0',
-              onClick: () => openDetail(entry.id),
-              onKeydown: (event: KeyboardEvent) => {
-                if (event.key === 'Enter' || event.key === ' ') openDetail(entry.id)
-              }
-            },
-            [
-              h('span', { class: 'rdt-netrow__method', text: entry.method, dataset: { method: entry.method } }),
-              h('span', {
-                class: 'rdt-netrow__status',
-                text: statusText(entry),
-                dataset: {
-                  error: String(!entry.pending && (!entry.ok || Boolean(entry.error))),
-                  pending: String(entry.pending)
-                }
-              }),
-              h('span', { class: 'rdt-netrow__url', title: entry.url }, pathLabel(entry.url)),
-              h('span', {
-                class: 'rdt-netrow__time',
-                text: entry.pending ? '…' : formatDuration(entry.duration)
-              })
-            ]
-          )
-          listEl.appendChild(row)
-        }
-        listEl.scrollTop = scrollTop
+        spacerEl.style.height = `${visible.length * ROW_HEIGHT}px`
+        if (resetScroll) listEl.scrollTop = 0
+        else if (listEl.scrollTop > visible.length * ROW_HEIGHT) listEl.scrollTop = 0
+        renderWindow(true)
       }
+
+      listEl.addEventListener('scroll', () => renderWindow(false))
 
       const pathLabel = (url: string): HTMLElement => {
         let parsed: URL
@@ -224,16 +278,36 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const openDetail = (entryId: string) => {
         selectedId = entryId
+        detailSignature = ''
         renderList()
-        renderDetail()
+        renderDetail(true)
       }
 
-      const renderDetail = () => {
+      const renderDetail = (force = false) => {
         const entry = rt.network.entries().find((item) => item.id === selectedId)
+        const signature = entry
+          ? [
+              entry.id,
+              String(entry.pending),
+              entry.status,
+              entry.statusText,
+              entry.error ?? '',
+              String(entry.requestBody?.length ?? -1),
+              String(entry.responseBody?.length ?? -1),
+              String(entry.responseSize),
+              String(Object.keys(entry.responseHeaders).length)
+            ].join('|')
+          : 'none'
+        if (!force && signature === detailSignature) return
+        detailSignature = signature
         clear(detailEl)
         if (!entry) {
+          // 选中的记录被环形缓冲淘汰：回到列表并重建，避免留下旧行
+          const hadSelection = selectedId !== null
+          selectedId = null
           detailEl.style.display = 'none'
           listEl.style.display = ''
+          if (hadSelection) renderList()
           return
         }
         listEl.style.display = 'none'
@@ -246,6 +320,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             title: '返回列表',
             onClick: () => {
               selectedId = null
+              detailSignature = ''
               detailEl.style.display = 'none'
               listEl.style.display = ''
               renderList()
@@ -344,8 +419,16 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailEl.appendChild(resSection)
       }
 
-      const renderAll = () => {
-        renderList()
+      const renderAll = (resetScroll = false) => {
+        if (selectedId) {
+          // 详情打开时列表是隐藏的，不做无意义的整窗重建
+          const entries = rt.network.entries()
+          countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
+          renderFilterbar()
+          renderDetail()
+          return
+        }
+        renderList(resetScroll)
         renderDetail()
       }
 
@@ -353,6 +436,13 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const offChange = rt.network.subscribeChange(() => renderAll())
       ctx.onDispose(offChange)
+      // 面板从隐藏切到可见时 clientHeight 才有效，重新计算可视窗口
+      ctx.on('plugin:activate', ({ id }: { id: string }) => {
+        if (id === 'network') renderAll()
+      })
+      const onResize = () => renderWindow(true)
+      window.addEventListener('resize', onResize)
+      ctx.onDispose(() => window.removeEventListener('resize', onResize))
     }
   }
 }

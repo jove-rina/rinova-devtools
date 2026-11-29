@@ -102,6 +102,15 @@ function renderSelect(field: SelectField, ctx: PluginContext, register: (control
   return wrap
 }
 
+function labelNode(field: ConfigField): HTMLElement {
+  return h('span', { class: 'rdt-field__label' }, [
+    h('span', { text: field.label }),
+    field.persist === false
+      ? h('span', { class: 'rdt-tag rdt-field__badge', text: '仅本页', title: '不写入 localStorage' })
+      : null
+  ])
+}
+
 function renderField(
   field: ConfigField,
   ctx: PluginContext,
@@ -130,7 +139,7 @@ function renderField(
     })
     return h('div', { class: 'rdt-field rdt-field--row' }, [
       h('div', { class: 'rdt-field__text' }, [
-        h('span', { class: 'rdt-field__label', text: field.label }),
+        labelNode(field),
         field.description ? h('span', { class: 'rdt-field__hint', text: field.description }) : null
       ]),
       switchEl
@@ -208,7 +217,7 @@ function renderField(
   }
 
   return h('div', { class: 'rdt-field' }, [
-    h('span', { class: 'rdt-field__label', text: field.label }),
+    labelNode(field),
     control,
     field.description ? h('span', { class: 'rdt-field__hint', text: field.description }) : null
   ])
@@ -257,6 +266,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           config.appendChild(section)
         }
 
+        const hasSensitive = rt.config.fields.some((field) => field.persist === false)
         const footer = h('div', { class: 'rdt-config__footer' }, [
           button('恢复默认', {
             icon: 'rotate-ccw',
@@ -268,7 +278,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           }),
           savedHint,
           h('span', { class: 'rdt-statusbar__spacer' }),
-          h('span', { text: '自动保存到本地' })
+          h('span', { text: hasSensitive ? '敏感字段仅本页，其余自动保存' : '自动保存到本地' })
         ])
         config.appendChild(footer)
       }

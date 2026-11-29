@@ -10,13 +10,17 @@ import type {
 } from '../types'
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
-import { isEditableTarget, matchHotkey, parseHotkey } from '../utils/hotkey'
+import { formatHotkey, isEditableTarget, matchHotkey, parseHotkey } from '../utils/hotkey'
 import { clear, h, icon } from './dom'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
   dock: DockSide
   width: number
+  /** 底部停靠高度；null 表示按视口自动 */
+  height: number | null
+  /** 用户覆盖的快捷键；undefined 表示沿用 options.shortcut */
+  shortcut?: string | false
   activePlugin: string
   launcher: { x: number; y: number } | null
 }
@@ -34,6 +38,20 @@ const HOST_MARGIN = 12
 const LAUNCHER_MARGIN = 18
 const LAUNCHER_SIZE = 46
 const SNAP_THRESHOLD = 44
+const MIN_BOTTOM_HEIGHT = 220
+
+/** 底部停靠的默认高度：46vh，最多 460px */
+export function defaultDockHeight(): number {
+  if (typeof window === 'undefined') return 460
+  return Math.round(Math.min(window.innerHeight * 0.46, 460))
+}
+
+/** 底部停靠高度夹取：最小 220px，最大 90vh */
+export function clampDockHeight(height: number): number {
+  if (typeof window === 'undefined') return Math.max(MIN_BOTTOM_HEIGHT, Math.round(height))
+  const upper = Math.max(MIN_BOTTOM_HEIGHT, Math.round(window.innerHeight * 0.9))
+  return Math.max(MIN_BOTTOM_HEIGHT, Math.min(upper, Math.round(height)))
+}
 
 export class Shell {
   readonly root: HTMLElement
@@ -46,6 +64,7 @@ export class Shell {
   private subtitleEl: HTMLElement
   private bodyEl: HTMLElement
   private themeButton: HTMLButtonElement
+  private statusShortcut: HTMLElement
   private toastsEl: HTMLElement
   private statusNet: HTMLElement
   private statusLogs: HTMLElement
@@ -66,6 +85,11 @@ export class Shell {
     private saveUi: (patch: Partial<ShellUiState>) => void
   ) {
     const style = document.createElement('style')
+    const nonce = this.resolveNonce()
+    if (nonce) {
+      style.nonce = nonce
+      style.setAttribute('nonce', nonce)
+    }
     style.textContent = styles
     shadow.appendChild(style)
 
@@ -94,9 +118,7 @@ export class Shell {
         title: `${this.rt.options.appName} · 开发者工具`,
         'aria-label': '打开 Rinova 开发者工具',
         'data-open': 'false',
-        ...(this.rt.options.shortcut
-          ? { 'aria-keyshortcuts': this.rt.options.shortcut.replace(/\b\w/g, (c) => c.toUpperCase()) }
-          : {})
+        ...(this.ariaShortcut() ? { 'aria-keyshortcuts': this.ariaShortcut() } : {})
       },
       [
         icon('bug', 18, 1.9),
@@ -129,6 +151,10 @@ export class Shell {
       }
     })
     this.toastsEl = h('div', { class: 'rdt-toasts', role: 'status', 'aria-live': 'polite' })
+    this.statusShortcut = h('span', {
+      class: 'rdt-statusbar__item rdt-statusbar__shortcut',
+      text: this.shortcutHint()
+    })
 
     this.panel = h('section', { class: 'rdt-panel', 'data-dock': ui.dock, 'aria-label': 'Rinova 开发者工具' }, [
       h('div', { class: 'rdt-resizer', title: '拖拽调整宽度' }),
@@ -172,13 +198,14 @@ export class Shell {
         this.statusNet,
         this.statusLogs,
         h('span', { class: 'rdt-statusbar__spacer' }),
-        h('span', { class: 'rdt-statusbar__item rdt-statusbar__shortcut', text: this.shortcutHint() })
+        this.statusShortcut
       ])
     ])
 
     this.root.append(this.panel, this.launcher, this.toastsEl)
 
     this.root.style.setProperty('--rdt-width', `${this.resolveWidth(ui.width)}px`)
+    this.applyHeight()
     this.applyTheme()
     this.bindLauncher()
     this.bindResizer()
@@ -202,6 +229,11 @@ export class Shell {
         this.root.style.setProperty('--rdt-width', `${this.resolveWidth(width)}px`)
         this.ui.width = width
       }),
+      rt.bus.on('ui:height', ({ height }: { height: number | null }) => {
+        this.ui.height = height
+        this.applyHeight()
+      }),
+      rt.bus.on('ui:shortcut', () => this.refreshShortcut()),
       rt.bus.on('ui:reset', () => this.applyReset()),
       rt.bus.on('ui:launcher-reset', () => this.applyLauncherPosition())
     )
@@ -217,35 +249,57 @@ export class Shell {
     return Math.max(minWidth, Math.min(upper, width))
   }
 
+  private resolveHeight(height: number): number {
+    return clampDockHeight(height)
+  }
+
+  private applyHeight(): void {
+    if (this.ui.height === null) {
+      this.root.style.removeProperty('--rdt-height')
+      return
+    }
+    this.root.style.setProperty('--rdt-height', `${this.resolveHeight(this.ui.height)}px`)
+  }
+
   private envLabel(): { label: string; local: boolean } {
     const hostname = typeof location === 'undefined' ? '' : location.hostname
     const local = !hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
     return { label: local ? 'local' : hostname.replace(/^www\./, ''), local }
   }
 
-  private shortcutHint(): string {
-    const shortcut = this.rt.options.shortcut
-    if (!shortcut) return '未设置快捷键'
-    const symbols: Record<string, string> = {
-      meta: '⌘',
-      cmd: '⌘',
-      command: '⌘',
-      alt: '⌥',
-      option: '⌥',
-      shift: '⇧',
-      ctrl: '⌃',
-      control: '⌃'
+  private resolveNonce(): string {
+    const nonce = this.rt.options.styleNonce
+    if (!nonce) return ''
+    try {
+      return typeof nonce === 'function' ? nonce() : nonce
+    } catch {
+      return ''
     }
+  }
+
+  private ariaShortcut(): string {
+    const shortcut = this.rt.ui.getShortcut()
+    if (!shortcut) return ''
     return shortcut
       .split('+')
-      .map((part) => {
-        const key = part.trim().toLowerCase()
-        if (!key) return ''
-        if (symbols[key]) return symbols[key]
-        if (key === 'space') return 'Space'
-        return part.trim().toUpperCase()
-      })
-      .join('')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => (part.toLowerCase() === 'space' ? 'Space' : part.charAt(0).toUpperCase() + part.slice(1)))
+      .join('+')
+  }
+
+  private shortcutHint(): string {
+    return formatHotkey(this.rt.ui.getShortcut())
+  }
+
+  /** 快捷键或语言环境变化后同步 tooltip、状态栏与 aria */
+  private refreshShortcut(): void {
+    const hint = this.shortcutHint()
+    this.launcherHint.textContent = `开发者工具 · ${hint}`
+    if (this.statusShortcut) this.statusShortcut.textContent = hint
+    const aria = this.ariaShortcut()
+    if (aria) this.launcher.setAttribute('aria-keyshortcuts', aria)
+    else this.launcher.removeAttribute('aria-keyshortcuts')
   }
 
   // ---------------------------------------------------------------- theme
@@ -710,8 +764,8 @@ export class Shell {
       if (!dragging) return
       const dock = this.ui.dock
       if (dock === 'bottom') {
-        const height = Math.max(220, Math.min(window.innerHeight * 0.78, window.innerHeight - event.clientY - 12))
-        this.panel.style.height = `${height}px`
+        const height = this.resolveHeight(window.innerHeight - event.clientY - 12)
+        this.root.style.setProperty('--rdt-height', `${height}px`)
         return
       }
       const raw =
@@ -728,7 +782,11 @@ export class Shell {
       handle.removeEventListener('pointermove', onMove)
       handle.removeEventListener('pointerup', finish)
       const dock = this.ui.dock
-      if (dock === 'bottom') return
+      if (dock === 'bottom') {
+        const height = Number.parseFloat(this.root.style.getPropertyValue('--rdt-height'))
+        if (Number.isFinite(height)) this.saveUi({ height })
+        return
+      }
       const width = Number.parseFloat(
         getComputedStyle(this.root).getPropertyValue('--rdt-width') || `${this.ui.width}`
       )
@@ -746,14 +804,21 @@ export class Shell {
 
   // ---------------------------------------------------------------- global
 
+  private isShortcutRecorder(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false
+    return Boolean(target.closest('[data-rdt-shortcut-recorder]'))
+  }
+
   private bindGlobal(): void {
     const onKeydown = (event: KeyboardEvent) => {
+      // 设置面板正在录制快捷键时，任何按键都不应该触发面板开关或关闭
+      if (this.isShortcutRecorder(event.target)) return
       if (event.key === 'Escape' && this.openState) {
         event.stopPropagation()
         this.close()
         return
       }
-      const shortcut = this.rt.options.shortcut
+      const shortcut = this.rt.ui.getShortcut()
       if (!shortcut) return
       const parsed = parseHotkey(shortcut)
       if (!parsed) return
@@ -765,6 +830,7 @@ export class Shell {
     }
     const onResize = () => {
       this.root.style.setProperty('--rdt-width', `${this.resolveWidth(this.ui.width)}px`)
+      this.applyHeight()
       if (!this.launcher.style.left) return
       const pos = this.clampLauncher(
         Number.parseFloat(this.launcher.style.left) || 0,
@@ -801,9 +867,12 @@ export class Shell {
   private applyReset(): void {
     this.ui.launcher = null
     this.ui.width = this.rt.options.width
+    this.ui.height = null
     this.root.style.setProperty('--rdt-width', `${this.ui.width}px`)
+    this.applyHeight()
     this.panel.dataset.dock = this.rt.options.dock
     this.ui.dock = this.rt.options.dock
+    this.refreshShortcut()
     this.applyLauncherPosition()
     const first = [...this.entries.keys()][0]
     if (first) this.activate(first)

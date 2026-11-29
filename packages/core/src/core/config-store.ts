@@ -74,7 +74,8 @@ export class ConfigStore {
     const state: ValueMap = {}
     for (const [key, field] of this.fieldsMap) {
       const hasInitial = Object.prototype.hasOwnProperty.call(initial, key)
-      const hasPersisted = Object.prototype.hasOwnProperty.call(persisted, key)
+      // persist:false 的字段永远不读本地值，避免历史版本写入的敏感值被恢复
+      const hasPersisted = this.isPersistent(field) && Object.prototype.hasOwnProperty.call(persisted, key)
       const raw = hasPersisted ? persisted[key] : hasInitial ? initial[key] : fieldDefault(field)
       state[key] = coerce(field, raw)
     }
@@ -82,8 +83,16 @@ export class ConfigStore {
     return state
   }
 
+  private isPersistent(field: ConfigField): boolean {
+    return field.persist !== false
+  }
+
   private persist(): void {
-    this.storage.setJSON('values', this.state)
+    const next: ValueMap = {}
+    for (const [key, field] of this.fieldsMap) {
+      if (this.isPersistent(field)) next[key] = this.state[key]
+    }
+    this.storage.setJSON('values', next)
   }
 
   get fields(): ConfigField[] {
@@ -121,7 +130,7 @@ export class ConfigStore {
     this.fieldsMap.set(field.key, field)
     this.state[field.key] = coerce(
       field,
-      Object.prototype.hasOwnProperty.call(this.persisted, field.key)
+      this.isPersistent(field) && Object.prototype.hasOwnProperty.call(this.persisted, field.key)
         ? this.persisted[field.key]
         : fieldDefault(field)
     )

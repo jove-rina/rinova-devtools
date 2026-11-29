@@ -8,7 +8,7 @@ const renderCount = () => {
 
 const devtools = createDevtools({
   appName: 'Vanilla 页面',
-  version: '0.1.0-demo',
+  version: '0.2.0-demo',
   theme: 'auto',
   dock: 'bottom',
   shortcut: 'alt+shift+d',

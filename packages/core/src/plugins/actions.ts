@@ -15,14 +15,27 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const armed = new Set<string>()
       const timers = new Map<string, ReturnType<typeof setTimeout>>()
+      const buttonRefs = new Map<string, HTMLButtonElement>()
+
+      /** 只改确认按钮，不重建列表：重建会让键盘焦点丢失，第二次 Enter 无法确认 */
+      const syncButton = (action: DevtoolsAction) => {
+        const btn = buttonRefs.get(action.id)
+        if (!btn) return
+        const isArmed = armed.has(action.id)
+        const label = btn.querySelector('.rdt-btn__label')
+        if (label) label.textContent = isArmed ? '确认执行？' : '执行'
+        const danger = isArmed || action.tone === 'danger'
+        btn.classList.toggle('rdt-btn--danger', danger)
+        btn.classList.toggle('rdt-btn--default', !danger)
+      }
 
       const run = async (action: DevtoolsAction) => {
         if (action.confirm && !armed.has(action.id)) {
           armed.add(action.id)
-          paint()
+          syncButton(action)
           const timer = setTimeout(() => {
             armed.delete(action.id)
-            paint()
+            syncButton(action)
           }, 2600)
           timers.set(action.id, timer)
           return
@@ -30,7 +43,7 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const timer = timers.get(action.id)
         if (timer) clearTimeout(timer)
         armed.delete(action.id)
-        paint()
+        syncButton(action)
         try {
           await action.run({
             devtools: ctx.devtools,
@@ -50,6 +63,7 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const paint = () => {
         clear(list)
+        buttonRefs.clear()
         if (!rt.actions.length) {
           list.appendChild(h('div', { class: 'rdt-actions' }, [
             empty('还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。', 'zap')
@@ -58,12 +72,20 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
         for (const action of rt.actions) {
           const isArmed = armed.has(action.id)
+          const runButton = button(isArmed ? '确认执行？' : '执行', {
+            tone: isArmed ? 'danger' : action.tone === 'danger' ? 'danger' : 'default',
+            onClick: (event: MouseEvent) => {
+              event.stopPropagation()
+              void run(action)
+            }
+          })
+          buttonRefs.set(action.id, runButton)
           list.appendChild(
             h(
               'div',
               {
                 class: 'rdt-action',
-                dataset: { tone: action.tone ?? 'default' },
+                dataset: { tone: action.tone ?? 'default', action: action.id },
                 role: 'button',
                 tabindex: '0',
                 onClick: () => void run(action),
@@ -80,15 +102,7 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                   h('span', { class: 'rdt-action__label', text: action.label }),
                   action.description ? h('span', { class: 'rdt-action__desc', text: action.description }) : null
                 ]),
-                h('span', { class: 'rdt-action__run' }, [
-                  button(isArmed ? '确认执行？' : '执行', {
-                    tone: isArmed ? 'danger' : action.tone === 'danger' ? 'danger' : 'default',
-                    onClick: (event: MouseEvent) => {
-                      event.stopPropagation()
-                      void run(action)
-                    }
-                  })
-                ])
+                h('span', { class: 'rdt-action__run' }, [runButton])
               ]
             )
           )

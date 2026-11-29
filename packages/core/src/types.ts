@@ -37,6 +37,11 @@ interface ConfigFieldBase {
   group?: string
   description?: string
   disabled?: boolean
+  /**
+   * 是否写入 localStorage，默认 true。
+   * token / 密钥等敏感值设为 false：只在当前页面内存中保留，刷新后回到默认值。
+   */
+  persist?: boolean
 }
 
 export interface SelectField extends ConfigFieldBase {
@@ -265,8 +270,13 @@ export interface DevtoolsOptions {
   maxWidth?: number
   /** 悬浮球；false 表示不显示（只保留快捷键/程序调用） */
   launcher?: boolean | { draggable?: boolean }
-  /** 快捷键，默认 alt+shift+d；false 关闭 */
+  /** 快捷键，默认 alt+shift+d；false 关闭。用户在设置面板修改后以本地保存值为准 */
   shortcut?: string | false
+  /**
+   * 严格 CSP 环境下的 style nonce：`style-src 'nonce-...'`。
+   * 传入函数时每次挂载重新求值（适配服务端注入的随机 nonce）。
+   */
+  styleNonce?: string | (() => string)
   /** localStorage 前缀，默认 rinova-devtools */
   storagePrefix?: string
   config?: ConfigField[]

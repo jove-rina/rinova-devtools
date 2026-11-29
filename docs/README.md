@@ -1,6 +1,6 @@
 # Rinova Devtools 文档
 
-框架无关的前端调试面板，包名 `@rinova/devtools`（内核）与 `@rinova/devtools-vue`（Vue 3 适配器）。
+框架无关的前端调试面板，包名 `@rinova/devtools`（内核）、`@rinova/devtools-vue`（Vue 3 适配器）与 `@rinova/devtools-react`（React 18+ 适配器）。
 
 ## 阅读顺序
 
@@ -13,7 +13,7 @@
 | [05 框架接入](./05-框架接入.md) | 原生、Vue、React、Svelte、SSR、生产隔离、自动化选择器 |
 | [06 内置面板](./06-内置面板.md) | 六个内置面板的行为、限制与视觉规范 |
 | [07 决策与路线图](./07-决策与路线图.md) | ADR、已知问题、v0.2 / v0.3 计划 |
-| [08 测试计划与用例](./08-测试计划与用例.md) | 122 条自动化用例、15 组浏览器实机步骤、回归门槛 |
+| [08 测试计划与用例](./08-测试计划与用例.md) | 179 条自动化用例、Chrome 端到端断言、回归门槛 |
 
 ## 30 秒上手
 
@@ -40,21 +40,26 @@ createDevtools({
 ## 仓库结构
 
 ```
-packages/core     @rinova/devtools      内核（无框架依赖）
-packages/vue      @rinova/devtools-vue  Vue 3 适配器
-examples/playground                     Vue 3 演示 + 纯 DOM 示例（/vanilla.html）
+packages/core     @rinova/devtools       内核（无框架依赖）
+packages/vue      @rinova/devtools-vue   Vue 3 适配器
+packages/react    @rinova/devtools-react React 适配器
+examples/playground                     Vue 3 演示 + 纯 DOM（/vanilla.html）+ React（/react.html）
 docs                                    本目录
 ```
 
 ## 验证命令
 
 ```bash
-pnpm typecheck    # 三个 workspace 全量类型检查
-pnpm test         # core 117 + vue 5，共 122 条
+pnpm typecheck    # 四个 workspace 全量类型检查
+pnpm test         # core 163 + vue 5 + react 11，共 179 条
 pnpm test:coverage
 pnpm test:isolation
-pnpm build        # core → vue 依次构建
-pnpm verify       # typecheck + test + build
+pnpm test:pack    # tarball / node16 类型消费者 / ESM 导入
+pnpm test:csp     # 严格 CSP nonce 实机检查
+pnpm test:e2e     # 真实 Chrome 跑三个示例
+pnpm build        # core → vue → react 依次构建
+pnpm verify       # build + typecheck + test
+pnpm release      # verify + 全部发布前检查
 ```
 
 完整用例与浏览器回归步骤见 [08-测试计划与用例](./08-测试计划与用例.md)。

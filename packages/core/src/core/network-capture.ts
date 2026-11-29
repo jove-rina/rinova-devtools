@@ -57,6 +57,7 @@ export class NetworkCapture {
   private originalXhrOpen?: XMLHttpRequest['open']
   private originalXhrSend?: XMLHttpRequest['send']
   private enabled = true
+  private changeScheduled = false
 
   constructor(options: NetworkCaptureOptions = {}) {
     this.maxEntries = options.maxEntries ?? 200
@@ -114,12 +115,25 @@ export class NetworkCapture {
   private push(entry: NetworkEntry): void {
     this.list.unshift(entry)
     if (this.list.length > this.maxEntries) this.list.length = this.maxEntries
-    this.notifyChange()
+    this.scheduleChange()
   }
 
   private update(entry: NetworkEntry): void {
-    this.notifyChange()
+    this.scheduleChange()
     for (const listener of [...this.listeners]) listener(entry)
+  }
+
+  /**
+   * 同一 tick 内的多次 push/update 合并成一次通知：
+   * 1000 条记录批量到达时，面板只重建一次可视窗口。
+   */
+  private scheduleChange(): void {
+    if (this.changeScheduled) return
+    this.changeScheduled = true
+    queueMicrotask(() => {
+      this.changeScheduled = false
+      this.notifyChange()
+    })
   }
 
   private notifyChange(): void {

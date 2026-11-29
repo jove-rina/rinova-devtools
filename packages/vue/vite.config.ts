@@ -8,7 +8,7 @@ export default defineConfig({
       fileName: () => 'index.js'
     },
     sourcemap: true,
-    target: 'es2020',
+    target: 'chrome111',
     rollupOptions: {
       external: ['vue', '@rinova/devtools']
     }

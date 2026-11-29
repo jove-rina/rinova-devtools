@@ -375,7 +375,9 @@ describe('配置与设置持久化', () => {
     pointer('pointerdown', 500)
     pointer('pointermove', 400)
     pointer('pointerup', 400)
-    expect(parseInt(q('.rdt-panel').style.height, 10)).toBe(window.innerHeight - 400 - 12)
+    const expected = window.innerHeight - 400 - 12
+    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain(`--rdt-height: ${expected}px`)
+    expect(JSON.parse(localStorage.getItem('ui-resize-bottom:ui') ?? '{}').height).toBe(expected)
   })
 
   it('拖拽悬浮球保存坐标，靠近右边缘吸附', () => {
