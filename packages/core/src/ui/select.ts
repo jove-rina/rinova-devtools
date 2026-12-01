@@ -57,7 +57,7 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       role: 'combobox',
       'aria-haspopup': 'listbox',
       'aria-expanded': 'false'
-    }, [label, icon('chevron-down', 13)])
+    }, [label, icon('chevron-down', 'sm')])
     const list = h('div', { id, class: 'rdt-select-list', role: 'listbox' })
     const search = h('input', {
       type: 'text', class: 'rdt-input rdt-select-search', role: 'combobox',

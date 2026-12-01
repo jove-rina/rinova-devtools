@@ -82,7 +82,15 @@ export function append(parent: Element, children?: Children): void {
     : children)
 }
 
-export function icon(name: IconName | undefined, size = 16, strokeWidth = 1.8): SVGSVGElement {
+export function icon(name: IconName | undefined, size: number | 'sm' | 'md' = 16, strokeWidth = 1.8): SVGSVGElement {
+  if (size === 'sm' || size === 'md') {
+    const svg = createIcon(name, 16, strokeWidth)
+    svg.removeAttribute('width')
+    svg.removeAttribute('height')
+    svg.style.width = `var(--rdt-icon-${size})`
+    svg.style.height = `var(--rdt-icon-${size})`
+    return svg
+  }
   return createIcon(name, size, strokeWidth)
 }
 
@@ -110,7 +118,7 @@ export function paintButton(el: HTMLButtonElement, label: string, opts: ButtonOp
   if (opts.loading) el.setAttribute('aria-busy', 'true')
   else el.removeAttribute('aria-busy')
   el.replaceChildren(
-    ...(opts.icon ? [icon(opts.icon, 13, 2)] : []),
+    ...(opts.loading ? [h('span', { class: 'rdt-spinner', 'aria-hidden': 'true' })] : opts.icon ? [icon(opts.icon, 'sm', 2)] : []),
     ...(label ? [h('span', { class: 'rdt-btn__label', text: label })] : [])
   )
 }
@@ -126,7 +134,7 @@ export function flashCopied(btn: HTMLButtonElement): void {
   const svg = btn.querySelector('svg.rdt-icon')
   btn.classList.add('is-copied')
   if (svg) {
-    const checkSvg = icon('check', 13, 2.2)
+    const checkSvg = icon('check', 'sm', 2.2)
     svg.replaceWith(checkSvg)
     setTimeout(() => {
       btn.classList.remove('is-copied')
@@ -173,12 +181,27 @@ export function tag(text: string, tone: 'neutral' | 'ok' | 'warn' | 'error' | 'i
 export function segmented<T extends string>(
   items: Array<{ value: T; label: string; icon?: IconName }>,
   value: T,
-  onPick: (value: T) => void
+  onPick: (value: T) => void,
+  options?: { ariaLabel?: string }
 ): HTMLElement {
-  const wrap = h('div', { class: 'rdt-segmented', role: 'tablist' })
+  const wrap = h('div', {
+    class: 'rdt-segmented',
+    role: 'radiogroup',
+    ...(options?.ariaLabel ? { 'aria-label': options.ariaLabel } : {})
+  })
   const buttons: HTMLButtonElement[] = []
   const paint = (current: T) => {
-    buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.value === current))
+    const selected = buttons.find((b) => b.dataset.value === current) ?? buttons[0]
+    buttons.forEach((b) => {
+      const isSelected = b === selected
+      b.classList.toggle('is-active', isSelected)
+      b.setAttribute('aria-checked', String(isSelected))
+      b.tabIndex = isSelected ? 0 : -1
+    })
+  }
+  const activate = (itemValue: T) => {
+    paint(itemValue)
+    onPick(itemValue)
   }
   for (const item of items) {
     const btn = h(
@@ -186,17 +209,28 @@ export function segmented<T extends string>(
       {
         class: 'rdt-segmented__item',
         type: 'button',
+        role: 'radio',
         dataset: { value: item.value },
-        onClick: () => {
-          paint(item.value)
-          onPick(item.value)
-        }
+        onClick: () => activate(item.value)
       },
-      [item.icon ? icon(item.icon, 13, 2) : null, h('span', { text: item.label })]
+      [item.icon ? icon(item.icon, 'sm', 2) : null, h('span', { text: item.label })]
     )
     buttons.push(btn)
     wrap.appendChild(btn)
   }
+  wrap.addEventListener('keydown', (event) => {
+    const index = buttons.indexOf(event.target as HTMLButtonElement)
+    if (index < 0) return
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? (index + 1) % buttons.length
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? (index + buttons.length - 1) % buttons.length : -1
+    if (next < 0) return
+    event.preventDefault()
+    const itemValue = buttons[next].dataset.value as T
+    activate(itemValue)
+    // onPick 可能同步销毁并重建控件（如设置面板）；已断开的按钮不能再抢焦点
+    if (buttons[next].isConnected) buttons[next].focus()
+  })
   paint(value)
   return wrap
 }

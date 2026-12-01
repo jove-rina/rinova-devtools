@@ -79,7 +79,7 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
         }
         entry.tab.disabled = Boolean(item.disabled)
         entry.tab.replaceChildren(
-          ...(item.icon ? [icon(item.icon, 13)] : []), item.label,
+          ...(item.icon ? [icon(item.icon, 'sm')] : []), item.label,
           ...(item.badge === undefined ? [] : [tag(String(item.badge))])
         )
         if (entry.content !== item.content) {

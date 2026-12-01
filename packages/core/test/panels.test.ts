@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { definePlugin } from '../src/index'
-import { click, mountDevtools, q, qa, shadow, tick, type } from './helpers'
+import { click, mountDevtools, press, q, qa, shadow, tick, type } from './helpers'
 
 const realFetch = window.fetch
 let clipboardText = ''
@@ -331,7 +331,7 @@ describe('存储面板', () => {
     document.cookie = 'rdt_cookie=abc; path=/'
     const devtools = mountDevtools({ storagePrefix: 'panel-store-cookie' })
     devtools.open('storage')
-    const cookieTab = qa<HTMLButtonElement>('.rdt-tab').find((tab) =>
+    const cookieTab = qa<HTMLButtonElement>('.rdt-store-tab').find((tab) =>
       tab.textContent?.includes('Cookie')
     ) as HTMLButtonElement
     click(cookieTab)
@@ -445,6 +445,29 @@ describe('设置面板', () => {
     click(auto)
     const theme = shadow().querySelector('.rdt-root')?.getAttribute('data-theme')
     expect(['dark', 'light']).toContain(theme)
+  })
+
+  it('方向键切换视图大小后焦点仍留在当前选中项，可连续操作', () => {
+    mountDevtools({ storagePrefix: 'panel-settings-keys' }).open('settings')
+    const sizeRow = () => q('.rdt-setting[data-setting="size"]')
+    const selected = () => sizeRow().querySelector<HTMLButtonElement>('.rdt-segmented__item[aria-checked="true"]')!
+    const first = selected()
+    expect(first.dataset.value).toBe('md')
+    first.focus()
+    press('ArrowRight', {}, first)
+    expect(first.isConnected).toBe(false)
+    const second = selected()
+    expect(second.isConnected).toBe(true)
+    expect(second.dataset.value).toBe('lg')
+    expect(shadow().activeElement).toBe(second)
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
+
+    press('ArrowDown', {}, second)
+    const third = selected()
+    expect(third.isConnected).toBe(true)
+    expect(third.dataset.value).toBe('sm')
+    expect(shadow().activeElement).toBe(third)
+    expect(q('.rdt-panel').dataset.size).toBe('sm')
   })
 })
 

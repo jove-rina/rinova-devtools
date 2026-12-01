@@ -216,7 +216,7 @@ export const ContextMenu = defineComponent<ContextMenuProps, PopupEvents & { sel
             props.onSelect?.(item.value)
             emit('select', item.value)
           }
-        }, [item.icon ? icon(item.icon, 13) : null, item.label])
+        }, [item.icon ? icon(item.icon, 'sm') : null, item.label])
       }))
     }
 

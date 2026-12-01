@@ -52,7 +52,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
       let editing: StoreItem | null = null
       let creating = false
 
-      const tabsEl = h('div', { class: 'rdt-tabs' })
+      const tabsEl = h('div', { class: 'rdt-store-tabs' })
       const searchInput = h('input', {
         class: 'rdt-input',
         type: 'search',
@@ -112,7 +112,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
             h(
               'button',
               {
-                class: `rdt-tab${kind === tab.id ? ' is-active' : ''}`,
+                class: `rdt-store-tab${kind === tab.id ? ' is-active' : ''}`,
                 type: 'button',
                 onClick: () => {
                   kind = tab.id
@@ -122,7 +122,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
                   renderAll()
                 }
               },
-              [h('span', { text: tab.label }), h('span', { class: 'rdt-tab__count', text: String(count) })]
+              [h('span', { text: tab.label }), h('span', { class: 'rdt-store-tab__count', text: String(count) })]
             )
           )
         }

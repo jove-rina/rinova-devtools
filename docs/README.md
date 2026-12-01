@@ -71,4 +71,4 @@ pnpm release      # verify + 全部发布前检查
 
 ## 工作日志
 
-按天记录在 [logs/](./logs/README.md)，文件名 `YYYY-MM-DD.md`。当天： [2026-11-05](./logs/2026-11-05.md)。
+按天记录在 [logs/](./logs/README.md)，文件名 `YYYY-MM-DD.md`。当天： [2026-12-01](./logs/2026-12-01.md)。

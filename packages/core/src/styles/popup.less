@@ -91,10 +91,21 @@
   background: var(--rdt-surface-3);
 }
 
+.rdt-select-trigger .rdt-icon,
+.rdt-context-menu__item .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+}
+
 .rdt-tooltip,
 .rdt-popover {
   padding: var(--rdt-space-3);
   overflow-wrap: anywhere;
+}
+
+.rdt-popup.rdt-tooltip {
+  z-index: var(--rdt-z-tooltip);
+  background: var(--rdt-surface-elevated);
 }
 
 .rdt-tooltip {

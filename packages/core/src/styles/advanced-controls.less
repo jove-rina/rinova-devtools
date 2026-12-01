@@ -10,7 +10,7 @@
 }
 
 .rdt-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
+  background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
 }
 
 .rdt-dialog__body,
@@ -68,7 +68,7 @@
 .rdt-code-editor__view {
   position: relative;
   overflow: auto;
-  max-height: 240px;
+  max-height: var(--rdt-code-max-h);
   margin: var(--rdt-space-2) 0 0;
   padding: var(--rdt-space-2);
   border: 1px solid var(--rdt-border);

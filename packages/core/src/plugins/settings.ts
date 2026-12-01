@@ -12,8 +12,8 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const body = h('div', { class: 'rdt-settings rdt-scroll' })
       container.appendChild(body)
 
-      const row = (label: string, desc: string, control: Node) =>
-        h('div', { class: 'rdt-setting' }, [
+      const row = (id: string, label: string, desc: string, control: Node) =>
+        h('div', { class: 'rdt-setting', dataset: { setting: id } }, [
           h('div', { class: 'rdt-setting__text' }, [
             h('div', { class: 'rdt-setting__label', text: label }),
             h('div', { class: 'rdt-setting__desc', text: desc })
@@ -33,7 +33,27 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       let resetTimer: ReturnType<typeof setTimeout> | undefined
 
+      const focusedItem = () => {
+        const root = body.getRootNode()
+        const active = (root instanceof ShadowRoot ? root.activeElement : null)
+          ?? (root instanceof Document ? root.activeElement : null)
+          ?? body.ownerDocument.activeElement
+        if (!(active instanceof HTMLElement) || !body.contains(active)) return null
+        const item = active.closest<HTMLElement>('.rdt-segmented__item')
+        if (!item) return null
+        // 只记稳定分组 id：onPick 会在焦点移动前改值，重建后应聚焦新的选中项
+        return item.closest<HTMLElement>('.rdt-setting')?.dataset.setting ?? null
+      }
+
+      const restoreFocus = (setting: string | null) => {
+        if (!setting) return
+        body.querySelector(`.rdt-setting[data-setting="${setting}"]`)
+          ?.querySelector<HTMLButtonElement>('.rdt-segmented__item[aria-checked="true"]')
+          ?.focus()
+      }
+
       const render = () => {
+        const restore = focusedItem()
         body.replaceChildren()
 
         const size = rt.ui.getSize()
@@ -43,6 +63,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         body.appendChild(
           row(
+            'size',
             '视图大小',
             '小（12px 极简）· 默认（14px 标准）· 大（16px 双栏排障）',
             segmented(
@@ -52,13 +73,15 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                 { value: 'lg', label: '大' }
               ],
               size,
-              (value) => rt.ui.setSize(value)
+              (value) => rt.ui.setSize(value),
+              { ariaLabel: '视图大小' }
             )
           )
         )
 
         body.appendChild(
           row(
+            'theme',
             '主题',
             '跟随系统时会实时响应外观变化',
             segmented(
@@ -68,7 +91,8 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                 { value: 'auto', label: '跟随系统' }
               ],
               theme === 'dark' || theme === 'light' || theme === 'auto' ? theme : ('dark' as 'dark' | 'light' | 'auto'),
-              (value) => rt.ui.setTheme(value)
+              (value) => rt.ui.setTheme(value),
+              { ariaLabel: '主题' }
             )
           )
         )
@@ -99,6 +123,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         body.appendChild(
           row(
+            'position',
             '面板与悬浮球位置',
             '面板顶栏与悬浮球均可任意拖拽；空闲 4 秒悬浮球轻度贴边',
             h('div', { class: 'rdt-setting__range' }, [
@@ -136,7 +161,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         })
 
         body.appendChild(
-          row('本地数据', '清除配置值、界面偏好与插件存储；不影响业务自身的存储', resetButton)
+          row('data', '本地数据', '清除配置值、界面偏好与插件存储；不影响业务自身的存储', resetButton)
         )
 
         body.appendChild(
@@ -146,6 +171,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             h('div', { text: `存储命名空间：${rt.options.storagePrefix}` })
           ])
         )
+        restoreFocus(restore)
       }
 
       render()

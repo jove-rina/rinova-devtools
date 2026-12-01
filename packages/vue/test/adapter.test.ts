@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
-import { createVueDevtools, RdtInput, RdtSection, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
+import { createVueDevtools, RdtDatePicker, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
 import type { DevtoolsInstance } from '@rinova/devtools'
 
 const apps: Array<{ unmount(): void }> = []
@@ -224,3 +224,73 @@ describe('RinovaDevtools 组件', () => {
     expect(panel?.classList.contains('is-open')).toBe(false)
   })
 })
+
+describe('Vue 布尔 Props 简写', () => {
+  async function mountTemplate(template: string, setup?: () => object) {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      components: { RdtDatePicker, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable },
+      template,
+      setup: setup ?? (() => ({}))
+    }))
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    return container
+  }
+
+  it('将 <RdtInput disabled /> 简写编译为真正的禁用态', async () => {
+    const container = await mountTemplate('<RdtInput disabled /><RdtInput />')
+    const [disabled, enabled] = container.querySelectorAll('input')
+    expect(disabled.disabled).toBe(true)
+    expect(enabled.disabled).toBe(false)
+  })
+
+  it('将 <RdtDatePicker range /> 简写识别为范围选择', async () => {
+    const container = await mountTemplate(
+      '<RdtDatePicker ariaLabel="日期" range :defaultValue="value" />',
+      () => ({ value: ['2024-01-01', '2024-01-03'] })
+    )
+    const trigger = container.querySelector('button')!
+    expect(trigger.textContent).toBe('2024-01-01 – 2024-01-03')
+  })
+
+  it('将 <RdtTable selectable dense /> 简写落到选择列与紧凑样式', async () => {
+    const container = await mountTemplate(
+      '<RdtTable ariaLabel="表格" :columns="columns" :rows="rows" selectable dense />',
+      () => ({
+        columns: [{ key: 'id', title: 'ID' }],
+        rows: [{ id: '1' }]
+      })
+    )
+    const table = container.querySelector('.rdt-table')!
+    expect(table.classList.contains('is-dense')).toBe(true)
+    expect(table.querySelector('tbody input[type="checkbox"]')).toBeTruthy()
+  })
+
+  it('将 <RdtJsonView collapsed /> 简写识别为折叠', async () => {
+    const container = await mountTemplate(
+      '<RdtJsonView collapsed :value="value" /><RdtJsonView :value="value" />',
+      () => ({ value: { a: 1 } })
+    )
+    const [collapsed, expanded] = container.querySelectorAll('details')
+    expect(collapsed.open).toBe(false)
+    expect(expanded.open).toBe(true)
+  })
+
+  it('将 <RdtSwitch defaultValue /> 简写识别为开启', async () => {
+    const container = await mountTemplate(
+      '<RdtSwitch ariaLabel="开关" defaultValue /><RdtSwitch ariaLabel="关闭" />'
+    )
+    const [on, off] = container.querySelectorAll('button[role="switch"]')
+    expect(on.getAttribute('aria-checked')).toBe('true')
+    expect(off.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('未传入的可选布尔 props 不会被默认成 false', async () => {
+    const container = await mountTemplate('<RdtSection title="详情">内容</RdtSection>')
+    expect(container.querySelector('details')?.open).toBe(true)
+  })
+})
+

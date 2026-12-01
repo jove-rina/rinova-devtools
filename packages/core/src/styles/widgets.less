@@ -406,6 +406,11 @@
   background: var(--rdt-inset);
 }
 
+.rdt-segmented__item .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+}
+
 .rdt-segmented__item {
   display: inline-flex;
   align-items: center;
@@ -834,7 +839,7 @@
 
 /* ---------- 存储面板 ---------- */
 
-.rdt-tabs {
+.rdt-store-tabs {
   flex: none;
   display: flex;
   gap: var(--rdt-space-6);
@@ -842,7 +847,7 @@
   border-bottom: 1px solid var(--rdt-border);
 }
 
-.rdt-tab {
+.rdt-store-tab {
   position: relative;
   height: var(--rdt-tab-h);
   padding: 0;
@@ -854,15 +859,15 @@
   transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
-.rdt-tab:hover {
+.rdt-store-tab:hover {
   color: var(--rdt-text);
 }
 
-.rdt-tab.is-active {
+.rdt-store-tab.is-active {
   color: var(--rdt-text);
 }
 
-.rdt-tab.is-active::after {
+.rdt-store-tab.is-active::after {
   content: '';
   position: absolute;
   left: 0;
@@ -873,7 +878,7 @@
   background: var(--rdt-accent);
 }
 
-.rdt-tab__count {
+.rdt-store-tab__count {
   margin-left: 3px;
   color: var(--rdt-text-tertiary);
   font-family: var(--rdt-font-mono);
