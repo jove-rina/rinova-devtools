@@ -17,6 +17,14 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - Vue form and navigation components support `v-model`. React `RdtToolbar.actions` and `RdtStatusBar.detail` accept `ReactNode`. `class` / `className` / `style` are applied to the real root node. Vue `RdtTable` has `#cell-{key}` slots; React column `render` may return React nodes.
 - `DatePicker` adds `placeholder`, `clearable`, a calendar icon, and range highlighting. `Field` supports `layout: 'horizontal'`.
 - `ComponentHandle.patchProps()` shallow-merges props. Layout slots accept a node, a string, or an array of either.
+- Added L2 / wrapped components `Textarea` (`RdtTextarea`), `Tag` (`RdtTag`), and controlled `Segmented` (`RdtSegmented`).
+- `Input` adds `clearable`, `mono`, `prefixIcon`, and `size`. `type="search"` hides the user-agent cancel button.
+- `JsonView` uses `--rdt-syn-*` for keys and value types, can render `Error` / `Map` / `Set` / `Date` / `RegExp`, offers copy-value and copy-path on hover, and preserves expanded paths when the value refreshes.
+- `CodeEditor` highlighting uses `--rdt-syn-*`, with optional `toolbar` / `searchable`, cross-line comments, in-line search hits, and `flashCopied` on copy.
+- `KeyValue` adds a `compact` row layout; copy uses an icon, `flashCopied`, and the full value.
+- `Splitter` uses a 1px visual line, an 8px hit area, a micro-grip, and double-click to reset to `defaultSize`.
+- `Empty` adds a `compact` size.
+- Added the component API cheatsheet `docs/18-组件API速查.md`.
 
 ### Fixed
 
@@ -35,6 +43,9 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - Dialogs with `modal: 'panel'` close on Escape, matching page-level dialogs.
 - Table cells and sortable headers no longer wrap; long paths and sort labels are truncated with an ellipsis.
 - Clicking a Field label in Vue / React now toggles the inner Switch: `label[for]` points at the focusable control instead of sharing an id with a `display: contents` wrapper, and the binding is refreshed if the control mounts later.
+- Small button height now uses `var(--rdt-control-h-sm)`.
+- Sortable table headers use reserved-width indicators instead of `↑` / `↓` in the title; header cells have a `z-index`, and the last row no longer draws a double border.
+- The `KeyValue` empty state no longer hardcodes a “状态” label.
 - Clearing a `Select` also fires `onChange(null)`. Non-contiguous option groups are merged. A `MultiSelect` with more than one value shows “已选 N 项”.
 - `Field` is a `div` with `<label for>` pointing at the first focusable control; `error` sets `aria-invalid` and highlights the control.
 
@@ -42,7 +53,8 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 - Vue and React packages now have official `test:coverage` scripts; the root `pnpm test:coverage` runs all three packages.
 - `pnpm typecheck` passes for core, vue, react, and playground.
-- `pnpm test`: core 203, vue 18, react 18. End-to-end tests were not re-run for this work.
+- `pnpm test`: core 210, vue 19, react 19.
+- `pnpm test:e2e`: all 27 browser assertions pass, including the three component example pages.
 - `pnpm test:coverage` passes the package thresholds. Core `layout.ts` is at 94.64% statements / 81.25% branches; `overlays.ts` is at 75% branches; React `form-controls.ts` is at 65.09% branches.
 
 ## 0.10.0 - 2026-12-01

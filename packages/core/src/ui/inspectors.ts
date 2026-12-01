@@ -1,7 +1,7 @@
 import { copyText } from '../core/storage'
 import { previewValue } from '../utils/format'
 import { defineComponent } from './component'
-import { button, h } from './dom'
+import { button, flashCopied, h } from './dom'
 
 export interface CopyResult {
   text: string
@@ -19,11 +19,12 @@ export interface KeyValueProps {
   items: readonly KeyValueItem[]
   columns?: number
   empty?: string
+  compact?: boolean
   onCopy?: (result: CopyResult) => void
 }
 
-function display(value: unknown): string {
-  return typeof value === 'string' ? value : previewValue(value)
+function display(value: unknown, maxLength?: number): string {
+  return typeof value === 'string' ? value : previewValue(value, maxLength)
 }
 
 export const KeyValue = defineComponent<KeyValueProps, { copy: CopyResult }, HTMLDListElement>({
@@ -33,26 +34,35 @@ export const KeyValue = defineComponent<KeyValueProps, { copy: CopyResult }, HTM
     let disposed = false
     const update = (next: KeyValueProps) => {
       props = next
+      el.classList.toggle('is-compact', Boolean(props.compact))
       el.style.setProperty('--rdt-kv-cols', String(Math.max(1, Math.min(4, Math.floor(props.columns ?? 1))) || 1))
-      el.replaceChildren(...(props.items.length ? props.items.map((item) => {
+      if (!props.items.length) {
+        el.replaceChildren(h('div', { class: 'rdt-key-value__empty' }, props.empty ?? '暂无数据'))
+        return
+      }
+      el.replaceChildren(...props.items.map((item) => {
         const value = h('dd', null, item.render?.(item.value) ?? display(item.value))
-        if (item.copyable) value.append(button('复制', {
-          tone: 'ghost',
-          size: 'sm',
-          ariaLabel: `复制 ${item.key}`,
-          onClick: async () => {
-            const text = display(item.value)
+        if (item.copyable) {
+          const copy = button('', {
+            icon: 'copy',
+            tone: 'ghost',
+            size: 'sm',
+            ariaLabel: `复制 ${item.key}`,
+            title: `复制 ${item.key}`
+          })
+          copy.addEventListener('click', async () => {
+            const text = display(item.value, Infinity)
             const ok = await copyText(text)
             if (disposed) return
+            if (ok) flashCopied(copy)
             const result = { text, ok }
             props.onCopy?.(result)
             emit('copy', result)
-          }
-        }))
+          })
+          value.append(copy)
+        }
         return h('div', { class: 'rdt-key-value__item' }, [h('dt', { text: item.key }), value])
-      }) : [h('div', { class: 'rdt-key-value__item' }, [
-        h('dt', { text: '状态' }), h('dd', { text: props.empty ?? '暂无数据' })
-      ])]))
+      }))
     }
     update(props)
     return { el, update, dispose: () => { disposed = true; el.replaceChildren() } }
@@ -72,77 +82,184 @@ function childPath(parent: string, key: string, array: boolean): string {
   return /^[A-Za-z_$][\w$]*$/.test(key) ? `${parent}.${key}` : `${parent}[${JSON.stringify(key)}]`
 }
 
+function serializeValue(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString()
+  if (value instanceof RegExp) return String(value)
+  if (value instanceof Error) return value.stack ?? `${value.name}: ${value.message}`
+  if (value instanceof Map) return previewValue([...value.entries()], Infinity)
+  if (value instanceof Set) return previewValue([...value], Infinity)
+  return previewValue(value, Infinity)
+}
+
+function leafTone(value: unknown): { tone: string; text: string } {
+  if (value === null || value === undefined) return { tone: 'null', text: String(value) }
+  if (typeof value === 'boolean') return { tone: 'boolean', text: String(value) }
+  if (typeof value === 'number') return { tone: 'number', text: String(value) }
+  if (typeof value === 'bigint') return { tone: 'number', text: `${value}n` }
+  if (typeof value === 'string') return { tone: 'string', text: JSON.stringify(value) }
+  if (typeof value === 'function') return { tone: 'punct', text: `[Function ${value.name || 'anonymous'}]` }
+  if (typeof value === 'symbol') return { tone: 'punct', text: value.toString() }
+  if (value instanceof Date) {
+    return { tone: 'string', text: JSON.stringify(Number.isNaN(value.getTime()) ? String(value) : value.toISOString()) }
+  }
+  if (value instanceof RegExp) return { tone: 'string', text: String(value) }
+  return { tone: 'punct', text: previewValue(value) }
+}
+
+function branchOf(value: object): { label: string; entries: Array<{ key: string; value: unknown; array: boolean }> } | 'unreadable' {
+  if (value instanceof Error) {
+    return {
+      label: `${value.name} {}`,
+      entries: [
+        { key: 'name', value: value.name, array: false },
+        { key: 'message', value: value.message, array: false },
+        { key: 'stack', value: value.stack, array: false }
+      ]
+    }
+  }
+  if (value instanceof Map) {
+    return {
+      label: `Map {${value.size}}`,
+      entries: [...value.entries()].map(([key, item], index) => ({
+        key: typeof key === 'string' || typeof key === 'number' ? String(key) : `#${index}`,
+        value: item,
+        array: false
+      }))
+    }
+  }
+  if (value instanceof Set) {
+    return {
+      label: `Set [${value.size}]`,
+      entries: [...value.values()].map((item, index) => ({ key: String(index), value: item, array: true }))
+    }
+  }
+  let keys: string[]
+  try {
+    keys = Object.keys(value)
+  } catch {
+    return 'unreadable'
+  }
+  const array = Array.isArray(value)
+  return {
+    label: array ? `[${keys.length}]` : `{${keys.length}}`,
+    entries: keys.map((key) => {
+      let child: unknown
+      try {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key)
+        child = descriptor?.get ? '[Getter]' : descriptor?.value
+      } catch {
+        child = '[Unreadable]'
+      }
+      return { key, value: child, array: array && /^(0|[1-9]\d*)$/.test(key) }
+    })
+  }
+}
+
 export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
   name: 'JsonView',
   create(props, emit) {
     const el = h('div', { class: 'rdt-json-view' })
     let disposed = false
 
-    const copyPath = (path: string) => button('', {
-      icon: 'copy', tone: 'ghost', size: 'sm',
-      title: `复制路径 ${path}`,
-      onClick: async (event) => {
+    const copyActions = (path: string, value: unknown) => {
+      const pathBtn = button('', {
+        icon: 'copy', tone: 'ghost', size: 'sm',
+        title: `复制路径 ${path}`,
+        ariaLabel: '复制路径'
+      })
+      const valueBtn = button('', {
+        icon: 'copy', tone: 'ghost', size: 'sm',
+        title: '复制值',
+        ariaLabel: '复制值'
+      })
+      const run = async (event: Event, text: string, btn: HTMLButtonElement) => {
         event.preventDefault()
-        const ok = await copyText(path)
+        event.stopPropagation()
+        const ok = await copyText(text)
         if (disposed) return
-        const result = { text: path, ok }
+        if (ok) flashCopied(btn)
+        const result = { text, ok }
         props.onCopy?.(result)
         emit('copy', result)
       }
-    })
+      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn))
+      valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn))
+      return h('span', { class: 'rdt-json-view__actions' }, [pathBtn, valueBtn])
+    }
 
-    function node(value: unknown, label: string, path: string, level: number, ancestors: readonly object[]): HTMLElement {
+    function leaf(label: string, path: string, value: unknown, tone?: string, text?: string): HTMLElement {
+      const painted = tone && text ? { tone, text } : leafTone(value)
+      return h('div', { class: 'rdt-json-view__leaf' }, [
+        h('span', { class: 'rdt-json-view__key', text: label }),
+        h('span', { class: 'rdt-json-view__punct', text: ': ' }),
+        h('span', { class: `rdt-json-view__${painted.tone}`, text: painted.text }),
+        copyActions(path, value)
+      ])
+    }
+
+    function node(value: unknown, label: string, path: string, level: number, ancestors: readonly object[], state: { known: Set<string>; open: Set<string> } | null): HTMLElement {
       const object = value !== null && typeof value === 'object'
-      const circular = object && ancestors.includes(value)
-      if (!object || circular) {
-        return h('div', { class: 'rdt-json-view__leaf' }, [
-          h('span', { text: `${label}: ${circular ? '[Circular]' : previewValue(value)}` }),
-          copyPath(path)
-        ])
-      }
-      let keys: string[]
-      try {
-        keys = Object.keys(value)
-      } catch {
-        return h('div', { text: `${label}: [Unreadable]` })
-      }
-      const array = Array.isArray(value)
-      const branch = value
-      const pathObjects = [...ancestors, branch]
+      if (object && ancestors.includes(value)) return leaf(label, path, value, 'punct', '[Circular]')
+      if (!object || value instanceof Date || value instanceof RegExp) return leaf(label, path, value)
+      const branch = branchOf(value)
+      if (branch === 'unreadable') return leaf(label, path, value, 'punct', '[Unreadable]')
+      const entries = branch.entries
+      const pathObjects = [...ancestors, value]
       const children = h('div', { class: 'rdt-json-view__children' })
-      const details = h('details', { open: !props.collapsed && level < Math.min(20, props.depth ?? 1) }, [
-        h('summary', null, [h('span', { text: `${label} ${array ? `[${keys.length}]` : `{${keys.length}}`}` }), copyPath(path)]),
+      const defaultOpen = !props.collapsed && level < Math.min(20, props.depth ?? 1)
+      const initiallyOpen = state ? (state.known.has(path) ? state.open.has(path) : defaultOpen) : defaultOpen
+      const details = h('details', {
+        open: initiallyOpen,
+        dataset: { path }
+      }, [
+        h('summary', null, [
+          h('span', { class: 'rdt-json-view__key', text: label }),
+          h('span', { class: 'rdt-json-view__punct', text: ` ${branch.label}` }),
+          copyActions(path, value)
+        ]),
         children
       ])
       let populated = false
       function populate() {
         if (populated || !details.open || disposed) return
         populated = true
-        for (const key of keys) {
-          let child: unknown
-          try {
-            const descriptor = Object.getOwnPropertyDescriptor(branch, key)
-            child = descriptor?.get ? '[Getter]' : descriptor?.value
-          } catch {
-            child = '[Unreadable]'
-          }
-          children.append(node(child, key, childPath(path, key, array && /^(0|[1-9]\d*)$/.test(key)), level + 1, pathObjects))
+        for (const entry of entries) {
+          children.append(node(entry.value, entry.key, childPath(path, entry.key, entry.array), level + 1, pathObjects, state))
         }
       }
       details.addEventListener('toggle', populate)
       populate()
       return details
     }
-    function render() {
-      el.replaceChildren(node(props.value, '$', '$', 0, []))
+
+    function collectState(): { known: Set<string>; open: Set<string> } | null {
+      const nodes = el.querySelectorAll<HTMLDetailsElement>('details[data-path]')
+      if (!nodes.length) return null
+      const known = new Set<string>()
+      const open = new Set<string>()
+      for (const item of nodes) {
+        const path = item.dataset.path
+        if (!path) continue
+        known.add(path)
+        if (item.open) open.add(path)
+      }
+      return { known, open }
     }
-    render()
+
+    function render(preserve: boolean) {
+      const state = preserve ? collectState() : null
+      el.replaceChildren(node(props.value, '$', '$', 0, [], state))
+    }
+
+    render(false)
     return {
       el,
       update(next) {
         const changed = !Object.is(props.value, next.value) || props.depth !== next.depth || props.collapsed !== next.collapsed
+        const preserve = changed && Object.is(props.value, next.value) === false
         props = next
-        if (changed) render()
+        if (changed) render(preserve)
       },
       dispose: () => { disposed = true; el.replaceChildren() }
     }

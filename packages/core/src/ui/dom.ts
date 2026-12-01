@@ -208,12 +208,13 @@ export function field(label: string, control: Node, hint?: string | FieldOptions
 export interface EmptyOptions {
   icon?: IconName
   action?: Node
+  compact?: boolean
 }
 
 export function empty(text: string, iconName?: IconName | EmptyOptions): HTMLElement {
   const options = typeof iconName === 'string' ? { icon: iconName } : iconName
-  return h('div', { class: 'rdt-empty' }, [
-    options?.icon ? h('span', { class: 'rdt-empty__icon' }, icon(options.icon, 22, 1.6)) : null,
+  return h('div', { class: `rdt-empty${options?.compact ? ' rdt-empty--compact' : ''}` }, [
+    options?.icon ? h('span', { class: 'rdt-empty__icon' }, icon(options.icon, options.compact ? 16 : 22, 1.6)) : null,
     h('p', { class: 'rdt-empty__text', text }),
     options?.action
   ])

@@ -110,7 +110,6 @@ export function defineTable<Row extends object = object>() {
           }, sortable ? h('button', {
             type: 'button',
             dataset: { sortKey: item.key },
-            text: `${item.title}${direction === 'asc' ? ' ↑' : direction === 'desc' ? ' ↓' : ''}`,
             onClick: () => {
               const next: TableSort | null = direction === 'asc'
                 ? { key: item.key, direction: 'desc' }
@@ -122,7 +121,10 @@ export function defineTable<Row extends object = object>() {
               props.onSortChange?.(next)
               emit('sort', next)
             }
-          }) : item.title)
+          }, [
+            h('span', { class: 'rdt-table__title', text: item.title }),
+            h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } })
+          ]) : item.title)
           return header
         })
         if (props.selectable) {

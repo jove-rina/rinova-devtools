@@ -165,7 +165,7 @@ export function RinovaDevtools({ children, onReady, autoMount = true, ...options
 }
 
 export type { ConfigChangePayload, ConfigValue, DevtoolsInstance, DevtoolsOptions, ValueMap }
-export { RdtButton, RdtInput, RdtSwitch, RdtCheckbox, RdtRadio, RdtSelect, RdtMultiSelect } from './form-controls'
+export { RdtButton, RdtInput, RdtTextarea, RdtTag, RdtSegmented, RdtSwitch, RdtCheckbox, RdtRadio, RdtSelect, RdtMultiSelect } from './form-controls'
 export { RdtCheckboxGroup, RdtRadioGroup } from './form-controls'
 export { RdtTooltip, RdtPopover, RdtContextMenu } from './form-controls'
 export { RdtTable, RdtJsonView, RdtKeyValue, RdtTabs } from './form-controls'

@@ -187,8 +187,10 @@ export const Empty = defineComponent<EmptyProps, NoEvents>({
     return {
       el,
       update(next) {
-        if (props.text !== next.text || props.icon !== next.icon || props.action !== next.action) {
-          el.replaceChildren(...empty(next.text, next).childNodes)
+        if (props.text !== next.text || props.icon !== next.icon || props.action !== next.action || props.compact !== next.compact) {
+          const painted = empty(next.text, next)
+          el.className = painted.className
+          el.replaceChildren(...painted.childNodes)
         }
         props = next
       }

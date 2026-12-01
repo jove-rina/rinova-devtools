@@ -674,8 +674,17 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const view = plugin("diagnostics")
     const rows = () => [...view.querySelectorAll("tbody tr")].map((row) => row.cells[0].textContent)
     await until(() => rows().length === 3)
+    const header = view.querySelector("th")
+    const lastCell = view.querySelector("tbody tr:last-child td")
+    const sortMark = view.querySelector(".rdt-table__sort")
+    const tableStyles = getComputedStyle(header).zIndex === "1"
+      && getComputedStyle(lastCell).borderBottomWidth === "0px"
+      && Boolean(sortMark)
+      && !header.textContent.includes("↑")
+      && !header.textContent.includes("↓")
     view.querySelector("th:last-child button").click()
     await until(() => rows()[0] === "/api/summary")
+    const sorted = view.querySelector("th:last-child .rdt-table__sort")?.getAttribute("data-dir")
     view.querySelector(".rdt-select-trigger").click()
     ;[...s.querySelectorAll('.rdt-select-popup [role="option"]')].find((option) => option.textContent === "失败").click()
     await until(() => rows().length === 1 && rows()[0] === "/api/quotes")
@@ -700,17 +709,33 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const form = plugin("form")
     await until(() => form.classList.contains("is-active") && form.querySelector('[role="switch"]'))
     const toggle = form.querySelector('[role="switch"]')
+    const formExtras = Boolean(form.querySelector("textarea.rdt-textarea"))
+      && Boolean(form.querySelector(".rdt-tag"))
+      && Boolean(form.querySelector(".rdt-segmented"))
+      && Boolean(form.querySelector(".rdt-input-wrap"))
     toggle.click()
     rail("overlays").click()
     const overlays = plugin("overlays")
     await until(() => overlays.classList.contains("is-active") && overlays.querySelector("pre code"))
+    const token = overlays.querySelector(".rdt-code-token--key, .rdt-code-token--string")
+    const probe = document.createElement("span")
+    overlays.append(probe)
+    probe.style.color = token?.classList.contains("rdt-code-token--key") ? "var(--rdt-syn-key)" : "var(--rdt-syn-string)"
+    const synColor = Boolean(token) && getComputedStyle(token).color === getComputedStyle(probe).color
+    probe.remove()
+    const compactEmpty = Boolean(overlays.querySelector(".rdt-empty--compact"))
     ;[...overlays.querySelectorAll("button")].find((button) => button.textContent === "查看属性").click()
     const popover = s.querySelector(".rdt-popover")
-    return details && tabDemo && !view.classList.contains("is-active") && !form.classList.contains("is-active") &&
-      s.querySelectorAll('.rdt-rail__item[data-plugin^="components-"]').length === 3 &&
-      input.value === "" && toggle.getAttribute("aria-checked") === "false" &&
-      form.querySelectorAll("fieldset").length === 2 && Boolean(overlays.querySelector("pre code")) &&
-      Boolean(popover?.textContent.includes("本地示例数据"))
+    return details && tabDemo && tableStyles && (sorted === "asc" || sorted === "desc")
+      && formExtras && synColor && compactEmpty
+      && !view.classList.contains("is-active")
+      && !form.classList.contains("is-active")
+      && s.querySelectorAll('.rdt-rail__item[data-plugin^="components-"]').length === 3
+      && input.value === ""
+      && toggle.getAttribute("aria-checked") === "false"
+      && form.querySelectorAll("fieldset").length === 2
+      && Boolean(overlays.querySelector("pre code"))
+      && Boolean(popover?.textContent.includes("本地示例数据"))
   })()`, true)
 }
 

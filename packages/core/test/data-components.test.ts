@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { JsonView, KeyValue, Tabs, defineTable, mount } from '../src/index'
+import { JsonView, KeyValue, Table, Tabs, defineTable, mount } from '../src/index'
 import { press } from './helpers'
 
 it('sorts a table without mutating rows and preserves selected row keys', () => {
@@ -114,4 +114,102 @@ it('cycles sort, activates a row, and keeps selection controlled with header sel
   } finally {
     table.dispose()
   }
+})
+
+it('colors JsonView tokens, renders built-in objects, and restores expanded paths', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  const first = new Date('2020-01-02T00:00:00.000Z')
+  const view = mount(JsonView, {
+    value: {
+      n: 2,
+      ok: true,
+      empty: null,
+      when: first,
+      pattern: /ab/g,
+      error: new Error('boom'),
+      map: new Map([['k', 1]]),
+      set: new Set(['x'])
+    },
+    depth: 1
+  })
+  try {
+    expect(view.el.querySelector('.rdt-json-view__key')).not.toBeNull()
+    expect(view.el.querySelector('.rdt-json-view__number')?.textContent).toBe('2')
+    expect(view.el.querySelector('.rdt-json-view__boolean')?.textContent).toBe('true')
+    expect(view.el.querySelector('.rdt-json-view__null')?.textContent).toBe('null')
+    expect(view.el.textContent).toContain('2020-01-02T00:00:00.000Z')
+    expect(view.el.textContent).toContain('/ab/g')
+    const error = view.el.querySelector('details[data-path$=".error"]') as HTMLDetailsElement
+    error.open = true
+    error.dispatchEvent(new Event('toggle'))
+    expect(error.textContent).toContain('boom')
+    const map = view.el.querySelector('details[data-path$=".map"]') as HTMLDetailsElement
+    map.open = true
+    map.dispatchEvent(new Event('toggle'))
+    expect(map.textContent).toContain('k')
+    view.setProps({
+      value: {
+        n: 3,
+        ok: true,
+        empty: null,
+        when: first,
+        pattern: /ab/g,
+        error: new Error('boom'),
+        map: new Map([['k', 2]]),
+        set: new Set(['x'])
+      },
+      depth: 1
+    })
+    const restored = view.el.querySelector('details[data-path$=".map"]') as HTMLDetailsElement
+    expect(restored?.open).toBe(true)
+    const valueBtn = [...view.el.querySelectorAll<HTMLButtonElement>('button')].find((button) => button.title === '复制值')!
+    valueBtn.click()
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalled())
+  } finally {
+    view.dispose()
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
+it('uses compact KeyValue rows, icon copy feedback, and a label-free empty state', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  const copied = vi.fn()
+  const details = mount(KeyValue, {
+    compact: true,
+    items: [{ key: 'body', value: 'x'.repeat(500), copyable: true }],
+    onCopy: copied
+  })
+  try {
+    expect(details.el.classList.contains('is-compact')).toBe(true)
+    const copy = details.el.querySelector<HTMLButtonElement>('button[aria-label="复制 body"]')!
+    copy.click()
+    await vi.waitFor(() => expect(copied).toHaveBeenCalled())
+    expect(copied.mock.calls[0][0].text).toHaveLength(500)
+    details.setProps({ compact: true, items: [], empty: '没有字段' })
+    expect(details.el.textContent).toBe('没有字段')
+    expect(details.el.textContent).not.toContain('状态')
+  } finally {
+    details.dispose()
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
+it('reserves table sort indicators without putting arrows in the title', () => {
+  const table = mount(Table, {
+    rows: [{ id: 1, ms: 20 }],
+    columns: [{ key: 'ms', title: 'Duration', sortable: true }],
+    rowKey: 'id'
+  })
+  const button = table.el.querySelector<HTMLButtonElement>('th button')!
+  expect(button.textContent).toBe('Duration')
+  expect(button.querySelector('.rdt-table__sort')).not.toBeNull()
+  button.click()
+  expect(table.el.querySelector('.rdt-table__sort')?.getAttribute('data-dir')).toBe('asc')
+  table.dispose()
 })

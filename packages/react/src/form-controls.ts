@@ -1,8 +1,8 @@
 import { createElement, Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Splitter, StatusBar, Toolbar,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, Splitter, StatusBar, Toolbar,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
   type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
   type TableProps, type TableRowKey, type TableSort, type TabsProps, type ToolbarProps, type TooltipProps
@@ -104,6 +104,9 @@ function withChildren<P extends object, E, K extends keyof P>(def: ComponentDef<
 
 export const RdtButton = wrap(Button)
 export const RdtInput = wrap(Input)
+export const RdtTextarea = wrap(Textarea)
+export const RdtTag = wrap(Tag)
+export const RdtSegmented = wrap(Segmented)
 export const RdtSwitch = wrap(Switch)
 export const RdtCheckbox = wrap(Checkbox)
 export const RdtRadio = wrap(Radio)

@@ -66,6 +66,26 @@ it('highlights escaped code and advances through matching lines', () => {
   editor.dispose()
 })
 
+it('hides the CodeEditor toolbar and highlights a cross-line comment plus the matched word', () => {
+  const editor = mount(CodeEditor, {
+    language: 'js',
+    toolbar: false,
+    code: 'const a = 1\n/* line\nstill */\nconst b = 2'
+  })
+  expect(editor.el.classList.contains('is-bare')).toBe(true)
+  expect(editor.el.querySelector<HTMLElement>('.rdt-code-editor__toolbar')?.hidden).toBe(true)
+  const comment = [...editor.el.querySelectorAll('.rdt-code-token--comment')].map((item) => item.textContent).join('')
+  expect(comment).toContain('line')
+  expect(comment).toContain('still')
+  editor.setProps({ language: 'js', toolbar: true, searchable: true, code: 'hello demo\nplain\nhello' })
+  const search = editor.el.querySelector('input')!
+  expect(editor.el.querySelector<HTMLElement>('.rdt-code-editor__toolbar')?.hidden).toBe(false)
+  search.value = 'hello'
+  search.dispatchEvent(new Event('input'))
+  expect(editor.el.querySelectorAll('.rdt-code-editor__hit')).toHaveLength(2)
+  editor.dispose()
+})
+
 it('supports danger confirm, view-only mode, async submit and a panel-local modal', async () => {
   const confirmed = vi.fn()
   const devtools = mountDevtools()

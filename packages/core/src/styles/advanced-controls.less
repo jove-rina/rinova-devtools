@@ -167,7 +167,22 @@
   box-shadow: inset 2px 0 var(--rdt-accent);
 }
 
-.rdt-code-token--number { color: var(--rdt-warn); }
-.rdt-code-token--string { color: var(--rdt-ok); }
-.rdt-code-token--keyword { color: var(--rdt-accent-text); }
-.rdt-code-token--comment { color: var(--rdt-text-tertiary); }
+.rdt-code-token--key,
+.rdt-code-token--keyword { color: var(--rdt-syn-key); }
+.rdt-code-token--string { color: var(--rdt-syn-string); }
+.rdt-code-token--number { color: var(--rdt-syn-number); }
+.rdt-code-token--boolean { color: var(--rdt-syn-boolean); }
+.rdt-code-token--null { color: var(--rdt-syn-null); }
+.rdt-code-token--punct,
+.rdt-code-token--comment { color: var(--rdt-syn-punct); }
+
+.rdt-code-editor__hit {
+  padding: 0;
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-accent-soft);
+  color: inherit;
+}
+
+.rdt-code-editor.is-bare .rdt-code-editor__toolbar {
+  display: none;
+}

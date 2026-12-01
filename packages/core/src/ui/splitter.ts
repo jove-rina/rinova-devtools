@@ -54,6 +54,10 @@ export const Splitter = defineComponent<SplitterProps, { resize: number }>({
       emit('resize', next)
     }
 
+    handle.ondblclick = (event) => {
+      event.preventDefault()
+      resize(finite(props.defaultSize, 50))
+    }
     handle.onkeydown = (event) => {
       const previous = vertical ? 'ArrowUp' : 'ArrowLeft'
       const next = vertical ? 'ArrowDown' : 'ArrowRight'
@@ -124,7 +128,7 @@ export const Splitter = defineComponent<SplitterProps, { resize: number }>({
       update,
       dispose() {
         stopDrag?.()
-        handle.onkeydown = handle.onpointerdown = null
+        handle.onkeydown = handle.onpointerdown = handle.ondblclick = null
       }
     }
   }

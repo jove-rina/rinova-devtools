@@ -105,7 +105,14 @@ handle.dispose()
 | `hint` / `error` | 提示或错误；有 `error` 时给控件加上 `aria-invalid`、`aria-describedby`，并高亮边框 |
 | `layout` | `'vertical'`（默认）或 `'horizontal'`（复用 `.rdt-field--row`） |
 
-其它表单控件（`Button`、`Input`、`Switch`、`Checkbox`、`Radio`、`RadioGroup`、`CheckboxGroup`）的 props 与类型导出一致。`Button` 支持 `tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`。
+其它表单控件的 props 与类型导出一致：
+
+- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`。小号高度使用 `var(--rdt-control-h-sm)`。
+- **Input**：`clearable`、`mono`、`prefixIcon`、`size`（`'sm' | 'md'`）。`type="search"` 会隐藏浏览器自带的清除按钮，并在未指定 `prefixIcon` 时使用搜索图标；未指定 `clearable` 时同样可清除。组件根节点是 `.rdt-input-wrap`，`class` / `style` 写在包装节点上；工厂函数 `input()` 仍返回内部的 `HTMLInputElement`。
+- **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
+- **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。
+- **Segmented**（`RdtSegmented`）：受控或非受控的 `items` / `value` / `defaultValue`、`ariaLabel`、`disabled`、`onChange`。L1 `segmented()` 仍可用，但不能就地更新。
+- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致。
 
 ### 2.5 布局与其它
 
@@ -113,9 +120,13 @@ handle.dispose()
 - **StatusBar**：`status`、`detail`
 - **Section**：`title`、`content`、`collapsible`、`defaultOpen`
 - **ScrollArea**：`content`、`ariaLabel`、`maxHeight`
-- **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。React 额外接受旧名 `secondPane`
+- **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。分割条是 8px 命中区、中间 1px 视觉线和微手柄；双击手柄会回到 `defaultSize`（缺省 50）。React 额外接受旧名 `secondPane`。
 - **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
-- **JsonView** / **KeyValue** / **CodeEditor** / **Empty**：见对应 `*Props` 类型
+- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，`Date` / `RegExp` 作为叶子展示。悬停或聚焦时提供「复制值 / 复制路径」（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径。
+- **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
+- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。
+- **Empty**：`compact` 紧凑尺寸。
+- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。
 
 ## 3. Vue 3 使用说明
 
@@ -125,7 +136,7 @@ handle.dispose()
 
 以下组件支持 `v-model`（同时保留原来的 `value` / `onChange` 等）：
 
-`RdtInput`、`RdtSwitch`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
+`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
 
 常用插槽：
 

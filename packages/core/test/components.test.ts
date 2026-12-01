@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest'
-import { CheckboxGroup, Input, RadioGroup, button, checkbox, mount, radio, radioGroup, segmented, switchControl } from '../src/index'
+import { CheckboxGroup, Input, RadioGroup, Segmented, Tag, Textarea, button, checkbox, mount, radio, radioGroup, segmented, switchControl, textarea } from '../src/index'
 import { click, press, type } from './helpers'
 
 it('updates an input in place and stops dispatching after disposal', () => {
   const parent = document.createElement('div')
   const handle = mount(Input, { defaultValue: 'a', placeholder: 'Filter' }, parent)
-  const input = handle.el
+  const input = handle.el.querySelector('input')!
   const first = vi.fn()
   const second = vi.fn()
   const off = handle.on('input', first)
@@ -15,7 +15,7 @@ it('updates an input in place and stops dispatching after disposal', () => {
   off()
 
   handle.setProps({ value: 'c', readonly: true })
-  expect(parent.firstChild).toBe(input)
+  expect(parent.firstChild).toBe(handle.el)
   expect(input.value).toBe('c')
   expect(input.placeholder).toBe('')
   expect(input.readOnly).toBe(true)
@@ -161,3 +161,56 @@ it('exposes radiogroup semantics and arrow-key navigation on segmented controls'
   }
 })
 
+
+it('wraps an input with clear and prefix controls while keeping the factory on the native field', () => {
+  const changes = vi.fn()
+  const handle = mount(Input, { defaultValue: 'query', clearable: true, prefixIcon: 'search', size: 'sm', mono: true, onChange: changes })
+  const field = handle.el.querySelector('input')!
+  expect(handle.el.classList.contains('has-prefix')).toBe(true)
+  expect(field.classList.contains('rdt-input--sm')).toBe(true)
+  expect(field.classList.contains('rdt-mono')).toBe(true)
+  const clear = handle.el.querySelector<HTMLButtonElement>('button[aria-label="清除"]')!
+  expect(clear.hidden).toBe(false)
+  clear.click()
+  expect(field.value).toBe('')
+  expect(changes).toHaveBeenCalledWith('')
+  const native = Input.create({ type: 'search', defaultValue: 'ab' }, () => {}).el
+  expect(native.querySelector('input')?.type).toBe('search')
+  handle.dispose()
+})
+
+it('updates Textarea, Tag and a controlled Segmented in place', () => {
+  const area = mount(Textarea, { defaultValue: 'a', rows: 3, mono: true, ariaLabel: '备注' })
+  expect(area.el.classList.contains('rdt-textarea')).toBe(true)
+  expect(area.el.classList.contains('rdt-mono')).toBe(true)
+  expect(area.el.rows).toBe(3)
+  area.setProps({ value: 'bc', placeholder: 'note', disabled: true, rows: 6 })
+  expect(area.el.value).toBe('bc')
+  expect(area.el.disabled).toBe(true)
+  expect(area.el.rows).toBe(6)
+  expect(textarea({ defaultValue: 'x' }).value).toBe('x')
+  area.dispose()
+
+  const tag = mount(Tag, { text: '稳定', tone: 'ok' })
+  expect(tag.el.className).toContain('rdt-tag--ok')
+  expect(tag.el.textContent).toBe('稳定')
+  tag.setProps({ text: '滞后', tone: 'warn' })
+  expect(tag.el.className).toContain('rdt-tag--warn')
+  expect(tag.el.textContent).toBe('滞后')
+  tag.dispose()
+
+  const onChange = vi.fn()
+  const items = [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]
+  const group = mount(Segmented, { items, value: 'json', ariaLabel: '视图', onChange })
+  const buttons = [...group.el.querySelectorAll<HTMLButtonElement>('button')]
+  expect(group.el.getAttribute('role')).toBe('radiogroup')
+  expect(buttons[0].getAttribute('aria-checked')).toBe('true')
+  buttons[1].click()
+  expect(onChange).toHaveBeenCalledWith('raw')
+  expect(buttons[0].getAttribute('aria-checked')).toBe('true')
+  group.setProps({ items, value: 'raw', onChange })
+  expect(buttons[1].getAttribute('aria-checked')).toBe('true')
+  const legacy = segmented(items, 'json', onChange, { ariaLabel: '视图' })
+  expect(legacy.classList.contains('rdt-segmented')).toBe(true)
+  group.dispose()
+})

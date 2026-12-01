@@ -1,7 +1,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Splitter, StatusBar, Toolbar,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, Splitter, StatusBar, Toolbar,
   type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
@@ -164,9 +164,18 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
 }
 
 export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'onClick'], { booleans: ['disabled', 'loading'] })
-export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], {
-  booleans: ['disabled', 'readonly'],
+export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'clearable', 'mono', 'prefixIcon', 'size', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], {
+  booleans: ['disabled', 'readonly', 'clearable', 'mono'],
   model: { prop: 'value', event: 'onInput' }
+})
+export const RdtTextarea = wrap(Textarea, ['value', 'defaultValue', 'placeholder', 'disabled', 'readonly', 'mono', 'rows', 'ariaLabel', 'onInput', 'onChange'], {
+  booleans: ['disabled', 'readonly', 'mono'],
+  model: { prop: 'value', event: 'onInput' }
+})
+export const RdtTag = wrap(Tag, ['text', 'tone'])
+export const RdtSegmented = wrap(Segmented, ['items', 'value', 'defaultValue', 'ariaLabel', 'disabled', 'onChange'], {
+  booleans: ['disabled'],
+  model: { prop: 'value', event: 'onChange' }
 })
 export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'onChange'], {
   booleans: ['value', 'defaultValue', 'disabled'],
@@ -230,7 +239,7 @@ export const RdtTable = wrap(Table, [
   })
 })
 export const RdtJsonView = wrap(JsonView, ['value', 'depth', 'collapsed', 'onCopy'], { booleans: ['collapsed'] })
-export const RdtKeyValue = wrap(KeyValue, ['items', 'columns', 'empty', 'onCopy'])
+export const RdtKeyValue = wrap(KeyValue, ['items', 'columns', 'empty', 'compact', 'onCopy'], { booleans: ['compact'] })
 export const RdtTabs = wrap(Tabs, ['items', 'ariaLabel', 'activeKey', 'defaultActiveKey', 'placement', 'onChange'], {
   model: { prop: 'activeKey', event: 'onChange' },
   project: (props: TabsProps, target) => ({ ...props, items: props.items.map((item) => ({
@@ -257,7 +266,8 @@ export const RdtSplitter = wrap(Splitter, ['first', 'second', 'direction', 'heig
 export const RdtStatusBar = wrap(StatusBar, ['status', 'detail'], {
   project: (props, target) => ({ ...props, status: target('default') ?? props.status, detail: target('detail') ?? props.detail })
 })
-export const RdtEmpty = wrap(Empty, ['text', 'icon', 'action'], {
+export const RdtEmpty = wrap(Empty, ['text', 'icon', 'action', 'compact'], {
+  booleans: ['compact'],
   project: (props, target) => ({ ...props, action: target('default') ?? props.action })
 })
 export const RdtDialog = wrap(Dialog, [
@@ -277,4 +287,4 @@ export const RdtDatePicker = wrap(DatePicker, [
   booleans: ['range', 'disabled', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
-export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'onCopy'], { booleans: ['lineNumbers'] })
+export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })

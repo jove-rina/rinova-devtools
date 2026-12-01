@@ -185,11 +185,11 @@ it('renders table cells from React nodes and applies object style to the real ro
   }
   render(<Probe />)
   act(() => { root!.render(<Probe />) })
-  const input = container!.querySelector('input')!
-  expect(input.style.width).toBe('180px')
+  const wrap = container!.querySelector('.rdt-input-wrap') as HTMLElement
+  expect(wrap.style.width).toBe('180px')
   act(() => { (container!.querySelector('#widen') as HTMLButtonElement).click() })
-  expect(input.style.width).toBe('240px')
-  expect(input.getAttribute('style') ?? '').not.toMatch(/180px/)
+  expect(wrap.style.width).toBe('240px')
+  expect(wrap.getAttribute('style') ?? '').not.toMatch(/180px/)
   expect(container!.querySelector('td em')?.textContent).toBe('row-1')
 })
 

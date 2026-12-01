@@ -1,5 +1,6 @@
 import { defineComponent } from './component'
-import { h, paintButton, type ButtonOptions } from './dom'
+import { button, h, icon, paintButton, type ButtonOptions } from './dom'
+import type { IconName } from '../types'
 
 export interface ButtonProps extends ButtonOptions {
   label: string
@@ -30,6 +31,10 @@ export interface InputProps {
   placeholder?: string
   disabled?: boolean
   readonly?: boolean
+  clearable?: boolean
+  mono?: boolean
+  prefixIcon?: IconName
+  size?: 'sm' | 'md'
   ariaLabel?: string
   onInput?: (value: string) => void
   onChange?: (value: string) => void
@@ -43,39 +48,122 @@ function setLabel(el: HTMLElement, name?: string): void {
   else el.removeAttribute('aria-label')
 }
 
-export const Input = defineComponent<InputProps, InputEvents, HTMLInputElement>({
+export const Input = defineComponent<InputProps, InputEvents, HTMLElement>({
   name: 'Input',
   create(props, emit) {
-    const el = h('input', { class: 'rdt-input' })
-    el.value = props.value ?? props.defaultValue ?? ''
+    const field = h('input', { class: 'rdt-input' })
+    const prefix = h('span', { class: 'rdt-input-wrap__prefix', 'aria-hidden': 'true' })
+    const clear = button('', { icon: 'x', tone: 'ghost', size: 'sm', ariaLabel: '清除' })
+    const el = h('span', { class: 'rdt-input-wrap' }, [prefix, field, clear])
+    field.value = props.value ?? props.defaultValue ?? ''
+    const assign = (value: string, event: 'input' | 'change') => {
+      if (props.value === undefined) {
+        field.value = value
+        paint()
+      }
+      if (event === 'input') {
+        props.onInput?.(value)
+        emit('input', value)
+      } else {
+        props.onChange?.(value)
+        emit('change', value)
+      }
+    }
+    const paint = () => {
+      const type = props.type ?? 'text'
+      if (field.type !== type) field.type = type
+      field.placeholder = props.placeholder ?? ''
+      field.disabled = Boolean(props.disabled)
+      field.readOnly = Boolean(props.readonly)
+      field.classList.toggle('rdt-mono', Boolean(props.mono))
+      field.classList.toggle('rdt-input--sm', props.size === 'sm')
+      setLabel(field, props.ariaLabel)
+      if (props.value !== undefined && field.value !== props.value) field.value = props.value
+      const iconName = props.prefixIcon ?? (type === 'search' ? 'search' : undefined)
+      prefix.replaceChildren(iconName ? icon(iconName, 'sm', 2) : '')
+      prefix.hidden = !iconName
+      const showClear = Boolean(props.clearable ?? type === 'search') && Boolean(field.value) && !field.disabled && !field.readOnly
+      clear.hidden = !showClear
+      el.classList.toggle('has-prefix', Boolean(iconName))
+      el.classList.toggle('has-clear', showClear)
+      el.classList.toggle('has-sm', props.size === 'sm')
+    }
+    const onInput = () => assign(field.value, 'input')
+    const onChange = () => assign(field.value, 'change')
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || event.isComposing) return
+      props.onEnter?.(field.value)
+      emit('enter', field.value)
+    }
+    const onClear = (event: MouseEvent) => {
+      event.preventDefault()
+      if (field.disabled || field.readOnly) return
+      assign('', 'input')
+      assign('', 'change')
+      field.focus()
+    }
+    field.addEventListener('input', onInput)
+    field.addEventListener('change', onChange)
+    field.addEventListener('keydown', onKeydown)
+    clear.addEventListener('click', onClear)
     const update = (next: InputProps) => {
       props = next
-      if (el.type !== (props.type ?? 'text')) el.type = props.type ?? 'text'
+      paint()
+    }
+    update(props)
+    return {
+      el,
+      update,
+      dispose() {
+        field.removeEventListener('input', onInput)
+        field.removeEventListener('change', onChange)
+        field.removeEventListener('keydown', onKeydown)
+        clear.removeEventListener('click', onClear)
+      }
+    }
+  }
+})
+
+export interface TextareaProps {
+  value?: string
+  defaultValue?: string
+  placeholder?: string
+  disabled?: boolean
+  readonly?: boolean
+  mono?: boolean
+  rows?: number
+  ariaLabel?: string
+  onInput?: (value: string) => void
+  onChange?: (value: string) => void
+}
+
+type TextareaEvents = { input: string; change: string }
+
+export const Textarea = defineComponent<TextareaProps, TextareaEvents, HTMLTextAreaElement>({
+  name: 'Textarea',
+  create(props, emit) {
+    const el = h('textarea', { class: 'rdt-textarea' })
+    el.value = props.value ?? props.defaultValue ?? ''
+    const update = (next: TextareaProps) => {
+      props = next
       el.placeholder = props.placeholder ?? ''
       el.disabled = Boolean(props.disabled)
       el.readOnly = Boolean(props.readonly)
+      el.rows = Math.max(2, props.rows ?? 4)
+      el.classList.toggle('rdt-mono', Boolean(props.mono))
       setLabel(el, props.ariaLabel)
       if (props.value !== undefined && el.value !== props.value) el.value = props.value
     }
     const onInput = () => {
-      const { value } = el
-      props.onInput?.(value)
-      emit('input', value)
+      props.onInput?.(el.value)
+      emit('input', el.value)
     }
     const onChange = () => {
-      const { value } = el
-      props.onChange?.(value)
-      emit('change', value)
-    }
-    const onKeydown = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter' || event.isComposing) return
-      const { value } = el
-      props.onEnter?.(value)
-      emit('enter', value)
+      props.onChange?.(el.value)
+      emit('change', el.value)
     }
     el.addEventListener('input', onInput)
     el.addEventListener('change', onChange)
-    el.addEventListener('keydown', onKeydown)
     update(props)
     return {
       el,
@@ -83,9 +171,110 @@ export const Input = defineComponent<InputProps, InputEvents, HTMLInputElement>(
       dispose() {
         el.removeEventListener('input', onInput)
         el.removeEventListener('change', onChange)
-        el.removeEventListener('keydown', onKeydown)
       }
     }
+  }
+})
+
+export interface TagProps {
+  text: string
+  tone?: 'neutral' | 'ok' | 'warn' | 'error' | 'info'
+}
+
+export const Tag = defineComponent<TagProps, Record<string, never>, HTMLSpanElement>({
+  name: 'Tag',
+  create(props) {
+    const el = h('span')
+    const update = (next: TagProps) => {
+      props = next
+      el.className = `rdt-tag rdt-tag--${props.tone ?? 'neutral'}`
+      el.textContent = props.text
+    }
+    update(props)
+    return { el, update }
+  }
+})
+
+export interface SegmentedItem<T extends string = string> {
+  value: T
+  label: string
+  icon?: IconName
+}
+
+export interface SegmentedProps<T extends string = string> {
+  items: Array<SegmentedItem<T>>
+  value?: T
+  defaultValue?: T
+  ariaLabel?: string
+  disabled?: boolean
+  onChange?: (value: T) => void
+}
+
+export const Segmented = defineComponent<SegmentedProps, { change: string }>({
+  name: 'Segmented',
+  create(props, emit) {
+    const el = h('div', { class: 'rdt-segmented', role: 'radiogroup' })
+    let buttons: HTMLButtonElement[] = []
+    let current = props.value ?? props.defaultValue ?? props.items[0]?.value ?? ''
+    const paint = () => {
+      const selected = buttons.find((item) => item.dataset.value === current) ?? buttons[0]
+      buttons.forEach((item) => {
+        const isSelected = item === selected
+        item.classList.toggle('is-active', isSelected)
+        item.setAttribute('aria-checked', String(isSelected))
+        item.tabIndex = isSelected ? 0 : -1
+        item.disabled = Boolean(props.disabled)
+      })
+    }
+    const activate = (value: string) => {
+      if (props.disabled) return
+      if (props.value === undefined) {
+        current = value
+        paint()
+      }
+      props.onChange?.(value)
+      emit('change', value)
+    }
+    const onKeydown = (event: KeyboardEvent) => {
+      const index = buttons.indexOf(event.target as HTMLButtonElement)
+      if (index < 0) return
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+        : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? (index + 1) % buttons.length
+          : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? (index + buttons.length - 1) % buttons.length : -1
+      if (next < 0) return
+      event.preventDefault()
+      const value = buttons[next].dataset.value
+      if (!value) return
+      activate(value)
+      if (buttons[next].isConnected) buttons[next].focus()
+    }
+    el.addEventListener('keydown', onKeydown)
+    const update = (next: SegmentedProps) => {
+      const itemsChanged = props.items !== next.items
+        || props.items.length !== next.items.length
+        || props.items.some((item, i) => item.value !== next.items[i]?.value || item.label !== next.items[i]?.label || item.icon !== next.items[i]?.icon)
+      props = next
+      current = props.value ?? current ?? props.defaultValue ?? props.items[0]?.value ?? ''
+      if (itemsChanged || buttons.length !== props.items.length) {
+        buttons = props.items.map((item) => h(
+          'button',
+          {
+            class: 'rdt-segmented__item',
+            type: 'button',
+            role: 'radio',
+            dataset: { value: item.value },
+            onClick: () => activate(item.value)
+          },
+          [item.icon ? icon(item.icon, 'sm', 2) : null, h('span', { text: item.label })]
+        ))
+        el.replaceChildren(...buttons)
+      }
+      if (props.ariaLabel) el.setAttribute('aria-label', props.ariaLabel)
+      else el.removeAttribute('aria-label')
+      paint()
+    }
+    update(props)
+    return { el, update, dispose: () => el.removeEventListener('keydown', onKeydown) }
   }
 })
 
@@ -179,7 +368,11 @@ export const Checkbox = choice<CheckboxProps>('checkbox', 'Checkbox')
 export const Radio = choice<RadioProps>('radio', 'Radio')
 
 export function input(props: InputProps = {}): HTMLInputElement {
-  return Input.create(props, () => {}).el
+  return Input.create(props, () => {}).el.querySelector('input')!
+}
+
+export function textarea(props: TextareaProps = {}): HTMLTextAreaElement {
+  return Textarea.create(props, () => {}).el
 }
 
 export function switchControl({ value, ...props }: SwitchProps): HTMLButtonElement {

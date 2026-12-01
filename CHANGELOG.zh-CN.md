@@ -16,6 +16,14 @@
 - Vue 表单与导航组件支持 `v-model`。React 的 `RdtToolbar.actions`、`RdtStatusBar.detail` 可传入 `ReactNode`。`class` / `className` / `style` 写到真实根节点。Vue `RdtTable` 支持 `#cell-{key}` 插槽，React 列 `render` 可返回 React 节点。
 - `DatePicker` 增加 `placeholder`、`clearable`、日历图标和区间高亮。`Field` 支持 `layout: 'horizontal'`。
 - `ComponentHandle.patchProps()` 可浅合并 props。布局插槽接受节点、字符串或它们的数组。
+- 新增 L2 / 两端封装组件 `Textarea`（`RdtTextarea`）、`Tag`（`RdtTag`）和受控 `Segmented`（`RdtSegmented`）。
+- `Input` 增加 `clearable`、`mono`、`prefixIcon`、`size`；`type="search"` 会隐藏浏览器自带清除按钮。
+- `JsonView` 按 `--rdt-syn-*` 区分键和值类型，可展示 `Error` / `Map` / `Set` / `Date` / `RegExp`，悬停提供复制值和复制路径，刷新时保留展开路径。
+- `CodeEditor` 高亮改走 `--rdt-syn-*`，支持可选工具栏 / 搜索（`toolbar`、`searchable`）、跨行注释和命中词标记；复制成功使用 `flashCopied`。
+- `KeyValue` 增加 `compact` 紧凑行，复制改为图标反馈并写入完整值。
+- `Splitter` 改为 1px 视觉线 + 8px 命中区和微手柄，双击手柄回到 `defaultSize`。
+- `Empty` 增加 `compact` 尺寸。
+- 新增组件 API 速查 `docs/18-组件API速查.md`。
 
 ### 修复
 
@@ -34,6 +42,9 @@
 - `modal: 'panel'` 的对话框可用 Escape 关闭，行为与页面级模态对齐。
 - 表格单元格与可排序表头改为不换行并用省略号截断，避免排序后路径和表头被挤换行。
 - Vue / React 下点击 Field 标签可切换内部 Switch：`label[for]` 只会落到可聚焦控件，不再和 `display: contents` 包裹节点共用同一个 id；控件稍后挂上时也会重新绑定。
+- 小号按钮高度改用 `var(--rdt-control-h-sm)`。
+- 表格可排序表头不再把箭头写进标题，改为预留宽度的指示器；表头补了 `z-index`，末行不再出现双边线。
+- `KeyValue` 空状态不再写死「状态」标签。
 - `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
 
@@ -41,7 +52,8 @@
 
 - Vue / React 包新增正式 `test:coverage` 脚本；根目录 `pnpm test:coverage` 会跑完三个包。
 - `pnpm typecheck`：core / vue / react / playground 通过。
-- `pnpm test`：core 203、vue 18、react 18。本轮未重跑 e2e。
+- `pnpm test`：core 210、vue 19、react 19。
+- `pnpm test:e2e`：27 项浏览器断言全部通过（含三套组件示例页）。
 - `pnpm test:coverage`：三个包均通过阈值。内核 `layout.ts` 语句 94.64%、分支 81.25%；`overlays.ts` 分支 75%；React `form-controls.ts` 分支 65.09%。
 
 ## 0.10.0 - 2026-12-01

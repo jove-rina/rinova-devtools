@@ -1,6 +1,6 @@
 import {
   Button, Checkbox, CheckboxGroup, CodeEditor, ContextMenu, DatePicker, Dialog, Empty, Field, Input, JsonView, KeyValue,
-  MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Select, Splitter, StatusBar, Switch, Table, Tabs, Tooltip,
+  MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Segmented, Select, Splitter, StatusBar, Switch, Table, Tabs, Tag, Textarea, Tooltip,
   mount, section, toolbar, type ComponentDef
 } from '@rinova/devtools'
 import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
@@ -41,9 +41,9 @@ startGallery('Native', (category, container, ctx) => {
     const dialog = control(Dialog, { label: '查看 JSON', title: '筛选结果', content: json.el })
     const footer = control(StatusBar, {})
     const panel = section({ title: '请求诊断' })
-    const detail = control(KeyValue, { items: galleryMetadata })
+    const detail = control(KeyValue, { items: galleryMetadata, compact: true })
     const split = control(Splitter, { first: table.el, second: detail.el, height: 190 })
-    const source = control(KeyValue, { items: galleryMetadata })
+    const source = control(KeyValue, { items: galleryMetadata, compact: true })
     const tabs = control(Tabs, { items: dataTabs.map((item) => ({ ...item, content: item.key === 'requests' ? split.el : source.el })) })
     panel.append(
       toolbar({ content: search.el, actions: filter.el }),
@@ -79,7 +79,12 @@ startGallery('Native', (category, container, ctx) => {
       control(Radio, { label: '标准模式', name: 'gallery-native-mode', defaultChecked: true }).el,
       control(RadioGroup, { label: '环境（单选）', options: galleryOptions, defaultValue: 'dev' }).el,
       control(CheckboxGroup, { label: '环境（复选）', options: galleryOptions, defaultValue: ['test'] }).el,
-      control(MultiSelect, { ariaLabel: '选择多个环境', options: galleryOptions, searchable: true, clearable: true, defaultValue: ['dev'] }).el
+      control(MultiSelect, { ariaLabel: '选择多个环境', options: galleryOptions, searchable: true, clearable: true, defaultValue: ['dev'] }).el,
+      control(Field, { label: '备注', control: control(Textarea, { ariaLabel: '备注', rows: 3, defaultValue: '示例备注', mono: true }).el }).el,
+      control(Input, { clearable: true, prefixIcon: 'search', size: 'sm', placeholder: '可清除筛选', ariaLabel: '可清除筛选', defaultValue: 'demo' }).el,
+      control(Tag, { text: '稳定', tone: 'ok' }).el,
+      control(Tag, { text: '滞后', tone: 'warn' }).el,
+      control(Segmented, { ariaLabel: '视图', items: [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }], defaultValue: 'json' }).el
     )
     return control(ScrollArea, { ariaLabel: '表单组件', content: form, maxHeight: 340 }).el
     }
@@ -90,12 +95,13 @@ startGallery('Native', (category, container, ctx) => {
     const floating = toolbar({ title: '浮层' })
     floating.append(
       control(Tooltip, { label: '查看提示', text: '悬停或聚焦显示提示' }).el,
-      control(Popover, { label: '查看属性', content: control(KeyValue, { items: galleryMetadata }).el }).el,
+      control(Popover, { label: '查看属性', content: control(KeyValue, { items: galleryMetadata, compact: true }).el }).el,
       control(ContextMenu, { label: '操作菜单', items: galleryMenu, onSelect: (value) => action.setProps({ status: value }) }).el,
       control(DatePicker, { ariaLabel: '选择日期范围', range: true }).el
     )
     overlays.append(floating, action.el, control(CodeEditor, { code: galleryCode, language: 'json' }).el,
-      control(Empty, { text: '没有待处理任务', icon: 'check' }).el)
+      control(Empty, { text: '没有待处理任务', icon: 'check' }).el,
+      control(Empty, { text: '紧凑空状态', icon: 'search', compact: true }).el)
 
     return control(ScrollArea, { ariaLabel: '浮层组件', content: overlays, maxHeight: 340 }).el
     }

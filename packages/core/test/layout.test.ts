@@ -179,3 +179,20 @@ it('moves a late-mounted field control id off the wrapper so the label can toggl
     field.dispose()
   }
 })
+
+it('compacts Empty and resets Splitter to the default size on double-click', () => {
+  const vacant = mount(Empty, { text: 'None', compact: true })
+  expect(vacant.el.classList.contains('rdt-empty--compact')).toBe(true)
+  vacant.setProps({ text: 'None', compact: false })
+  expect(vacant.el.classList.contains('rdt-empty--compact')).toBe(false)
+  vacant.dispose()
+
+  const onResize = vi.fn()
+  const split = mount(Splitter, { defaultSize: 40, minSize: 25, maxSize: 75, onResize }, document.body)
+  Object.defineProperty(split.el, 'getBoundingClientRect', { configurable: true, value: () => ({ width: 200, height: 100, left: 0, top: 0, right: 200, bottom: 100, x: 0, y: 0, toJSON() {} }) })
+  const handle = split.el.querySelector('.rdt-splitter__handle') as HTMLElement
+  split.patchProps({ size: 60 })
+  handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  expect(onResize).toHaveBeenCalledWith(40)
+  split.dispose()
+})

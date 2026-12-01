@@ -1,6 +1,6 @@
 .rdt-btn--sm {
   height: auto;
-  min-height: 22px;
+  min-height: var(--rdt-control-h-sm);
   padding-block: 2px;
   font-size: var(--rdt-text-xs);
 }
@@ -50,4 +50,59 @@
 
 .rdt-choice-group.is-horizontal .rdt-choice-group__options {
   flex-flow: row wrap;
+}
+
+.rdt-input-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.rdt-input-wrap .rdt-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.rdt-input-wrap.has-prefix .rdt-input {
+  padding-inline-start: calc(var(--rdt-control-h) - 2px);
+}
+
+.rdt-input-wrap.has-clear .rdt-input {
+  padding-inline-end: calc(var(--rdt-control-h-sm) + var(--rdt-space-2));
+}
+
+.rdt-input-wrap.has-prefix.has-sm .rdt-input {
+  padding-inline-start: calc(var(--rdt-control-h-sm) - 2px);
+}
+
+.rdt-input-wrap__prefix {
+  position: absolute;
+  left: var(--rdt-space-2);
+  display: grid;
+  place-items: center;
+  color: var(--rdt-icon);
+  pointer-events: none;
+}
+
+.rdt-input-wrap__prefix .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+}
+
+.rdt-input-wrap > .rdt-btn {
+  position: absolute;
+  right: 2px;
+}
+
+.rdt-input--sm {
+  height: var(--rdt-control-h-sm);
+  font-size: var(--rdt-text-xs);
+}
+
+.rdt-input[type='search']::-webkit-search-decoration,
+.rdt-input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }

@@ -309,9 +309,10 @@ describe('Vue v-model, class 透传与单元格插槽', () => {
     apps.push(app)
     await nextTick()
     const input = container.querySelector('input')!
-    expect(input.classList.contains('host-input')).toBe(true)
-    expect(input.closest('span')?.style.display).toBe('contents')
-    expect(input.closest('span')?.classList.contains('host-input')).toBe(false)
+    const root = input.closest('.rdt-input-wrap')!
+    expect(root.classList.contains('host-input')).toBe(true)
+    expect(root.parentElement?.style.display).toBe('contents')
+    expect(root.parentElement?.classList.contains('host-input')).toBe(false)
     input.value = 'bc'
     input.dispatchEvent(new Event('input', { bubbles: true }))
     await nextTick()
@@ -330,15 +331,15 @@ describe('Vue v-model, class 透传与单元格插槽', () => {
     app.mount(container)
     apps.push(app)
     await nextTick()
-    const input = container.querySelector('input')!
-    expect(input.style.width).toBe('180px')
+    const root = container.querySelector('.rdt-input-wrap') as HTMLElement
+    expect(root.style.width).toBe('180px')
     style.value = 'width: 240px'
     await nextTick()
-    expect(input.style.width).toBe('240px')
-    expect(input.getAttribute('style') ?? '').not.toMatch(/180px/)
+    expect(root.style.width).toBe('240px')
+    expect(root.getAttribute('style') ?? '').not.toMatch(/180px/)
     style.value = ''
     await nextTick()
-    expect(input.style.width).toBe('')
+    expect(root.style.width).toBe('')
   })
 
   it('通过单元格插槽渲染 Vue 节点', async () => {

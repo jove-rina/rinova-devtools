@@ -1,6 +1,6 @@
 import { copyText } from '../core/storage'
 import { defineComponent } from './component'
-import { button, h } from './dom'
+import { button, flashCopied, h } from './dom'
 import type { CopyResult } from './inspectors'
 
 export interface CodeEditorProps {
@@ -8,31 +8,100 @@ export interface CodeEditorProps {
   language?: 'text' | 'json' | 'js' | 'css' | 'html'
   ariaLabel?: string
   lineNumbers?: boolean
+  toolbar?: boolean
+  searchable?: boolean
   onCopy?: (result: CopyResult) => void
 }
 
 const patterns = {
-  json: /"(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi,
-  js: /\/\/.*|\/\*.*?\*\/|(["'`])(?:\\.|(?!\1).)*\1|\b(?:const|let|var|function|return|if|else|new|async|await|import|export|true|false|null|undefined|class)\b|\b\d+(?:\.\d+)?/g,
-  css: /\/\*.*?\*\/|(["'])(?:\\.|(?!\1).)*\1|#[a-f\d]{3,8}\b|[-\w]+(?=\s*:)|-?\b\d+(?:\.\d+)?(?:%|px|rem|em)?/gi,
-  html: /<!--.*?-->|<\/?[a-z][^>]*>/gi
+  json: /("(?:\\.|[^"\\])*")(\s*:)?|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi,
+  js: /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(["'`])(?:\\.|(?!\1)[\s\S])*?\1|\b(?:const|let|var|function|return|if|else|new|async|await|import|export|class)\b|\b(?:true|false|null|undefined)\b|\b\d+(?:\.\d+)?/g,
+  css: /\/\*[\s\S]*?\*\/|(["'])(?:\\.|(?!\1)[\s\S])*?\1|#[a-f\d]{3,8}\b|[-\w]+(?=\s*:)|-?\b\d+(?:\.\d+)?(?:%|px|rem|em)?/gi,
+  html: /<!--[\s\S]*?-->|<\/?[a-z][^>]*>/gi
 }
 
-function highlight(line: string, language: CodeEditorProps['language']): Node[] {
-  if (!language || language === 'text') return [document.createTextNode(line)]
-  const parts: Node[] = []
-  let cursor = 0
-  for (const match of line.matchAll(patterns[language])) {
-    const index = match.index
-    const token = match[0]
-    parts.push(document.createTextNode(line.slice(cursor, index)))
-    const tone = token.startsWith('//') || token.startsWith('/*') || token.startsWith('<!--') ? 'comment'
-      : /^["'`]/.test(token) ? 'string' : /^[-\d#]/.test(token) ? 'number' : 'keyword'
-    parts.push(h('span', { class: `rdt-code-token--${tone}`, text: token }))
-    cursor = index + token.length
+function toneOf(language: Exclude<CodeEditorProps['language'], undefined | 'text'>, token: string, keySuffix?: string): string {
+  if (language === 'json') {
+    if (token.startsWith('"')) return keySuffix ? 'key' : 'string'
+    if (token === 'true' || token === 'false') return 'boolean'
+    if (token === 'null') return 'null'
+    return 'number'
   }
-  parts.push(document.createTextNode(line.slice(cursor)))
-  return parts
+  if (token.startsWith('//') || token.startsWith('/*') || token.startsWith('<!--')) return 'comment'
+  if (/^["'`]/.test(token)) return 'string'
+  if (language === 'js' && /^(true|false)$/.test(token)) return 'boolean'
+  if (language === 'js' && /^(null|undefined)$/.test(token)) return 'null'
+  if (/^[-\d#]/.test(token)) return 'number'
+  return 'keyword'
+}
+
+function tokenize(text: string, language: CodeEditorProps['language']): Array<{ text: string; tone?: string }> {
+  if (!language || language === 'text') return [{ text }]
+  const pieces: Array<{ text: string; tone?: string }> = []
+  const pattern = patterns[language]
+  pattern.lastIndex = 0
+  let cursor = 0
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index
+    if (index > cursor) pieces.push({ text: text.slice(cursor, index) })
+    if (language === 'json' && match[1]?.startsWith('"')) {
+      pieces.push({ text: match[1], tone: toneOf('json', match[1], match[2]) })
+      if (match[2]) pieces.push({ text: match[2], tone: 'punct' })
+    } else {
+      pieces.push({ text: match[0], tone: toneOf(language, match[0]) })
+    }
+    cursor = index + match[0].length
+  }
+  if (cursor < text.length) pieces.push({ text: text.slice(cursor) })
+  return pieces
+}
+
+function highlightDocument(text: string, language: CodeEditorProps['language']): Node[][] {
+  const lines: Node[][] = [[]]
+  for (const piece of tokenize(text, language)) {
+    const parts = piece.text.split(/(\r\n|\n|\r)/)
+    for (const part of parts) {
+      if (part === '\n' || part === '\r' || part === '\r\n') {
+        lines.push([])
+        continue
+      }
+      if (!part) continue
+      lines[lines.length - 1].push(piece.tone
+        ? h('span', { class: `rdt-code-token--${piece.tone}`, text: part })
+        : document.createTextNode(part))
+    }
+  }
+  return lines
+}
+
+function markHits(root: HTMLElement, query: string): void {
+  if (!query) return
+  const needle = query.toLowerCase()
+  const texts: Text[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let current = walker.nextNode()
+  while (current) {
+    texts.push(current as Text)
+    current = walker.nextNode()
+  }
+  for (const node of texts) {
+    const raw = node.data
+    const lower = raw.toLowerCase()
+    if (!lower.includes(needle)) continue
+    const fragment = document.createDocumentFragment()
+    let cursor = 0
+    while (cursor < raw.length) {
+      const index = lower.indexOf(needle, cursor)
+      if (index < 0) {
+        fragment.append(document.createTextNode(raw.slice(cursor)))
+        break
+      }
+      if (index > cursor) fragment.append(document.createTextNode(raw.slice(cursor, index)))
+      fragment.append(h('mark', { class: 'rdt-code-editor__hit', text: raw.slice(index, index + query.length) }))
+      cursor = index + query.length
+    }
+    node.replaceWith(fragment)
+  }
 }
 
 export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>({
@@ -46,13 +115,12 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     const status = h('span', { role: 'status' })
     const previous = button('↑', { ariaLabel: '上一个结果', size: 'sm' })
     const next = button('↓', { ariaLabel: '下一个结果', size: 'sm' })
-    const copy = button('复制代码', { size: 'sm' })
+    const copy = button('复制代码', { icon: 'copy', size: 'sm' })
     const view = h('pre', { class: 'rdt-code-editor__view rdt-scroll', tabIndex: 0 })
     const code = h('code')
     view.append(code)
-    const el = h('div', { class: 'rdt-code-editor' }, [
-      h('div', { class: 'rdt-code-editor__toolbar' }, [search, previous, next, status, copy]), view
-    ])
+    const toolbar = h('div', { class: 'rdt-code-editor__toolbar' }, [search, previous, next, status, copy])
+    const el = h('div', { class: 'rdt-code-editor' }, [toolbar, view])
     function locate(index: number) {
       hits[hit]?.classList.remove('is-current')
       hit = hits.length ? (index + hits.length) % hits.length : -1
@@ -65,26 +133,37 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
       previous.disabled = next.disabled = hits.length === 0
     }
     function find() {
-      const query = search.value.toLowerCase()
+      const query = search.value
       hits = []
       hit = -1
-      Array.from(code.children).forEach((el, i) => {
-        const match = Boolean(query && lines[i].toLowerCase().includes(query))
-        el.classList.remove('is-current')
-        el.classList.toggle('is-match', match)
-        if (match) hits.push(el as HTMLElement)
+      Array.from(code.children).forEach((item, i) => {
+        const match = Boolean(query && lines[i].toLowerCase().includes(query.toLowerCase()))
+        item.classList.remove('is-current')
+        item.classList.toggle('is-match', match)
+        item.querySelectorAll('mark.rdt-code-editor__hit').forEach((mark) => mark.replaceWith(...mark.childNodes))
+        if (match) {
+          markHits(item as HTMLElement, query)
+          hits.push(item as HTMLElement)
+        }
       })
       locate(0)
     }
     function render() {
       lines = props.code.split(/\r\n?|\n/)
+      const painted = highlightDocument(props.code, props.language)
       const fragment = document.createDocumentFragment()
-      lines.forEach((line, index) => fragment.append(h('span', {
+      lines.forEach((_, index) => fragment.append(h('span', {
         class: 'rdt-code-editor__line',
         dataset: props.lineNumbers === false ? undefined : { line: String(index + 1) }
-      }, highlight(line, props.language))))
+      }, painted[index] ?? [])))
       code.replaceChildren(fragment)
       find()
+    }
+    function paintChrome() {
+      el.classList.toggle('is-bare', props.toolbar === false)
+      const showSearch = props.toolbar !== false && props.searchable !== false
+      search.hidden = previous.hidden = next.hidden = status.hidden = !showSearch
+      toolbar.hidden = props.toolbar === false
     }
     search.oninput = find
     search.onkeydown = (event) => {
@@ -96,6 +175,7 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
       const text = props.code
       const ok = await copyText(text)
       if (disposed) return
+      if (ok) flashCopied(copy)
       props.onCopy?.({ text, ok })
       emit('copy', { text, ok })
     }
@@ -103,6 +183,7 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
       const changed = props.code !== next.code || props.language !== next.language || props.lineNumbers !== next.lineNumbers
       props = next
       view.setAttribute('aria-label', props.ariaLabel ?? '只读代码')
+      paintChrome()
       if (changed || !lines.length) render()
     }
     update(props)

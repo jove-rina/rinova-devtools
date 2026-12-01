@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   RdtButton, RdtDialog, RdtInput, RdtJsonView, RdtSection, RdtSelect, RdtStatusBar, RdtTable, RdtToolbar,
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
-  RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSplitter, RdtSwitch, RdtTabs, RdtTooltip
+  RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSegmented, RdtSplitter, RdtSwitch, RdtTabs, RdtTag, RdtTextarea, RdtTooltip
 } from '@rinova/devtools-react'
 import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
 import { startGallery, type GalleryCategory } from './page'
@@ -27,11 +27,11 @@ function RequestDiagnostics() {
         </RdtDialog>
       </RdtToolbar>
       <RdtTabs items={dataTabs} panels={{
-        requests: <RdtSplitter height={190} second={<RdtKeyValue items={requestDetail(selected)} />}>
+        requests: <RdtSplitter height={190} second={<RdtKeyValue items={requestDetail(selected)} compact />}>
           <RdtTable ariaLabel="诊断请求列表" columns={columns} rows={rows} maxHeight={180} empty="没有匹配的请求"
             activeRowKey={selected?.id} onRowClick={setActiveKey} />
         </RdtSplitter>,
-        source: <RdtKeyValue items={galleryMetadata} />
+        source: <RdtKeyValue items={galleryMetadata} compact />
       }} />
       <RdtStatusBar status={requestCount(rows.length)} />
     </RdtSection>
@@ -48,6 +48,11 @@ function FormControls() {
           <RdtRadioGroup label="环境（单选）" options={galleryOptions} defaultValue="dev" />
           <RdtCheckboxGroup label="环境（复选）" options={galleryOptions} defaultValue={['test']} />
           <RdtMultiSelect ariaLabel="选择多个环境" options={galleryOptions} searchable clearable defaultValue={['dev']} />
+          <RdtField label="备注"><RdtTextarea ariaLabel="备注" rows={3} defaultValue="示例备注" mono /></RdtField>
+          <RdtInput clearable prefixIcon="search" size="sm" placeholder="可清除筛选" ariaLabel="可清除筛选" defaultValue="demo" />
+          <RdtTag text="稳定" tone="ok" />
+          <RdtTag text="滞后" tone="warn" />
+          <RdtSegmented ariaLabel="视图" items={[{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]} defaultValue="json" />
         </RdtSection>
       </RdtScrollArea>
   )
@@ -60,13 +65,14 @@ function Overlays() {
         <RdtSection title="浮层与其他">
           <RdtToolbar title="浮层">
             <RdtTooltip label="查看提示" text="悬停或聚焦显示提示" />
-            <RdtPopover label="查看属性"><RdtKeyValue items={galleryMetadata} /></RdtPopover>
+            <RdtPopover label="查看属性"><RdtKeyValue items={galleryMetadata} compact /></RdtPopover>
             <RdtContextMenu label="操作菜单" items={galleryMenu} onSelect={setAction} />
             <RdtDatePicker ariaLabel="选择日期范围" range />
           </RdtToolbar>
           <RdtStatusBar status={action} />
           <RdtCodeEditor code={galleryCode} language="json" />
           <RdtEmpty text="没有待处理任务" icon="check" />
+          <RdtEmpty text="紧凑空状态" icon="search" compact />
         </RdtSection>
       </RdtScrollArea>
   )
