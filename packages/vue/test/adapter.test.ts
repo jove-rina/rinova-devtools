@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { createVueDevtools, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
+import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
+import { createVueDevtools, RdtInput, RdtSection, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
 import type { DevtoolsInstance } from '@rinova/devtools'
 
 const apps: Array<{ unmount(): void }> = []
@@ -34,6 +34,58 @@ function mountApp(root: ReturnType<typeof defineComponent>, plugin: ReturnType<t
   apps.push(app)
   return app
 }
+
+it('Vue section slots retain injection and can be removed and restored', async () => {
+  const shown = ref(true)
+  const Child = defineComponent({
+    setup() {
+      const name = inject('name')
+      return () => h('input', { value: name })
+    }
+  })
+  const app = createApp(defineComponent({
+    setup() {
+      provide('name', 'context')
+      return () => h(RdtSection, { title: 'Details', content: 'Fallback' },
+        shown.value ? { default: () => h(Child) } : {})
+    }
+  }))
+  const container = document.createElement('div')
+  document.body.append(container)
+  app.mount(container)
+  apps.push(app)
+  await nextTick()
+  expect(container.querySelector('section input')?.value).toBe('context')
+  shown.value = false
+  await nextTick()
+  expect(container.querySelector('input')).toBeNull()
+  expect(container.querySelector('section')?.textContent).toContain('Fallback')
+  shown.value = true
+  await nextTick()
+  expect(container.querySelector('section input')?.value).toBe('context')
+})
+
+it('Vue control forwards value changes and updates the existing input', async () => {
+  const value = ref('a')
+  const root = defineComponent({
+    setup: () => () => h(RdtInput, {
+      value: value.value,
+      onInput: (text: string) => { value.value = text.toUpperCase() }
+    })
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const app = createApp(root)
+  apps.push(app)
+  app.mount(container)
+  const input = container.querySelector('input')!
+  input.value = 'b'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  await nextTick()
+  expect(value.value).toBe('B')
+  expect(container.querySelector('input')).toBe(input)
+  expect(input.value).toBe('B')
+})
 
 describe('createVueDevtools', () => {
   it('install 后自动挂载，并能读取 / 订阅配置值', async () => {

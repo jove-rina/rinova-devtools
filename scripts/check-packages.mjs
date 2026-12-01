@@ -141,7 +141,6 @@ const instance = createDevtools({
   appName: 'type-consumer',
   enabled: false,
   config: fields,
-  shortcut: 'alt+shift+d',
   styleNonce: 'nonce-1'
 })
 

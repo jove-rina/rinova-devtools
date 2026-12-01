@@ -1,0 +1,126 @@
+.rdt-table {
+  overflow: auto;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-sm);
+}
+
+.rdt-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.rdt-table :is(th, td) {
+  padding: var(--rdt-space-2) var(--rdt-space-3);
+  border-bottom: 1px solid var(--rdt-border);
+  overflow-wrap: anywhere;
+}
+
+.rdt-table.is-dense :is(th, td) {
+  padding-block: var(--rdt-space-1);
+}
+
+.rdt-table th {
+  position: sticky;
+  top: 0;
+  background: var(--rdt-surface-2);
+}
+
+.rdt-table th button,
+.rdt-tabs__list button {
+  padding: var(--rdt-space-2);
+  border: 0;
+  background: transparent;
+  text-align: inherit;
+}
+
+.rdt-table__select {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.rdt-key-value {
+  display: grid;
+  grid-template-columns: repeat(var(--rdt-kv-cols, 1), minmax(0, 1fr));
+  gap: var(--rdt-space-2);
+  margin: 0;
+}
+
+.rdt-key-value__item {
+  padding: var(--rdt-space-3);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.rdt-key-value dt {
+  color: var(--rdt-text-secondary);
+}
+
+.rdt-key-value dd {
+  margin: var(--rdt-space-1) 0 0;
+}
+
+.rdt-json-view {
+  overflow: auto;
+  font-family: var(--rdt-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.rdt-json-view summary {
+  cursor: pointer;
+}
+
+.rdt-json-view__children {
+  margin-inline-start: var(--rdt-space-3);
+  padding-inline-start: var(--rdt-space-2);
+  border-inline-start: 1px solid var(--rdt-border);
+}
+
+.rdt-json-view button,
+.rdt-key-value button {
+  margin-inline-start: var(--rdt-space-2);
+}
+
+.rdt-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--rdt-space-2);
+}
+
+.rdt-tabs.is-vertical {
+  flex-direction: row;
+}
+
+.rdt-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rdt-space-1);
+}
+
+.rdt-tabs.is-vertical .rdt-tabs__list {
+  flex-direction: column;
+}
+
+.rdt-tabs__list button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rdt-space-1);
+  border-radius: var(--rdt-radius-xs);
+}
+
+.rdt-tabs__list [aria-selected='true'] {
+  color: var(--rdt-accent-text);
+  background: var(--rdt-surface-3);
+}
+
+.rdt-tabs__list button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rdt-tabs__content {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,100 @@
+.rdt-dialog {
+  padding: 0;
+  max-width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-sm);
+  background: var(--rdt-surface-2);
+  color: var(--rdt-text);
+  pointer-events: auto;
+}
+
+.rdt-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.rdt-dialog__body,
+.rdt-calendar {
+  padding: var(--rdt-space-3);
+}
+
+.rdt-dialog__body h3 {
+  margin-top: 0;
+}
+
+.rdt-dialog__body footer,
+.rdt-calendar__heading,
+.rdt-code-editor__toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--rdt-space-2);
+}
+
+.rdt-dialog__body footer {
+  justify-content: flex-end;
+  margin-top: var(--rdt-space-3);
+}
+
+.rdt-calendar__heading {
+  justify-content: space-between;
+  margin-bottom: var(--rdt-space-2);
+}
+
+.rdt-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.rdt-calendar__grid button {
+  border: 0;
+  padding: var(--rdt-space-2);
+  background: transparent;
+  border-radius: var(--rdt-radius-xs);
+}
+
+.rdt-calendar__grid button:hover,
+.rdt-calendar__grid button[aria-pressed='true'],
+.rdt-code-editor__line.is-match {
+  background: var(--rdt-surface-3);
+}
+
+.rdt-code-editor__toolbar input {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.rdt-code-editor__view {
+  position: relative;
+  overflow: auto;
+  max-height: 240px;
+  margin: var(--rdt-space-2) 0 0;
+  padding: var(--rdt-space-2);
+  border: 1px solid var(--rdt-border);
+  font-family: var(--rdt-font-mono);
+}
+
+.rdt-code-editor__line {
+  display: block;
+  min-height: 1lh;
+  width: max-content;
+  min-width: 100%;
+}
+
+.rdt-code-editor__line[data-line]::before {
+  display: inline-block;
+  min-width: 4ch;
+  color: var(--rdt-text-tertiary);
+  content: attr(data-line);
+  user-select: none;
+}
+
+.rdt-code-editor__line.is-current {
+  box-shadow: inset 2px 0 var(--rdt-accent);
+}
+
+.rdt-code-token--number { color: var(--rdt-warn); }
+.rdt-code-token--string { color: var(--rdt-ok); }
+.rdt-code-token--keyword { color: var(--rdt-accent-text); }
+.rdt-code-token--comment { color: var(--rdt-text-tertiary); }

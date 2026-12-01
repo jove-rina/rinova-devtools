@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import {
+  RdtButton, RdtDialog, RdtInput, RdtJsonView, RdtSection, RdtSelect, RdtStatusBar, RdtTable, RdtToolbar,
+  RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
+  RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSplitter, RdtSwitch, RdtTabs, RdtTooltip
+} from '@rinova/devtools-vue'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, statusOptions } from './data'
+import type { GalleryCategory } from './page'
+
+defineProps<{ category: GalleryCategory }>()
+const query = ref('')
+const status = ref('all')
+const action = ref('尚未选择操作')
+const rows = computed(() => filterRequests(query.value, status.value))
+
+function reset() {
+  query.value = ''
+  status.value = 'all'
+}
+</script>
+
+<template>
+  <RdtSection v-if="category === 'diagnostics'" title="请求诊断">
+    <RdtToolbar>
+      <RdtInput type="search" ariaLabel="筛选请求路径" placeholder="筛选请求路径" :value="query" @input="query = $event" />
+      <template #actions>
+        <RdtSelect ariaLabel="请求状态" :options="statusOptions" :value="status" @change="status = $event" />
+      </template>
+    </RdtToolbar>
+    <RdtToolbar>
+      <RdtButton label="重置筛选" @click="reset" />
+      <template #actions>
+        <RdtDialog label="查看 JSON" title="筛选结果">
+          <RdtJsonView :value="rows" :depth="2" />
+        </RdtDialog>
+      </template>
+    </RdtToolbar>
+    <RdtTabs :items="dataTabs">
+      <template #panel-requests>
+        <RdtSplitter :height="190">
+          <RdtTable ariaLabel="诊断请求列表" :columns="columns" :rows="rows" :maxHeight="180" empty="没有匹配的请求" />
+          <template #second><RdtKeyValue :items="galleryMetadata" /></template>
+        </RdtSplitter>
+      </template>
+      <template #panel-source><RdtKeyValue :items="galleryMetadata" /></template>
+    </RdtTabs>
+    <RdtStatusBar :status="requestCount(rows.length)" />
+  </RdtSection>
+  <template v-else-if="category === 'form'">
+      <RdtScrollArea ariaLabel="表单组件" :maxHeight="340">
+        <RdtSection title="表单控件">
+          <RdtField label="采集开关" hint="切换详细日志"><RdtSwitch ariaLabel="详细日志" :defaultValue="true" /></RdtField>
+          <RdtCheckbox label="包含缓存请求" :defaultChecked="true" />
+          <RdtRadio label="标准模式" name="gallery-vue-mode" :defaultChecked="true" />
+          <RdtRadioGroup label="环境（单选）" :options="galleryOptions" defaultValue="dev" />
+          <RdtCheckboxGroup label="环境（复选）" :options="galleryOptions" :defaultValue="['test']" />
+          <RdtMultiSelect ariaLabel="选择多个环境" :options="galleryOptions" :searchable="true" :clearable="true" :defaultValue="['dev']" />
+        </RdtSection>
+      </RdtScrollArea>
+    </template>
+    <template v-else>
+      <RdtScrollArea ariaLabel="浮层组件" :maxHeight="340">
+        <RdtSection title="浮层与其他">
+          <RdtToolbar title="浮层">
+            <RdtTooltip label="查看提示" text="悬停或聚焦显示提示" />
+            <RdtPopover label="查看属性"><RdtKeyValue :items="galleryMetadata" /></RdtPopover>
+            <RdtContextMenu label="操作菜单" :items="galleryMenu" @select="action = $event" />
+            <RdtDatePicker ariaLabel="选择日期范围" :range="true" />
+          </RdtToolbar>
+          <RdtStatusBar :status="action" />
+          <RdtCodeEditor :code="galleryCode" language="json" />
+          <RdtEmpty text="没有待处理任务" icon="check" />
+        </RdtSection>
+      </RdtScrollArea>
+    </template>
+</template>

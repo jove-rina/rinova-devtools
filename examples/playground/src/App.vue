@@ -127,7 +127,7 @@ function emitLogs() {
 
 onMounted(() => {
   console.log('[demo] PoleMoment 报价工作台已启动')
-  console.info('[demo] 快捷键 alt+shift+d 打开 Rinova Devtools')
+  console.info('[demo] 点击右下角悬浮球打开 Rinova Devtools')
 })
 </script>
 
@@ -209,6 +209,13 @@ onMounted(() => {
             </button>
           </div>
         </section>
+
+        <nav class="component-demos" aria-label="内置组件示例">
+          <span class="component-demos__label">内置组件示例</span>
+          <a class="btn btn--ghost" href="./components-native.html">原生组件</a>
+          <a class="btn btn--ghost" href="./components-vue.html">Vue 组件</a>
+          <a class="btn btn--ghost" href="./components-react.html">React 组件</a>
+        </nav>
 
         <div class="hint">
           <span class="hint__dot" />
@@ -698,6 +705,19 @@ kbd {
 .hero__actions {
   display: flex;
   gap: 8px;
+}
+
+.component-demos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.component-demos__label {
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .btn {

@@ -1,0 +1,63 @@
+export interface ComponentView<P, El extends HTMLElement = HTMLElement> {
+  el: El
+  update(props: P): void
+  dispose?(): void
+}
+
+export interface ComponentDef<P, E, El extends HTMLElement = HTMLElement> {
+  name: string
+  create(props: P, emit: <K extends keyof E>(event: K, payload: E[K]) => void): ComponentView<P, El>
+}
+
+export interface ComponentHandle<P, E, El extends HTMLElement = HTMLElement> {
+  readonly el: El
+  /** Replace the current props with a complete snapshot. */
+  setProps(props: P): void
+  on<K extends keyof E>(event: K, fn: (payload: E[K]) => void): () => void
+  dispose(): void
+}
+
+export function defineComponent<P, E, El extends HTMLElement = HTMLElement>(
+  def: ComponentDef<P, E, El>
+): ComponentDef<P, E, El> {
+  return def
+}
+
+export function mount<P, E, El extends HTMLElement>(
+  def: ComponentDef<P, E, El>, props: P, parent?: HTMLElement
+): ComponentHandle<P, E, El> {
+  const listeners: { [K in keyof E]?: Set<(payload: E[K]) => void> } = Object.create(null)
+  let disposed = false
+  const view = def.create(props, (event, payload) => {
+    const handlers = listeners[event]
+    if (disposed || !handlers) return
+    for (const fn of [...handlers]) {
+      if (disposed) break
+      if (handlers.has(fn)) fn(payload)
+    }
+  })
+  parent?.appendChild(view.el)
+  return {
+    el: view.el,
+    setProps(next) {
+      if (!disposed) view.update(next)
+    },
+    on(event, fn) {
+      if (disposed) return () => {}
+      const handlers = listeners[event] ??= new Set()
+      const handler = (payload: E[typeof event]) => fn(payload)
+      handlers.add(handler)
+      return () => { handlers.delete(handler) }
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      for (const key of Reflect.ownKeys(listeners) as Array<keyof E>) listeners[key]?.clear()
+      try {
+        view.dispose?.()
+      } finally {
+        view.el.remove()
+      }
+    }
+  }
+}

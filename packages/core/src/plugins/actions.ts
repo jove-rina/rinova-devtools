@@ -7,7 +7,7 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     id: 'actions',
     title: '快捷操作',
     icon: 'zap',
-    order: 50,
+    order: 20,
     subtitle: () => `${rt.actions.length} 个操作 · 由接入方注册`,
     render(container, ctx) {
       const list = h('div', { class: 'rdt-actions rdt-scroll' })

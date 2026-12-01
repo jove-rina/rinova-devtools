@@ -1,5 +1,4 @@
 import type { Runtime } from '../core/runtime'
-import { formatHotkey, hotkeyFromEvent } from '../utils/hotkey'
 import { button, h, segmented } from '../ui/dom'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
@@ -116,73 +115,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         )
 
-        const shortcut = rt.ui.getShortcut()
-        const shortcutInput = h('input', {
-          class: 'rdt-input rdt-mono rdt-shortcut',
-          type: 'text',
-          readonly: true,
-          value: shortcut ? formatHotkey(shortcut) : '已关闭',
-          title: '点击后按下组合键，Backspace 关闭、Esc 取消',
-          'aria-label': '打开 / 关闭面板的快捷键',
-          'data-rdt-shortcut-recorder': 'true'
-        })
-        let recording = false
-        const paintShortcut = () => {
-          const current = rt.ui.getShortcut()
-          shortcutInput.value = current ? formatHotkey(current) : '已关闭'
-        }
-        shortcutInput.addEventListener('focus', () => {
-          recording = true
-          shortcutInput.dataset.recording = 'true'
-          shortcutInput.value = '按下快捷键…'
-        })
-        shortcutInput.addEventListener('blur', () => {
-          recording = false
-          delete shortcutInput.dataset.recording
-          paintShortcut()
-        })
-        shortcutInput.addEventListener('keydown', (event: KeyboardEvent) => {
-          if (!recording) return
-          event.preventDefault()
-          event.stopPropagation()
-          if (event.key === 'Escape') {
-            shortcutInput.blur()
-            return
-          }
-          if (event.key === 'Backspace' || event.key === 'Delete') {
-            rt.ui.setShortcut(false)
-            shortcutInput.blur()
-            ctx.toast('快捷键已关闭', 'success')
-            return
-          }
-          const next = hotkeyFromEvent(event)
-          if (!next) {
-            ctx.toast('需要至少一个修饰键', 'warning')
-            return
-          }
-          rt.ui.setShortcut(next)
-          shortcutInput.blur()
-          ctx.toast(`快捷键已改为 ${formatHotkey(next)}`, 'success')
-        })
-        body.appendChild(
-          row(
-            '快捷键',
-            '点击输入框后直接按组合键；Backspace 关闭，Esc 取消',
-            h('div', { class: 'rdt-setting__range' }, [
-              shortcutInput,
-              button('默认', {
-                tone: 'ghost',
-                title: `恢复为 ${formatHotkey(rt.options.shortcut)}`,
-                onClick: () => {
-                  rt.ui.setShortcut(null)
-                  paintShortcut()
-                  ctx.toast('已恢复默认快捷键', 'success')
-                }
-              })
-            ])
-          )
-        )
-
         const resetButton = button('清除本工具数据', {
           icon: 'trash',
           tone: 'danger',
@@ -211,7 +143,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-about' }, [
             h('div', { text: `Rinova Devtools v${rt.options.version}` }),
             h('div', { text: '框架无关内核 · 任意技术栈通过 DOM 挂载' }),
-            h('div', { text: `快捷键：${formatHotkey(rt.ui.getShortcut())}` }),
             h('div', { text: `存储命名空间：${rt.options.storagePrefix}` })
           ])
         )
@@ -222,7 +153,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.on('ui:theme', () => render())
       ctx.on('ui:themes', () => render())
       ctx.on('ui:autotuck', () => render())
-      ctx.on('ui:shortcut', () => render())
       ctx.onDispose(() => {
         if (resetTimer) clearTimeout(resetTimer)
       })

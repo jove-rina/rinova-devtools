@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { click, mountDevtools, press, q, qa, shadow, tick } from './helpers'
+import { click, mountDevtools, q, qa, shadow, tick } from './helpers'
 
 const realFetch = window.fetch
 
@@ -124,59 +124,6 @@ describe('视图大小三档持久化', () => {
     click(restore)
     expect(q('.rdt-panel').dataset.positioned).toBeUndefined()
     expect(JSON.parse(localStorage.getItem('pos-reset:ui') ?? '{}').panelPos).toBeNull()
-  })
-})
-
-describe('可配置快捷键', () => {
-  it('录制新组合后旧快捷键失效、新快捷键生效并持久化', () => {
-    const devtools = mountDevtools({ storagePrefix: 'hotkey' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', altKey: true, shiftKey: true, bubbles: true, cancelable: true })
-    )
-
-    expect(JSON.parse(localStorage.getItem('hotkey:ui') ?? '{}').shortcut).toBe('alt+shift+k')
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('⌥⇧K')
-
-    devtools.close()
-    press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(false)
-    press('K', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(true)
-  })
-
-  it('Backspace 关闭快捷键，「默认」恢复 options.shortcut', () => {
-    const devtools = mountDevtools({ storagePrefix: 'hotkey-off' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }))
-
-    expect(JSON.parse(localStorage.getItem('hotkey-off:ui') ?? '{}').shortcut).toBe(false)
-    devtools.close()
-    press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(false)
-
-    devtools.open('settings')
-    const restore = qa<HTMLButtonElement>('.rdt-setting .rdt-btn').find((button) =>
-      button.textContent?.includes('默认')
-    ) as HTMLButtonElement
-    click(restore)
-    expect(JSON.parse(localStorage.getItem('hotkey-off:ui') ?? '{}')).not.toHaveProperty('shortcut')
-    devtools.close()
-    press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(true)
-  })
-
-  it('没有修饰键的按键不会被录成快捷键', () => {
-    const devtools = mountDevtools({ storagePrefix: 'hotkey-plain' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true, cancelable: true }))
-    expect(JSON.parse(localStorage.getItem('hotkey-plain:ui') ?? '{}').shortcut).toBeUndefined()
   })
 })
 

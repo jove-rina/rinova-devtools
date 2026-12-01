@@ -90,27 +90,34 @@ export function clear(node: Element): void {
   while (node.firstChild) node.removeChild(node.firstChild)
 }
 
-export function button(
-  label: string,
-  opts: {
-    icon?: IconName
-    tone?: 'default' | 'primary' | 'danger' | 'ghost'
-    onClick?: (event: MouseEvent) => void
-    title?: string
-  } = {}
-): HTMLButtonElement {
+export interface ButtonOptions {
+  icon?: IconName
+  tone?: 'default' | 'primary' | 'danger' | 'ghost'
+  size?: 'sm' | 'md'
+  disabled?: boolean
+  loading?: boolean
+  title?: string
+  ariaLabel?: string
+  onClick?: (event: MouseEvent) => void
+}
+
+export function paintButton(el: HTMLButtonElement, label: string, opts: ButtonOptions): void {
   const tone = opts.tone ?? 'default'
-  const el = h(
-    'button',
-    {
-      class: `rdt-btn rdt-btn--${tone}`,
-      type: 'button',
-      title: opts.title ?? label,
-      onClick: opts.onClick
-    },
-    [opts.icon ? icon(opts.icon, 13, 2) : null, label ? h('span', { class: 'rdt-btn__label', text: label }) : null]
+  el.className = `rdt-btn rdt-btn--${tone}${opts.size === 'sm' ? ' rdt-btn--sm' : ''}${label ? '' : ' rdt-btn--icon-only'}`
+  el.title = opts.title ?? label
+  el.setAttribute('aria-label', opts.ariaLabel ?? (label || el.title))
+  el.disabled = Boolean(opts.disabled || opts.loading)
+  if (opts.loading) el.setAttribute('aria-busy', 'true')
+  else el.removeAttribute('aria-busy')
+  el.replaceChildren(
+    ...(opts.icon ? [icon(opts.icon, 13, 2)] : []),
+    ...(label ? [h('span', { class: 'rdt-btn__label', text: label })] : [])
   )
-  if (!label) el.classList.add('rdt-btn--icon-only')
+}
+
+export function button(label: string, opts: ButtonOptions = {}): HTMLButtonElement {
+  const el = h('button', { type: 'button', onClick: opts.onClick })
+  paintButton(el, label, opts)
   return el
 }
 
@@ -130,18 +137,32 @@ export function flashCopied(btn: HTMLButtonElement): void {
   }
 }
 
-export function field(label: string, control: Node, hint?: string): HTMLElement {
+export interface FieldOptions {
+  hint?: string
+  error?: string
+}
+
+export function field(label: string, control: Node, hint?: string | FieldOptions): HTMLElement {
+  const options = typeof hint === 'string' ? { hint } : hint
   return h('label', { class: 'rdt-field' }, [
     h('span', { class: 'rdt-field__label', text: label }),
     control,
-    hint ? h('span', { class: 'rdt-field__hint', text: hint }) : null
+    options?.hint ? h('span', { class: 'rdt-field__hint', text: options.hint }) : null,
+    options?.error ? h('span', { class: 'rdt-field__error', text: options.error }) : null
   ])
 }
 
-export function empty(text: string, iconName?: IconName): HTMLElement {
+export interface EmptyOptions {
+  icon?: IconName
+  action?: Node
+}
+
+export function empty(text: string, iconName?: IconName | EmptyOptions): HTMLElement {
+  const options = typeof iconName === 'string' ? { icon: iconName } : iconName
   return h('div', { class: 'rdt-empty' }, [
-    iconName ? h('span', { class: 'rdt-empty__icon' }, icon(iconName, 22, 1.6)) : null,
-    h('p', { class: 'rdt-empty__text', text })
+    options?.icon ? h('span', { class: 'rdt-empty__icon' }, icon(options.icon, 22, 1.6)) : null,
+    h('p', { class: 'rdt-empty__text', text }),
+    options?.action
   ])
 }
 

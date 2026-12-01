@@ -24,7 +24,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     id: 'network',
     title: '网络',
     icon: 'activity',
-    order: 20,
+    order: 40,
     subtitle: () => {
       const entries = rt.network.entries()
       const failed = entries.filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
@@ -52,6 +52,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const countEl = h('span', { class: 'rdt-count' })
       const listEl = h('div', { class: 'rdt-netlist rdt-scroll' })
+      const listIsShown = () => listEl.style.display !== 'none' || listEl.clientHeight > 0
       const spacerEl = h('div', { class: 'rdt-netlist__spacer' })
       const windowEl = h('div', { class: 'rdt-netlist__window' })
       spacerEl.appendChild(windowEl)
@@ -64,6 +65,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let visible: NetworkEntry[] = []
       let windowStart = -1
       let detailSignature = ''
+      let listScrollTop = 0
 
       const captureSwitch = h('button', {
         class: 'rdt-switch',
@@ -208,15 +210,19 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       }
 
-      const renderList = (resetScroll = false) => {
+      const renderList = (resetScroll = false, restoreScroll = false) => {
         const entries = rt.network.entries()
         const rowHeight = getRowHeight()
+        if (resetScroll) listScrollTop = 0
+        // A capture update can arrive before the browser dispatches the scroll event.
+        else if (!restoreScroll && listEl.clientHeight > 0) listScrollTop = listEl.scrollTop
         clearEmpty()
         countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
         renderFilterbar()
 
         if (!entries.length) {
           visible = []
+          listScrollTop = 0
           windowStart = -1
           clear(windowEl)
           spacerEl.style.height = '0px'
@@ -232,6 +238,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         if (!visible.length) {
           spacerEl.style.height = '0px'
+          listScrollTop = 0
           listEl.scrollTop = 0
           emptyEl = empty('没有匹配当前条件的请求。', 'search')
           listEl.appendChild(emptyEl)
@@ -239,12 +246,18 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
 
         spacerEl.style.height = `${visible.length * rowHeight}px`
-        if (resetScroll) listEl.scrollTop = 0
-        else if (listEl.scrollTop > visible.length * rowHeight) listEl.scrollTop = 0
+        if (listIsShown()) {
+          listEl.scrollTop = listScrollTop
+          listScrollTop = listEl.scrollTop
+        }
         renderWindow(true)
       }
 
-      listEl.addEventListener('scroll', () => renderWindow(false))
+      listEl.addEventListener('scroll', () => {
+        if (!listIsShown()) return
+        listScrollTop = listEl.scrollTop
+        renderWindow(false)
+      })
 
       const pathLabel = (url: string): HTMLElement => {
         let parsed: URL
@@ -284,13 +297,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         )
 
       const openDetail = (entryId: string) => {
+        if (listIsShown()) listScrollTop = listEl.scrollTop
         selectedId = entryId
-        detailSignature = ''
-        renderList()
-        renderDetail(true)
+        for (const row of windowEl.querySelectorAll<HTMLElement>('.rdt-netrow')) {
+          row.classList.toggle('is-active', row.dataset.id === entryId)
+        }
+        renderDetail()
       }
 
-      const renderDetail = (force = false) => {
+      const renderDetail = () => {
         const entry = rt.network.entries().find((item) => item.id === selectedId)
         const signature = entry
           ? [
@@ -302,10 +317,11 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               String(entry.requestBody?.length ?? -1),
               String(entry.responseBody?.length ?? -1),
               String(entry.responseSize),
-              String(Object.keys(entry.responseHeaders).length)
+              JSON.stringify(entry.requestHeaders),
+              JSON.stringify(entry.responseHeaders)
             ].join('|')
           : 'none'
-        if (!force && signature === detailSignature) return
+        if (signature === detailSignature) return
         detailSignature = signature
         clear(detailEl)
         if (!entry) {
@@ -314,7 +330,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           netRoot.classList.remove('has-detail')
           detailEl.style.display = 'none'
           listEl.style.display = ''
-          if (hadSelection) renderList()
+          if (hadSelection) renderList(false, true)
           return
         }
         netRoot.classList.add('has-detail')
@@ -332,7 +348,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               netRoot.classList.remove('has-detail')
               detailEl.style.display = 'none'
               listEl.style.display = ''
-              renderList()
+              renderList(false, true)
             }
           }),
           h('span', { class: 'rdt-tag', text: entry.method }),
@@ -395,7 +411,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-detail__title', text: '请求头' }),
           Object.keys(entry.requestHeaders).length
             ? kv(entry.requestHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+            : h('div', { class: 'rdt-faint rdt-mono', text: '无可见请求头' }),
+          h('div', { class: 'rdt-muted', text: '仅显示页面可采集的请求头；cURL 不包含浏览器自动添加且未公开的头。' })
         ])
         if (entry.requestBody) {
           const pretty = isProbablyJSON(entry.requestBody)
@@ -410,7 +427,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-detail__title', text: '响应头' }),
           Object.keys(entry.responseHeaders).length
             ? kv(entry.responseHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+            : h('div', { class: 'rdt-faint rdt-mono', text: '无可见响应头' }),
+          h('div', { class: 'rdt-muted', text: '跨域响应只显示 CORS 公开的头；Set-Cookie 不对页面脚本公开。' })
         ])
         if (entry.pending) {
           resSection.appendChild(

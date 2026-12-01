@@ -128,11 +128,10 @@ export const TOKEN_SAMPLE =
 
 export const devtoolsPlugin = createVueDevtools({
   appName: 'PoleMoment 报价工作台',
-  version: '0.10.0-demo',
+  version: '0.10.1-demo',
   enabled: true,
   theme: 'dark',
   size: 'md',
-  shortcut: 'alt+shift+d',
   storagePrefix: 'polemoment-devtools',
   exposeGlobal: true,
   themes: [

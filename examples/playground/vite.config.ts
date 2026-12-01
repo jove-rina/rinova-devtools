@@ -81,6 +81,9 @@ export default defineConfig({
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         vanilla: fileURLToPath(new URL('vanilla.html', import.meta.url)),
         react: fileURLToPath(new URL('react.html', import.meta.url)),
+        componentsNative: fileURLToPath(new URL('components-native.html', import.meta.url)),
+        componentsVue: fileURLToPath(new URL('components-vue.html', import.meta.url)),
+        componentsReact: fileURLToPath(new URL('components-react.html', import.meta.url)),
         bare: fileURLToPath(new URL('bare.html', import.meta.url)),
         default: fileURLToPath(new URL('default.html', import.meta.url))
       }

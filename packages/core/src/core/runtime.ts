@@ -22,7 +22,6 @@ export interface ResolvedOptions extends DevtoolsOptions {
   version: string
   theme: DevtoolsTheme
   size: PanelSize
-  shortcut: string | false
   storagePrefix: string
 }
 
@@ -33,15 +32,11 @@ export interface RuntimeUi {
   getCollapsed(): boolean
   getAutoTuck(): boolean
   getPanelPos(): PanelPosition | null
-  /** 生效中的快捷键（已合并用户覆盖与 options 默认值） */
-  getShortcut(): string | false
   setTheme(theme: DevtoolsTheme): void
   setSize(size: PanelSize): void
   setCollapsed(collapsed: boolean): void
   setAutoTuck(autoTuck: boolean): void
   setPanelPos(pos: PanelPosition | null): void
-  /** null 表示恢复 options.shortcut */
-  setShortcut(shortcut: string | false | null): void
   resetLauncher(): void
   resetAll(): void
   activePlugin(): string

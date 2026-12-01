@@ -46,6 +46,7 @@ import {
   Sun,
   Terminal,
   Trash2,
+  Users,
   X,
   Zap,
   createElement,
@@ -101,6 +102,7 @@ const ICONS: Record<IconName, IconNode> = {
   sun: Sun,
   terminal: Terminal,
   trash: Trash2,
+  users: Users,
   x: X,
   zap: Zap
 }

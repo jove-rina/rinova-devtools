@@ -11,7 +11,7 @@ interface Summary {
 
 const { devtools, Provider } = createReactDevtools({
   appName: 'React 报价台',
-  version: '0.10.0-demo',
+  version: '0.10.1-demo',
   theme: 'auto',
   size: 'md',
   storagePrefix: 'react-demo',
@@ -115,7 +115,7 @@ function App() {
           打一条 warn 日志
         </button>
       </div>
-      <p className="hint">快捷键 alt + shift + D；悬浮球在右下角。配置改动会即时同步到上面的文案。</p>
+      <p className="hint">点击右下角悬浮球打开面板。配置改动会即时同步到上面的文案。</p>
     </main>
   )
 }

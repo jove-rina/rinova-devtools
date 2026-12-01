@@ -10,7 +10,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     id: 'console',
     title: '日志',
     icon: 'terminal',
-    order: 40,
+    order: 50,
     subtitle: 'console 与未捕获异常 · 双击复制',
     badge: () => {
       const errors = rt.logs.entries().filter((entry) => entry.level === 'error').length

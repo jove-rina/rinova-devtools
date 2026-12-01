@@ -62,7 +62,11 @@ function renderSelect(field: SelectField, ctx: PluginContext, register: (control
     ])
 
     const onOutside = (event: PointerEvent) => {
-      if (!wrap.contains(event.target as Node)) menu.style.display = 'none'
+      // 监听挂在 document 上时，Shadow DOM 里的 target 会被重定向到宿主，
+      // contains 会把菜单项点击当成外部点击，并在 click 之前关掉菜单。
+      const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+      const inside = path.includes(wrap) || (event.target instanceof Node && wrap.contains(event.target))
+      if (!inside) menu.style.display = 'none'
     }
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') menu.style.display = 'none'

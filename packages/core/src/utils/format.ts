@@ -97,16 +97,17 @@ export function requestUrl(input: RequestInfo | URL): string {
 
 /** 简易 headers 归一化 */
 export function normalizeHeaders(headers: HeadersInit | undefined | null): Record<string, string> {
-  const out: Record<string, string> = {}
-  if (!headers) return out
-  if (headers instanceof Headers) {
-    headers.forEach((value, key) => {
+  const out: Record<string, string> = Object.create(null)
+  if (!headers) return {}
+  try {
+    // Do not consume a one-shot iterable before the real fetch can read it.
+    if (!Array.isArray(headers) && !(headers instanceof Headers) &&
+      Symbol.iterator in headers && Object.prototype.toString.call(headers) !== '[object Headers]') return {}
+    new Headers(headers).forEach((value, key) => {
       out[key] = value
     })
-  } else if (Array.isArray(headers)) {
-    for (const [key, value] of headers) out[key] = value
-  } else {
-    Object.assign(out, headers)
+  } catch {
+    // Leave validation and errors to the original fetch.
   }
-  return out
+  return { ...out }
 }

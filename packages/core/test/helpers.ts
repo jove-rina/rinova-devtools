@@ -8,7 +8,6 @@ export function mountDevtools(options: DevtoolsOptions = {}): DevtoolsInstance {
   const instance = createDevtools({
     appName: 'Test App',
     enabled: true,
-    shortcut: 'alt+shift+d',
     storagePrefix: 'rdt-test',
     ...options
   })

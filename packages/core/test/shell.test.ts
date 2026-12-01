@@ -31,8 +31,6 @@ describe('createDevtools / 生命周期', () => {
     const devtools = mountDevtools()
     devtools.destroy()
     expect(document.querySelectorAll('rinova-devtools')).toHaveLength(0)
-    press('D', { altKey: true, shiftKey: true })
-    expect(document.querySelectorAll('rinova-devtools')).toHaveLength(0)
 
     devtools.mount()
     expect(document.querySelectorAll('rinova-devtools')).toHaveLength(1)
@@ -82,7 +80,7 @@ describe('createDevtools / 生命周期', () => {
   })
 })
 
-describe('面板开关与快捷键', () => {
+describe('面板开关', () => {
   it('open / close / toggle / isOpen', () => {
     const devtools = mountDevtools()
     expect(devtools.isOpen()).toBe(false)
@@ -98,37 +96,106 @@ describe('面板开关与快捷键', () => {
     expect(devtools.isOpen()).toBe(false)
   })
 
-  it('alt+shift+d 开关面板，Esc 关闭', () => {
-    const devtools = mountDevtools()
+  it('默认和旧的已保存快捷键不再切换面板', () => {
+    localStorage.setItem('legacy-shortcut:ui', JSON.stringify({ shortcut: 'alt+shift+k', size: 'lg' }))
+    const devtools = mountDevtools({ storagePrefix: 'legacy-shortcut' })
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(true)
-    press('D', { altKey: true, shiftKey: true })
+    press('K', { altKey: true, shiftKey: true })
     expect(devtools.isOpen()).toBe(false)
+    devtools.open('settings')
     press('D', { altKey: true, shiftKey: true })
+    press('K', { altKey: true, shiftKey: true })
     press('Escape')
-    expect(devtools.isOpen()).toBe(false)
-  })
-
-  it('shortcut=false 时快捷键不生效', () => {
-    const devtools = mountDevtools({ shortcut: false })
-    press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(false)
-  })
-
-  it('快捷键大小写不敏感', () => {
-    const devtools = mountDevtools()
-    press('d', { altKey: true, shiftKey: true })
     expect(devtools.isOpen()).toBe(true)
+    expect(q('.rdt-launcher').hasAttribute('aria-keyshortcuts')).toBe(false)
+    expect(shadow().querySelector('.rdt-shortcut, .rdt-statusbar__shortcut, .rdt-launcher-pill__kbd')).toBeNull()
   })
 
   it('点击悬浮球可开关面板', () => {
     const devtools = mountDevtools()
+    press('D', { altKey: true, shiftKey: true })
+    expect(devtools.isOpen()).toBe(false)
     click(q('.rdt-launcher'))
     expect(devtools.isOpen()).toBe(true)
+    click(q('.rdt-launcher'))
+    expect(devtools.isOpen()).toBe(false)
   })
 })
 
 describe('插件注册', () => {
+  it('只在插件内容从隐藏变为可见时触发 onActivate', () => {
+    const contexts = new Map<string, PluginContext>()
+    const activations: string[] = []
+    const devtools = mountDevtools({
+      builtinPlugins: false,
+      plugins: ['a', 'b'].map((id) => definePlugin({
+        id,
+        title: id,
+        render(container, ctx) {
+          contexts.set(id, ctx)
+          ctx.onActivate(() => {
+            if (ctx.isActive() && container.classList.contains('is-active')) activations.push(id)
+          })
+        }
+      }))
+    })
+    const a = contexts.get('a')!
+    const b = contexts.get('b')!
+    const cancelled = vi.fn()
+    a.onActivate(cancelled)()
+    expect(a.isActive()).toBe(false)
+    expect(activations).toEqual([])
+
+    devtools.open('a')
+    devtools.open('a')
+    expect(a.isActive()).toBe(true)
+    expect(activations).toEqual(['a'])
+    click(q('button[aria-label="折叠面板"]'))
+    expect(a.isActive()).toBe(false)
+    devtools.open('b')
+    expect(b.isActive()).toBe(false)
+    click(q('button[aria-label="展开面板"]'))
+    expect(activations).toEqual(['a', 'b'])
+
+    devtools.close()
+    expect(b.isActive()).toBe(false)
+    devtools.open()
+    devtools.open('a')
+    expect(b.isActive()).toBe(false)
+    devtools.removePlugin('a')
+    expect(a.isActive()).toBe(false)
+    expect(activations).toEqual(['a', 'b', 'b', 'a', 'b'])
+    expect(cancelled).not.toHaveBeenCalled()
+  })
+
+  it('插件样式只注入 ShadowRoot，复用 nonce，并随插件清理', () => {
+    const devtools = mountDevtools({ builtinPlugins: false, styleNonce: 'test-nonce' })
+    const root = shadow()
+    const css = '[data-plugin="styled"] { color: red; }'
+    const findStyles = () => [...root.querySelectorAll('style')].filter((style) => style.textContent === css)
+    const plugin = definePlugin({
+      id: 'styled',
+      title: 'Styled',
+      render(_container, ctx) {
+        const remove = ctx.addStyle(css)
+        ctx.addStyle(css)
+        remove()
+        remove()
+      }
+    })
+
+    const unregister = devtools.registerPlugin(plugin)
+    expect(findStyles()).toHaveLength(1)
+    expect(findStyles()[0].nonce).toBe('test-nonce')
+    expect(document.querySelector('style[nonce="test-nonce"]')).toBeNull()
+    unregister()
+    expect(findStyles()).toHaveLength(0)
+    devtools.registerPlugin(plugin)
+    devtools.destroy()
+    expect(findStyles()).toHaveLength(0)
+  })
+
   it('自定义插件渲染、上下文可读写配置', () => {
     let ctx: PluginContext | null = null
     const plugin = definePlugin({

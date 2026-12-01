@@ -44,7 +44,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
     id: 'storage',
     title: '存储',
     icon: 'database',
-    order: 30,
+    order: 60,
     subtitle: 'localStorage / sessionStorage / Cookie，可直接编辑',
     render(container, ctx) {
       let kind: StoreKind = 'local'

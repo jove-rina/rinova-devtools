@@ -11,12 +11,12 @@ import type {
 } from '../types'
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
-import { formatHotkey, isEditableTarget, matchHotkey, parseHotkey } from '../utils/hotkey'
 import { clear, h, icon } from './dom'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
   size: PanelSize
+  panelDimensions: { width: number; height: number } | null
   /** 是否收起为迷你胶囊 */
   collapsed: boolean
   /** 收起胶囊的自由停放坐标 */
@@ -25,8 +25,6 @@ export interface ShellUiState {
   panelPos: PanelPosition | null
   /** 悬浮球空闲 4s 自动向吸附边轻度半隐 */
   autoTuck: boolean
-  /** 用户覆盖的快捷键；undefined 表示沿用 options.shortcut */
-  shortcut?: string | false
   activePlugin: string
   launcher: PanelPosition | null
 }
@@ -52,12 +50,22 @@ interface PluginEntry {
   railButton: HTMLButtonElement
   badgeEl: HTMLElement | null
   disposers: Array<() => void>
+  activateHandlers: Set<() => void>
   mounted: boolean
 }
 
 const DEFAULT_RIGHT_GAP = 12
 const DEFAULT_BOTTOM_OFFSET = 56
 const SAFE_GAP = 8
+const MIN_PANEL_WIDTH = 280
+const MIN_PANEL_HEIGHT = 220
+const RESIZE_HANDLES = {
+  top: [0, -1],
+  bottom: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+  'top-left': [-1, -1]
+} as const
 const LAUNCHER_MARGIN = 12
 const LAUNCHER_SIZE = 36
 const SNAP_THRESHOLD = 46
@@ -83,7 +91,6 @@ export class Shell {
   private launcherBadge: HTMLElement
   private launcherPill: HTMLElement
   private pillNav: HTMLElement
-  private pillKbd: HTMLElement
   private panel: HTMLElement
   private headerEl: HTMLElement
   private rail: HTMLElement
@@ -93,7 +100,6 @@ export class Shell {
   private bodyEl: HTMLElement
   private collapseButton: HTMLButtonElement
   private themeButton: HTMLButtonElement
-  private statusShortcut: HTMLElement
   private toastsEl: HTMLElement
   private statusNet: HTMLElement
   private statusLogs: HTMLElement
@@ -102,6 +108,7 @@ export class Shell {
   private emptyView: HTMLElement | null = null
   private openState = false
   private activeId = ''
+  private visibleEntry: PluginEntry | undefined
   private listeners: Array<() => void> = []
   private timers = new Set<ReturnType<typeof setTimeout>>()
   private tuckTimer: ReturnType<typeof setTimeout> | null = null
@@ -115,6 +122,7 @@ export class Shell {
   private onMediaChange = () => this.applyTheme()
   private suppressedClick = false
   private suppressedHeaderDblClick = false
+  private finishPanelResize?: () => void
 
   constructor(
     private shadow: ShadowRoot,
@@ -171,8 +179,7 @@ export class Shell {
         'aria-label': '打开 Rinova 开发者工具',
         'aria-expanded': 'false',
         'data-open': 'false',
-        'data-tucked': 'false',
-        ...(this.ariaShortcut() ? { 'aria-keyshortcuts': this.ariaShortcut() } : {})
+        'data-tucked': 'false'
       },
       [
         this.launcherPulse,
@@ -183,7 +190,6 @@ export class Shell {
     )
 
     this.pillNav = h('div', { class: 'rdt-launcher-pill__nav' })
-    this.pillKbd = h('span', { class: 'rdt-launcher-pill__kbd' })
     this.launcherPill = h(
       'div',
       {
@@ -199,8 +205,7 @@ export class Shell {
           }),
           h('span', { text: env.label })
         ]),
-        this.pillNav,
-        this.pillKbd
+        this.pillNav
       ]
     )
 
@@ -221,10 +226,6 @@ export class Shell {
       }
     })
     this.toastsEl = h('div', { class: 'rdt-toasts', role: 'status', 'aria-live': 'polite' })
-    this.statusShortcut = h('span', {
-      class: 'rdt-statusbar__item rdt-statusbar__shortcut',
-      text: this.shortcutHint()
-    })
 
     this.headerEl = h(
       'header',
@@ -281,10 +282,19 @@ export class Shell {
         h('footer', { class: 'rdt-statusbar' }, [
           this.statusCapture,
           this.statusNet,
-          this.statusLogs,
-          h('span', { class: 'rdt-statusbar__spacer' }),
-          this.statusShortcut
-        ])
+          this.statusLogs
+        ]),
+        ...Object.entries(RESIZE_HANDLES).map(([edge, [horizontal, vertical]]) => {
+          const handle = h('div', {
+            class: 'rdt-panel__resize',
+            'data-edge': edge,
+            'aria-hidden': 'true'
+          })
+          handle.addEventListener('pointerdown', (event) => {
+            this.startPanelResize(event, handle, horizontal, vertical)
+          })
+          return handle
+        })
       ]
     )
 
@@ -296,7 +306,6 @@ export class Shell {
     this.applyPanelGeometry()
     this.applyTheme()
     this.syncCollapseButton()
-    this.refreshShortcut()
     this.bindLauncher()
     this.bindPanelDrag()
     this.bindGlobal()
@@ -326,13 +335,13 @@ export class Shell {
         else this.scheduleTuck()
       }),
       rt.bus.on('ui:pos', () => {
+        this.finishPanelResize?.()
         if (!this.ui.panelPos) {
           this.ui.collapsedPos = null
           this.saveUi({ collapsedPos: null })
         }
         this.applyPanelGeometry()
       }),
-      rt.bus.on('ui:shortcut', () => this.refreshShortcut()),
       rt.bus.on('ui:reset', () => this.applyReset()),
       rt.bus.on('ui:launcher-reset', () => this.applyLauncherPosition())
     )
@@ -366,21 +375,24 @@ export class Shell {
     collapsedHeight: number
   } {
     const spec = PANEL_SIZE_SPECS[size]
+    const preferred = this.ui.panelDimensions ?? spec
     if (typeof window === 'undefined') {
       return {
-        width: spec.width,
-        height: spec.height,
-        collapsedWidth: spec.collapsedWidth,
+        width: preferred.width,
+        height: preferred.height,
+        collapsedWidth: Math.min(spec.collapsedWidth, preferred.width),
         collapsedHeight: spec.collapsedHeight
       }
     }
-    const maxW = Math.max(180, window.innerWidth - SAFE_GAP * 2)
+    const rightReserve = positioned ? SAFE_GAP : DEFAULT_RIGHT_GAP
+    const maxW = Math.max(0, window.innerWidth - rightReserve - SAFE_GAP)
     const bottomReserve = positioned ? SAFE_GAP : DEFAULT_BOTTOM_OFFSET
-    const maxH = Math.max(150, window.innerHeight - bottomReserve - SAFE_GAP)
+    const maxH = Math.max(0, window.innerHeight - bottomReserve - SAFE_GAP)
+    const width = Math.min(Math.max(preferred.width, MIN_PANEL_WIDTH), maxW)
     return {
-      width: Math.min(spec.width, maxW),
-      height: Math.min(spec.height, maxH),
-      collapsedWidth: Math.min(spec.collapsedWidth, maxW),
+      width,
+      height: Math.min(Math.max(preferred.height, MIN_PANEL_HEIGHT), maxH),
+      collapsedWidth: Math.min(spec.collapsedWidth, width),
       collapsedHeight: spec.collapsedHeight
     }
   }
@@ -409,13 +421,18 @@ export class Shell {
 
   /** 在设置面板切换 小 / 默认 / 大 档位：若已自定义拖拽坐标，按屏幕左/右半区锚定并严格防越界 */
   private onSizeTransition(size: PanelSize, prev: PanelSize): void {
+    this.finishPanelResize?.()
+    const oldDim = this.resolveDimensions(prev, true)
+    const hadCustomDimensions = Boolean(this.ui.panelDimensions)
+    this.ui.panelDimensions = null
     if (this.ui.panelPos && typeof window !== 'undefined') {
-      const oldDim = this.resolveDimensions(prev, true)
       const newDim = this.resolveDimensions(size, true)
       const onRightHalf = this.ui.panelPos.x + oldDim.width / 2 >= window.innerWidth / 2
       const rawX = onRightHalf ? this.ui.panelPos.x + oldDim.width - newDim.width : this.ui.panelPos.x
       this.ui.panelPos = this.clampExpandedPos(rawX, this.ui.panelPos.y, size)
-      this.saveUi({ panelPos: this.ui.panelPos })
+    }
+    if (hadCustomDimensions || this.ui.panelPos) {
+      this.saveUi({ panelDimensions: null, panelPos: this.ui.panelPos })
     }
     this.ui.size = size
     this.root.dataset.size = size
@@ -425,32 +442,17 @@ export class Shell {
   }
 
   private onCollapsedTransition(collapsed: boolean): void {
-    if (collapsed) {
-      if (this.ui.panelPos && !this.ui.collapsedPos) {
-        const dim = this.resolveDimensions(this.ui.size, true)
-        const pos = this.clampCollapsedPos(
-          this.ui.panelPos.x + dim.width - dim.collapsedWidth,
-          this.ui.panelPos.y
-        )
-        this.ui.collapsedPos = pos
-        this.saveUi({ collapsedPos: pos })
-      }
-    } else if (this.ui.collapsedPos) {
-      const dim = this.resolveDimensions(this.ui.size, true)
-      const expandedPos = this.clampExpandedPos(
-        this.ui.collapsedPos.x + dim.collapsedWidth - dim.width,
-        this.ui.collapsedPos.y,
-        this.ui.size
-      )
-      this.ui.panelPos = expandedPos
-      this.ui.collapsedPos = null
-      this.saveUi({ panelPos: expandedPos, collapsedPos: null })
+    this.finishPanelResize?.()
+    if (!collapsed && this.ui.collapsedPos) {
+      const { x, y } = this.ui.collapsedPos
+      this.saveUi({ panelPos: this.clampExpandedPos(x, y), collapsedPos: null })
     }
     this.ui.collapsed = collapsed
     this.panel.dataset.collapsed = String(collapsed)
     this.syncCollapseButton()
     this.applyPanelGeometry()
     if (!collapsed) this.schedule(() => this.syncRailIndicator(), 20)
+    this.syncPluginVisibility()
   }
 
   private applyPanelGeometry(): void {
@@ -498,32 +500,6 @@ export class Shell {
     } catch {
       return ''
     }
-  }
-
-  private ariaShortcut(): string {
-    const shortcut = this.rt.ui.getShortcut()
-    if (!shortcut) return ''
-    return shortcut
-      .split('+')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part) => (part.toLowerCase() === 'space' ? 'Space' : part.charAt(0).toUpperCase() + part.slice(1)))
-      .join('+')
-  }
-
-  private shortcutHint(): string {
-    return formatHotkey(this.rt.ui.getShortcut())
-  }
-
-  private refreshShortcut(): void {
-    const raw = this.rt.ui.getShortcut()
-    const hint = this.shortcutHint()
-    if (this.statusShortcut) this.statusShortcut.textContent = hint
-    this.pillKbd.textContent = hint
-    this.pillKbd.style.display = raw ? '' : 'none'
-    const aria = this.ariaShortcut()
-    if (aria) this.launcher.setAttribute('aria-keyshortcuts', aria)
-    else this.launcher.removeAttribute('aria-keyshortcuts')
   }
 
   private syncCollapseButton(): void {
@@ -641,14 +617,21 @@ export class Shell {
         'aria-label': plugin.title,
         dataset: { plugin: plugin.id },
         onClick: () => {
-          if (this.ui.collapsed) this.rt.ui.setCollapsed(false)
+          if (this.ui.collapsed) {
+            this.activate(plugin.id)
+            this.rt.ui.setCollapsed(false)
+            this.open()
+            return
+          }
           this.open(plugin.id)
         }
       },
       [icon(plugin.icon ?? 'circle', 15, 1.85), badgeEl]
     )
 
-    const entry: PluginEntry = { plugin, view, railButton, badgeEl, disposers: [], mounted: false }
+    const entry: PluginEntry = {
+      plugin, view, railButton, badgeEl, disposers: [], activateHandlers: new Set(), mounted: false
+    }
     const wasEmpty = this.emptyView !== null
     this.entries.set(plugin.id, entry)
     this.syncEmptyState()
@@ -675,16 +658,18 @@ export class Shell {
   unregisterPlugin(id: string): void {
     const entry = this.entries.get(id)
     if (!entry) return
-    entry.disposers.forEach((dispose) => {
+    this.entries.delete(id)
+    entry.activateHandlers.clear()
+    if (this.visibleEntry === entry) this.visibleEntry = undefined
+    for (const dispose of [...entry.disposers]) {
       try {
         dispose()
       } catch {
         // ignore
       }
-    })
+    }
     entry.view.remove()
     entry.railButton.remove()
-    this.entries.delete(id)
     this.syncEmptyState()
     if (this.activeId === id) {
       const next = [...this.entries.keys()][0]
@@ -803,6 +788,25 @@ export class Shell {
       id: plugin.id,
       root: this.shadow,
       container: view,
+      isActive: () => this.visibleEntry === entry,
+      onActivate: (fn) => {
+        if (this.entries.get(plugin.id) === entry) entry.activateHandlers.add(fn)
+        return () => { entry.activateHandlers.delete(fn) }
+      },
+      addStyle: (cssText) => {
+        if (this.entries.get(plugin.id) !== entry) return () => {}
+        const style = view.ownerDocument.createElement('style')
+        if (this.styleEl.nonce) style.nonce = this.styleEl.nonce
+        style.textContent = cssText
+        this.shadow.appendChild(style)
+        const remove = () => style.remove()
+        disposers.push(remove)
+        return () => {
+          remove()
+          const index = disposers.indexOf(remove)
+          if (index !== -1) disposers.splice(index, 1)
+        }
+      },
       app: { name: this.rt.options.appName, version: this.rt.options.version },
       get values(): ValueMap {
         return rt.config.get()
@@ -880,6 +884,24 @@ export class Shell {
     this.titleEl.textContent = entry.plugin.title
     this.updateSubtitle()
     this.syncRailIndicator()
+    this.syncPluginVisibility()
+  }
+
+  private syncPluginVisibility(): void {
+    const selected = this.entries.get(this.activeId)
+    const visible = this.openState && !this.ui.collapsed && selected?.mounted ? selected : undefined
+    if (visible === this.visibleEntry) return
+    this.visibleEntry = visible
+    if (!visible) return
+    for (const handler of [...visible.activateHandlers]) {
+      if (this.visibleEntry !== visible) break
+      if (!visible.activateHandlers.has(handler)) continue
+      try {
+        handler()
+      } catch (error) {
+        console.error(`[rinova-devtools] plugin "${visible.plugin.id}" failed to activate`, error)
+      }
+    }
   }
 
   private updateSubtitle(): void {
@@ -982,17 +1004,20 @@ export class Shell {
     this.launcher.dataset.open = 'true'
     this.launcher.setAttribute('aria-expanded', 'true')
     this.schedule(() => this.syncRailIndicator(), 20)
+    this.syncPluginVisibility()
     this.rt.bus.emit('open', { plugin: this.activeId })
     this.rt.options.onOpen?.()
   }
 
   close(): void {
     if (!this.openState) return
+    this.finishPanelResize?.()
     this.openState = false
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
     this.launcher.setAttribute('aria-expanded', 'false')
     this.scheduleTuck()
+    this.syncPluginVisibility()
     this.rt.bus.emit('close', undefined)
     this.rt.options.onClose?.()
   }
@@ -1262,7 +1287,90 @@ export class Shell {
     this.scheduleTuck()
   }
 
-  // -------------------------------------------------------------- universal panel drag
+  // -------------------------------------------------------------- panel resize and drag
+
+  private startPanelResize(
+    event: PointerEvent,
+    handle: HTMLElement,
+    horizontal: number,
+    vertical: number
+  ): void {
+    if (event.button !== 0 || !this.openState || this.ui.collapsed || this.finishPanelResize ||
+      this.panel.classList.contains('is-moving')) return
+    event.preventDefault()
+    this.panel.classList.add('is-resizing')
+
+    const { pointerId, clientX, clientY } = event
+    const origin = this.panel.getBoundingClientRect()
+    const originWidth = Math.round(origin.width)
+    const originHeight = Math.round(origin.height)
+    const originPos = this.ui.panelPos
+    const originDimensions = this.ui.panelDimensions
+    const preferred = originDimensions ?? PANEL_SIZE_SPECS[this.ui.size]
+    let width = originWidth
+    let height = originHeight
+
+    const limit = (value: number, minimum: number, available: number) => {
+      const max = Math.max(0, Math.floor(available))
+      return Math.min(max, Math.max(minimum, Math.round(value)))
+    }
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) return
+      // Keep the opposite edge fixed; the default dock already anchors the right and bottom.
+      const maxWidth = horizontal < 0 ? origin.right - SAFE_GAP : window.innerWidth - origin.left - SAFE_GAP
+      const maxHeight = vertical < 0 ? origin.bottom - SAFE_GAP : window.innerHeight - origin.top - SAFE_GAP
+      const nextWidth = horizontal
+        ? limit(originWidth + horizontal * (move.clientX - clientX), MIN_PANEL_WIDTH, maxWidth)
+        : originWidth
+      const nextHeight = vertical
+        ? limit(originHeight + vertical * (move.clientY - clientY), MIN_PANEL_HEIGHT, maxHeight)
+        : originHeight
+      if (width === nextWidth && height === nextHeight) return
+      width = nextWidth
+      height = nextHeight
+      this.ui.panelDimensions = width === originWidth && height === originHeight
+        ? originDimensions
+        : {
+            width: width === originWidth ? preferred.width : width,
+            height: height === originHeight ? preferred.height : height
+          }
+      if (originPos) {
+        this.ui.panelPos = {
+          x: originPos.x + (horizontal < 0 ? originWidth - width : 0),
+          y: originPos.y + (vertical < 0 ? originHeight - height : 0)
+        }
+      }
+      this.applyPanelGeometry()
+    }
+    const finish = () => {
+      this.finishPanelResize = undefined
+      window.removeEventListener('pointermove', onMove, true)
+      window.removeEventListener('pointerup', onEnd, true)
+      window.removeEventListener('pointercancel', onEnd, true)
+      window.removeEventListener('blur', finish)
+      handle.removeEventListener('lostpointercapture', onEnd)
+      if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId)
+      this.panel.classList.remove('is-resizing')
+      if (width !== originWidth || height !== originHeight) {
+        this.saveUi({ panelDimensions: this.ui.panelDimensions, panelPos: this.ui.panelPos })
+      }
+    }
+    const onEnd = (end: PointerEvent) => {
+      if (end.pointerId === pointerId) finish()
+    }
+
+    this.finishPanelResize = finish
+    window.addEventListener('pointermove', onMove, true)
+    window.addEventListener('pointerup', onEnd, true)
+    window.addEventListener('pointercancel', onEnd, true)
+    window.addEventListener('blur', finish)
+    handle.addEventListener('lostpointercapture', onEnd)
+    try {
+      handle.setPointerCapture(pointerId)
+    } catch {
+      // Synthetic events do not have an active pointer to capture.
+    }
+  }
 
   /** 面板展开态（小/默认/大）与收起胶囊态均支持按住顶栏任意拖拽位置，松手持久化 */
   private bindPanelDrag(): void {
@@ -1274,37 +1382,21 @@ export class Shell {
     let originY = 0
 
     const captureCurrentOrigin = () => {
+      const pos = (this.ui.collapsed ? this.ui.collapsedPos : null) ?? this.ui.panelPos
+      if (pos) {
+        originX = pos.x
+        originY = pos.y
+        return
+      }
       const rect = this.panel.getBoundingClientRect()
-      const dim = this.resolveDimensions(this.ui.size, true)
-
-      if (this.ui.collapsed) {
-        if (this.ui.collapsedPos) {
-          originX = this.ui.collapsedPos.x
-          originY = this.ui.collapsedPos.y
-          return
-        }
-        if (rect.width > 0 && rect.height > 0) {
-          originX = Math.round(rect.left)
-          originY = Math.round(rect.top)
-          return
-        }
-        originX = window.innerWidth - dim.collapsedWidth - DEFAULT_RIGHT_GAP
-        originY = window.innerHeight - dim.collapsedHeight - DEFAULT_BOTTOM_OFFSET
-        return
-      }
-
-      if (this.ui.panelPos) {
-        originX = this.ui.panelPos.x
-        originY = this.ui.panelPos.y
-        return
-      }
       if (rect.width > 0 && rect.height > 0) {
         originX = Math.round(rect.left)
         originY = Math.round(rect.top)
         return
       }
+      const dim = this.resolveDimensions(this.ui.size, false)
       originX = window.innerWidth - dim.width - DEFAULT_RIGHT_GAP
-      originY = window.innerHeight - dim.height - DEFAULT_BOTTOM_OFFSET
+      originY = window.innerHeight - (this.ui.collapsed ? dim.collapsedHeight : dim.height) - DEFAULT_BOTTOM_OFFSET
     }
 
     const onHeaderMove = (event: PointerEvent) => {
@@ -1320,13 +1412,8 @@ export class Shell {
 
       if (this.ui.collapsed) {
         const pos = this.clampCollapsedPos(originX + dx, originY + dy)
-        const dim = this.resolveDimensions(this.ui.size, true)
         this.ui.collapsedPos = pos
-        this.ui.panelPos = this.clampExpandedPos(
-          pos.x + dim.collapsedWidth - dim.width,
-          pos.y,
-          this.ui.size
-        )
+        this.ui.panelPos = this.clampExpandedPos(pos.x, pos.y)
       } else {
         this.ui.collapsedPos = null
         this.ui.panelPos = this.clampExpandedPos(originX + dx, originY + dy, this.ui.size)
@@ -1362,7 +1449,7 @@ export class Shell {
     }
 
     this.headerEl.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return
+      if (event.button !== 0 || this.finishPanelResize) return
       if ((event.target as Element | null)?.closest('button')) return
       pointerActive = true
       moving = false
@@ -1381,31 +1468,9 @@ export class Shell {
 
   // ---------------------------------------------------------------- global
 
-  private isShortcutRecorder(target: EventTarget | null): boolean {
-    if (!(target instanceof Element)) return false
-    return Boolean(target.closest('[data-rdt-shortcut-recorder]'))
-  }
-
   private bindGlobal(): void {
-    const onKeydown = (event: KeyboardEvent) => {
-      if (this.isShortcutRecorder(event.target)) return
-      if (event.key === 'Escape' && this.openState) {
-        event.stopPropagation()
-        this.close()
-        return
-      }
-      const shortcut = this.rt.ui.getShortcut()
-      if (!shortcut) return
-      const parsed = parseHotkey(shortcut)
-      if (!parsed) return
-      if (isEditableTarget(event.target) && !parsed.alt && !parsed.meta && !parsed.ctrl) return
-      if (matchHotkey(event, parsed)) {
-        event.preventDefault()
-        this.toggle()
-      }
-    }
-
     const onResize = () => {
+      this.finishPanelResize?.()
       this.applyPanelGeometry()
       if (!this.launcher.style.left) return
       const pos = this.clampLauncher(
@@ -1415,10 +1480,8 @@ export class Shell {
       this.positionLauncher(pos.x, pos.y)
     }
 
-    window.addEventListener('keydown', onKeydown, true)
     window.addEventListener('resize', onResize)
     this.listeners.push(() => {
-      window.removeEventListener('keydown', onKeydown, true)
       window.removeEventListener('resize', onResize)
     })
   }
@@ -1472,13 +1535,13 @@ export class Shell {
     this.panel.dataset.collapsed = 'false'
     this.applyPanelGeometry()
     this.syncCollapseButton()
-    this.refreshShortcut()
     this.applyLauncherPosition()
     const first = [...this.entries.keys()][0]
     if (first) this.activate(first)
   }
 
   dispose(): void {
+    this.finishPanelResize?.()
     this.timers.forEach((timer) => clearTimeout(timer))
     this.timers.clear()
     this.tuckTimer = null
@@ -1487,16 +1550,19 @@ export class Shell {
     this.listeners.forEach((off) => off())
     this.listeners = []
     if (this.mediaQuery) this.mediaQuery.removeEventListener('change', this.onMediaChange)
-    for (const entry of this.entries.values()) {
-      entry.disposers.forEach((dispose) => {
+    const entries = [...this.entries.values()]
+    this.entries.clear()
+    this.visibleEntry = undefined
+    for (const entry of entries) {
+      entry.activateHandlers.clear()
+      for (const dispose of [...entry.disposers]) {
         try {
           dispose()
         } catch {
           // ignore
         }
-      })
+      }
     }
-    this.entries.clear()
     this.root.remove()
   }
 }

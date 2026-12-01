@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { click, mountDevtools, press, q, qa, shadow, tick, type } from './helpers'
-import { formatHotkey, hotkeyFromEvent } from '../src/utils/hotkey'
 
 const realFetch = window.fetch
 
@@ -153,80 +152,6 @@ describe('视图档位与坐标夹取的边界', () => {
   })
 })
 
-describe('快捷键的边界', () => {
-  it('formatHotkey 对非法组合给出明确文案', () => {
-    expect(formatHotkey('alt+shift')).toBe('未设置快捷键')
-    expect(formatHotkey('')).toBe('未设置快捷键')
-    expect(formatHotkey('ctrl+meta+alt+shift+k')).toBe('⌃⌘⌥⇧K')
-  })
-
-  it('hotkeyFromEvent 拒绝无修饰键、Space 与纯修饰键', () => {
-    expect(hotkeyFromEvent({ key: ' ' } as KeyboardEvent)).toBeNull()
-    expect(hotkeyFromEvent({ key: 'a' } as KeyboardEvent)).toBeNull()
-    expect(hotkeyFromEvent({ key: 'Shift', shiftKey: true } as KeyboardEvent)).toBeNull()
-    expect(hotkeyFromEvent({ key: 'Escape' } as KeyboardEvent)).toBeNull()
-    expect(hotkeyFromEvent({ key: 'F2' } as KeyboardEvent)).toBe('f2')
-    expect(hotkeyFromEvent({ key: 'F2', altKey: true } as KeyboardEvent)).toBe('alt+f2')
-    expect(hotkeyFromEvent({ key: 'ArrowUp', altKey: true } as KeyboardEvent)).toBe('alt+arrowup')
-  })
-
-  it('仅 Shift 的组合不会被录成快捷键', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-hotkey-shift' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'K', shiftKey: true, bubbles: true }))
-    expect(JSON.parse(localStorage.getItem('edge-hotkey-shift:ui') ?? '{}').shortcut).toBeUndefined()
-  })
-
-  it('持久化的非法快捷键被忽略，回退 options 默认值', () => {
-    localStorage.setItem(
-      'edge-hotkey-bad:ui',
-      JSON.stringify({ theme: 'dark', dock: 'right', width: 560, shortcut: 'banana', activePlugin: '' })
-    )
-    mountDevtools({ storagePrefix: 'edge-hotkey-bad' })
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('⌥⇧D')
-  })
-
-  it('持久化的非字符串快捷键被忽略', () => {
-    localStorage.setItem(
-      'edge-hotkey-type:ui',
-      JSON.stringify({ theme: 'dark', dock: 'right', width: 560, shortcut: 42, activePlugin: '' })
-    )
-    mountDevtools({ storagePrefix: 'edge-hotkey-type' })
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('⌥⇧D')
-  })
-
-  it('options.shortcut 非法时不会误触发，也不显示成有效组合', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-hotkey-option', shortcut: 'alt+shift' })
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('未设置快捷键')
-    press('D', { altKey: true, shiftKey: true })
-    expect(devtools.isOpen()).toBe(false)
-  })
-
-  it('录制时 Esc 只取消录制，不关闭面板', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-hotkey-esc' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    expect(devtools.isOpen()).toBe(true)
-    expect(input.value).toBe('⌥⇧D')
-    expect(JSON.parse(localStorage.getItem('edge-hotkey-esc:ui') ?? '{}').shortcut).toBeUndefined()
-  })
-
-  it('快捷键覆盖会同步 aria-keyshortcuts', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-hotkey-aria' })
-    devtools.open('settings')
-    const input = q<HTMLInputElement>('.rdt-shortcut')
-    input.focus()
-    input.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', metaKey: true, shiftKey: true, bubbles: true })
-    )
-    expect(q('.rdt-launcher').getAttribute('aria-keyshortcuts')).toBe('Meta+Shift+K')
-  })
-})
-
 describe('CSP nonce 的边界', () => {
   it('nonce 函数抛错时退化为无 nonce，不阻断挂载', () => {
     const devtools = mountDevtools({
@@ -267,7 +192,7 @@ describe('网络面板的边界', () => {
     click(q('.rdt-toolbar button[title="清空记录"]'))
     expect(devtools.network.entries()).toHaveLength(0)
     expect(list.scrollTop).toBe(0)
-    expect(q('.rdt-empty').textContent).toContain('还没有请求记录')
+    expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('还没有请求记录')
   })
 
   it('过滤到空结果再切回，列表恢复且从顶部开始', async () => {
@@ -277,7 +202,7 @@ describe('网络面板的边界', () => {
     list.scrollTop = 600
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')
     type(search, 'nothing-matches-this')
-    expect(q('.rdt-empty').textContent).toContain('没有匹配')
+    expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('没有匹配')
     type(search, '')
     expect(qa('.rdt-netrow').length).toBeGreaterThan(0)
     expect(list.scrollTop).toBe(0)
@@ -422,20 +347,7 @@ describe('生命周期与配置边界', () => {
     expect(document.querySelectorAll('rinova-devtools')).toHaveLength(1)
   })
 
-  it('仅 Shift 的 options 快捷键被拒绝，F2 允许单独使用', () => {
-    const shiftOnly = mountDevtools({ storagePrefix: 'edge-option-shift', shortcut: 'shift+k' })
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('未设置快捷键')
-    press('K', { shiftKey: true })
-    expect(shiftOnly.isOpen()).toBe(false)
-    shiftOnly.destroy()
-
-    const f2 = mountDevtools({ storagePrefix: 'edge-option-f2', shortcut: 'f2' })
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('F2')
-    press('F2')
-    expect(f2.isOpen()).toBe(true)
-  })
-
-  it('配置输入框内按 Esc 关闭面板，已输入的值保留', () => {
+  it('配置输入框内按 Esc 不关闭面板，已输入的值保留', () => {
     const devtools = mountDevtools({
       storagePrefix: 'edge-esc-input',
       config: [{ key: 'gateway', type: 'text', label: 'G', defaultValue: 'a' }]
@@ -445,33 +357,27 @@ describe('生命周期与配置边界', () => {
     input.focus()
     type(input, 'typing')
     press('Escape', { composed: true }, input)
-    expect(devtools.isOpen()).toBe(false)
+    expect(devtools.isOpen()).toBe(true)
     expect(input.value).toBe('typing')
     expect(devtools.getValue('gateway')).toBe('typing')
   })
 
   it('交互元素都有可访问名称', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-a11y' })
+    mountDevtools({ storagePrefix: 'edge-a11y' })
     expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova 开发者工具')
-    expect(q('.rdt-launcher').getAttribute('aria-keyshortcuts')).toBe('Alt+Shift+D')
     for (const button of qa('.rdt-rail__item')) {
       expect(button.getAttribute('aria-label')).toBeTruthy()
       expect(button.getAttribute('title')).toBeTruthy()
     }
     expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova 开发者工具')
     expect(q('.rdt-toasts').getAttribute('aria-live')).toBe('polite')
-    devtools.open('settings')
-    expect(q('.rdt-shortcut').getAttribute('aria-label')).toBeTruthy()
   })
 
-  it('清除本地数据同时清掉档位与快捷键覆盖', () => {
+  it('清除本地数据后恢复默认档位', () => {
     const devtools = mountDevtools({ storagePrefix: 'edge-reset-all' })
     devtools.open('settings')
     const smBtn = qa<HTMLButtonElement>('.rdt-segmented__item').find((b) => b.textContent?.trim() === '小')!
     click(smBtn)
-    const recorder = q<HTMLInputElement>('.rdt-shortcut')
-    recorder.focus()
-    recorder.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
 
     const reset = qa<HTMLButtonElement>('.rdt-btn').find((button) =>
       button.textContent?.includes('清除本工具数据')
@@ -479,10 +385,8 @@ describe('生命周期与配置边界', () => {
     click(reset)
     click(reset)
     expect(q('.rdt-panel').dataset.size).toBe('md')
-    expect(q('.rdt-statusbar__shortcut').textContent).toBe('⌥⇧D')
     const saved = JSON.parse(localStorage.getItem('edge-reset-all:ui') ?? '{}')
     expect(saved.size).toBe('md')
-    expect(saved.shortcut).toBeUndefined()
   })
 })
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shellQuote, toCurl } from '../src/utils/curl'
 import { formatBytes, formatDuration, isProbablyJSON, prettyJSON, previewValue } from '../src/utils/format'
-import { matchHotkey, parseHotkey } from '../src/utils/hotkey'
 
 describe('toCurl', () => {
   it('生成带 header 与 JSON body 的 cURL', () => {
@@ -11,7 +10,7 @@ describe('toCurl', () => {
       requestHeaders: { 'content-type': 'application/json', authorization: 'Bearer abc' },
       requestBody: '{"amount":100}'
     })
-    expect(curl).toContain("curl 'https://api.example.com/quotes?id=42'")
+    expect(curl).toContain("curl --url 'https://api.example.com/quotes?id=42'")
     expect(curl).toContain('-X POST')
     expect(curl).toContain("-H 'content-type: application/json'")
     expect(curl).toContain("-H 'authorization: Bearer abc'")
@@ -24,14 +23,22 @@ describe('toCurl', () => {
     expect(curl).not.toContain('--data')
   })
 
-  it('表单 body 使用 --data', () => {
+  it('原样发送表单 body，不读取以 @ 开头的文件名', () => {
     const curl = toCurl({
       method: 'POST',
       url: 'https://a.dev/x',
       requestHeaders: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      requestBody: 'a=1&b=2'
+      requestBody: '@literal&b=2'
     })
-    expect(curl).toContain("--data 'a=1&b=2'")
+    expect(curl).toContain("--data-raw '@literal&b=2'")
+  })
+
+  it('从页面解析相对 URL，保留空请求头与空请求体', () => {
+    const curl = toCurl({ method: 'POST', url: '/api/x', requestHeaders: { 'x-empty': '' }, requestBody: '' })
+    expect(curl).toContain(`--url ${new URL('/api/x', document.baseURI).href}`)
+    expect(curl).toContain("-H 'x-empty;'")
+    expect(curl).toContain("--data-raw ''")
+    expect(curl).not.toContain('--insecure')
   })
 
   it('安全转义单引号', () => {
@@ -66,32 +73,5 @@ describe('format utils', () => {
     expect(isProbablyJSON('hello')).toBe(false)
     expect(prettyJSON('{"a":1}')).toBe('{\n  "a": 1\n}')
     expect(prettyJSON('not json')).toBe('not json')
-  })
-})
-
-describe('hotkey', () => {
-  const event = (init: Partial<KeyboardEvent>) => init as KeyboardEvent
-
-  it('解析组合键', () => {
-    expect(parseHotkey('alt+shift+d')).toEqual({
-      key: 'd',
-      alt: true,
-      ctrl: false,
-      meta: false,
-      shift: true
-    })
-    expect(parseHotkey('Meta+Shift+Space')?.key).toBe('space')
-  })
-
-  it('匹配修饰键完整一致', () => {
-    const hotkey = parseHotkey('alt+shift+d')!
-    expect(matchHotkey(event({ key: 'D', altKey: true, shiftKey: true }), hotkey)).toBe(true)
-    expect(matchHotkey(event({ key: 'D', altKey: true, shiftKey: false }), hotkey)).toBe(false)
-    expect(matchHotkey(event({ key: 'D', altKey: true, shiftKey: true, metaKey: true }), hotkey)).toBe(false)
-  })
-
-  it('非法输入返回 null', () => {
-    expect(parseHotkey('')).toBeNull()
-    expect(parseHotkey('shift+alt')).toBeNull()
   })
 })

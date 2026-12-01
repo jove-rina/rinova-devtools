@@ -668,6 +668,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overflow-anchor: none;
 }
 
 .rdt-netlist__spacer {
@@ -1239,20 +1240,6 @@
   cursor: pointer;
 }
 
-.rdt-shortcut {
-  width: var(--rdt-shortcut-w);
-  text-align: center;
-  cursor: pointer;
-  caret-color: transparent;
-  font-size: var(--rdt-text-xs);
-}
-
-.rdt-shortcut[data-recording='true'] {
-  border-color: var(--rdt-border-focus);
-  box-shadow: var(--rdt-focus-ring);
-  color: var(--rdt-accent-text);
-}
-
 .rdt-setting {
   display: flex;
   align-items: center;
@@ -1468,7 +1455,6 @@
 }
 
 @media (max-width: 720px) {
-  .rdt-statusbar__shortcut,
   .rdt-brand__env {
     display: none;
   }

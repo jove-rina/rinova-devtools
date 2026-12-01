@@ -7,11 +7,11 @@ storage, console and quick actions, and lets your app extend it with its own deb
 
 - The core depends only on the DOM: **Vue / React / Svelte / plain pages share one feature set**
 - The UI runs in Shadow DOM, so host styles and component libraries never leak in or out
-- Dark / light / custom themes (Design Tokens), a free-drag panel with three sizes (small / default / large),
+- Dark / light / custom themes (Design Tokens), a movable panel with three size presets and drag-to-resize edges,
   and a draggable launcher that snaps to screen edges
 - The network panel can copy cURL and replay requests, with virtual scrolling for 1000 entries
 - The config panel is schema-driven and applies instantly; values with `persist: false` never reach localStorage
-- Shortcut, view size and theme can be changed in the Settings panel and are persisted
+- View size and theme can be changed in the Settings panel and are persisted
 - Strict-CSP sites integrate through `styleNonce`
 - Chromium only (Chrome / Edge 111+); Firefox and Safari are not supported
 - Built-in panels and app plugins share one shape; a new panel takes 40 lines or fewer
@@ -86,8 +86,8 @@ function App() {
 }
 ```
 
-Press `alt+shift+d` or click the launcher. The shortcut, the view size and the theme can all be changed in the
-Settings panel, and the changes are persisted.
+Click the launcher to open or close the panel, or call `devtools.open()` and `devtools.close()` from your app.
+View size and theme changes made in the Settings panel are persisted.
 
 ### Custom themes
 

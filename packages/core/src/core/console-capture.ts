@@ -41,7 +41,11 @@ export class ConsoleCapture {
       this.originals.set(level, original)
       console[level] = (...args: unknown[]) => {
         original.apply(console, args)
-        this.append(level, args)
+        try {
+          this.append(level, args)
+        } catch {
+          // 采集失败不能打断宿主的 console 调用方（例如 Vue 渲染）
+        }
       }
     }
     window.addEventListener('error', this.onError)

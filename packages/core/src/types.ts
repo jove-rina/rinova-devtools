@@ -179,6 +179,7 @@ export type IconName =
   | 'sun'
   | 'terminal'
   | 'trash'
+  | 'users'
   | 'x'
   | 'zap'
 
@@ -249,6 +250,12 @@ export interface PluginContext {
   root: ShadowRoot
   /** 插件独占的内容容器（面板切换时保留现场） */
   container: HTMLElement
+  /** 当前插件内容是否正在显示（已选中、面板已打开且未折叠） */
+  isActive(): boolean
+  /** 在插件内容从隐藏变为显示时调用，返回取消监听函数 */
+  onActivate(fn: () => void): () => void
+  /** 向共享 ShadowRoot 注入样式，返回移除函数；插件卸载时自动清理 */
+  addStyle(cssText: string): () => void
   app: { name: string; version: string }
   get values(): ValueMap
   getValue<T extends ConfigValue = ConfigValue>(key: string, fallback?: T): T
@@ -284,7 +291,7 @@ export interface DevtoolsPlugin {
   /** 侧栏角标，返回 null 表示不显示 */
   badge?: () => number | string | null
   /**
-   * 渲染入口。容器会在首次激活时创建，之后切换标签不复建。
+   * 渲染入口。注册时创建容器并渲染，之后切换标签不复建。
    * 需要清理的资源请用 ctx.onDispose 注册。
    */
   render(container: HTMLElement, ctx: PluginContext): void
@@ -327,10 +334,8 @@ export interface DevtoolsOptions {
   minWidth?: number
   /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
   maxWidth?: number
-  /** 悬浮球；false 表示不显示（只保留快捷键/程序调用） */
+  /** 悬浮球；false 表示不显示（只保留程序调用） */
   launcher?: boolean | LauncherOptions
-  /** 快捷键，默认 alt+shift+d；false 关闭。用户在设置面板修改后以本地保存值为准 */
-  shortcut?: string | false
   /**
    * 严格 CSP 环境下的 style nonce：`style-src 'nonce-...'`。
    * 传入函数时每次挂载重新求值（适配服务端注入的随机 nonce）。

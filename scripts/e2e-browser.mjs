@@ -76,7 +76,10 @@ const server = http.createServer(async (request, response) => {
   const mock = mockRoutes[url.pathname]
   if (mock) {
     await new Promise((resolve) => setTimeout(resolve, 60))
-    response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+    response.writeHead(200, {
+      'content-type': 'application/json; charset=utf-8',
+      ...(url.searchParams.has('rdt-headers') ? { 'x-rdt-reply': ['first', 'second'] } : {})
+    })
     response.end(JSON.stringify(mock()))
     return
   }
@@ -208,7 +211,7 @@ const started = Date.now()
 let failures = 0
 async function check(name, cdp, expression, expected) {
   try {
-    const actual = await evaluate(cdp, expression)
+    const actual = typeof expression === 'function' ? await expression() : await evaluate(cdp, expression)
     assert.equal(actual, expected, `${name}：期望 ${JSON.stringify(expected)}，实际 ${JSON.stringify(actual)}`)
     console.log(`PASS ${name}`)
   } catch (error) {
@@ -242,23 +245,44 @@ await check(
   true
 )
 await check(
-  'Vue 收起态可拖至极端右下角，展开时自动收敛不超出可视区域',
+  'Vue 默认停靠和自由定位均向左收起，拖动胶囊后展开不越界',
   vue,
   `(async () => {
-    await new Promise((r) => setTimeout(r, 220))
+    const settle = () => new Promise((r) => setTimeout(r, 220))
+    await settle()
     const s = document.querySelector("rinova-devtools").shadowRoot
     const panel = s.querySelector(".rdt-panel")
     const header = s.querySelector(".rdt-panel__header")
-    s.querySelector('button[aria-label="折叠面板"]').click()
+    const collapse = () => s.querySelector('button[aria-label="折叠面板"]').click()
+    const expand = () => s.querySelector('button[aria-label="展开面板"]').click()
+    const shrinksLeft = (before, after) =>
+      Math.abs(before.left - after.left) < 1 && after.right < before.right
+    const docked = panel.getBoundingClientRect()
+    collapse()
+    await settle()
     const cr = panel.getBoundingClientRect()
+    if (!shrinksLeft(docked, cr)) return { docked: docked.toJSON(), collapsed: cr.toJSON() }
+    expand()
+    await settle()
+    if (panel.getBoundingClientRect().right !== docked.right || panel.dataset.positioned) return false
+
+    collapse()
+    await settle()
     header.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: cr.left + 20, clientY: cr.top + 10, pointerId: 1 }))
     header.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
     header.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
     const collapsedRect = panel.getBoundingClientRect()
-    s.querySelector('button[aria-label="展开面板"]').click()
-    await new Promise((r) => setTimeout(r, 220))
+    expand()
+    await settle()
     const exp = panel.getBoundingClientRect()
+    collapse()
+    await settle()
+    const freeCollapsed = panel.getBoundingClientRect()
+    expand()
+    await settle()
     const ok =
+      shrinksLeft(exp, freeCollapsed) &&
+      Math.abs(exp.left - panel.getBoundingClientRect().left) < 1 &&
       Math.round(collapsedRect.right) <= window.innerWidth &&
       Math.round(collapsedRect.bottom) <= window.innerHeight &&
       exp.left >= 0 &&
@@ -267,7 +291,7 @@ await check(
       Math.round(exp.bottom) <= window.innerHeight &&
       exp.width >= 260 &&
       exp.height >= 200
-    return ok ? true : { vw: window.innerWidth, vh: window.innerHeight, collapsedRect: collapsedRect.toJSON(), exp: exp.toJSON() }
+    return ok ? true : { collapsedRect: collapsedRect.toJSON(), exp: exp.toJSON(), freeCollapsed: freeCollapsed.toJSON() }
   })()`,
   true
 )
@@ -323,6 +347,54 @@ await check(
     s.querySelector('.rdt-rail__item[data-plugin="network"]').click()
     await new Promise((r) => setTimeout(r, 300))
     return s.querySelectorAll(".rdt-netrow").length <= 40 && s.querySelectorAll(".rdt-netrow").length > 0
+  })()`,
+  true
+)
+await check(
+  'Vue XHR 详情与 cURL 保留可见请求头，返回列表后不跳到顶部',
+  vue,
+  `(async () => {
+    const url = "/api/users?rdt-headers"
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.onreadystatechange = () => {
+        if (xhr.readyState === XMLHttpRequest.OPENED) xhr.setRequestHeader("Authorization", "Bearer test-only")
+      }
+      xhr.open("GET", url)
+      xhr.setRequestHeader("X-Rdt-Trace", "first")
+      xhr.setRequestHeader("x-rdt-trace", "second")
+      xhr.onload = resolve
+      xhr.onerror = reject
+      xhr.send()
+    })
+    await Promise.all(Array.from({ length: 24 }, (_, i) => fetch("/api/users?rdt-scroll=" + i)))
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const list = s.querySelector(".rdt-netlist")
+    list.scrollTop = 700
+    // Capture another request before the browser can dispatch the scroll event.
+    await fetch("/api/users?rdt-scroll=overlap")
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const scrollTop = list.scrollTop
+    const row = list.querySelector('[title="' + url + '"]')?.closest(".rdt-netrow")
+    if (!row || scrollTop <= 0) return { scrollTop, rowFound: !!row, scrollHeight: list.scrollHeight }
+    row.click()
+    const detail = s.querySelector(".rdt-detail")
+    const values = [...detail.querySelectorAll(".rdt-kv__value")].map((el) => el.textContent)
+    let copied = ""
+    const originalCopy = navigator.clipboard.writeText
+    navigator.clipboard.writeText = async (text) => { copied = text }
+    try {
+      [...detail.querySelectorAll("button")].find((b) => b.textContent.includes("复制 cURL")).click()
+    } finally {
+      navigator.clipboard.writeText = originalCopy
+    }
+    detail.querySelector('button[title="返回列表"]').click()
+    return list.scrollTop === scrollTop &&
+      values.includes("Bearer test-only") &&
+      values.filter((value) => value === "first, second").length === 2 &&
+      copied.includes("--url '" + location.origin + url + "'") &&
+      copied.includes("-H 'authorization: Bearer test-only'") &&
+      copied.includes("-H 'x-rdt-trace: first, second'")
   })()`,
   true
 )
@@ -421,6 +493,139 @@ await check(
   JSON.stringify({ size: 'sm', rail: 7 })
 )
 
+await check(
+  'Vanilla 插件下拉在 Shadow DOM 内定位，键盘选择与 Esc 不关闭面板',
+  vanilla,
+  `(async () => {
+    const dt = window.__RINOVA_DEVTOOLS__
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    dt.open("vanilla-note")
+    const trigger = s.querySelector('[data-plugin="vanilla-note"] [role="combobox"]')
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    await frame()
+    trigger.focus()
+    trigger.click()
+    await frame()
+    const list = s.querySelector('[role="listbox"]')
+    const box = list?.getBoundingClientRect()
+    const key = (key) => trigger.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, composed: true }))
+    const contained = list?.closest(".rdt-popup")?.parentElement?.classList.contains("rdt-root") && !list.closest(".rdt-panel")
+    const positioned = box?.height > 0 && box.top >= 0 && box.bottom <= innerHeight
+    key("ArrowDown")
+    key("Enter")
+    const selected = trigger.textContent.includes("预览") && !s.querySelector('[role="listbox"]')
+    trigger.click()
+    key("Escape")
+    const stayedOpen = dt.isOpen() && !s.querySelector('[role="listbox"]')
+    trigger.click()
+    dt.close()
+    await frame()
+    return Boolean(contained && positioned && selected && stayedOpen && !s.querySelector('[role="listbox"]'))
+  })()`,
+  true
+)
+
+await check(
+  'Vanilla 模态框内的下拉可聚焦，Esc 逐层关闭并恢复焦点',
+  vanilla,
+  async () => {
+    const root = 'document.querySelector("rinova-devtools").shadowRoot'
+    const opened = await evaluate(vanilla, `(() => {
+      window.__RINOVA_DEVTOOLS__.open("vanilla-note")
+      const s = ${root}
+      const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
+      ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
+      const trigger = view.querySelector(".rdt-dialog-trigger > button")
+      trigger.focus()
+      trigger.click()
+      const dialog = view.querySelector(".rdt-dialog")
+      const inDialog = dialog.contains(s.activeElement)
+      trigger.focus()
+      const trapped = dialog.matches(":modal") && inDialog && dialog.contains(s.activeElement)
+      dialog.querySelector('.rdt-select-trigger').click()
+      const list = dialog.querySelector('[role="listbox"]')
+      const search = dialog.querySelector(".rdt-select-search")
+      const rect = search?.getBoundingClientRect()
+      return Boolean(trapped && list && search === s.activeElement && rect &&
+        s.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === search)
+    })()`)
+    const escape = async () => {
+      for (const type of ['keyDown', 'keyUp']) {
+        await vanilla.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      }
+    }
+    await escape()
+    const stillModal = await evaluate(vanilla, `(() => {
+      const s = ${root}
+      const dialog = s.querySelector('[data-plugin="vanilla-note"] .rdt-dialog')
+      return dialog.open && !dialog.querySelector('[role="listbox"]') &&
+        s.activeElement === dialog.querySelector('.rdt-select-trigger')
+    })()`)
+    await escape()
+    await waitFor(vanilla, `!${root}.querySelector('[data-plugin="vanilla-note"] .rdt-dialog').open`)
+    return opened && stillModal && await evaluate(vanilla, `(() => {
+      const s = ${root}
+      const restored = s.activeElement === s.querySelector('[data-plugin="vanilla-note"] .rdt-dialog-trigger > button')
+      const dt = window.__RINOVA_DEVTOOLS__
+      const stillOpen = dt.isOpen()
+      dt.close()
+      return restored && stillOpen
+    })()`)
+  },
+  true
+)
+
+await check(
+  'Vanilla 拖拽面板边缘可分别调整宽高，刷新后保留尺寸',
+  vanilla,
+  async () => {
+    await vanilla.send('Emulation.setDeviceMetricsOverride', {
+      width: 900, height: 800, deviceScaleFactor: 1, mobile: false
+    })
+    const shadow = 'document.querySelector("rinova-devtools").shadowRoot'
+    const open = async () => {
+      await waitFor(vanilla, 'document.querySelector("rinova-devtools") !== null')
+      await evaluate(vanilla, `${shadow}.querySelector(".rdt-launcher").click()`)
+      await waitFor(vanilla, `getComputedStyle(${shadow}.querySelector(".rdt-panel")).transform === "matrix(1, 0, 0, 1, 0, 0)"`)
+    }
+    const rect = () => evaluate(vanilla, `${shadow}.querySelector(".rdt-panel").getBoundingClientRect().toJSON()`)
+    const drag = async (edge, dx, dy) => {
+      const handle = await evaluate(vanilla, `${shadow}.querySelector('[data-edge="${edge}"]').getBoundingClientRect().toJSON()`)
+      const x = Math.round(handle.left + handle.width / 2)
+      const y = Math.round(handle.top + handle.height / 2)
+      const end = { x: Math.max(1, x + dx), y: Math.max(1, y + dy) }
+      await vanilla.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 })
+      await vanilla.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...end, buttons: 1 })
+      await evaluate(vanilla, 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+      await vanilla.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...end, button: 'left', clickCount: 1 })
+    }
+    await open()
+    const initial = await rect()
+    await drag('left', -95, 0)
+    const wider = await rect()
+    assert.equal(wider.width, initial.width + 95)
+    assert.equal(wider.height, initial.height)
+    await drag('top', 0, -80)
+    const taller = await rect()
+    assert.equal(taller.width, wider.width)
+    assert.equal(taller.height, initial.height + 80)
+    assert.equal(taller.right, initial.right)
+    assert.equal(taller.bottom, initial.bottom)
+
+    await vanilla.send('Page.reload')
+    await open()
+    assert.deepEqual(await rect(), taller)
+    await drag('top-left', -850, -680)
+    const largest = await rect()
+    assert.deepEqual(
+      [largest.left, largest.top, largest.right, largest.bottom],
+      [8, 8, taller.right, taller.bottom]
+    )
+    return true
+  },
+  true
+)
+
 const react = await openPage(`${origin}/react.html`)
 await waitFor(react, 'document.querySelector("main h1") !== null')
 await new Promise((resolve) => setTimeout(resolve, 500))
@@ -452,6 +657,62 @@ await check(
   'JSON.parse(localStorage.getItem("react-demo:values") || "{}").token === undefined',
   true
 )
+
+for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'react']]) {
+  const page = await openPage(`${origin}/components-${entry}.html`)
+  await waitFor(page, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector("tbody tr")')
+  await page.send('Page.bringToFront')
+  await check(`${name} DevTools 组件页：分类插件、筛选和浮层`, page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (condition) => {
+      for (let i = 0; i < 30 && !condition(); i++) await frame()
+      if (!condition()) throw new Error("请求诊断案例未更新到预期状态")
+    }
+    const plugin = (category) => s.querySelector('.rdt-plugin-view[data-plugin="components-' + category + '"]')
+    const rail = (category) => s.querySelector('.rdt-rail__item[data-plugin="components-' + category + '"]')
+    const view = plugin("diagnostics")
+    const rows = () => [...view.querySelectorAll("tbody tr")].map((row) => row.cells[0].textContent)
+    await until(() => rows().length === 3)
+    view.querySelector("th:last-child button").click()
+    await until(() => rows()[0] === "/api/summary")
+    view.querySelector(".rdt-select-trigger").click()
+    ;[...s.querySelectorAll('.rdt-select-popup [role="option"]')].find((option) => option.textContent === "失败").click()
+    await until(() => rows().length === 1 && rows()[0] === "/api/quotes")
+    const input = view.querySelector('input[type="search"]')
+    input.value = "/api/users"
+    input.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    await until(() => rows()[0] === "没有匹配的请求")
+    input.value = "/api/quotes"
+    input.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    await until(() => rows().length === 1 && rows()[0] === "/api/quotes")
+    view.querySelector(".rdt-dialog-trigger > button").click()
+    const dialog = view.querySelector("dialog")
+    const details = dialog.open && dialog.textContent.includes("/api/quotes") && !dialog.textContent.includes("/api/users")
+    dialog.querySelector("footer button").click()
+    ;[...view.querySelectorAll("button")].find((button) => button.textContent === "重置筛选").click()
+    await until(() => rows().length === 3)
+    const tabs = [...view.querySelectorAll('[role="tab"]')]
+    tabs[1].click()
+    const tabDemo = view.querySelector('[role="tabpanel"]:not([hidden])').textContent.includes("本地示例数据")
+    tabs[0].click()
+    rail("form").click()
+    const form = plugin("form")
+    await until(() => form.classList.contains("is-active") && form.querySelector('[role="switch"]'))
+    const toggle = form.querySelector('[role="switch"]')
+    toggle.click()
+    rail("overlays").click()
+    const overlays = plugin("overlays")
+    await until(() => overlays.classList.contains("is-active") && overlays.querySelector("pre code"))
+    ;[...overlays.querySelectorAll("button")].find((button) => button.textContent === "查看属性").click()
+    const popover = s.querySelector(".rdt-popover")
+    return details && tabDemo && !view.classList.contains("is-active") && !form.classList.contains("is-active") &&
+      s.querySelectorAll('.rdt-rail__item[data-plugin^="components-"]').length === 3 &&
+      input.value === "" && toggle.getAttribute("aria-checked") === "false" &&
+      form.querySelectorAll("fieldset").length === 2 && Boolean(overlays.querySelector("pre code")) &&
+      Boolean(popover?.textContent.includes("本地示例数据"))
+  })()`, true)
+}
 
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)
 

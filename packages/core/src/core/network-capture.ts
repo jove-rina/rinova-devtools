@@ -11,6 +11,22 @@ function headerValue(headers: Record<string, string>, name: string): string {
   return key ? headers[key] : ''
 }
 
+function appendHeader(headers: Record<string, string>, name: string, value: string): void {
+  const key = name.toLowerCase()
+  const normalized = value.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '')
+  headers[key] = Object.hasOwn(headers, key) ? `${headers[key]}, ${normalized}` : normalized
+}
+
+function withBodyContentType(headers: Record<string, string>, body: unknown): Record<string, string> {
+  if (!Object.hasOwn(headers, 'content-type')) {
+    if (typeof body === 'string') headers['content-type'] = 'text/plain;charset=UTF-8'
+    else if (body instanceof URLSearchParams) {
+      headers['content-type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
+    } else if (body instanceof Blob && body.type) headers['content-type'] = body.type
+  }
+  return headers
+}
+
 function bodyToString(body: BodyInit | null | undefined): string | undefined {
   if (body === undefined || body === null) return undefined
   if (typeof body === 'string') return body
@@ -56,6 +72,7 @@ export class NetworkCapture {
   private originalFetch?: typeof window.fetch
   private originalXhrOpen?: XMLHttpRequest['open']
   private originalXhrSend?: XMLHttpRequest['send']
+  private originalXhrSetRequestHeader?: XMLHttpRequest['setRequestHeader']
   private enabled = true
   private changeScheduled = false
 
@@ -78,6 +95,9 @@ export class NetworkCapture {
     if (this.originalFetch) window.fetch = this.originalFetch
     if (this.originalXhrOpen) XMLHttpRequest.prototype.open = this.originalXhrOpen
     if (this.originalXhrSend) XMLHttpRequest.prototype.send = this.originalXhrSend
+    if (this.originalXhrSetRequestHeader) {
+      XMLHttpRequest.prototype.setRequestHeader = this.originalXhrSetRequestHeader
+    }
   }
 
   capturing(): boolean {
@@ -163,24 +183,22 @@ export class NetworkCapture {
         pending: true,
         startAt: Date.now(),
         duration: 0,
-        requestHeaders: normalizeHeaders(init?.headers ?? request?.headers),
+        requestHeaders: withBodyContentType(normalizeHeaders(init?.headers ?? request?.headers), init?.body),
         requestBody: bodyToString(init?.body),
         responseHeaders: {},
         responseSize: 0
       }
 
-      if (!entry.requestBody && request && method !== 'GET' && method !== 'HEAD') {
+      if (init?.body == null && request?.body && !request.bodyUsed && method !== 'GET' && method !== 'HEAD') {
         // 不阻塞真实请求：克隆体异步读取，读到后补写
-        void request
-          .clone()
-          .text()
-          .then((text) => {
+        try {
+          void request.clone().text().then((text) => {
             entry.requestBody = text
             self.update(entry)
-          })
-          .catch(() => {
-            // ignore unreadable body
-          })
+          }).catch(() => {})
+        } catch {
+          // A locked or otherwise unclonable body must not affect the real request.
+        }
       }
 
       self.push(entry)
@@ -195,24 +213,31 @@ export class NetworkCapture {
         entry.pending = false
         entry.duration = performance.now() - started
 
-        const headers: Record<string, string> = {}
+        const headers: Record<string, string> = Object.create(null)
         response.headers.forEach((value, key) => {
           headers[key] = value
         })
-        entry.responseHeaders = headers
+        entry.responseHeaders = { ...headers }
         const length = Number(headerValue(headers, 'content-length'))
         entry.responseSize = Number.isFinite(length) && length > 0 ? length : 0
         self.update(entry)
 
-        // 响应体异步读取，绝不拖慢调用方的 fetch promise
         if (self.captureResponseBody) {
-          void readLimited(response.clone()).then((body) => {
-            if (body !== undefined) {
-              entry.responseBody = body
-              if (!entry.responseSize) entry.responseSize = new Blob([body]).size
-              self.update(entry)
-            }
-          })
+          let cloned: Response | undefined
+          try {
+            cloned = response.clone()
+          } catch {
+            cloned = undefined
+          }
+          if (cloned) {
+            void readLimited(cloned).then((body) => {
+              if (body !== undefined) {
+                entry.responseBody = body
+                if (!entry.responseSize) entry.responseSize = new Blob([body]).size
+                self.update(entry)
+              }
+            })
+          }
         }
         return response
       } catch (error) {
@@ -230,28 +255,46 @@ export class NetworkCapture {
     const self = this
     const originalOpen = XMLHttpRequest.prototype.open
     const originalSend = XMLHttpRequest.prototype.send
+    const originalSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader
+    const requests = new WeakMap<XMLHttpRequest, { method: string; url: string; headers: Record<string, string> }>()
     this.originalXhrOpen = originalOpen
     this.originalXhrSend = originalSend
+    this.originalXhrSetRequestHeader = originalSetRequestHeader
 
     XMLHttpRequest.prototype.open = function patchedOpen(
       method: string,
       url: string | URL,
       ...rest: unknown[]
     ) {
-      ;(this as XMLHttpRequest & { __rdt?: { method: string; url: string } }).__rdt = {
+      const previous = requests.get(this)
+      requests.set(this, {
         method: String(method).toUpperCase(),
-        url: String(url)
+        url: String(url),
+        headers: Object.create(null)
+      })
+      try {
+        // @ts-expect-error 透传原生重载
+        return originalOpen.call(this, method, url, ...rest)
+      } catch (error) {
+        if (previous) requests.set(this, previous)
+        else requests.delete(this)
+        throw error
       }
-      // @ts-expect-error 透传原生重载
-      return originalOpen.call(this, method, url, ...rest)
+    }
+
+    XMLHttpRequest.prototype.setRequestHeader = function patchedSetRequestHeader(name, value) {
+      originalSetRequestHeader.call(this, name, value)
+      const request = requests.get(this)
+      if (request) appendHeader(request.headers, String(name), String(value))
     }
 
     XMLHttpRequest.prototype.send = function patchedSend(body?: Document | XMLHttpRequestBodyInit | null) {
-      const meta = (this as XMLHttpRequest & { __rdt?: { method: string; url: string } }).__rdt
+      const meta = requests.get(this)
       if (!self.enabled || !meta || self.shouldIgnore(meta.url)) {
         return originalSend.call(this, body ?? null)
       }
 
+      const requestBody = meta.method === 'GET' || meta.method === 'HEAD' ? null : body
       const entry: NetworkEntry = {
         id: id('net'),
         kind: 'xhr',
@@ -263,8 +306,8 @@ export class NetworkCapture {
         pending: true,
         startAt: Date.now(),
         duration: 0,
-        requestHeaders: {},
-        requestBody: bodyToString(body as BodyInit | null | undefined),
+        requestHeaders: withBodyContentType({ ...meta.headers }, requestBody),
+        requestBody: bodyToString(requestBody as BodyInit | null | undefined),
         responseHeaders: {},
         responseSize: 0
       }
@@ -272,47 +315,54 @@ export class NetworkCapture {
       const started = performance.now()
 
       const finish = () => {
-        entry.pending = false
-        entry.duration = performance.now() - started
-        entry.status = this.status
-        entry.statusText = this.statusText
-        entry.ok = this.status >= 200 && this.status < 400
-        if (this.status === 0) entry.error = 'Network error'
         try {
-          const raw = this.getAllResponseHeaders()
-          const headers: Record<string, string> = {}
-          raw
-            .trim()
-            .split(/[\r\n]+/)
-            .filter(Boolean)
-            .forEach((line) => {
-              const index = line.indexOf(':')
-              if (index > 0) headers[line.slice(0, index).trim().toLowerCase()] = line.slice(index + 1).trim()
-            })
-          entry.responseHeaders = headers
-        } catch {
-          // ignore
-        }
-        try {
-          if (self.captureResponseBody && (this.responseType === '' || this.responseType === 'text')) {
-            const text = this.responseText
-            if (self.captureResponseBody) {
+          entry.pending = false
+          entry.duration = performance.now() - started
+          entry.status = this.status
+          entry.statusText = this.statusText
+          entry.ok = this.status >= 200 && this.status < 400
+          if (this.status === 0) entry.error = 'Network error'
+          try {
+            const raw = this.getAllResponseHeaders()
+            const headers: Record<string, string> = Object.create(null)
+            raw
+              .trim()
+              .split(/[\r\n]+/)
+              .filter(Boolean)
+              .forEach((line) => {
+                const index = line.indexOf(':')
+                if (index > 0) appendHeader(headers, line.slice(0, index).trim(), line.slice(index + 1))
+              })
+            entry.responseHeaders = { ...headers }
+          } catch {
+            // ignore
+          }
+          try {
+            if (self.captureResponseBody && (this.responseType === '' || this.responseType === 'text')) {
+              const text = this.responseText
               entry.responseBody = text.length > 200_000 ? `${text.slice(0, 200_000)}\n… [truncated]` : text
               entry.responseSize = new Blob([text]).size
+            } else if (this.responseType === 'json') {
+              const text = JSON.stringify(this.response)
+              entry.responseBody = text
+              entry.responseSize = new Blob([text]).size
             }
-          } else if (this.responseType === 'json') {
-            const text = JSON.stringify(this.response)
-            entry.responseBody = text
-            entry.responseSize = new Blob([text]).size
+          } catch {
+            // ignore
           }
+          self.update(entry)
         } catch {
-          // ignore
+          // 采集失败不能打断 axios 的 onloadend
         }
-        self.update(entry)
       }
 
-      this.addEventListener('loadend', finish)
-      return originalSend.call(this, body ?? null)
+      this.addEventListener('loadend', finish, { once: true })
+      try {
+        return originalSend.call(this, body ?? null)
+      } catch (error) {
+        this.removeEventListener('loadend', finish)
+        throw error
+      }
     }
   }
 

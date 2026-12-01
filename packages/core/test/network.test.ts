@@ -54,12 +54,14 @@ class FakeXHR {
     FakeXHR.last = this
   }
 
+  setRequestHeader(): void {}
+
   addEventListener(type: string, callback: (this: FakeXHR) => void): void {
     ;(this.listeners[type] ??= []).push(callback)
   }
 
   getAllResponseHeaders(): string {
-    return 'content-type: application/json\r\nx-test: yes\r\n'
+    return 'content-type: application/json\r\nx-test: yes\r\nX-Test: again\r\n'
   }
 
   finish(status: number, text: string): void {
@@ -148,6 +150,34 @@ describe('NetworkCapture / fetch', () => {
     expect(entry.status).toBe(500)
     expect(entry.ok).toBe(false)
     expect(entry.pending).toBe(false)
+  })
+
+  it('归并 Fetch 的重复请求头，并保留文本表单的 Content-Type 与内容', async () => {
+    window.fetch = vi.fn(async () => fakeResponse()) as never
+    const instance = start()
+    await window.fetch('/api/form', {
+      method: 'POST',
+      headers: [['X-Trace', 'first'], ['x-trace', 'second'], ['X-Empty', '']],
+      body: new URLSearchParams({ message: 'hello world' })
+    })
+
+    const entry = instance.entries()[0]
+    expect(entry.requestHeaders).toEqual({
+      'x-trace': 'first, second',
+      'x-empty': '',
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    })
+    expect(entry.requestBody).toBe('message=hello+world')
+  })
+
+  it('Fetch 的空字符串覆盖 Request 原有请求体，不将无请求体当成空字符串', async () => {
+    window.fetch = vi.fn(async () => fakeResponse()) as never
+    const instance = start()
+    const url = 'https://example.test/api/form'
+    await window.fetch(new Request(url, { method: 'POST', body: 'original' }), { body: '' })
+    await window.fetch(new Request(url, { method: 'POST' }))
+
+    expect(instance.entries().map((entry) => entry.requestBody)).toEqual([undefined, ''])
   })
 
   it('网络失败记录 error 并继续抛出', async () => {
@@ -296,6 +326,9 @@ describe('NetworkCapture / XHR', () => {
     const instance = start()
     const xhr = new XMLHttpRequest()
     xhr.open('GET', '/api/xhr')
+    xhr.setRequestHeader('Authorization', 'Bearer test-only')
+    xhr.setRequestHeader('X-Trace', 'first')
+    xhr.setRequestHeader('x-trace', 'second')
     xhr.send()
     FakeXHR.last?.finish(200, '{"xhr":true}')
 
@@ -305,8 +338,25 @@ describe('NetworkCapture / XHR', () => {
     expect(entry.url).toBe('/api/xhr')
     expect(entry.status).toBe(200)
     expect(entry.ok).toBe(true)
-    expect(entry.responseHeaders['x-test']).toBe('yes')
+    expect(entry.requestHeaders).toEqual({ authorization: 'Bearer test-only', 'x-trace': 'first, second' })
+    expect(entry.responseHeaders['x-test']).toBe('yes, again')
     expect(entry.responseBody).toBe('{"xhr":true}')
+  })
+
+  it('XHR 重新 open 后不会沿用上一次的请求头，stop 恢复原生方法', () => {
+    vi.stubGlobal('XMLHttpRequest', FakeXHR)
+    const originalSetHeader = XMLHttpRequest.prototype.setRequestHeader
+    const instance = start()
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET', '/api/old')
+    xhr.setRequestHeader('Authorization', 'Bearer test-only')
+    xhr.open('GET', '/api/new')
+    xhr.setRequestHeader('X-Empty', '')
+    xhr.send()
+
+    expect(instance.entries()[0].requestHeaders).toEqual({ 'x-empty': '' })
+    instance.stop()
+    expect(XMLHttpRequest.prototype.setRequestHeader).toBe(originalSetHeader)
   })
 
   it('XHR 网络错误（status=0）标记异常', () => {

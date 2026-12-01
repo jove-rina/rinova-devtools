@@ -1,0 +1,221 @@
+import { expect, it, vi } from 'vitest'
+import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, Popover, Select, Tooltip } from '../src/index'
+import { click, mountDevtools, press, q, shadow } from './helpers'
+
+function sizeAnchor(anchor: HTMLElement, y = 100) {
+  const rect = new DOMRect(20, y, 100, 24)
+  vi.spyOn(anchor, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect)
+}
+
+it('flips above the anchor and only dismisses the topmost popup', () => {
+  const devtools = mountDevtools()
+  devtools.open()
+  const root = q('.rdt-root')
+  const anchor = document.createElement('button')
+  root.append(anchor)
+  sizeAnchor(anchor, window.innerHeight - 36)
+  const first = document.createElement('div')
+  const second = document.createElement('div')
+  Object.defineProperty(first, 'offsetHeight', { value: 48 })
+  const popup1 = createPopup(anchor, first, { matchAnchorWidth: true })
+  const popup2 = createPopup(anchor, second)
+  try {
+    expect(popup1.open()).toBe(true)
+    expect(first.parentElement).toBe(root)
+    expect(first.dataset.placement).toBe('top')
+    expect(first.style.minWidth).toBe('100px')
+    expect(popup2.open()).toBe(true)
+    second.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    expect(popup2.isOpen()).toBe(true)
+    press('Escape', { composed: true }, anchor)
+    expect(popup2.isOpen()).toBe(false)
+    expect(popup1.isOpen()).toBe(true)
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    expect(popup1.isOpen()).toBe(false)
+    expect(devtools.isOpen()).toBe(true)
+  } finally {
+    popup2.dispose()
+    popup1.dispose()
+  }
+})
+
+it('select skips disabled options and clears its detached list on plugin removal', () => {
+  const change = vi.fn()
+  const devtools = mountDevtools({
+    builtinPlugins: false,
+    plugins: [definePlugin({
+      id: 'select-test',
+      title: 'Select test',
+      render(container, ctx) {
+        const select = mount(Select, {
+          ariaLabel: 'Environment',
+          value: 'a',
+          options: [
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B', disabled: true },
+            { value: 'c', label: 'C' }
+          ],
+          onChange(value) {
+            change(value)
+            select.setProps({
+              ariaLabel: 'Environment',
+              value,
+              options: [{ value: 'c', label: 'C' }]
+            })
+          }
+        }, container)
+        sizeAnchor(select.el)
+        ctx.onDispose(() => select.dispose())
+      }
+    })]
+  })
+  const trigger = q<HTMLButtonElement>('[role="combobox"]')
+  click(trigger)
+  expect(shadow().querySelector('[role="listbox"]')).toBeNull()
+  devtools.open()
+  press('ArrowDown', { composed: true }, trigger)
+  const list = q('[role="listbox"]')
+  click(list.children[1])
+  expect(change).not.toHaveBeenCalled()
+  press('ArrowDown', { composed: true }, trigger)
+  expect(trigger.getAttribute('aria-activedescendant')).toBe(list.children[2].id)
+  press('Enter', { composed: true }, trigger)
+  expect(change).toHaveBeenCalledWith('c')
+  expect(trigger.textContent).toBe('C')
+  expect(list.isConnected).toBe(false)
+  click(trigger)
+  expect(list.isConnected).toBe(true)
+  devtools.removePlugin('select-test')
+  expect(list.isConnected).toBe(false)
+})
+
+it('filters grouped options and toggles multiple values without closing the list', () => {
+  mountDevtools().open()
+  const change = vi.fn()
+  const select = mount(MultiSelect, {
+    ariaLabel: 'Services', searchable: true, clearable: true, onChange: change,
+    defaultValue: ['api'],
+    options: [
+      { value: 'api', label: 'API', group: 'Backend' },
+      { value: 'worker', label: 'Worker', group: 'Backend' },
+      { value: 'web', label: 'Web', group: 'Frontend' }
+    ]
+  }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(select.el)
+  try {
+    select.el.click()
+    const search = q<HTMLInputElement>('.rdt-select-search')
+    expect(shadow().activeElement).toBe(search)
+    expect(q('[role="listbox"]').getAttribute('aria-multiselectable')).toBe('true')
+    search.value = 'WORK'
+    search.dispatchEvent(new Event('input'))
+    expect(shadow().querySelector('[aria-label="Frontend"]')).toBeNull()
+    expect(q('[role="group"]').getAttribute('aria-label')).toBe('Backend')
+    press('Enter', { composed: true }, search)
+    expect(change).toHaveBeenLastCalledWith(['api', 'worker'])
+    expect(q('[role="option"]').getAttribute('aria-selected')).toBe('true')
+    q<HTMLButtonElement>('.rdt-select-clear').click()
+    expect(change).toHaveBeenLastCalledWith([])
+    expect(shadow().activeElement).toBe(select.el)
+    expect(select.el.getAttribute('aria-expanded')).toBe('false')
+  } finally {
+    select.dispose()
+  }
+})
+
+it('clears a controlled single select via a distinct event', () => {
+  mountDevtools().open()
+  const change = vi.fn()
+  const clear = vi.fn()
+  const props = {
+    ariaLabel: 'Service', clearable: true, value: 'api',
+    options: [{ value: 'api', label: 'API' }], onClear: clear, onChange: change
+  }
+  const select = mount(Select, props, q<HTMLElement>('.rdt-root'))
+  try {
+    press('Delete', { composed: true }, select.el)
+    expect(clear).toHaveBeenCalledOnce()
+    expect(change).not.toHaveBeenCalled()
+    expect(select.el.textContent).toBe('API')
+    select.setProps({ ...props, value: null })
+    expect(select.el.textContent).toBe('—')
+  } finally {
+    select.dispose()
+  }
+})
+
+it('tooltip shows on focus, associates its description and dismisses with Escape', () => {
+  const devtools = mountDevtools()
+  devtools.open()
+  const tooltip = mount(Tooltip, { label: 'Help', text: 'Filter by status' }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(tooltip.el)
+  try {
+    tooltip.el.focus()
+    const content = q('[role="tooltip"]')
+    expect(content.textContent).toBe('Filter by status')
+    expect(tooltip.el.getAttribute('aria-describedby')).toBe(content.id)
+    press('Escape', { composed: true }, tooltip.el)
+    expect(content.isConnected).toBe(false)
+    expect(tooltip.el.hasAttribute('aria-describedby')).toBe(false)
+    expect(devtools.isOpen()).toBe(true)
+  } finally {
+    tooltip.dispose()
+  }
+})
+
+it('popover retains its interactive content and returns focus after Escape', () => {
+  mountDevtools().open()
+  const input = document.createElement('input')
+  const popover = mount(Popover, { label: 'Filter', content: input, closeOnOutside: false }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(popover.el)
+  try {
+    click(popover.el)
+    input.focus()
+    input.value = 'draft'
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    expect(shadow().activeElement).toBe(input)
+    press('Escape', { composed: true }, input)
+    expect(shadow().activeElement).toBe(popover.el)
+    expect(input.isConnected).toBe(false)
+    click(popover.el)
+    expect(q('.rdt-popover input')).toBe(input)
+    expect(input.value).toBe('draft')
+  } finally {
+    popover.dispose()
+  }
+})
+
+it('positions context menus at the cursor and skips disabled items during keyboard navigation', () => {
+  mountDevtools().open()
+  const select = vi.fn()
+  const menu = mount(ContextMenu, {
+    label: 'Actions',
+    items: [
+      { value: 'copy', label: 'Copy' },
+      { divider: true },
+      { value: 'disabled', label: 'Disabled', disabled: true },
+      { value: 'clear', label: 'Clear', danger: true }
+    ],
+    onSelect: select
+  }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(menu.el)
+  try {
+    menu.el.dispatchEvent(new MouseEvent('contextmenu', {
+      clientX: 210, clientY: 140, bubbles: true, cancelable: true
+    }))
+    const popup = q<HTMLElement>('[role="menu"]')
+    const first = q<HTMLButtonElement>('[data-value="copy"]')
+    const last = q<HTMLButtonElement>('[data-value="clear"]')
+    expect(popup.style.left).toBe('210px')
+    expect(shadow().activeElement).toBe(first)
+    press('ArrowDown', { composed: true }, first)
+    expect(shadow().activeElement).toBe(last)
+    last.click()
+    expect(select).toHaveBeenCalledWith('clear')
+    expect(popup.isConnected).toBe(false)
+    expect(shadow().activeElement).toBe(menu.el)
+  } finally {
+    menu.dispose()
+  }
+})

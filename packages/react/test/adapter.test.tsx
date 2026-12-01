@@ -1,7 +1,7 @@
-import { act, type ReactNode } from 'react'
+import { act, createContext, useContext, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createReactDevtools, RinovaDevtools, useDevtools } from '../src/index'
+import { createReactDevtools, RdtSwitch, RdtTabs, RinovaDevtools, useDevtools } from '../src/index'
 
 let container: HTMLDivElement | null = null
 let root: Root | null = null
@@ -28,6 +28,40 @@ afterEach(() => {
   container?.remove()
   container = null
   root = null
+})
+
+it('React tab panels retain context and component state when switched', () => {
+  const Name = createContext('fallback')
+  function Counter() {
+    const name = useContext(Name)
+    const [count, setCount] = useState(0)
+    return <button onClick={() => setCount(count + 1)}>{name}: {count}</button>
+  }
+  render(<Name.Provider value="context">
+    <RdtTabs items={[{ key: 'counter', label: 'Counter' }, { key: 'other', label: 'Other' }]}
+      panels={{ counter: <Counter />, other: 'Other panel' }} />
+  </Name.Provider>)
+  const button = container!.querySelector<HTMLButtonElement>('[role="tabpanel"] button')!
+  act(() => button.click())
+  const tabs = container!.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+  act(() => tabs[1].click())
+  expect(button.closest<HTMLElement>('[role="tabpanel"]')?.hidden).toBe(true)
+  act(() => tabs[0].click())
+  expect(button.textContent).toBe('context: 1')
+  expect(button.closest<HTMLElement>('[role="tabpanel"]')?.hidden).toBe(false)
+})
+
+it('React control updates the same button when its parent accepts the change', () => {
+  function Probe() {
+    const [value, setValue] = useState(false)
+    return <RdtSwitch ariaLabel="Record" value={value} onChange={setValue} />
+  }
+  render(<Probe />)
+  const toggle = container!.querySelector('button')!
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  act(() => toggle.click())
+  expect(container!.querySelector('button')).toBe(toggle)
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
 })
 
 describe('React Provider', () => {

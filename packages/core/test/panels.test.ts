@@ -107,11 +107,25 @@ describe('配置面板', () => {
     const mockOption = [...field.querySelectorAll('.rdt-menu__item')].find((button) =>
       button.textContent?.includes('Mock')
     ) as HTMLButtonElement
+    // 真实点击会先冒出 composed pointerdown。旧逻辑把它当成外部点击，菜单先关闭，选中值写不进去。
+    mockOption.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    expect((field.querySelector('.rdt-menu') as HTMLElement).style.display).toBe('')
     click(mockOption)
     expect(devtools.getValue('gateway')).toBe('http://mock')
+    expect((field.querySelector('input') as HTMLInputElement).value).toBe('http://mock')
     expect((field.querySelector('.rdt-menu') as HTMLElement).style.display).toBe('none')
 
     click(addon)
+    const menu = field.querySelector('.rdt-menu') as HTMLElement
+    const combo = field.querySelector('.rdt-combo') as HTMLElement
+    const retargeted = new PointerEvent('pointerdown', { bubbles: true, composed: true })
+    Object.defineProperty(retargeted, 'composedPath', {
+      configurable: true,
+      value: () => [mockOption, menu, combo]
+    })
+    document.dispatchEvent(retargeted)
+    expect(menu.style.display).toBe('')
+
     document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
     expect((field.querySelector('.rdt-menu') as HTMLElement).style.display).toBe('none')
   })
@@ -246,7 +260,7 @@ describe('网络面板', () => {
     const clear = q('.rdt-toolbar button[title="清空记录"]') as HTMLButtonElement
     click(clear)
     expect(devtools.network.entries()).toHaveLength(0)
-    expect(q('.rdt-empty').textContent).toContain('还没有请求记录')
+    expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('还没有请求记录')
   })
 })
 
@@ -414,12 +428,11 @@ describe('快捷操作面板', () => {
 })
 
 describe('设置面板', () => {
-  it('展示版本、快捷键与存储命名空间', () => {
+  it('展示版本与存储命名空间', () => {
     const devtools = mountDevtools({ storagePrefix: 'panel-settings', version: '1.2.3' })
     devtools.open('settings')
     const about = q('.rdt-about').textContent ?? ''
     expect(about).toContain('v1.2.3')
-    expect(about).toContain('⌥⇧D')
     expect(about).toContain('panel-settings')
   })
 

@@ -37,7 +37,7 @@ function App() {
 }
 ```
 
-> `Provider` 在 effect 中 `mount()`，卸载时 `destroy()`；快捷键与悬浮球和 Vue / 原生接入一致。
+> `Provider` 在 effect 中 `mount()`，卸载时 `destroy()`；悬浮球行为与 Vue / 原生接入一致。
 
 ## 用法二：即插即用组件
 

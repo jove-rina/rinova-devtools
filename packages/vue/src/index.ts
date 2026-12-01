@@ -23,6 +23,12 @@ import {
 } from '@rinova/devtools'
 
 export const DEVTOOLS_KEY: InjectionKey<DevtoolsInstance> = Symbol('rinova-devtools')
+export { RdtButton, RdtInput, RdtSwitch, RdtCheckbox, RdtRadio, RdtSelect, RdtMultiSelect } from './form-controls'
+export { RdtCheckboxGroup, RdtRadioGroup } from './form-controls'
+export { RdtTooltip, RdtPopover, RdtContextMenu } from './form-controls'
+export { RdtTable, RdtJsonView, RdtKeyValue, RdtTabs } from './form-controls'
+export { RdtToolbar, RdtSection, RdtField, RdtScrollArea, RdtSplitter, RdtStatusBar, RdtEmpty } from './form-controls'
+export { RdtDialog, RdtDatePicker, RdtCodeEditor } from './form-controls'
 
 export interface VueDevtoolsOptions extends DevtoolsOptions {
   /** app.use 时自动挂载，默认 true */

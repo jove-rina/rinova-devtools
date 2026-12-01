@@ -2,7 +2,8 @@
 
 .rdt-panel {
   position: fixed;
-  right: var(--rdt-panel-gap);
+  /* Use the expanded width for the dock offset so collapsing keeps the left edge fixed. */
+  left: calc(100% - var(--rdt-panel-gap) - var(--rdt-w, var(--rdt-panel-w)));
   bottom: 56px;
   z-index: var(--rdt-z-panel);
   width: var(--rdt-w, var(--rdt-panel-w));
@@ -54,18 +55,79 @@
 }
 
 /* 拖拽移动中关闭尺寸与位移动画，保证 0 延迟跟手 */
-.rdt-panel.is-moving {
+.rdt-panel.is-moving,
+.rdt-panel.is-resizing {
   transition: opacity var(--rdt-duration-fast) var(--rdt-ease-standard) !important;
+}
+
+.rdt-panel__resize {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+  user-select: none;
+}
+
+.rdt-panel__resize[data-edge='top'],
+.rdt-panel__resize[data-edge='bottom'] {
+  inset-inline: 18px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.rdt-panel__resize[data-edge='left'],
+.rdt-panel__resize[data-edge='right'] {
+  inset-block: 18px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.rdt-panel__resize[data-edge='top'] { top: 0; }
+.rdt-panel__resize[data-edge='bottom'] { bottom: 0; }
+.rdt-panel__resize[data-edge='left'] { left: 0; }
+.rdt-panel__resize[data-edge='right'] {
+  right: 0;
+  width: 4px;
+}
+
+.rdt-panel__resize[data-edge='top-left'] {
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+}
+
+.rdt-panel__resize[data-edge='top-left']::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--rdt-text-secondary);
+  border-left: 2px solid var(--rdt-text-secondary);
+  border-top-left-radius: 4px;
+}
+
+.rdt-panel__resize:hover::after {
+  border-color: var(--rdt-text);
+}
+
+.rdt-panel:not([data-positioned='true']) .rdt-panel__resize[data-edge='right'],
+.rdt-panel:not([data-positioned='true']) .rdt-panel__resize[data-edge='bottom'],
+.rdt-panel[data-collapsed='true'] .rdt-panel__resize {
+  display: none;
 }
 
 /* 收起态迷你胶囊：可拖拽至屏幕任意角落，展开时自动收敛进可视区域 */
 .rdt-panel[data-collapsed='true'] {
-  width: var(--rdt-panel-collapsed-w) !important;
+  width: min(var(--rdt-panel-collapsed-w), var(--rdt-w, var(--rdt-panel-w))) !important;
   max-width: calc(100vw - 16px) !important;
   height: var(--rdt-header-h) !important;
   min-height: 0;
   border-radius: var(--rdt-radius-pill);
   transition:
+    width var(--rdt-duration-fast) var(--rdt-ease-enter),
     transform var(--rdt-duration-fast) var(--rdt-ease-enter),
     opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
@@ -373,8 +435,7 @@
 .rdt-root[data-size='sm'] .rdt-rail__version,
 .rdt-root[data-size='sm'] .rdt-brand__env,
 .rdt-root[data-size='sm'] .rdt-content__subtitle,
-.rdt-root[data-size='sm'] .rdt-header__theme-btn,
-.rdt-root[data-size='sm'] .rdt-statusbar__shortcut {
+.rdt-root[data-size='sm'] .rdt-header__theme-btn {
   display: none !important;
 }
 

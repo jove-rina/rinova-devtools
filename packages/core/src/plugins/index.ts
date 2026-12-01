@@ -7,16 +7,16 @@ import { networkPlugin } from './network'
 import { settingsPlugin } from './settings'
 import { storagePlugin } from './storage'
 
-export const BUILTIN_PLUGIN_IDS = ['config', 'network', 'storage', 'console', 'actions', 'settings'] as const
+export const BUILTIN_PLUGIN_IDS = ['config', 'actions', 'network', 'console', 'storage', 'settings'] as const
 
 /** 内置面板按侧栏顺序创建；第三方插件用 order 插空 */
 export function createBuiltinPlugins(rt: Runtime): DevtoolsPlugin[] {
   return [
     configPlugin(rt),
-    networkPlugin(rt),
-    storagePlugin(rt),
-    consolePlugin(rt),
     actionsPlugin(rt),
+    networkPlugin(rt),
+    consolePlugin(rt),
+    storagePlugin(rt),
     settingsPlugin(rt)
   ]
 }

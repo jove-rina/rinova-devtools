@@ -19,7 +19,6 @@ import { Emitter } from './core/emitter'
 import { NetworkCapture } from './core/network-capture'
 import type { ResolvedOptions, Runtime } from './core/runtime'
 import { SafeStorage, copyText } from './core/storage'
-import { isValidHotkey } from './utils/hotkey'
 import { createBuiltinPlugins } from './plugins'
 import { Shell, type ShellUiState } from './ui/shell'
 import { VERSION } from './version'
@@ -29,11 +28,11 @@ const DEFAULT_PREFIX = 'rinova-devtools'
 interface PersistedUi {
   theme?: DevtoolsTheme
   size?: PanelSize
+  panelDimensions?: ShellUiState['panelDimensions']
   collapsed?: boolean
   collapsedPos?: PanelPosition | null
   panelPos?: PanelPosition | null
   autoTuck?: boolean
-  shortcut?: string | false
   activePlugin?: string
   launcher?: PanelPosition | null
 }
@@ -50,6 +49,13 @@ function isPosition(value: unknown): value is PanelPosition {
   if (!value || typeof value !== 'object') return false
   const pos = value as Record<string, unknown>
   return typeof pos.x === 'number' && Number.isFinite(pos.x) && typeof pos.y === 'number' && Number.isFinite(pos.y)
+}
+
+function isPanelDimensions(value: unknown): value is NonNullable<ShellUiState['panelDimensions']> {
+  if (!value || typeof value !== 'object') return false
+  const { width, height } = value as Record<string, unknown>
+  return typeof width === 'number' && Number.isFinite(width) && width > 0 &&
+    typeof height === 'number' && Number.isFinite(height) && height > 0
 }
 
 function isEnabled(options: DevtoolsOptions): boolean {
@@ -90,7 +96,6 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     version: options.version ?? VERSION,
     theme: isValidTheme(options.theme) ? options.theme : 'dark',
     size: isPanelSize(options.size) ? options.size : 'md',
-    shortcut: options.shortcut === undefined ? 'alt+shift+d' : options.shortcut,
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
 
@@ -123,14 +128,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
   const ui: ShellUiState = {
     theme: isValidTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
     size: isPanelSize(persistedUi.size) ? persistedUi.size : resolved.size,
+    panelDimensions: isPanelDimensions(persistedUi.panelDimensions) ? persistedUi.panelDimensions : null,
     collapsed: typeof persistedUi.collapsed === 'boolean' ? persistedUi.collapsed : false,
     collapsedPos: isPosition(persistedUi.collapsedPos) ? persistedUi.collapsedPos : null,
     panelPos: isPosition(persistedUi.panelPos) ? persistedUi.panelPos : null,
     autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
-    shortcut:
-      persistedUi.shortcut === false || isValidHotkey(persistedUi.shortcut)
-        ? persistedUi.shortcut
-        : undefined,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
     launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null
   }
@@ -175,10 +177,6 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       getCollapsed: () => ui.collapsed,
       getAutoTuck: () => ui.autoTuck,
       getPanelPos: () => ui.panelPos,
-      getShortcut: () => {
-        const shortcut = ui.shortcut === undefined ? resolved.shortcut : ui.shortcut
-        return shortcut === false || isValidHotkey(shortcut) ? shortcut : false
-      },
       setTheme: (theme) => {
         if (!isValidTheme(theme)) return
         pendingPersistedTheme = null
@@ -211,13 +209,6 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ panelPos: pos })
         bus.emit('ui:pos', { pos })
       },
-      setShortcut: (shortcut) => {
-        const next = shortcut === null ? undefined : shortcut
-        if (ui.shortcut === next) return
-        ui.shortcut = next
-        saveUi({ shortcut: next })
-        bus.emit('ui:shortcut', { shortcut: next === undefined ? resolved.shortcut : next })
-      },
       resetLauncher: () => {
         ui.launcher = null
         saveUi({ launcher: null })
@@ -228,11 +219,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         config.reset()
         ui.theme = resolved.theme
         ui.size = resolved.size
+        ui.panelDimensions = null
         ui.collapsed = false
         ui.collapsedPos = null
         ui.panelPos = null
         ui.autoTuck = defaultAutoTuck
-        ui.shortcut = undefined
         ui.activePlugin = ''
         ui.launcher = null
         saveUi({})
@@ -241,7 +232,6 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         bus.emit('ui:collapsed', { collapsed: false })
         bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
         bus.emit('ui:pos', { pos: null })
-        bus.emit('ui:shortcut', { shortcut: resolved.shortcut })
         bus.emit('ui:reset', undefined)
       },
       activePlugin: () => ui.activePlugin,
