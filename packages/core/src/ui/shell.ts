@@ -1425,11 +1425,33 @@ export class Shell {
 
   // ----------------------------------------------------------------- toast
 
+  /** 面板打开时让 toast 跟随面板（底部居中；收起态在标题条下方），否则回退到默认右下角 */
+  private positionToasts(): void {
+    const style = this.toastsEl.style
+    const rect = this.openState ? this.panel.getBoundingClientRect() : null
+    if (!rect || !rect.width) {
+      style.cssText = ''
+      return
+    }
+    style.left = `${Math.round(rect.left + rect.width / 2)}px`
+    style.right = 'auto'
+    style.transform = 'translateX(-50%)'
+    style.alignItems = 'center'
+    if (this.ui.collapsed) {
+      style.top = `${Math.round(rect.bottom + 8)}px`
+      style.bottom = 'auto'
+    } else {
+      style.top = 'auto'
+      style.bottom = `${Math.round(window.innerHeight - rect.bottom + 40)}px`
+    }
+  }
+
   addToast(text: string, tone: ToastTone = 'info'): void {
     const el = h('div', { class: 'rdt-toast', dataset: { tone }, role: 'status' }, [
       h('span', { class: 'rdt-toast__dot' }),
       h('span', { text })
     ])
+    this.positionToasts()
     this.toastsEl.appendChild(el)
     this.schedule(() => {
       el.classList.add('is-leaving')
