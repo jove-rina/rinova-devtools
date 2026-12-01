@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The three packages
 
 ## Unreleased
 
-Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`). Package versions are still `0.10.0`. Component APIs and usage are documented in `docs/15-内置组件API与使用说明.md`.
+Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`). Package versions are still `0.10.0`. Component APIs and usage are documented in `docs/16-内置组件API与使用说明.md`.
 
 ### Added
 
