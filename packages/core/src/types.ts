@@ -138,6 +138,7 @@ export type IconName =
   | 'arrow-up-right'
   | 'box'
   | 'bug'
+  | 'calendar'
   | 'check'
   | 'chevron-down'
   | 'chevron-right'

@@ -148,16 +148,55 @@ export function flashCopied(btn: HTMLButtonElement): void {
 export interface FieldOptions {
   hint?: string
   error?: string
+  layout?: 'vertical' | 'horizontal'
+}
+
+const FIELD_FOCUSABLE = 'input,select,textarea,button,[role="combobox"],[role="switch"],[role="radio"],[role="checkbox"],[contenteditable="true"]'
+let fieldSeq = 0
+
+/** Associate a Field label with the first focusable control and mark error state. */
+export function bindFieldControl(control: Node | undefined, options: {
+  id: string
+  invalid?: boolean
+  describedBy?: string
+}): string | undefined {
+  if (!control || !(control instanceof Element)) return undefined
+  const el = (control instanceof HTMLElement && control.matches(FIELD_FOCUSABLE)
+    ? control
+    : control.querySelector<HTMLElement>(FIELD_FOCUSABLE)) ?? (control instanceof HTMLElement ? control : undefined)
+  if (!el) return undefined
+  if (!el.id) el.id = options.id
+  if (options.invalid) el.setAttribute('aria-invalid', 'true')
+  else el.removeAttribute('aria-invalid')
+  if (options.describedBy) el.setAttribute('aria-describedby', options.describedBy)
+  else el.removeAttribute('aria-describedby')
+  return el.id
 }
 
 export function field(label: string, control: Node, hint?: string | FieldOptions): HTMLElement {
-  const options = typeof hint === 'string' ? { hint } : hint
-  return h('label', { class: 'rdt-field' }, [
-    h('span', { class: 'rdt-field__label', text: label }),
-    control,
-    options?.hint ? h('span', { class: 'rdt-field__hint', text: options.hint }) : null,
-    options?.error ? h('span', { class: 'rdt-field__error', text: options.error }) : null
-  ])
+  const options = (typeof hint === 'string' ? { hint } : hint) ?? {}
+  const id = `rdt-field-${++fieldSeq}`
+  const errorId = `${id}-error`
+  const hintId = `${id}-hint`
+  const describedBy = options.error ? errorId : options.hint ? hintId : undefined
+  const controlId = bindFieldControl(control, { id, invalid: Boolean(options.error), describedBy }) ?? id
+  const labelEl = h('label', { class: 'rdt-field__label', for: controlId, text: label })
+  const hintEl = options.hint ? h('p', { class: 'rdt-field__hint', id: hintId, text: options.hint }) : null
+  const errorEl = options.error ? h('div', { class: 'rdt-field__error', id: errorId, text: options.error }) : null
+  const horizontal = options.layout === 'horizontal'
+  const className = [
+    'rdt-field',
+    horizontal ? 'rdt-field--row' : '',
+    options.error ? 'is-error' : ''
+  ].filter(Boolean).join(' ')
+  if (horizontal) {
+    return h('div', { class: className }, [
+      h('div', { class: 'rdt-field__text' }, [labelEl, hintEl]),
+      control,
+      errorEl
+    ])
+  }
+  return h('div', { class: className }, [labelEl, control, hintEl, errorEl])
 }
 
 export interface EmptyOptions {

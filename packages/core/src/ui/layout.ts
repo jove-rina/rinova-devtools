@@ -1,15 +1,31 @@
 import { defineComponent } from './component'
-import { empty, h, type EmptyOptions, type FieldOptions } from './dom'
+import { bindFieldControl, empty, h, type EmptyOptions, type FieldOptions } from './dom'
 
-type LayoutContent = Node | string
+export type LayoutNode = Node | string
+export type LayoutContent = LayoutNode | readonly LayoutNode[]
 type NoEvents = Record<never, never>
+
+function isArrayContent(value: LayoutContent): value is readonly LayoutNode[] {
+  return Array.isArray(value)
+}
+
+function nodesOf(value?: LayoutContent): LayoutNode[] {
+  if (value == null || value === '') return []
+  return isArrayContent(value) ? [...value] : [value]
+}
+
+function sameContent(a?: LayoutContent, b?: LayoutContent): boolean {
+  if (a === b) return true
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) return a.every((item, index) => item === b[index])
+  return false
+}
 
 function slot(el: HTMLElement) {
   let current: LayoutContent | undefined
   return (value?: LayoutContent) => {
-    if (value === current) return
+    if (sameContent(value, current)) return
     current = value
-    el.replaceChildren(...(value === undefined ? [] : [value]))
+    el.replaceChildren(...nodesOf(value))
   }
 }
 
@@ -116,22 +132,37 @@ export interface FieldProps extends FieldOptions {
   control?: Node
 }
 
+let fieldSeq = 0
+
 export const Field = defineComponent<FieldProps, NoEvents>({
   name: 'Field',
   create(props) {
-    const label = h('span', { class: 'rdt-field__label' })
+    const id = `rdt-field-${++fieldSeq}`
+    const hintId = `${id}-hint`
+    const errorId = `${id}-error`
+    const text = h('div', { class: 'rdt-field__text' })
+    const label = h('label', { class: 'rdt-field__label' })
     const body = h('span', { class: 'rdt-layout-field__control' })
-    const hint = h('span', { class: 'rdt-field__hint' })
-    const error = h('span', { class: 'rdt-field__error' })
-    const el = h('label', { class: 'rdt-field' }, [label, body, hint, error])
+    const hint = h('p', { class: 'rdt-field__hint', id: hintId })
+    const error = h('div', { class: 'rdt-field__error', id: errorId })
+    const el = h('div', { class: 'rdt-field' }, [text, body, hint, error])
+    text.append(label)
     const setControl = slot(body)
     const update = (next: FieldProps) => {
+      const horizontal = next.layout === 'horizontal'
+      el.classList.toggle('rdt-field--row', horizontal)
+      el.classList.toggle('is-error', Boolean(next.error))
       label.textContent = next.label
       hint.textContent = next.hint ?? ''
       hint.hidden = !next.hint
       error.textContent = next.error ?? ''
       error.hidden = !next.error
+      if (horizontal && hint.parentElement !== text) text.append(hint)
+      else if (!horizontal && hint.parentElement !== el) el.insertBefore(hint, error)
       setControl(next.control)
+      const describedBy = next.error ? errorId : next.hint ? hintId : undefined
+      const controlId = bindFieldControl(next.control, { id, invalid: Boolean(next.error), describedBy }) ?? id
+      label.htmlFor = controlId
     }
     update(props)
     return { el, update }

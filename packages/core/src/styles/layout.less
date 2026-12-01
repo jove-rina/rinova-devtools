@@ -51,6 +51,11 @@ summary.rdt-layout-section__title {
   font-size: var(--rdt-text-xs);
 }
 
+.rdt-field.is-error :is(.rdt-input, .rdt-select-trigger, .rdt-date-trigger, input, textarea, select, [role="combobox"]) {
+  border-color: var(--rdt-error-border, var(--rdt-error));
+  box-shadow: 0 0 0 1px var(--rdt-error-soft);
+}
+
 .rdt-splitter {
   display: grid;
   grid-template-columns: minmax(0, var(--rdt-split-first)) 8px minmax(0, var(--rdt-split-second));

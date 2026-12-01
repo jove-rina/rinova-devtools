@@ -76,3 +76,42 @@ it('switches tabs with arrows while preserving DOM state in inactive panels', ()
     details.dispose()
   }
 })
+
+it('cycles sort, activates a row, and keeps selection controlled with header select-all', () => {
+  const rows = [{ id: 'a', ms: 3 }, { id: 'b', ms: 1 }, { id: 'c', ms: 2 }]
+  const sort = vi.fn()
+  const selection = vi.fn()
+  const click = vi.fn()
+  const table = mount(defineTable<(typeof rows)[number]>(), {
+    rows,
+    columns: [{ key: 'ms', title: 'Duration', sortable: true }],
+    selectable: true,
+    selectedKeys: ['a'],
+    activeRowKey: 'b',
+    onSortChange: sort,
+    onSelectionChange: selection,
+    onRowClick: click
+  }, document.body)
+  try {
+    expect(table.el.querySelector('tr.is-active')?.textContent).toContain('1')
+    const header = table.el.querySelector<HTMLInputElement>('thead input')!
+    expect(header.indeterminate).toBe(true)
+    expect(header.checked).toBe(false)
+    header.click()
+    expect(selection).toHaveBeenLastCalledWith(['a', 'b', 'c'])
+    expect(table.el.querySelectorAll('tbody input:checked')).toHaveLength(1)
+    table.el.querySelector<HTMLElement>('tbody tr')!.click()
+    expect(click).toHaveBeenCalledWith('a', rows[0])
+    const sortButton = table.el.querySelector<HTMLButtonElement>('th button')!
+    sortButton.click()
+    expect(sort).toHaveBeenLastCalledWith({ key: 'ms', direction: 'asc' })
+    table.patchProps({ sort: { key: 'ms', direction: 'asc' } })
+    table.el.querySelector<HTMLButtonElement>('th button')!.click()
+    expect(sort).toHaveBeenLastCalledWith({ key: 'ms', direction: 'desc' })
+    table.patchProps({ sort: { key: 'ms', direction: 'desc' } })
+    table.el.querySelector<HTMLButtonElement>('th button')!.click()
+    expect(sort).toHaveBeenLastCalledWith(null)
+  } finally {
+    table.dispose()
+  }
+})

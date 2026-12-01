@@ -24,7 +24,7 @@ interface SelectBaseProps {
 export interface SelectProps extends SelectBaseProps {
   value?: string | null
   defaultValue?: string | null
-  onChange?: (value: string) => void
+  onChange?(value: string | null): void
   onClear?: () => void
 }
 
@@ -36,7 +36,7 @@ export interface MultiSelectProps extends SelectBaseProps {
 
 let nextId = 0
 
-type SingleEvents = { change: string; clear: undefined; open: undefined; close: undefined }
+type SingleEvents = { change: string | null; clear: undefined; open: undefined; close: undefined }
 type MultiEvents = { change: string[]; open: undefined; close: undefined }
 
 function createSelect<P extends SelectProps | MultiSelectProps>(
@@ -60,8 +60,8 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
     }, [label, icon('chevron-down', 'sm')])
     const list = h('div', { id, class: 'rdt-select-list', role: 'listbox' })
     const search = h('input', {
-      type: 'text', class: 'rdt-input rdt-select-search', role: 'combobox',
-      'aria-autocomplete': 'list', 'aria-controls': id, 'aria-expanded': 'true'
+      type: 'search', class: 'rdt-input rdt-select-search',
+      'aria-autocomplete': 'list', 'aria-controls': id
     })
     const clear = h('button', { type: 'button', class: 'rdt-select-clear', text: '清空选择', tabIndex: -1 })
     const empty = h('div', { class: 'rdt-select-empty', role: 'status', text: '没有匹配的选项' })
@@ -87,9 +87,11 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
     })
 
     function paintLabel() {
-      label.textContent = selected.length
-        ? selected.map((value) => props.options.find((option) => option.value === value)?.label ?? value).join(', ')
-        : props.placeholder ?? '—'
+      const labels = selected.map((value) => props.options.find((option) => option.value === value)?.label ?? value)
+      if (!selected.length) label.textContent = props.placeholder ?? '—'
+      else if (!multiple || selected.length === 1) label.textContent = labels.join(', ')
+      else label.textContent = `已选 ${selected.length} 项`
+      trigger.title = labels.join('、')
       clear.hidden = !props.clearable || !selected.length
       if (props.clearable) trigger.setAttribute('aria-keyshortcuts', 'Delete')
       else trigger.removeAttribute('aria-keyshortcuts')
@@ -141,10 +143,24 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       if (changed && !disposing) notify(props, [...next])
     }
 
+    function groupOptions(options: SelectOption[]): SelectOption[] {
+      const order: Array<string | undefined> = []
+      const buckets = new Map<string | undefined, SelectOption[]>()
+      for (const option of options) {
+        const key = option.group
+        if (!buckets.has(key)) {
+          buckets.set(key, [])
+          order.push(key)
+        }
+        buckets.get(key)!.push(option)
+      }
+      return order.flatMap((key) => buckets.get(key)!)
+    }
+
     function renderList() {
       const query = props.searchable ? search.value.trim().toLowerCase() : ''
-      visible = props.options.filter(({ label, value }) =>
-        !query || label.toLowerCase().includes(query) || value.toLowerCase().includes(query))
+      visible = groupOptions(props.options.filter(({ label, value }) =>
+        !query || label.toLowerCase().includes(query) || value.toLowerCase().includes(query)))
       rows = visible.map((option, index) => h('div', {
         id: rowId(index),
         role: 'option',
@@ -277,6 +293,8 @@ export const Select = defineComponent<SelectProps, SingleEvents, HTMLButtonEleme
     if (value === undefined) {
       current.onClear?.()
       emit('clear', undefined)
+      current.onChange?.(null)
+      emit('change', null)
     } else {
       current.onChange?.(value)
       emit('change', value)

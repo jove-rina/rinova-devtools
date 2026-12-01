@@ -1,7 +1,7 @@
 import { act, createContext, useContext, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createReactDevtools, RdtSwitch, RdtTabs, RinovaDevtools, useDevtools } from '../src/index'
+import { createReactDevtools, RdtStatusBar, RdtSwitch, RdtTabs, RdtToolbar, RinovaDevtools, useDevtools } from '../src/index'
 
 let container: HTMLDivElement | null = null
 let root: Root | null = null
@@ -148,4 +148,22 @@ describe('<RinovaDevtools> 组件', () => {
     expect(document.body.querySelector('rinova-devtools')).toBeNull()
     root = null
   })
+})
+
+it('passes className through to the real root and accepts ReactNode toolbar actions', () => {
+  render(
+    <RdtToolbar className="host-bar" actions={<button type="button">Action</button>}>
+      <span>Main</span>
+    </RdtToolbar>
+  )
+  const bar = container!.querySelector('.rdt-layout-bar')!
+  expect(bar.classList.contains('host-bar')).toBe(true)
+  expect(bar.textContent).toContain('Main')
+  expect(bar.textContent).toContain('Action')
+})
+
+it('renders a StatusBar detail slot as a React node', () => {
+  render(<RdtStatusBar detail={<em>meta</em>}>Ready</RdtStatusBar>)
+  expect(container!.querySelector('.rdt-layout-bar--status')?.textContent).toContain('Ready')
+  expect(container!.querySelector('em')?.textContent).toBe('meta')
 })

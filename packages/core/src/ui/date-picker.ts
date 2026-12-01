@@ -1,5 +1,5 @@
 import { defineComponent } from './component'
-import { button, h } from './dom'
+import { button, h, icon } from './dom'
 import { createPopup } from './popup'
 
 export type DateRange = readonly [start: string, end: string]
@@ -11,6 +11,8 @@ export interface DatePickerProps {
   value?: DatePickerValue
   defaultValue?: DatePickerValue
   disabled?: boolean
+  placeholder?: string
+  clearable?: boolean
   onChange?: (value: DatePickerValue) => void
 }
 
@@ -45,7 +47,17 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
   create(props, emit) {
     let value = normalize(props.value === undefined ? props.defaultValue : props.value, props.range)
     let pending: string | undefined
-    const trigger = button('')
+    const captionText = h('span', { class: 'rdt-date-trigger__label' })
+    const clear = h('span', {
+      class: 'rdt-date-clear',
+      role: 'button',
+      tabIndex: -1,
+      'aria-label': '清除日期'
+    }, icon('x', 'sm'))
+    const trigger = button('', { icon: 'calendar' })
+    trigger.classList.add('rdt-date-trigger')
+    trigger.classList.remove('rdt-btn--icon-only')
+    trigger.replaceChildren(icon('calendar', 'sm'), captionText, clear)
     const id = `rdt-calendar-${++nextId}`
     const calendar = h('div', { id, role: 'dialog', class: 'rdt-calendar' })
     const heading = h('strong', { 'aria-live': 'polite' })
@@ -64,10 +76,26 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
         if (reason === 'escape') trigger.focus()
       }
     })
+    function display() {
+      return typeof value === 'string' ? value : value ? `${value[0]} – ${value[1]}` : ''
+    }
     function caption() {
-      trigger.textContent = typeof value === 'string' ? value : value?.join(' – ') ?? props.ariaLabel
-      trigger.title = trigger.textContent
-      trigger.setAttribute('aria-label', value ? `${props.ariaLabel}: ${trigger.textContent}` : props.ariaLabel)
+      const text = display()
+      captionText.textContent = text || (props.placeholder ?? props.ariaLabel)
+      trigger.title = text || props.placeholder || props.ariaLabel
+      trigger.setAttribute('aria-label', text ? `${props.ariaLabel}: ${text}` : props.ariaLabel)
+      trigger.classList.toggle('is-empty', !text)
+      clear.hidden = !props.clearable || !text || Boolean(props.disabled)
+    }
+    function commit(result: DatePickerValue, close = true) {
+      if (props.value === undefined) value = result
+      caption()
+      if (close) {
+        popup.close()
+        trigger.focus()
+      }
+      props.onChange?.(result)
+      emit('change', result)
     }
     function choose(day: string) {
       if (props.range && !pending) {
@@ -76,12 +104,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
         return
       }
       const result: DatePickerValue = pending ? (pending <= day ? [pending, day] : [day, pending]) : day
-      if (props.value === undefined) value = result
-      caption()
-      popup.close()
-      trigger.focus()
-      props.onChange?.(result)
-      emit('change', result)
+      commit(result)
     }
     function render(focus?: string) {
       const year = month.getUTCFullYear()
@@ -92,16 +115,29 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       const last = new Date(first)
       last.setUTCMonth(index + 1, 0)
       const tabDate = focus ?? iso(first)
+      const start = pending ?? (Array.isArray(value) ? value[0] : typeof value === 'string' ? value : undefined)
+      const end = pending ? undefined : Array.isArray(value) ? value[1] : typeof value === 'string' ? value : undefined
       days.replaceChildren(...['日', '一', '二', '三', '四', '五', '六'].map((text) => h('span', { text })))
       for (let i = 0; i < first.getUTCDay(); i++) days.append(h('span', { 'aria-hidden': 'true' }))
       for (let day = 1; day <= last.getUTCDate(); day++) {
         const date = new Date(first)
         date.setUTCDate(day)
         const key = iso(date)
+        const isStart = key === start
+        const isEnd = Boolean(end) && key === end
+        const inRange = Boolean(start && end && start < key && key < end)
+        const selected = isStart || isEnd
+        const classes = [
+          selected ? 'is-selected' : '',
+          isStart ? 'is-range-start' : '',
+          isEnd ? 'is-range-end' : '',
+          inRange ? 'is-in-range' : '',
+          pending && key === pending ? 'is-pending' : ''
+        ].filter(Boolean).join(' ')
         days.append(h('button', {
           type: 'button', text: String(day), 'aria-label': key, dataset: { date: key }, tabIndex: key === tabDate ? 0 : -1,
-          'aria-pressed': String(key === pending || (typeof value === 'string' ? key === value
-            : Boolean(value && value[0] <= key && key <= value[1]))),
+          class: classes || undefined,
+          'aria-pressed': String(selected),
           onClick: () => choose(key)
         }))
       }
@@ -110,7 +146,8 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     const shiftMonth = (delta: number) => { month.setUTCMonth(month.getUTCMonth() + delta, 1); render() }
     previous.onclick = () => shiftMonth(-1)
     next.onclick = () => shiftMonth(1)
-    trigger.onclick = () => {
+    trigger.onclick = (event) => {
+      if ((event.target as HTMLElement | null)?.closest('.rdt-date-clear')) return
       if (popup.isOpen()) { popup.close(); return }
       const initial = typeof value === 'string' ? value : value?.[0]
       month = initial ? new Date(`${initial}T00:00:00Z`) : today()
@@ -120,6 +157,13 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       trigger.setAttribute('aria-controls', id)
       render(initial ?? iso(month))
     }
+    clear.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (!props.clearable || props.disabled || !value) return
+      pending = undefined
+      commit(null, popup.isOpen())
+    })
     days.onkeydown = (event) => {
       const key = (event.target as HTMLElement).dataset.date
       const delta = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[event.key]

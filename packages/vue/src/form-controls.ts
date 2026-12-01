@@ -2,7 +2,7 @@ import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallow
 import {
   Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tooltip, mount,
   CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Splitter, StatusBar, Toolbar,
-  type ComponentDef, type ComponentHandle, type TabsProps
+  type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
 /** 仅允许值为 boolean（含可选 `boolean | undefined`）的字段；string / number / 联合类型会被排除。 */
@@ -22,18 +22,88 @@ function declareProps<P extends object>(
   ])) as ComponentObjectPropsOptions<P>
 }
 
+function classNames(value: unknown): string[] {
+  if (!value) return []
+  if (typeof value === 'string') return value.split(/\s+/).filter(Boolean)
+  if (Array.isArray(value)) return value.flatMap(classNames)
+  if (typeof value === 'object') return Object.entries(value as Record<string, unknown>).filter(([, on]) => on).map(([name]) => name)
+  return []
+}
+
+function applyAppearance(el: HTMLElement | undefined, className: unknown, style: unknown) {
+  if (!el) return
+  const prev = el.dataset.rdtClass?.split(/\s+/).filter(Boolean) ?? []
+  for (const name of prev) el.classList.remove(name)
+  const next = classNames(className)
+  for (const name of next) el.classList.add(name)
+  el.dataset.rdtClass = next.join(' ')
+  const prevStyle = el.dataset.rdtStyle?.split(',').filter(Boolean) ?? []
+  for (const key of prevStyle) {
+    if (key) el.style.removeProperty(key.startsWith('--') ? key : key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`))
+  }
+  const keys: string[] = []
+  if (style && typeof style === 'object' && !Array.isArray(style)) {
+    Object.assign(el.style, style)
+    keys.push(...Object.keys(style as object))
+  } else if (typeof style === 'string' && style.trim()) {
+    for (const decl of style.split(';')) {
+      const split = decl.indexOf(':')
+      if (split < 0) continue
+      const prop = decl.slice(0, split).trim()
+      const value = decl.slice(split + 1).trim()
+      if (!prop || !value) continue
+      el.style.setProperty(prop, value)
+      keys.push(prop)
+    }
+  }
+  el.dataset.rdtStyle = keys.join(',')
+}
+
+function tableRowKey(props: TableProps, row: object, index: number) {
+  const key = typeof props.rowKey === 'function' ? props.rowKey(row) : (row as Record<string, unknown>)[props.rowKey ?? 'id']
+  return typeof key === 'number' || typeof key === 'string' ? key : index
+}
+
 function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P & string>,
   options?: {
     booleans?: ReadonlyArray<BooleanPropKey<P>>
-    project?: (props: P, target: (name: string) => HTMLElement | undefined) => P
+    model?: { prop: keyof P & string; event: 'onInput' | 'onChange' | 'onResize' | 'onSelectionChange' }
+    project?: (props: P, target: (name: string) => HTMLElement | undefined, slots: Slots) => P
   }) {
   const project = options?.project
-  return defineComponent((props: P, { slots }: { slots: Slots }) => {
+  const model = options?.model
+  return defineComponent((props: P & { modelValue?: unknown }, ctx) => {
+    const { slots, emit, attrs } = ctx
     const host = ref<HTMLSpanElement>()
     const targets = shallowRef(new Map<string, HTMLElement>())
     let handle: ComponentHandle<P, E> | undefined
     let children = new Map<string, Slot>()
     let next: P
+
+    function withModel(raw: P): P {
+      if (!model) return raw
+      const merged = { ...raw } as Record<string, unknown>
+      if (props.modelValue !== undefined && merged[model.prop] === undefined) merged[model.prop] = props.modelValue
+      const user = merged[model.event] as ((value: unknown) => void) | undefined
+      merged[model.event] = (value: unknown) => {
+        user?.(value)
+        emit('update:modelValue', value)
+      }
+      return merged as P
+    }
+
+    function collectCells(source: P) {
+      const table = source as TableProps
+      if (!Array.isArray(table.rows) || !Array.isArray(table.columns)) return
+      for (const column of table.columns) {
+        const slot = slots[`cell-${column.key}`]
+        if (!slot) continue
+        table.rows.forEach((row, index) => {
+          const key = `cell:${column.key}:${String(tableRowKey(table, row, index))}`
+          children.set(key, () => slot({ value: (row as Record<string, unknown>)[column.key], row, index, column }))
+        })
+      }
+    }
 
     function sync() {
       if (!handle || !host.value) return
@@ -45,14 +115,15 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
           target.style.display = 'contents'
           updated.set(key, target)
         }
-        if (project) handle.setProps(project({ ...props }, (key) => updated.get(key)))
+        if (project) handle.setProps(withModel(project({ ...props } as P, (key) => updated.get(key), slots)))
         targets.value = updated
-      } else handle.setProps(next)
+      } else handle.setProps(withModel(next))
+      applyAppearance(handle.el, attrs.class, attrs.style)
     }
 
     onMounted(() => {
       if (!host.value) return
-      handle = mount(def, next, host.value)
+      handle = mount(def, withModel(next), host.value)
       sync()
     })
     onUpdated(sync)
@@ -60,49 +131,98 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
 
     return () => {
       children = new Map()
-      next = project?.({ ...props }, (key) => {
-        if (!slots[key]) return undefined
-        children.set(key, slots[key])
-        return targets.value.get(key)
-      }) ?? { ...props }
+      next = project?.({ ...props } as P, (key) => {
+        if (slots[key]) children.set(key, slots[key]!)
+        return children.has(key) || slots[key] ? targets.value.get(key) : undefined
+      }, slots) ?? { ...props } as P
+      collectCells(next)
       return h('span', { ref: host, style: { display: 'contents' } },
         [...children].flatMap(([key, slot]) => {
           const target = targets.value.get(key)
           return target ? [h(Teleport, { to: target, key }, slot())] : []
         }))
     }
-  }, { name: `Rdt${def.name}`, props: declareProps<P>(keys, options?.booleans) })
+  }, {
+    name: `Rdt${def.name}`,
+    inheritAttrs: false,
+    props: {
+      ...declareProps<P>(keys, options?.booleans),
+      ...(model ? { modelValue: {} } : {})
+    },
+    emits: model ? ['update:modelValue'] : []
+  })
 }
 
 export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'onClick'], { booleans: ['disabled', 'loading'] })
-export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], { booleans: ['disabled', 'readonly'] })
-export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'onChange'], { booleans: ['value', 'defaultValue', 'disabled'] })
+export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], {
+  booleans: ['disabled', 'readonly'],
+  model: { prop: 'value', event: 'onInput' }
+})
+export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'onChange'], {
+  booleans: ['value', 'defaultValue', 'disabled'],
+  model: { prop: 'value', event: 'onChange' }
+})
 const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'name', 'value', 'onChange'] as const
-export const RdtCheckbox = wrap(Checkbox, [...choiceKeys, 'indeterminate'], { booleans: ['checked', 'defaultChecked', 'disabled', 'indeterminate'] })
-export const RdtRadio = wrap(Radio, [...choiceKeys], { booleans: ['checked', 'defaultChecked', 'disabled'] })
+export const RdtCheckbox = wrap(Checkbox, [...choiceKeys, 'indeterminate'], {
+  booleans: ['checked', 'defaultChecked', 'disabled', 'indeterminate'],
+  model: { prop: 'checked', event: 'onChange' }
+})
+export const RdtRadio = wrap(Radio, [...choiceKeys], {
+  booleans: ['checked', 'defaultChecked', 'disabled'],
+  model: { prop: 'checked', event: 'onChange' }
+})
 const groupKeys = ['label', 'options', 'name', 'disabled', 'orientation', 'value', 'defaultValue', 'onChange'] as const
-export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled'] })
-export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled'] })
+export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
+export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
 const selectKeys = [
   'ariaLabel', 'options', 'value', 'defaultValue', 'placeholder', 'disabled', 'searchable', 'searchPlaceholder',
   'clearable', 'onChange', 'onOpen', 'onClose'
 ] as const
-export const RdtSelect = wrap(Select, [...selectKeys, 'onClear'], { booleans: ['disabled', 'searchable', 'clearable'] })
-export const RdtMultiSelect = wrap(MultiSelect, [...selectKeys], { booleans: ['disabled', 'searchable', 'clearable'] })
-const overlayKeys = ['label', 'placement', 'onOpen', 'onClose'] as const
-export const RdtTooltip = wrap(Tooltip, [...overlayKeys, 'text', 'delay', 'maxWidth'])
-export const RdtPopover = wrap(Popover, [...overlayKeys, 'content', 'ariaLabel', 'closeOnOutside'], {
-  booleans: ['closeOnOutside'],
-  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+export const RdtSelect = wrap(Select, [...selectKeys, 'onClear'], {
+  booleans: ['disabled', 'searchable', 'clearable'],
+  model: { prop: 'value', event: 'onChange' }
 })
-export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSelect'])
+export const RdtMultiSelect = wrap(MultiSelect, [...selectKeys], {
+  booleans: ['disabled', 'searchable', 'clearable'],
+  model: { prop: 'value', event: 'onChange' }
+})
+const overlayKeys = ['label', 'trigger', 'open', 'onOpenChange', 'placement', 'onOpen', 'onClose'] as const
+export const RdtTooltip = wrap(Tooltip, [...overlayKeys, 'text', 'delay', 'maxWidth'], {
+  booleans: ['open'],
+  project: (props, target) => ({ ...props, trigger: target('trigger') ?? props.trigger })
+})
+export const RdtPopover = wrap(Popover, [...overlayKeys, 'content', 'ariaLabel', 'closeOnOutside'], {
+  booleans: ['closeOnOutside', 'open'],
+  project: (props, target) => ({
+    ...props,
+    trigger: target('trigger') ?? props.trigger,
+    content: target('default') ?? props.content
+  })
+})
+export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSelect'], {
+  booleans: ['open'],
+  project: (props, target) => ({ ...props, trigger: target('trigger') ?? target('default') ?? props.trigger })
+})
 export const RdtTable = wrap(Table, [
-  'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'dense', 'maxHeight', 'empty',
-  'onSortChange', 'onSelectionChange'
-], { booleans: ['selectable', 'dense'] })
+  'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
+  'dense', 'maxHeight', 'empty', 'onSortChange', 'onSelectionChange', 'onRowClick'
+], {
+  booleans: ['selectable', 'dense'],
+  project: (props, target, slots) => ({
+    ...props,
+    columns: props.columns.map((column) => slots[`cell-${column.key}`]
+      ? {
+          ...column,
+          render: (_value: unknown, row: object) =>
+            target(`cell:${column.key}:${String(tableRowKey(props, row, props.rows.indexOf(row)))}`) ?? ''
+        }
+      : column)
+  })
+})
 export const RdtJsonView = wrap(JsonView, ['value', 'depth', 'collapsed', 'onCopy'], { booleans: ['collapsed'] })
 export const RdtKeyValue = wrap(KeyValue, ['items', 'columns', 'empty', 'onCopy'])
 export const RdtTabs = wrap(Tabs, ['items', 'ariaLabel', 'activeKey', 'defaultActiveKey', 'placement', 'onChange'], {
+  model: { prop: 'activeKey', event: 'onChange' },
   project: (props: TabsProps, target) => ({ ...props, items: props.items.map((item) => ({
     ...item, content: target(`panel-${item.key}`) ?? item.content
   })) })
@@ -114,13 +234,14 @@ export const RdtSection = wrap(Section, ['title', 'content', 'collapsible', 'def
   booleans: ['collapsible', 'defaultOpen'],
   project: (props, target) => ({ ...props, content: target('default') ?? props.content })
 })
-export const RdtField = wrap(Field, ['label', 'control', 'hint', 'error'], {
+export const RdtField = wrap(Field, ['label', 'control', 'hint', 'error', 'layout'], {
   project: (props, target) => ({ ...props, control: target('default') ?? props.control })
 })
 export const RdtScrollArea = wrap(ScrollArea, ['content', 'ariaLabel', 'maxHeight'], {
   project: (props, target) => ({ ...props, content: target('default') ?? props.content })
 })
 export const RdtSplitter = wrap(Splitter, ['first', 'second', 'direction', 'height', 'size', 'defaultSize', 'minSize', 'maxSize', 'ariaLabel', 'onResize'], {
+  model: { prop: 'size', event: 'onResize' },
   project: (props, target) => ({ ...props, first: target('default') ?? props.first, second: target('second') ?? props.second })
 })
 export const RdtStatusBar = wrap(StatusBar, ['status', 'detail'], {
@@ -129,9 +250,21 @@ export const RdtStatusBar = wrap(StatusBar, ['status', 'detail'], {
 export const RdtEmpty = wrap(Empty, ['text', 'icon', 'action'], {
   project: (props, target) => ({ ...props, action: target('default') ?? props.action })
 })
-export const RdtDialog = wrap(Dialog, ['label', 'title', 'content', 'confirmLabel', 'cancelLabel', 'closeOnBackdrop', 'onClose'], {
-  booleans: ['closeOnBackdrop'],
-  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+export const RdtDialog = wrap(Dialog, [
+  'label', 'title', 'content', 'trigger', 'open', 'onOpenChange', 'confirmLabel', 'cancelLabel', 'confirmTone',
+  'confirmDisabled', 'hideCancel', 'closeOnBackdrop', 'modal', 'onConfirm', 'onClose'
+], {
+  booleans: ['closeOnBackdrop', 'open', 'confirmDisabled', 'hideCancel'],
+  project: (props, target) => ({
+    ...props,
+    trigger: target('trigger') ?? props.trigger,
+    content: target('default') ?? props.content
+  })
 })
-export const RdtDatePicker = wrap(DatePicker, ['ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'onChange'], { booleans: ['range', 'disabled'] })
+export const RdtDatePicker = wrap(DatePicker, [
+  'ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'placeholder', 'clearable', 'onChange'
+], {
+  booleans: ['range', 'disabled', 'clearable'],
+  model: { prop: 'value', event: 'onChange' }
+})
 export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'onCopy'], { booleans: ['lineNumbers'] })

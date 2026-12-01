@@ -65,3 +65,123 @@ it('highlights escaped code and advances through matching lines', () => {
   expect(editor.el.querySelector('.is-current')?.getAttribute('data-line')).toBe('3')
   editor.dispose()
 })
+
+it('supports danger confirm, view-only mode, async submit and a panel-local modal', async () => {
+  const confirmed = vi.fn()
+  const devtools = mountDevtools()
+  devtools.open()
+  let finish!: () => void
+  const pending = new Promise<void>((resolve) => { finish = resolve })
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmTone: 'danger',
+    confirmLabel: '删除',
+    modal: 'panel',
+    onConfirm: () => pending,
+    onClose: confirmed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  const rect = new DOMRect(20, 20, 80, 24)
+  vi.spyOn(trigger, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    expect(dialog.classList.contains('is-local')).toBe(true)
+    expect(q('.rdt-dialog-backdrop')).toBeTruthy()
+    const confirm = [...dialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    expect(confirm.className).toContain('rdt-btn--danger')
+    confirm.click()
+    expect(confirm.getAttribute('aria-busy')).toBe('true')
+    expect(dialog.open).toBe(true)
+    finish()
+    await vi.waitFor(() => expect(confirmed).toHaveBeenCalledWith('confirm'))
+    expect(dialog.open).toBe(false)
+    component.patchProps({ hideCancel: true, confirmDisabled: true, confirmLabel: '关闭', title: '只读' })
+    component.el.querySelectorAll('button')[0].click()
+    expect(dialog.open).toBe(true)
+    const cancel = [...dialog.querySelectorAll('footer button')].find((button) => button.textContent === '取消')
+    expect((cancel as HTMLButtonElement | undefined)?.hidden).toBe(true)
+    expect(dialog.querySelector<HTMLButtonElement>('footer button:not([hidden])')?.disabled).toBe(true)
+  } finally {
+    component.dispose()
+  }
+})
+
+it('shows a date placeholder, clear control and distinct range classes', () => {
+  mountDevtools().open()
+  const changed = vi.fn()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Range',
+    range: true,
+    clearable: true,
+    placeholder: '选择日期',
+    onChange: changed
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(picker.el.textContent).toContain('选择日期')
+    expect(picker.el.querySelector('svg')).not.toBeNull()
+    picker.setProps({
+      ariaLabel: 'Range', range: true, clearable: true, placeholder: '选择日期',
+      value: ['2024-02-03', '2024-02-05'], onChange: changed
+    })
+    expect(picker.el.textContent).toContain('2024-02-03')
+    picker.el.click()
+    expect(q('[data-date="2024-02-03"]').classList.contains('is-range-start')).toBe(true)
+    expect(q('[data-date="2024-02-05"]').classList.contains('is-range-end')).toBe(true)
+    expect(q('[data-date="2024-02-04"]').classList.contains('is-in-range')).toBe(true)
+    expect(q('[data-date="2024-02-03"]').classList.contains('is-in-range')).toBe(false)
+    picker.el.querySelector<HTMLElement>('.rdt-date-clear')!.click()
+    expect(changed).toHaveBeenLastCalledWith(null)
+  } finally {
+    picker.dispose()
+  }
+})
+
+it('does not move an already-mounted custom dialog trigger into the wrapper', () => {
+  const opened = vi.fn()
+  mountDevtools().open()
+  const trigger = document.createElement('button')
+  trigger.textContent = 'Open from row'
+  const root = q<HTMLElement>('.rdt-root')
+  const row = document.createElement('div')
+  row.append(trigger)
+  root.append(row)
+  const component = mount(Dialog, {
+    trigger,
+    title: 'Confirm',
+    open: false,
+    onOpenChange: opened
+  }, root)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  try {
+    expect(trigger.parentElement).toBe(row)
+    expect(component.el.contains(trigger)).toBe(false)
+    trigger.click()
+    expect(opened).toHaveBeenCalledWith(true)
+    expect(dialog.open).toBe(false)
+    component.patchProps({ open: true })
+    expect(dialog.open).toBe(true)
+    expect(trigger.parentElement).toBe(row)
+    component.dispose()
+    expect(trigger.isConnected).toBe(true)
+    expect(trigger.parentElement).toBe(row)
+  } finally {
+    row.remove()
+  }
+})

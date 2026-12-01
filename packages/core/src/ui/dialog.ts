@@ -1,16 +1,26 @@
 import { defineComponent } from './component'
-import { button, h } from './dom'
+import { button, h, paintButton } from './dom'
+import { resolveTrigger } from './overlays'
 import { closeDialogPopups } from './popup'
 
 export type DialogResult = 'confirm' | 'cancel'
 
 export interface DialogProps {
-  label: string
+  label?: string
   title: string
   content?: Node | string
+  trigger?: Node
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   confirmLabel?: string
   cancelLabel?: string
+  confirmTone?: 'primary' | 'danger'
+  confirmDisabled?: boolean
+  hideCancel?: boolean
   closeOnBackdrop?: boolean
+  /** `page` uses `showModal()` and locks the host page; `panel` scopes the backdrop to the DevTools panel. */
+  modal?: 'page' | 'panel'
+  onConfirm?: () => void | Promise<void>
   onClose?: (result: DialogResult) => void
 }
 
@@ -19,7 +29,7 @@ let nextId = 0
 export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
   name: 'Dialog',
   create(props, emit) {
-    const trigger = button(props.label)
+    const { trigger, defaultTrigger } = resolveTrigger(props)
     trigger.setAttribute('aria-haspopup', 'dialog')
     const title = h('h3', { id: `rdt-dialog-title-${++nextId}` })
     const body = h('div')
@@ -28,22 +38,80 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     const dialog = h('dialog', { class: 'rdt-dialog', 'aria-labelledby': title.id }, [
       h('div', { class: 'rdt-dialog__body' }, [title, body, h('footer', null, [cancel, confirm])])
     ])
-    const el = h('span', { class: 'rdt-dialog-trigger' }, [trigger, dialog])
+    // Keep an already-mounted custom trigger where it is; only wrap unmounted / default triggers.
+    const keepTriggerInPlace = Boolean(!defaultTrigger && trigger.isConnected)
+    const el = h('span', { class: 'rdt-dialog-trigger' }, keepTriggerInPlace ? [dialog] : [trigger, dialog])
+    let backdrop: HTMLElement | undefined
     let backdropDown = false
     let frame = 0
+    let submitting = false
     const win = el.ownerDocument.defaultView
+
+    function paintConfirm(loading = false) {
+      const tone = props.confirmTone === 'danger' ? 'danger' : 'primary'
+      paintButton(confirm, props.confirmLabel ?? '确定', {
+        tone,
+        loading,
+        disabled: loading || Boolean(props.confirmDisabled)
+      })
+      confirm.title = props.confirmLabel ?? '确定'
+    }
+
+    function layerHost(): HTMLElement {
+      return (el.closest('.rdt-panel') ?? el.closest('.rdt-root') ?? el) as HTMLElement
+    }
+
+    function showDialog() {
+      if (props.modal === 'panel') {
+        const layer = layerHost()
+        backdrop = h('div', { class: 'rdt-dialog-backdrop' })
+        backdrop.addEventListener('click', onBackdropClick)
+        dialog.classList.add('is-local')
+        layer.append(backdrop, dialog)
+        if (typeof dialog.show === 'function') dialog.show()
+        else dialog.open = true
+      } else if (typeof dialog.showModal === 'function') {
+        dialog.showModal()
+      } else dialog.open = true
+    }
+
+    function hideDialog() {
+      if (typeof dialog.close === 'function') dialog.close()
+      else dialog.open = false
+      if (backdrop) {
+        backdrop.removeEventListener('click', onBackdropClick)
+        backdrop.remove()
+        backdrop = undefined
+      }
+      dialog.classList.remove('is-local')
+      if (dialog.parentElement !== el) el.append(dialog)
+    }
+
+    function onBackdropClick() {
+      if (props.closeOnBackdrop !== false && !submitting) finish('cancel')
+    }
 
     const finish = (result: DialogResult, notify = true, restoreFocus = true) => {
       if (!dialog.open) return
+      if (submitting && result === 'cancel' && notify) return
       win?.cancelAnimationFrame(frame)
-      dialog.close()
+      hideDialog()
       closeDialogPopups(dialog)
       if (restoreFocus) trigger.focus()
       if (notify) {
+        props.onOpenChange?.(false)
         props.onClose?.(result)
         emit('close', result)
       }
     }
+
+    function openDialog() {
+      if (dialog.open || !el.isConnected) return
+      showDialog()
+      ;(props.hideCancel ? confirm : cancel).focus()
+      if (win) frame = win.requestAnimationFrame(checkAnchor)
+    }
+
     const checkAnchor = () => {
       const panel = el.closest('.rdt-panel')
       if (!dialog.open) return
@@ -52,12 +120,39 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         finish('cancel', true, false)
       } else if (win) frame = win.requestAnimationFrame(checkAnchor)
     }
-    trigger.onclick = () => {
-      if (dialog.open || !dialog.isConnected) return
-      dialog.showModal()
-      cancel.focus()
-      if (win) frame = win.requestAnimationFrame(checkAnchor)
+
+    function requestOpen() {
+      if (dialog.open || !el.isConnected) return
+      if (props.open !== undefined) {
+        props.onOpenChange?.(true)
+        return
+      }
+      openDialog()
+      if (dialog.open) props.onOpenChange?.(true)
     }
+
+    async function submit() {
+      if (props.confirmDisabled || submitting) return
+      const run = props.onConfirm
+      if (run) {
+        const result = run()
+        if (result && typeof result.then === 'function') {
+          submitting = true
+          paintConfirm(true)
+          try {
+            await result
+          } catch {
+            submitting = false
+            paintConfirm(false)
+            return
+          }
+          submitting = false
+        }
+      }
+      finish('confirm')
+    }
+
+    trigger.addEventListener('click', requestOpen)
     dialog.oncancel = (event) => { event.preventDefault(); finish('cancel') }
     dialog.onpointerdown = (event) => { backdropDown = event.target === dialog }
     dialog.onclick = (event) => {
@@ -65,22 +160,27 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       backdropDown = false
     }
     cancel.onclick = () => finish('cancel')
-    confirm.onclick = () => finish('confirm')
+    confirm.onclick = () => { void submit() }
     const update = (next: DialogProps) => {
       if (next.content !== props.content || !body.hasChildNodes()) body.replaceChildren(next.content ?? '')
       props = next
-      trigger.textContent = trigger.title = props.label
-      trigger.setAttribute('aria-label', props.label)
+      if (defaultTrigger) {
+        trigger.textContent = trigger.title = props.label ?? ''
+        if (props.label) trigger.setAttribute('aria-label', props.label)
+      }
       title.textContent = props.title
       cancel.textContent = cancel.title = props.cancelLabel ?? '取消'
-      confirm.textContent = confirm.title = props.confirmLabel ?? '确定'
+      cancel.hidden = Boolean(props.hideCancel)
       cancel.removeAttribute('aria-label')
-      confirm.removeAttribute('aria-label')
+      paintConfirm(submitting)
+      if (props.open === true) openDialog()
+      else if (props.open === false && dialog.open) finish('cancel', true, true)
     }
     update(props)
     return { el, update, dispose: () => {
       finish('cancel', false, false)
-      trigger.onclick = cancel.onclick = confirm.onclick = dialog.onclick = dialog.oncancel = dialog.onpointerdown = null
+      trigger.removeEventListener('click', requestOpen)
+      cancel.onclick = confirm.onclick = dialog.onclick = dialog.oncancel = dialog.onpointerdown = null
     } }
   }
 })

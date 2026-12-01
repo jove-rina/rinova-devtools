@@ -136,7 +136,7 @@ it('clears a controlled single select via a distinct event', () => {
   try {
     press('Delete', { composed: true }, select.el)
     expect(clear).toHaveBeenCalledOnce()
-    expect(change).not.toHaveBeenCalled()
+    expect(change).toHaveBeenCalledWith(null)
     expect(select.el.textContent).toBe('API')
     select.setProps({ ...props, value: null })
     expect(select.el.textContent).toBe('—')
@@ -217,5 +217,102 @@ it('positions context menus at the cursor and skips disabled items during keyboa
     expect(shadow().activeElement).toBe(menu.el)
   } finally {
     menu.dispose()
+  }
+})
+
+it('merges non-contiguous option groups and collapses multi-select overflow', () => {
+  mountDevtools().open()
+  const select = mount(MultiSelect, {
+    ariaLabel: 'Services',
+    defaultValue: ['api', 'web', 'worker'],
+    options: [
+      { value: 'api', label: 'API', group: 'Backend' },
+      { value: 'web', label: 'Web', group: 'Frontend' },
+      { value: 'worker', label: 'Worker', group: 'Backend' }
+    ]
+  }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(select.el)
+  try {
+    expect(select.el.textContent).toContain('已选 3 项')
+    select.el.click()
+    const groups = [...shadow().querySelectorAll('[role="group"]')]
+    expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Backend', 'Frontend'])
+    expect(groups[0].querySelectorAll('[role="option"]')).toHaveLength(2)
+  } finally {
+    select.dispose()
+  }
+})
+
+it('opens overlays from a custom trigger and honors controlled open state', () => {
+  const opened = vi.fn()
+  mountDevtools().open()
+  const trigger = document.createElement('button')
+  trigger.textContent = 'Custom'
+  q<HTMLElement>('.rdt-root').append(trigger)
+  sizeAnchor(trigger)
+  const tooltip = mount(Tooltip, { trigger, text: 'Hint', open: false, onOpenChange: opened }, q<HTMLElement>('.rdt-root'))
+  try {
+    trigger.dispatchEvent(new FocusEvent('focus', { bubbles: true }))
+    expect(opened).toHaveBeenCalledWith(true)
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+    tooltip.patchProps({ open: true })
+    expect(q('[role="tooltip"]').textContent).toBe('Hint')
+    expect(trigger.getAttribute('aria-describedby')).toBeTruthy()
+    expect(trigger.textContent).toBe('Custom')
+  } finally {
+    tooltip.dispose()
+  }
+})
+
+it('attaches a context menu to a wrapped region without moving it', () => {
+  mountDevtools().open()
+  const select = vi.fn()
+  const row = document.createElement('div')
+  row.textContent = 'Row'
+  const root = q<HTMLElement>('.rdt-root')
+  root.append(row)
+  sizeAnchor(row)
+  const menu = mount(ContextMenu, { trigger: row, items: [{ value: 'copy', label: 'Copy' }], onSelect: select }, root)
+  try {
+    expect(row.parentElement).toBe(root)
+    expect(menu.el).toBe(row)
+    row.dispatchEvent(new MouseEvent('contextmenu', { clientX: 180, clientY: 90, bubbles: true, cancelable: true }))
+    expect(q('[role="menu"]')).toBeTruthy()
+    q<HTMLButtonElement>('[data-value="copy"]').click()
+    expect(select).toHaveBeenCalledWith('copy')
+    menu.dispose()
+    expect(row.isConnected).toBe(true)
+    expect(row.parentElement).toBe(root)
+  } finally {
+    row.remove()
+  }
+})
+
+it('opens a controlled context menu at the remembered pointer position', () => {
+  const opened = vi.fn()
+  mountDevtools().open()
+  const row = document.createElement('div')
+  row.textContent = 'Row'
+  const root = q<HTMLElement>('.rdt-root')
+  root.append(row)
+  sizeAnchor(row)
+  const menu = mount(ContextMenu, {
+    trigger: row,
+    items: [{ value: 'copy', label: 'Copy' }],
+    open: false,
+    onOpenChange: opened
+  }, root)
+  try {
+    row.dispatchEvent(new MouseEvent('contextmenu', {
+      clientX: 210, clientY: 140, bubbles: true, cancelable: true
+    }))
+    expect(opened).toHaveBeenCalledWith(true)
+    expect(shadow().querySelector('[role="menu"]')).toBeNull()
+    menu.patchProps({ open: true })
+    const popup = q<HTMLElement>('[role="menu"]')
+    expect(popup.style.left).toBe('210px')
+  } finally {
+    menu.dispose()
+    row.remove()
   }
 })

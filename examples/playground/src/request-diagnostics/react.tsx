@@ -5,19 +5,20 @@ import {
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
   RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSplitter, RdtSwitch, RdtTabs, RdtTooltip
 } from '@rinova/devtools-react'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
 import { startGallery, type GalleryCategory } from './page'
 
 function RequestDiagnostics() {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
+  const [activeKey, setActiveKey] = useState<string | number | null>(null)
   const rows = useMemo(() => filterRequests(query, status), [query, status])
+  const selected = rows.find((row) => row.id === activeKey) ?? rows[0]
 
   return (
     <RdtSection title="请求诊断">
-      <RdtToolbar>
+      <RdtToolbar actions={<RdtSelect ariaLabel="请求状态" options={statusOptions} value={status} onChange={(value) => { if (value != null) setStatus(value) }} />}>
         <RdtInput type="search" ariaLabel="筛选请求路径" placeholder="筛选请求路径" value={query} onInput={setQuery} />
-        <RdtSelect ariaLabel="请求状态" options={statusOptions} value={status} onChange={setStatus} />
       </RdtToolbar>
       <RdtToolbar>
         <RdtButton label="重置筛选" onClick={() => { setQuery(''); setStatus('all') }} />
@@ -26,8 +27,9 @@ function RequestDiagnostics() {
         </RdtDialog>
       </RdtToolbar>
       <RdtTabs items={dataTabs} panels={{
-        requests: <RdtSplitter height={190} secondPane={<RdtKeyValue items={galleryMetadata} />}>
-          <RdtTable ariaLabel="诊断请求列表" columns={columns} rows={rows} maxHeight={180} empty="没有匹配的请求" />
+        requests: <RdtSplitter height={190} second={<RdtKeyValue items={requestDetail(selected)} />}>
+          <RdtTable ariaLabel="诊断请求列表" columns={columns} rows={rows} maxHeight={180} empty="没有匹配的请求"
+            activeRowKey={selected?.id} onRowClick={setActiveKey} />
         </RdtSplitter>,
         source: <RdtKeyValue items={galleryMetadata} />
       }} />

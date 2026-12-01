@@ -45,3 +45,15 @@ export function filterRequests(query: string, status: string) {
 export function requestCount(count: number) {
   return `${count} / ${requests.length} 条请求`
 }
+
+export type DiagnosticRequest = (typeof requests)[number]
+
+export function requestDetail(row?: DiagnosticRequest | null) {
+  if (!row) return galleryMetadata
+  return [
+    { key: '路径', value: row.path, copyable: true },
+    { key: '状态码', value: String(row.status) },
+    { key: '耗时 (ms)', value: String(row.duration) },
+    { key: 'ID', value: row.id }
+  ]
+}

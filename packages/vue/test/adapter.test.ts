@@ -294,3 +294,70 @@ describe('Vue 布尔 Props 简写', () => {
   })
 })
 
+
+describe('Vue v-model, class 透传与单元格插槽', () => {
+  it('v-model 同步输入值，并把 class 加到真实根节点', async () => {
+    const value = ref('a')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      setup: () => ({ value }),
+      template: '<RdtInput v-model="value" class="host-input" />'
+    }))
+    app.component('RdtInput', RdtInput)
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    const input = container.querySelector('input')!
+    expect(input.classList.contains('host-input')).toBe(true)
+    expect(input.closest('span')?.style.display).toBe('contents')
+    expect(input.closest('span')?.classList.contains('host-input')).toBe(false)
+    input.value = 'bc'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(value.value).toBe('bc')
+  })
+
+  it('字符串 style 透传到真实根节点，更新时替换而不是追加', async () => {
+    const style = ref('width: 180px')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      setup: () => ({ style }),
+      template: '<RdtInput :style="style" />'
+    }))
+    app.component('RdtInput', RdtInput)
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    const input = container.querySelector('input')!
+    expect(input.style.width).toBe('180px')
+    style.value = 'width: 240px'
+    await nextTick()
+    expect(input.style.width).toBe('240px')
+    expect(input.getAttribute('style') ?? '').not.toMatch(/180px/)
+    style.value = ''
+    await nextTick()
+    expect(input.style.width).toBe('')
+  })
+
+  it('通过单元格插槽渲染 Vue 节点', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      components: { RdtTable },
+      setup: () => ({
+        columns: [{ key: 'id', title: 'ID' }],
+        rows: [{ id: 'row-1' }]
+      }),
+      template: `<RdtTable ariaLabel="表格" :columns="columns" :rows="rows">
+        <template #cell-id="{ value }"><em>{{ value }}</em></template>
+      </RdtTable>`
+    }))
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    await nextTick()
+    expect(container.querySelector('td em')?.textContent).toBe('row-1')
+  })
+})

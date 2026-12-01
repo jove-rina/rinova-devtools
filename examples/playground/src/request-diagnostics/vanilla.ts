@@ -3,7 +3,7 @@ import {
   MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Select, Splitter, StatusBar, Switch, Table, Tabs, Tooltip,
   mount, section, toolbar, type ComponentDef
 } from '@rinova/devtools'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
 import { startGallery } from './page'
 
 startGallery('Native', (category, container, ctx) => {
@@ -35,12 +35,14 @@ startGallery('Native', (category, container, ctx) => {
       }
     })
     const tableProps = { ariaLabel: '诊断请求列表', columns, maxHeight: 180, empty: '没有匹配的请求' }
-    const table = control(Table, { ...tableProps, rows: [] })
+    let activeKey: string | undefined
+    const table = control(Table, { ...tableProps, rows: [], onRowClick(key) { activeKey = String(key); updateResults() } })
     const json = control(JsonView, { value: [] })
     const dialog = control(Dialog, { label: '查看 JSON', title: '筛选结果', content: json.el })
     const footer = control(StatusBar, {})
     const panel = section({ title: '请求诊断' })
-    const split = control(Splitter, { first: table.el, second: control(KeyValue, { items: galleryMetadata }).el, height: 190 })
+    const detail = control(KeyValue, { items: galleryMetadata })
+    const split = control(Splitter, { first: table.el, second: detail.el, height: 190 })
     const source = control(KeyValue, { items: galleryMetadata })
     const tabs = control(Tabs, { items: dataTabs.map((item) => ({ ...item, content: item.key === 'requests' ? split.el : source.el })) })
     panel.append(
@@ -52,10 +54,17 @@ startGallery('Native', (category, container, ctx) => {
 
     function updateResults() {
       const rows = filterRequests(query, status)
+      if (!rows.some((row) => row.id === activeKey)) activeKey = rows[0]?.id
       filter.setProps({ ...statusProps, value: status })
-      table.setProps({ ...tableProps, rows })
-      json.setProps({ value: rows, depth: 2 })
-      footer.setProps({ status: requestCount(rows.length) })
+      table.patchProps({
+        ...tableProps,
+        rows,
+        activeRowKey: activeKey,
+        onRowClick(key) { activeKey = String(key); updateResults() }
+      })
+      json.patchProps({ value: rows, depth: 2 })
+      detail.patchProps({ items: requestDetail(rows.find((row) => row.id === activeKey)) })
+      footer.patchProps({ status: requestCount(rows.length) })
     }
 
     updateResults()

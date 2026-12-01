@@ -5,14 +5,16 @@ import {
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
   RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSplitter, RdtSwitch, RdtTabs, RdtTooltip
 } from '@rinova/devtools-vue'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
 import type { GalleryCategory } from './page'
 
 defineProps<{ category: GalleryCategory }>()
 const query = ref('')
 const status = ref('all')
 const action = ref('尚未选择操作')
+const activeKey = ref<string | number | null>(null)
 const rows = computed(() => filterRequests(query.value, status.value))
+const selected = computed(() => rows.value.find((row) => row.id === activeKey.value) ?? rows.value[0])
 
 function reset() {
   query.value = ''
@@ -23,9 +25,9 @@ function reset() {
 <template>
   <RdtSection v-if="category === 'diagnostics'" title="请求诊断">
     <RdtToolbar>
-      <RdtInput type="search" ariaLabel="筛选请求路径" placeholder="筛选请求路径" :value="query" @input="query = $event" />
+      <RdtInput type="search" ariaLabel="筛选请求路径" placeholder="筛选请求路径" v-model="query" />
       <template #actions>
-        <RdtSelect ariaLabel="请求状态" :options="statusOptions" :value="status" @change="status = $event" />
+        <RdtSelect ariaLabel="请求状态" :options="statusOptions" v-model="status" />
       </template>
     </RdtToolbar>
     <RdtToolbar>
@@ -39,8 +41,9 @@ function reset() {
     <RdtTabs :items="dataTabs">
       <template #panel-requests>
         <RdtSplitter :height="190">
-          <RdtTable ariaLabel="诊断请求列表" :columns="columns" :rows="rows" :maxHeight="180" empty="没有匹配的请求" />
-          <template #second><RdtKeyValue :items="galleryMetadata" /></template>
+          <RdtTable ariaLabel="诊断请求列表" :columns="columns" :rows="rows" :maxHeight="180" empty="没有匹配的请求"
+            :activeRowKey="selected?.id" @row-click="activeKey = $event" />
+          <template #second><RdtKeyValue :items="requestDetail(selected)" /></template>
         </RdtSplitter>
       </template>
       <template #panel-source><RdtKeyValue :items="galleryMetadata" /></template>

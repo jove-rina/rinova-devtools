@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { empty, field, mount, Section, Splitter } from '../src/index'
+import { empty, field, mount, Section, Splitter, Toolbar } from '../src/index'
 import { press } from './helpers'
 
 it('preserves legacy field and empty signatures and accepts new options', () => {
@@ -44,4 +44,35 @@ it('clamps keyboard and pointer resizing and stops an active drag on disposal', 
   split.dispose()
   window.dispatchEvent(pointer('pointermove', 150))
   expect(onResize).toHaveBeenCalledTimes(3)
+})
+
+it('labels a field without wrapping a <label>, supports horizontal layout and error state', () => {
+  const input = document.createElement('input')
+  const extra = document.createElement('button')
+  extra.textContent = 'More'
+  const group = document.createElement('div')
+  group.append(input, extra)
+  const el = field('Name', group, { error: 'Invalid', layout: 'horizontal' })
+  expect(el.tagName).toBe('DIV')
+  expect(el.classList.contains('rdt-field--row')).toBe(true)
+  expect(el.classList.contains('is-error')).toBe(true)
+  expect(el.querySelector('label')?.htmlFor).toBe(input.id)
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  expect(input.getAttribute('aria-describedby')).toBe(el.querySelector('.rdt-field__error')?.id)
+})
+
+it('accepts array toolbar content and shallow-merges patchProps', () => {
+  const first = document.createElement('button')
+  first.textContent = 'One'
+  const second = document.createElement('button')
+  second.textContent = 'Two'
+  const bar = mount(Toolbar, { title: 'Tools', content: [first, second] })
+  try {
+    expect([...bar.el.querySelectorAll('button')].map((item) => item.textContent)).toEqual(['One', 'Two'])
+    bar.patchProps({ title: 'Updated' })
+    expect(bar.el.querySelector('strong')?.textContent).toBe('Updated')
+    expect(bar.el.querySelectorAll('button')).toHaveLength(2)
+  } finally {
+    bar.dispose()
+  }
 })

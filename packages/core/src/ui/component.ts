@@ -11,8 +11,10 @@ export interface ComponentDef<P, E, El extends HTMLElement = HTMLElement> {
 
 export interface ComponentHandle<P, E, El extends HTMLElement = HTMLElement> {
   readonly el: El
-  /** Replace the current props with a complete snapshot. */
+  /** Replace the current props with a complete snapshot. Framework adapters should keep using this. */
   setProps(props: P): void
+  /** Shallow-merge props for imperative plugin use. Does not replace unspecified keys. */
+  patchProps(props: Partial<P>): void
   on<K extends keyof E>(event: K, fn: (payload: E[K]) => void): () => void
   dispose(): void
 }
@@ -28,6 +30,7 @@ export function mount<P, E, El extends HTMLElement>(
 ): ComponentHandle<P, E, El> {
   const listeners: { [K in keyof E]?: Set<(payload: E[K]) => void> } = Object.create(null)
   let disposed = false
+  let current = props
   const view = def.create(props, (event, payload) => {
     const handlers = listeners[event]
     if (disposed || !handlers) return
@@ -36,11 +39,20 @@ export function mount<P, E, El extends HTMLElement>(
       if (handlers.has(fn)) fn(payload)
     }
   })
-  parent?.appendChild(view.el)
+  // Do not steal an already-mounted custom trigger (e.g. a table row used as ContextMenu target).
+  const attached = Boolean(parent && !view.el.isConnected)
+  if (attached) parent!.appendChild(view.el)
   return {
     el: view.el,
     setProps(next) {
-      if (!disposed) view.update(next)
+      if (disposed) return
+      current = next
+      view.update(current)
+    },
+    patchProps(partial) {
+      if (disposed) return
+      current = { ...current, ...partial }
+      view.update(current)
     },
     on(event, fn) {
       if (disposed) return () => {}
@@ -56,7 +68,7 @@ export function mount<P, E, El extends HTMLElement>(
       try {
         view.dispose?.()
       } finally {
-        view.el.remove()
+        if (attached) view.el.remove()
       }
     }
   }
