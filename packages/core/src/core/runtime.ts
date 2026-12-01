@@ -4,7 +4,9 @@ import type {
   DevtoolsInstance,
   DevtoolsOptions,
   DevtoolsTheme,
-  DockSide,
+  DevtoolsThemeDefinition,
+  PanelPosition,
+  PanelSize,
   ToastTone,
   ValueMap
 } from '../types'
@@ -19,26 +21,25 @@ export interface ResolvedOptions extends DevtoolsOptions {
   appName: string
   version: string
   theme: DevtoolsTheme
-  dock: DockSide
-  width: number
-  minWidth: number
-  maxWidth: number
+  size: PanelSize
   shortcut: string | false
   storagePrefix: string
 }
 
 export interface RuntimeUi {
   getTheme(): DevtoolsTheme
-  getDock(): DockSide
-  getWidth(): number
-  /** 底部停靠时的自定义高度；null 表示按视口自动 */
-  getHeight(): number | null
+  getThemes(): DevtoolsThemeDefinition[]
+  getSize(): PanelSize
+  getCollapsed(): boolean
+  getAutoTuck(): boolean
+  getPanelPos(): PanelPosition | null
   /** 生效中的快捷键（已合并用户覆盖与 options 默认值） */
   getShortcut(): string | false
   setTheme(theme: DevtoolsTheme): void
-  setDock(dock: DockSide): void
-  setWidth(width: number): void
-  setHeight(height: number | null): void
+  setSize(size: PanelSize): void
+  setCollapsed(collapsed: boolean): void
+  setAutoTuck(autoTuck: boolean): void
+  setPanelPos(pos: PanelPosition | null): void
   /** null 表示恢复 options.shortcut */
   setShortcut(shortcut: string | false | null): void
   resetLauncher(): void
@@ -56,6 +57,7 @@ export interface Runtime {
   logs: ConsoleCapture
   bus: Emitter
   actions: DevtoolsAction[]
+  themes: Map<string, DevtoolsThemeDefinition>
   ui: RuntimeUi
   app: { name: string; version: string; mode: string }
   getInstance(): DevtoolsInstance

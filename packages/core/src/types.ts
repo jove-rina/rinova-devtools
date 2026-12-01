@@ -5,9 +5,49 @@
  * 适配器（Vue / React / 原生）只负责把宿主状态翻译成这些描述。
  */
 
-export type DevtoolsTheme = 'dark' | 'light' | 'auto'
+export type DevtoolsBuiltinTheme = 'dark' | 'light' | 'auto'
 
-export type DockSide = 'right' | 'left' | 'bottom'
+export type DevtoolsTheme = DevtoolsBuiltinTheme | (string & {})
+
+/** 面板视图大小档位：小 (300×320) · 默认 (380×420) · 大 (580×520 双栏) */
+export type PanelSize = 'sm' | 'md' | 'lg'
+
+export interface PanelPosition {
+  x: number
+  y: number
+}
+
+/** @deprecated 停靠切换已移除，面板支持任意位置拖拽并按 PanelSize 三档自适应 */
+export type DockSide = 'right' | 'left' | 'bottom' | 'float'
+
+/** @deprecated 已由 PanelSize ('sm' | 'md' | 'lg') 统一驱动视图密度与尺寸 */
+export type DevtoolsDensity = 'compact' | 'comfortable'
+
+export interface DevtoolsThemeDefinition {
+  /** 唯一主题标识，写入 data-theme 属性 */
+  id: string
+  /** 设置面板展示名称 */
+  label: string
+  /** 继承基准：未声明的 token 自动回退到 dark 或 light */
+  base: 'dark' | 'light'
+  /** 预览色 [背景色, 强调色] */
+  preview?: [string, string]
+  /** 增量覆盖的 CSS 变量表（键名可带或不带 --rdt- 前缀） */
+  tokens: Record<string, string>
+}
+
+export interface LauncherOptions {
+  draggable?: boolean
+  /** 空闲 4s 自动向吸附边缘半隐藏，默认 true */
+  autoTuck?: boolean
+}
+
+export interface FloatRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
 
 export type ConfigValue = string | number | boolean | null
 
@@ -101,6 +141,7 @@ export type IconName =
   | 'check'
   | 'chevron-down'
   | 'chevron-right'
+  | 'chevron-up'
   | 'circle'
   | 'clipboard'
   | 'copy'
@@ -110,14 +151,23 @@ export type IconName =
   | 'eye'
   | 'eye-off'
   | 'filter'
+  | 'ghost'
   | 'globe'
   | 'key'
   | 'layers'
   | 'list-filter'
+  | 'maximize-2'
+  | 'minimize-2'
+  | 'minus'
   | 'moon'
+  | 'palette'
+  | 'panel-bottom'
+  | 'panel-left'
   | 'panel-right'
+  | 'pip'
   | 'play'
   | 'plus'
+  | 'radar'
   | 'refresh-cw'
   | 'rotate-ccw'
   | 'search'
@@ -125,6 +175,7 @@ export type IconName =
   | 'settings'
   | 'sliders-horizontal'
   | 'sparkles'
+  | 'square-terminal'
   | 'sun'
   | 'terminal'
   | 'trash'
@@ -262,14 +313,22 @@ export interface DevtoolsOptions {
   /** false 时完全不挂载（生产环境常用） */
   enabled?: boolean | (() => boolean)
   theme?: DevtoolsTheme
-  /** 面板停靠方向，默认 right */
+  /** 自定义主题列表，也可在运行时通过 registerTheme 动态添加 */
+  themes?: DevtoolsThemeDefinition[]
+  /** 面板视图大小档位：'sm'（小）| 'md'（默认）| 'lg'（大），默认 'md' */
+  size?: PanelSize
+  /** @deprecated 已移除视图停靠切换，请使用 size 控制视图档位，面板支持直接拖拽 */
   dock?: DockSide
-  /** 面板宽度，默认 560 */
+  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
+  density?: DevtoolsDensity
+  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
   width?: number
+  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
   minWidth?: number
+  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
   maxWidth?: number
   /** 悬浮球；false 表示不显示（只保留快捷键/程序调用） */
-  launcher?: boolean | { draggable?: boolean }
+  launcher?: boolean | LauncherOptions
   /** 快捷键，默认 alt+shift+d；false 关闭。用户在设置面板修改后以本地保存值为准 */
   shortcut?: string | false
   /**
@@ -321,6 +380,8 @@ export interface DevtoolsInstance {
   listPlugins(): DevtoolsPlugin[]
   registerAction(action: DevtoolsAction): () => void
   registerConfigField(field: ConfigField): () => void
+  registerTheme(theme: DevtoolsThemeDefinition): () => void
+  listThemes(): DevtoolsThemeDefinition[]
   getValues(): ValueMap
   getValue<T extends ConfigValue = ConfigValue>(key: string, fallback?: T): T
   setValue(key: string, value: ConfigValue): void

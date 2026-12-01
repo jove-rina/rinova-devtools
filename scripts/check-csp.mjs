@@ -64,8 +64,17 @@ import('./core.js').then(({ createDevtools }) => {
     version: '0.2.0-check',
     enabled: true,
     storagePrefix: 'csp-check',
+    themes: [
+      {
+        id: 'csp-emerald',
+        label: 'CSP Emerald',
+        base: 'dark',
+        tokens: { '--rdt-accent': '#10b981' }
+      }
+    ],
+    theme: 'csp-emerald',
     styleNonce: ${withNonce ? JSON.stringify(nonce) : 'undefined'},
-    dock: 'right'
+    size: 'md'
   }).open()
   requestAnimationFrame(() => {
     const host = document.querySelector('rinova-devtools')
@@ -232,8 +241,8 @@ try {
   const good = await readCheck(`http://127.0.0.1:${serverPort}/nonce.html`)
   assert.equal(good.error, undefined, `nonce 页面初始化失败：${good.error}`)
   assert.equal(good.nonce, nonce, 'style 标签没有带 nonce')
-  assert.equal(good.panelRadius, '14px', `面板样式未生效（border-radius=${good.panelRadius}）`)
-  assert.equal(good.launcherRadius, '15px', `悬浮球样式未生效（border-radius=${good.launcherRadius}）`)
+  assert.equal(good.panelRadius, '12px', `面板样式未生效（border-radius=${good.panelRadius}）`)
+  assert.equal(good.launcherRadius, '12px', `悬浮球样式未生效（border-radius=${good.launcherRadius}）`)
   assert.equal(good.launcherPositioned, true, '悬浮球定位失效')
   assert.equal(good.violations.length, 0, `出现 CSP 违规：${good.violations.join('; ')}`)
 
@@ -257,7 +266,7 @@ try {
   brokenCdp.close()
   assert.ok(broken.length > 0, '不带 nonce 的页面没有触发 style-src 违规，CSP 可能未生效')
 
-  console.log('PASS 非严格 CSP 页面：style nonce 生效，面板 14px 圆角 / 悬浮球 15px 圆角，0 条违规')
+  console.log('PASS 严格 CSP 页面：style nonce + 自定义主题生效，面板/悬浮球 12px 圆角，0 条违规')
   console.log(`PASS 对照组（无 nonce）：触发 ${broken.length} 条 style-src 违规，CSP 确实在拦截`)
 } catch (error) {
   failed = true

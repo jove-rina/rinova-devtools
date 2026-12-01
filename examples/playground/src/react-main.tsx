@@ -13,7 +13,7 @@ const { devtools, Provider } = createReactDevtools({
   appName: 'React 报价台',
   version: '0.2.0-demo',
   theme: 'auto',
-  dock: 'right',
+  size: 'md',
   storagePrefix: 'react-demo',
   groups: [{ id: 'iface', label: '接口' }],
   config: [

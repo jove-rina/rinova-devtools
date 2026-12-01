@@ -10,7 +10,7 @@ const devtools = createDevtools({
   appName: 'Vanilla 页面',
   version: '0.2.0-demo',
   theme: 'auto',
-  dock: 'bottom',
+  size: 'sm',
   shortcut: 'alt+shift+d',
   storagePrefix: 'vanilla-demo',
   exposeGlobal: true,

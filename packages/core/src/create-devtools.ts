@@ -7,7 +7,9 @@ import type {
   DevtoolsOptions,
   DevtoolsPlugin,
   DevtoolsTheme,
-  DockSide,
+  DevtoolsThemeDefinition,
+  PanelPosition,
+  PanelSize,
   ToastTone,
   ValueMap
 } from './types'
@@ -19,27 +21,35 @@ import type { ResolvedOptions, Runtime } from './core/runtime'
 import { SafeStorage, copyText } from './core/storage'
 import { isValidHotkey } from './utils/hotkey'
 import { createBuiltinPlugins } from './plugins'
-import { Shell, clampDockHeight, type ShellUiState } from './ui/shell'
+import { Shell, type ShellUiState } from './ui/shell'
 import { VERSION } from './version'
 
 const DEFAULT_PREFIX = 'rinova-devtools'
 
 interface PersistedUi {
   theme?: DevtoolsTheme
-  dock?: DockSide
-  width?: number
-  height?: number | null
+  size?: PanelSize
+  collapsed?: boolean
+  collapsedPos?: PanelPosition | null
+  panelPos?: PanelPosition | null
+  autoTuck?: boolean
   shortcut?: string | false
   activePlugin?: string
-  launcher?: { x: number; y: number } | null
+  launcher?: PanelPosition | null
 }
 
-function isTheme(value: unknown): value is DevtoolsTheme {
+function isBuiltinTheme(value: unknown): value is 'dark' | 'light' | 'auto' {
   return value === 'dark' || value === 'light' || value === 'auto'
 }
 
-function isDock(value: unknown): value is DockSide {
-  return value === 'right' || value === 'left' || value === 'bottom'
+function isPanelSize(value: unknown): value is PanelSize {
+  return value === 'sm' || value === 'md' || value === 'lg'
+}
+
+function isPosition(value: unknown): value is PanelPosition {
+  if (!value || typeof value !== 'object') return false
+  const pos = value as Record<string, unknown>
+  return typeof pos.x === 'number' && Number.isFinite(pos.x) && typeof pos.y === 'number' && Number.isFinite(pos.y)
 }
 
 function isEnabled(options: DevtoolsOptions): boolean {
@@ -61,6 +71,16 @@ function isEnabled(options: DevtoolsOptions): boolean {
  * 未调用 mount() 前不会修改 DOM，也不会补丁任何全局函数。
  */
 export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance {
+  const themes = new Map<string, DevtoolsThemeDefinition>()
+  for (const theme of options.themes ?? []) {
+    if (theme && theme.id) themes.set(theme.id, theme)
+  }
+  const isValidTheme = (value: unknown): value is DevtoolsTheme =>
+    isBuiltinTheme(value) || (typeof value === 'string' && themes.has(value))
+
+  const defaultAutoTuck =
+    typeof options.launcher === 'object' ? options.launcher.autoTuck !== false : true
+
   const appName =
     options.appName ??
     (typeof document !== 'undefined' && document.title ? document.title.trim() : 'Application')
@@ -68,11 +88,8 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     ...options,
     appName,
     version: options.version ?? VERSION,
-    theme: isTheme(options.theme) ? options.theme : 'dark',
-    dock: isDock(options.dock) ? options.dock : 'right',
-    width: options.width ?? 560,
-    minWidth: options.minWidth ?? 400,
-    maxWidth: options.maxWidth ?? 900,
+    theme: isValidTheme(options.theme) ? options.theme : 'dark',
+    size: isPanelSize(options.size) ? options.size : 'md',
     shortcut: options.shortcut === undefined ? 'alt+shift+d' : options.shortcut,
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
@@ -93,30 +110,29 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     options.values ?? {}
   )
 
-  // 页面卸载时还原被补丁的全局函数，避免影响 SPA 之外的页面
   const onPageHide = () => {
     network.stop()
     logs.stop()
   }
 
   const persistedUi = storage.getJSON<PersistedUi>('ui', {})
+  let pendingPersistedTheme =
+    typeof persistedUi.theme === 'string' && !isValidTheme(persistedUi.theme)
+      ? persistedUi.theme
+      : null
   const ui: ShellUiState = {
-    theme: isTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
-    dock: isDock(persistedUi.dock) ? persistedUi.dock : resolved.dock,
-    width: typeof persistedUi.width === 'number' ? persistedUi.width : resolved.width,
-    height:
-      typeof persistedUi.height === 'number' && Number.isFinite(persistedUi.height)
-        ? clampDockHeight(persistedUi.height)
-        : null,
+    theme: isValidTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
+    size: isPanelSize(persistedUi.size) ? persistedUi.size : resolved.size,
+    collapsed: typeof persistedUi.collapsed === 'boolean' ? persistedUi.collapsed : false,
+    collapsedPos: isPosition(persistedUi.collapsedPos) ? persistedUi.collapsedPos : null,
+    panelPos: isPosition(persistedUi.panelPos) ? persistedUi.panelPos : null,
+    autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
     shortcut:
       persistedUi.shortcut === false || isValidHotkey(persistedUi.shortcut)
         ? persistedUi.shortcut
         : undefined,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
-    launcher:
-      persistedUi.launcher && Number.isFinite(persistedUi.launcher.x) && Number.isFinite(persistedUi.launcher.y)
-        ? persistedUi.launcher
-        : null
+    launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null
   }
 
   const saveUi = (patch: Partial<ShellUiState>): void => {
@@ -142,6 +158,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     logs,
     bus,
     actions,
+    themes,
     app: {
       name: appName,
       version: resolved.version,
@@ -153,37 +170,46 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     },
     ui: {
       getTheme: () => ui.theme,
-      getDock: () => ui.dock,
-      getWidth: () => ui.width,
-      getHeight: () => ui.height,
+      getThemes: () => [...themes.values()],
+      getSize: () => ui.size,
+      getCollapsed: () => ui.collapsed,
+      getAutoTuck: () => ui.autoTuck,
+      getPanelPos: () => ui.panelPos,
       getShortcut: () => {
         const shortcut = ui.shortcut === undefined ? resolved.shortcut : ui.shortcut
         return shortcut === false || isValidHotkey(shortcut) ? shortcut : false
       },
       setTheme: (theme) => {
+        if (!isValidTheme(theme)) return
+        pendingPersistedTheme = null
         if (ui.theme === theme) return
         ui.theme = theme
         saveUi({ theme })
         bus.emit('ui:theme', { theme })
       },
-      setDock: (dock) => {
-        if (ui.dock === dock) return
-        ui.dock = dock
-        saveUi({ dock })
-        bus.emit('ui:dock', { dock })
+      setSize: (size) => {
+        if (!isPanelSize(size) || ui.size === size) return
+        const prev = ui.size
+        ui.size = size
+        saveUi({ size })
+        bus.emit('ui:size', { size, prev })
       },
-      setWidth: (width) => {
-        const clamped = Math.max(resolved.minWidth, Math.min(resolved.maxWidth, width))
-        ui.width = clamped
-        saveUi({ width: clamped })
-        bus.emit('ui:width', { width: clamped })
+      setCollapsed: (collapsed) => {
+        if (ui.collapsed === collapsed) return
+        ui.collapsed = collapsed
+        saveUi({ collapsed })
+        bus.emit('ui:collapsed', { collapsed })
       },
-      setHeight: (height) => {
-        const next = height === null ? null : clampDockHeight(height)
-        if (ui.height === next) return
-        ui.height = next
-        saveUi({ height: next })
-        bus.emit('ui:height', { height: next })
+      setAutoTuck: (autoTuck) => {
+        if (ui.autoTuck === autoTuck) return
+        ui.autoTuck = autoTuck
+        saveUi({ autoTuck })
+        bus.emit('ui:autotuck', { autoTuck })
+      },
+      setPanelPos: (pos) => {
+        ui.panelPos = pos
+        saveUi({ panelPos: pos })
+        bus.emit('ui:pos', { pos })
       },
       setShortcut: (shortcut) => {
         const next = shortcut === null ? undefined : shortcut
@@ -201,17 +227,20 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         storage.clearNamespace()
         config.reset()
         ui.theme = resolved.theme
-        ui.dock = resolved.dock
-        ui.width = resolved.width
-        ui.height = null
+        ui.size = resolved.size
+        ui.collapsed = false
+        ui.collapsedPos = null
+        ui.panelPos = null
+        ui.autoTuck = defaultAutoTuck
         ui.shortcut = undefined
         ui.activePlugin = ''
         ui.launcher = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
-        bus.emit('ui:dock', { dock: ui.dock })
-        bus.emit('ui:width', { width: ui.width })
-        bus.emit('ui:height', { height: null })
+        bus.emit('ui:size', { size: ui.size, prev: ui.size })
+        bus.emit('ui:collapsed', { collapsed: false })
+        bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
+        bus.emit('ui:pos', { pos: null })
         bus.emit('ui:shortcut', { shortcut: resolved.shortcut })
         bus.emit('ui:reset', undefined)
       },
@@ -383,6 +412,28 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         dispose()
         bus.emit('config:fields', config.fields)
       }
+    },
+    registerTheme(theme: DevtoolsThemeDefinition) {
+      if (!theme.id || isBuiltinTheme(theme.id)) return () => {}
+      themes.set(theme.id, theme)
+      if (pendingPersistedTheme === theme.id) {
+        pendingPersistedTheme = null
+        ui.theme = theme.id
+      }
+      bus.emit('ui:themes', [...themes.values()])
+      if (ui.theme === theme.id) bus.emit('ui:theme', { theme: ui.theme })
+      return () => {
+        themes.delete(theme.id)
+        if (ui.theme === theme.id) {
+          ui.theme = theme.base
+          saveUi({ theme: ui.theme })
+          bus.emit('ui:theme', { theme: ui.theme })
+        }
+        bus.emit('ui:themes', [...themes.values()])
+      }
+    },
+    listThemes() {
+      return [...themes.values()]
     },
     getValues() {
       return config.get()

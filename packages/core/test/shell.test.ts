@@ -14,7 +14,7 @@ describe('createDevtools / 生命周期', () => {
     expect(shadow().querySelector('.rdt-panel')).toBeTruthy()
     expect(shadow().querySelector('.rdt-launcher')).toBeTruthy()
     expect(q('.rdt-panel').classList.contains('is-open')).toBe(false)
-    expect(q('.rdt-panel').dataset.dock).toBe('right')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
     expect(q('.rdt-statusbar').textContent).toContain('请求')
     expect(q('.rdt-statusbar').textContent).toContain('日志')
     expect(devtools.mounted).toBe(true)
@@ -74,10 +74,11 @@ describe('createDevtools / 生命周期', () => {
     expect(q('.rdt-panel').classList.contains('is-open')).toBe(true)
   })
 
-  it('面板宽度按 maxWidth 与视口夹取', () => {
-    mountDevtools({ width: 2000, maxWidth: 900 })
-    expect(q('.rdt-panel').style.getPropertyValue('--rdt-width')).toBe('')
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-width: 900px')
+  it('面板宽高按视口自动安全夹取', () => {
+    mountDevtools({ size: 'lg' })
+    const style = shadow().querySelector('.rdt-root')?.getAttribute('style') ?? ''
+    expect(style).toContain('--rdt-w: 640px')
+    expect(style).toContain('--rdt-h: 560px')
   })
 })
 
@@ -329,72 +330,70 @@ describe('配置与设置持久化', () => {
     expect(JSON.parse(localStorage.getItem('ui-theme:ui') ?? '{}').theme).toBe('light')
   })
 
-  it('设置面板切换停靠方向', () => {
-    const devtools = mountDevtools({ storagePrefix: 'ui-dock' })
+  it('设置面板切换视图大小（小 / 默认 / 大）并持久化', () => {
+    const devtools = mountDevtools({ storagePrefix: 'ui-size' })
     devtools.open('settings')
-    const left = qa<HTMLButtonElement>('.rdt-segmented__item').find((button) =>
-      button.textContent?.includes('左侧')
+    const large = qa<HTMLButtonElement>('.rdt-segmented__item').find((button) =>
+      button.textContent?.trim() === '大'
     )
-    click(left!)
-    expect(q('.rdt-panel').dataset.dock).toBe('left')
-    expect(JSON.parse(localStorage.getItem('ui-dock:ui') ?? '{}').dock).toBe('left')
+    expect(large).toBeTruthy()
+    click(large!)
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
+    expect(q('.rdt-root').dataset.size).toBe('lg')
+    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-w: 640px')
+    expect(JSON.parse(localStorage.getItem('ui-size:ui') ?? '{}').size).toBe('lg')
+
+    const small = qa<HTMLButtonElement>('.rdt-segmented__item').find((button) =>
+      button.textContent?.trim() === '小'
+    )
+    click(small!)
+    expect(q('.rdt-panel').dataset.size).toBe('sm')
+    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-w: 320px')
+    expect(JSON.parse(localStorage.getItem('ui-size:ui') ?? '{}').size).toBe('sm')
   })
 
-  it('拖拽宽度滑杆更新 CSS 变量并持久化', () => {
-    const devtools = mountDevtools({ storagePrefix: 'ui-width' })
-    devtools.open('settings')
-    const range = q<HTMLInputElement>('.rdt-range')
-    range.value = '700'
-    range.dispatchEvent(new Event('input', { bubbles: true }))
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-width: 700px')
-    expect(JSON.parse(localStorage.getItem('ui-width:ui') ?? '{}').width).toBe(700)
+  it('顶栏精简无视图大小与幽灵按钮，视图大小仅在设置面板切换', () => {
+    const devtools = mountDevtools({ storagePrefix: 'ui-header-clean' })
+    devtools.open('network')
+    expect(shadow().querySelector('.rdt-size-switch')).toBeNull()
+    expect(shadow().querySelector('button[aria-label="幽灵透视模式"]')).toBeNull()
   })
 
-  it('拖拽面板左边缘调整宽度', () => {
-    const devtools = mountDevtools({ storagePrefix: 'ui-resize', dock: 'right' })
+  it('按住面板顶栏可自由拖拽并持久化坐标', () => {
+    const devtools = mountDevtools({ storagePrefix: 'ui-drag-panel' })
     devtools.open('settings')
-    const handle = q('.rdt-resizer')
-    const pointer = (type: string, x: number) =>
-      handle.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 400, pointerId: 1 })
+    const header = q('.rdt-panel__header')
+    const pointer = (type: string, x: number, y: number) =>
+      header.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, pointerId: 1 })
       )
-    pointer('pointerdown', 800)
-    pointer('pointermove', 600)
-    pointer('pointerup', 600)
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-width: 412px')
-  })
-
-  it('底部停靠拖拽上边缘调整高度', () => {
-    const devtools = mountDevtools({ storagePrefix: 'ui-resize-bottom', dock: 'bottom' })
-    devtools.open('settings')
-    const handle = q('.rdt-resizer')
-    const pointer = (type: string, y: number) =>
-      handle.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 500, clientY: y, pointerId: 1 })
-      )
-    pointer('pointerdown', 500)
-    pointer('pointermove', 400)
-    pointer('pointerup', 400)
-    const expected = window.innerHeight - 400 - 12
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain(`--rdt-height: ${expected}px`)
-    expect(JSON.parse(localStorage.getItem('ui-resize-bottom:ui') ?? '{}').height).toBe(expected)
+    pointer('pointerdown', 800, 400)
+    pointer('pointermove', 500, 260)
+    pointer('pointerup', 500, 260)
+    expect(q('.rdt-panel').dataset.positioned).toBe('true')
+    const saved = JSON.parse(localStorage.getItem('ui-drag-panel:ui') ?? '{}').panelPos
+    expect(saved.x).toBeGreaterThanOrEqual(8)
+    expect(saved.y).toBeGreaterThanOrEqual(8)
   })
 
   it('拖拽悬浮球保存坐标，靠近右边缘吸附', () => {
     mountDevtools({ storagePrefix: 'launcher-drag' })
     const launcher = q('.rdt-launcher')
+    const startLeft = Number.parseFloat(launcher.style.left)
+    const startTop = Number.parseFloat(launcher.style.top)
     const pointer = (type: string, x: number, y: number) =>
       launcher.dispatchEvent(
         new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1 })
       )
-    pointer('pointerdown', 0, 0)
+    pointer('pointerdown', startLeft, startTop)
     pointer('pointermove', 500, 300)
     pointer('pointermove', 1000, 300)
     pointer('pointerup', 1000, 300)
-    expect(launcher.style.left).toBe('960px')
+    const expectedX = window.innerWidth - 36 - 12
+    expect(launcher.style.left).toBe(`${expectedX}px`)
     expect(launcher.dataset.edge).toBe('right')
     const saved = JSON.parse(localStorage.getItem('launcher-drag:ui') ?? '{}').launcher
-    expect(saved).toEqual({ x: 960, y: 300 })
+    expect(saved).toEqual({ x: expectedX, y: 300 })
   })
 
   it('清除本地数据恢复配置默认值与界面默认值', () => {
@@ -424,17 +423,17 @@ describe('配置与设置持久化', () => {
       config: [{ key: 'x', type: 'text', label: 'X', defaultValue: 'ok' }]
     })
     expect(devtools.getValue('x')).toBe('ok')
-    expect(q('.rdt-panel').dataset.dock).toBe('right')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
   })
 
   it('非法的界面偏好被忽略', () => {
     localStorage.setItem(
       'bad-ui:ui',
-      JSON.stringify({ theme: 'neon', dock: 'top', width: 'wide', launcher: { x: 'a' }, activePlugin: 1 })
+      JSON.stringify({ theme: 'neon', size: 'huge', launcher: { x: 'a' }, activePlugin: 1 })
     )
     mountDevtools({ storagePrefix: 'bad-ui' })
     expect(shadow().querySelector('.rdt-root')?.getAttribute('data-theme')).toBe('dark')
-    expect(q('.rdt-panel').dataset.dock).toBe('right')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
   })
 })
 

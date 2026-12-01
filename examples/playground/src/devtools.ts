@@ -131,11 +131,39 @@ export const devtoolsPlugin = createVueDevtools({
   version: '0.2.0-demo',
   enabled: true,
   theme: 'dark',
-  dock: 'right',
-  width: 560,
+  size: 'md',
   shortcut: 'alt+shift+d',
   storagePrefix: 'polemoment-devtools',
   exposeGlobal: true,
+  themes: [
+    {
+      id: 'emerald-dark',
+      label: '极客翠绿',
+      base: 'dark',
+      preview: ['#0f1714', '#10b981'],
+      tokens: {
+        '--rdt-accent': '#10b981',
+        '--rdt-accent-hover': '#34d399',
+        '--rdt-accent-soft': 'rgba(16, 185, 129, 0.15)',
+        '--rdt-accent-border': 'rgba(16, 185, 129, 0.45)',
+        '--rdt-accent-text': '#34d399',
+        '--rdt-launcher-border-hover': 'rgba(52, 211, 153, 0.55)'
+      }
+    },
+    {
+      id: 'amber-light',
+      label: '暖阳浅色',
+      base: 'light',
+      preview: ['#fffbeb', '#d97706'],
+      tokens: {
+        '--rdt-accent': '#d97706',
+        '--rdt-accent-hover': '#b45309',
+        '--rdt-accent-soft': 'rgba(217, 119, 6, 0.12)',
+        '--rdt-accent-border': 'rgba(217, 119, 6, 0.38)',
+        '--rdt-accent-text': '#b45309'
+      }
+    }
+  ],
   network: { maxEntries: 1000 },
   groups: [
     { id: 'iface', label: '接口', description: '网关与灰度' },

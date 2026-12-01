@@ -1,6 +1,6 @@
 import type { Runtime } from '../core/runtime'
 import { formatBytes } from '../utils/format'
-import { button, clear, empty, h, icon } from '../ui/dom'
+import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
 
 type StoreKind = 'local' | 'session' | 'cookie'
 
@@ -61,7 +61,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
       })
       const listEl = h('div', { class: 'rdt-scroll rdt-list' })
       const editorEl = h('div', { class: 'rdt-store-edit rdt-scroll' })
-      const bodyEl = h('div', { style: { flex: '1', minHeight: '0', position: 'relative' } })
+      const bodyEl = h('div', { class: 'rdt-store__body' })
 
       const tabs: Array<{ id: StoreKind; label: string }> = [
         { id: 'local', label: 'Local' },
@@ -95,15 +95,12 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
         })
       ])
 
-      container.append(
-        h('div', { class: 'rdt-net' }, [
-          tabsEl,
-          toolbar,
-          bodyEl
-        ])
-      )
-      listEl.style.height = '100%'
-      editorEl.style.height = '100%'
+      const storeRoot = h('div', { class: 'rdt-net rdt-store' }, [
+        tabsEl,
+        toolbar,
+        bodyEl
+      ])
+      container.append(storeRoot)
       editorEl.style.display = 'none'
       bodyEl.append(listEl, editorEl)
 
@@ -150,23 +147,42 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
           return
         }
         for (const item of items) {
+          const quickCopy = h(
+            'button',
+            {
+              class: 'rdt-store-row__quick',
+              type: 'button',
+              title: '复制值',
+              'aria-label': `复制 ${item.key} 的值`,
+              onClick: (event: MouseEvent) => {
+                event.stopPropagation()
+                flashCopied(quickCopy)
+                void ctx.copy(item.value)
+              }
+            },
+            icon('copy', 11, 2)
+          )
           listEl.appendChild(
             h(
               'div',
               {
-                class: 'rdt-store-row',
+                class: `rdt-store-row${editing && !creating && editing.key === item.key ? ' is-active' : ''}`,
                 role: 'button',
                 tabindex: '0',
                 onClick: () => {
                   editing = item
                   creating = false
+                  renderList()
                   renderEditor()
                 }
               },
               [
                 h('span', { class: 'rdt-store-row__key', text: item.key, title: item.key }),
                 h('span', { class: 'rdt-store-row__value', text: item.value || '—', title: item.value }),
-                h('span', { class: 'rdt-store-row__size', text: formatBytes(byteSize(item.value)) })
+                h('span', { class: 'rdt-store-row__meta' }, [
+                  quickCopy,
+                  h('span', { class: 'rdt-store-row__size', text: formatBytes(byteSize(item.value)) })
+                ])
               ]
             )
           )
@@ -175,10 +191,12 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderEditor = () => {
         if (!editing) {
+          storeRoot.classList.remove('has-editor')
           editorEl.style.display = 'none'
           listEl.style.display = ''
           return
         }
+        storeRoot.classList.add('has-editor')
         listEl.style.display = 'none'
         editorEl.style.display = ''
         clear(editorEl)

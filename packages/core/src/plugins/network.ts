@@ -2,7 +2,8 @@ import type { NetworkEntry } from '../types'
 import type { Runtime } from '../core/runtime'
 import { toCurl } from '../utils/curl'
 import { formatBytes, formatClock, formatDuration, isProbablyJSON, prettyJSON } from '../utils/format'
-import { button, clear, empty, h, icon } from '../ui/dom'
+import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
+import { PANEL_SIZE_SPECS } from '../ui/shell'
 
 type Filter = 'all' | 'fetch' | 'xhr' | 'error'
 
@@ -27,7 +28,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     subtitle: () => {
       const entries = rt.network.entries()
       const failed = entries.filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
-      return `${entries.length} 条记录${failed ? ` · ${failed} 个异常` : ''} · 点击查看详情`
+      return `${entries.length} 条记录${failed ? ` · ${failed} 个异常` : ''}`
     },
     badge: () => {
       const failed = rt.network.entries().filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
@@ -41,7 +42,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const searchInput = h('input', {
         class: 'rdt-input',
         type: 'search',
-        placeholder: '按 URL / 方法 / 状态过滤',
+        placeholder: '过滤 URL / 方法 / 状态',
         'aria-label': '过滤请求'
       })
       searchInput.addEventListener('input', () => {
@@ -57,8 +58,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       listEl.appendChild(spacerEl)
       const filterbar = h('div', { class: 'rdt-filterbar' })
 
-      /** 固定行高，虚拟列表按 scrollTop 计算窗口，1000 条只渲染可视区 */
-      const ROW_HEIGHT = 30
+      /** 虚拟列表行高随视图大小三档自适应（sm: 22px, md: 26px, lg: 28px） */
+      const getRowHeight = () => PANEL_SIZE_SPECS[rt.ui.getSize()].rowHeight
       const OVERSCAN = 6
       let visible: NetworkEntry[] = []
       let windowStart = -1
@@ -80,8 +81,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       })
 
       const toolbar = h('div', { class: 'rdt-toolbar' }, [
-        h('div', { class: 'rdt-search' }, [icon('search', 13, 2), searchInput]),
+        h('div', { class: 'rdt-search' }, [icon('search', 12, 2), searchInput]),
         countEl,
+        filterbar,
         h('div', { class: 'rdt-toolbar__spacer' }),
         h('label', { class: 'rdt-selectall' }, [h('span', { text: '采集' }), captureSwitch]),
         button('', {
@@ -98,10 +100,11 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ])
 
       const detailEl = h('div', { class: 'rdt-detail rdt-scroll' })
-
-      container.append(
-        h('div', { class: 'rdt-net' }, [toolbar, filterbar, listEl, detailEl])
-      )
+      const netRoot = h('div', { class: 'rdt-net' }, [
+        toolbar,
+        h('div', { class: 'rdt-net__body' }, [listEl, detailEl])
+      ])
+      container.append(netRoot)
 
       const matches = (entry: NetworkEntry): boolean => {
         if (filter === 'error' && (entry.pending || (!entry.error && entry.ok))) return false
@@ -145,14 +148,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       }
 
-      const createRow = (entry: NetworkEntry, index: number) =>
-        h(
+      const createRow = (entry: NetworkEntry, index: number) => {
+        const failed = !entry.pending && (!entry.ok || Boolean(entry.error))
+        return h(
           'div',
           {
             class: `rdt-netrow${selectedId === entry.id ? ' is-active' : ''}`,
             role: 'button',
             tabindex: '0',
-            dataset: { index: String(index), id: entry.id },
+            dataset: { index: String(index), id: entry.id, failed: String(failed) },
             onClick: () => openDetail(entry.id),
             onKeydown: (event: KeyboardEvent) => {
               if (event.key === 'Enter' || event.key === ' ') openDetail(entry.id)
@@ -164,7 +168,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               class: 'rdt-netrow__status',
               text: statusText(entry),
               dataset: {
-                error: String(!entry.pending && (!entry.ok || Boolean(entry.error))),
+                error: String(failed),
                 pending: String(entry.pending)
               }
             }),
@@ -175,15 +179,17 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             })
           ]
         )
+      }
 
       /** 只重建可视窗口内的行；滚动时不重算过滤，也不碰详情 */
       const renderWindow = (force: boolean) => {
         const total = visible.length
         if (!total) return
-        const viewport = listEl.clientHeight || 12 * ROW_HEIGHT
-        const windowSize = Math.ceil(viewport / ROW_HEIGHT) + OVERSCAN * 2
+        const rowHeight = getRowHeight()
+        const viewport = listEl.clientHeight || 12 * rowHeight
+        const windowSize = Math.ceil(viewport / rowHeight) + OVERSCAN * 2
         const maxStart = Math.max(0, total - windowSize)
-        const start = Math.min(maxStart, Math.max(0, Math.floor(listEl.scrollTop / ROW_HEIGHT) - OVERSCAN))
+        const start = Math.min(maxStart, Math.max(0, Math.floor(listEl.scrollTop / rowHeight) - OVERSCAN))
         const end = Math.min(total, start + windowSize)
         if (!force && start === windowStart && windowEl.childElementCount === end - start) return
         windowStart = start
@@ -191,7 +197,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         for (let index = start; index < end; index++) {
           windowEl.appendChild(createRow(visible[index], index))
         }
-        windowEl.style.transform = `translateY(${start * ROW_HEIGHT}px)`
+        windowEl.style.transform = `translateY(${start * rowHeight}px)`
       }
 
       let emptyEl: HTMLElement | null = null
@@ -204,6 +210,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderList = (resetScroll = false) => {
         const entries = rt.network.entries()
+        const rowHeight = getRowHeight()
         clearEmpty()
         countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
         renderFilterbar()
@@ -231,9 +238,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           return
         }
 
-        spacerEl.style.height = `${visible.length * ROW_HEIGHT}px`
+        spacerEl.style.height = `${visible.length * rowHeight}px`
         if (resetScroll) listEl.scrollTop = 0
-        else if (listEl.scrollTop > visible.length * ROW_HEIGHT) listEl.scrollTop = 0
+        else if (listEl.scrollTop > visible.length * rowHeight) listEl.scrollTop = 0
         renderWindow(true)
       }
 
@@ -253,18 +260,18 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         ])
       }
 
-      const copyBlock = (title: string, text: string) =>
-        h('div', { class: 'rdt-detail__title' }, [
-          h('span', { text: title }),
-          button('', {
-            icon: 'copy',
-            tone: 'ghost',
-            title: `复制${title}`,
-            onClick: () => {
-              void ctx.copy(text)
-            }
-          })
-        ])
+      const copyBlock = (title: string, text: string) => {
+        const copyBtn = button('', {
+          icon: 'copy',
+          tone: 'ghost',
+          title: `复制${title}`,
+          onClick: () => {
+            flashCopied(copyBtn)
+            void ctx.copy(text)
+          }
+        })
+        return h('div', { class: 'rdt-detail__title' }, [h('span', { text: title }), copyBtn])
+      }
 
       const kv = (data: Record<string, string>) =>
         h(
@@ -302,14 +309,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailSignature = signature
         clear(detailEl)
         if (!entry) {
-          // 选中的记录被环形缓冲淘汰：回到列表并重建，避免留下旧行
           const hadSelection = selectedId !== null
           selectedId = null
+          netRoot.classList.remove('has-detail')
           detailEl.style.display = 'none'
           listEl.style.display = ''
           if (hadSelection) renderList()
           return
         }
+        netRoot.classList.add('has-detail')
         listEl.style.display = 'none'
         detailEl.style.display = ''
 
@@ -321,6 +329,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             onClick: () => {
               selectedId = null
               detailSignature = ''
+              netRoot.classList.remove('has-detail')
               detailEl.style.display = 'none'
               listEl.style.display = ''
               renderList()
@@ -330,13 +339,16 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('span', { class: 'rdt-detail__url', text: entry.url })
         ])
 
+        const curlBtn = button('复制 cURL', {
+          icon: 'copy',
+          onClick: () => {
+            flashCopied(curlBtn)
+            void ctx.copy(toCurl(entry))
+          }
+        })
+
         const actions = h('div', { class: 'rdt-detail__head' }, [
-          button('复制 cURL', {
-            icon: 'copy',
-            onClick: () => {
-              void ctx.copy(toCurl(entry))
-            }
-          }),
+          curlBtn,
           button('重放', {
             icon: 'refresh-cw',
             onClick: async () => {
@@ -404,7 +416,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           resSection.appendChild(
             h('div', { class: 'rdt-detail__section rdt-muted rdt-mono' }, [
               h('span', { class: 'rdt-spinner' }),
-              h('span', { text: ' 请求进行中…', style: { marginLeft: '7px' } })
+              h('span', { text: ' 请求进行中…' })
             ])
           )
         } else if (entry.responseBody) {
@@ -420,8 +432,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const renderAll = (resetScroll = false) => {
-        if (selectedId) {
-          // 详情打开时列表是隐藏的，不做无意义的整窗重建
+        if (selectedId && rt.ui.getSize() !== 'lg') {
           const entries = rt.network.entries()
           countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
           renderFilterbar()
@@ -432,13 +443,35 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         renderDetail()
       }
 
+      let dirty = false
+      const isVisible = () => ctx.devtools.isOpen() && rt.ui.activePlugin() === 'network'
+
       renderAll()
 
-      const offChange = rt.network.subscribeChange(() => renderAll())
+      const offChange = rt.network.subscribeChange(() => {
+        if (!isVisible()) {
+          dirty = true
+          return
+        }
+        dirty = false
+        renderAll()
+      })
       ctx.onDispose(offChange)
-      // 面板从隐藏切到可见时 clientHeight 才有效，重新计算可视窗口
+      ctx.on('open', () => {
+        if (dirty && rt.ui.activePlugin() === 'network') {
+          dirty = false
+          renderAll()
+        }
+      })
       ctx.on('plugin:activate', ({ id }: { id: string }) => {
-        if (id === 'network') renderAll()
+        if (id === 'network') {
+          dirty = false
+          renderAll()
+        }
+      })
+      ctx.on('ui:size', () => {
+        if (isVisible()) renderAll(false)
+        else dirty = true
       })
       const onResize = () => renderWindow(true)
       window.addEventListener('resize', onResize)

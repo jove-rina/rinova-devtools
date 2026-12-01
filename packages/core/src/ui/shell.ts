@@ -3,7 +3,8 @@ import type {
   ConfigValue,
   DevtoolsPlugin,
   DevtoolsTheme,
-  DockSide,
+  PanelPosition,
+  PanelSize,
   PluginContext,
   ToastTone,
   ValueMap
@@ -15,14 +16,34 @@ import { clear, h, icon } from './dom'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
-  dock: DockSide
-  width: number
-  /** 底部停靠高度；null 表示按视口自动 */
-  height: number | null
+  size: PanelSize
+  /** 是否收起为迷你胶囊 */
+  collapsed: boolean
+  /** 收起胶囊的自由停放坐标 */
+  collapsedPos?: PanelPosition | null
+  /** 展开面板的自由拖拽坐标；null 表示默认停靠在右下角悬浮球上方 */
+  panelPos: PanelPosition | null
+  /** 悬浮球空闲 4s 自动向吸附边轻度半隐 */
+  autoTuck: boolean
   /** 用户覆盖的快捷键；undefined 表示沿用 options.shortcut */
   shortcut?: string | false
   activePlugin: string
-  launcher: { x: number; y: number } | null
+  launcher: PanelPosition | null
+}
+
+export interface SizeSpec {
+  fontSize: number
+  width: number
+  height: number
+  collapsedWidth: number
+  collapsedHeight: number
+  rowHeight: number
+}
+
+export const PANEL_SIZE_SPECS: Record<PanelSize, SizeSpec> = {
+  sm: { fontSize: 12, width: 320, height: 360, collapsedWidth: 228, collapsedHeight: 32, rowHeight: 26 },
+  md: { fontSize: 14, width: 420, height: 460, collapsedWidth: 264, collapsedHeight: 38, rowHeight: 32 },
+  lg: { fontSize: 16, width: 640, height: 560, collapsedWidth: 304, collapsedHeight: 44, rowHeight: 36 }
 }
 
 interface PluginEntry {
@@ -34,49 +55,66 @@ interface PluginEntry {
   mounted: boolean
 }
 
-const HOST_MARGIN = 12
-const LAUNCHER_MARGIN = 18
-const LAUNCHER_SIZE = 46
-const SNAP_THRESHOLD = 44
-const MIN_BOTTOM_HEIGHT = 220
+const DEFAULT_RIGHT_GAP = 12
+const DEFAULT_BOTTOM_OFFSET = 56
+const SAFE_GAP = 8
+const LAUNCHER_MARGIN = 12
+const LAUNCHER_SIZE = 36
+const SNAP_THRESHOLD = 46
+const IDLE_TUCK_MS = 4000
+const PULSE_THROTTLE_MS = 600
 
-/** 底部停靠的默认高度：46vh，最多 460px */
-export function defaultDockHeight(): number {
-  if (typeof window === 'undefined') return 460
-  return Math.round(Math.min(window.innerHeight * 0.46, 460))
+function sanitizeTokenName(raw: string): string | null {
+  const name = raw.startsWith('--rdt-') ? raw : raw.startsWith('--') ? null : `--rdt-${raw}`
+  if (!name || !/^--rdt-[a-zA-Z0-9_-]+$/.test(name)) return null
+  return name
 }
 
-/** 底部停靠高度夹取：最小 220px，最大 90vh */
-export function clampDockHeight(height: number): number {
-  if (typeof window === 'undefined') return Math.max(MIN_BOTTOM_HEIGHT, Math.round(height))
-  const upper = Math.max(MIN_BOTTOM_HEIGHT, Math.round(window.innerHeight * 0.9))
-  return Math.max(MIN_BOTTOM_HEIGHT, Math.min(upper, Math.round(height)))
+function sanitizeCssValue(raw: string): string {
+  return String(raw).replace(/[{}<>\\;]/g, '').trim()
 }
 
 export class Shell {
   readonly root: HTMLElement
+  private styleEl: HTMLStyleElement
   private launcher: HTMLButtonElement
+  private launcherPulse: HTMLElement
+  private launcherStatus: HTMLElement
   private launcherBadge: HTMLElement
-  private launcherHint: HTMLElement
+  private launcherPill: HTMLElement
+  private pillNav: HTMLElement
+  private pillKbd: HTMLElement
   private panel: HTMLElement
+  private headerEl: HTMLElement
   private rail: HTMLElement
+  private railIndicator: HTMLElement
   private titleEl: HTMLElement
   private subtitleEl: HTMLElement
   private bodyEl: HTMLElement
+  private collapseButton: HTMLButtonElement
   private themeButton: HTMLButtonElement
   private statusShortcut: HTMLElement
   private toastsEl: HTMLElement
   private statusNet: HTMLElement
   private statusLogs: HTMLElement
-  private statusCapture: HTMLElement
+  private statusCapture: HTMLButtonElement
   private entries = new Map<string, PluginEntry>()
   private emptyView: HTMLElement | null = null
   private openState = false
   private activeId = ''
   private listeners: Array<() => void> = []
+  private timers = new Set<ReturnType<typeof setTimeout>>()
+  private tuckTimer: ReturnType<typeof setTimeout> | null = null
+  private pillOpenTimer: ReturnType<typeof setTimeout> | null = null
+  private pillCloseTimer: ReturnType<typeof setTimeout> | null = null
+  private pillVisible = false
+  private lastNetTotal = 0
+  private lastErrorCount = 0
+  private lastPulseAt = 0
   private mediaQuery?: MediaQueryList
   private onMediaChange = () => this.applyTheme()
   private suppressedClick = false
+  private suppressedHeaderDblClick = false
 
   constructor(
     private shadow: ShadowRoot,
@@ -84,32 +122,46 @@ export class Shell {
     private ui: ShellUiState,
     private saveUi: (patch: Partial<ShellUiState>) => void
   ) {
-    const style = document.createElement('style')
+    this.styleEl = document.createElement('style')
     const nonce = this.resolveNonce()
     if (nonce) {
-      style.nonce = nonce
-      style.setAttribute('nonce', nonce)
+      this.styleEl.nonce = nonce
+      this.styleEl.setAttribute('nonce', nonce)
     }
-    style.textContent = styles
-    shadow.appendChild(style)
+    this.syncCustomThemeStyles()
+    shadow.appendChild(this.styleEl)
 
-    this.root = h('div', { class: 'rdt-root' })
+    this.root = h('div', {
+      class: 'rdt-root',
+      dataset: { size: ui.size }
+    })
     shadow.appendChild(this.root)
 
     const env = this.envLabel()
+
+    this.collapseButton = h('button', {
+      class: `rdt-iconbtn${ui.collapsed ? ' is-active' : ''}`,
+      type: 'button',
+      'aria-label': ui.collapsed ? '展开面板' : '折叠面板',
+      onClick: () => this.rt.ui.setCollapsed(!this.ui.collapsed)
+    })
     this.themeButton = h('button', {
-      class: 'rdt-iconbtn',
+      class: 'rdt-iconbtn rdt-header__theme-btn',
       type: 'button',
       title: '切换主题',
       'aria-label': '切换主题',
       onClick: () => this.toggleTheme()
     })
+
+    this.launcherPulse = h('span', { class: 'rdt-launcher__pulse', 'aria-hidden': 'true' })
+    this.launcherStatus = h('span', {
+      class: 'rdt-launcher__status',
+      dataset: { state: 'capturing' },
+      'aria-hidden': 'true'
+    })
     this.launcherBadge = h('span', { class: 'rdt-launcher__badge' })
     this.launcherBadge.style.display = 'none'
-    this.launcherHint = h('span', {
-      class: 'rdt-launcher__hint',
-      text: `开发者工具 · ${this.shortcutHint()}`
-    })
+
     this.launcher = h(
       'button',
       {
@@ -117,34 +169,52 @@ export class Shell {
         type: 'button',
         title: `${this.rt.options.appName} · 开发者工具`,
         'aria-label': '打开 Rinova 开发者工具',
+        'aria-expanded': 'false',
         'data-open': 'false',
+        'data-tucked': 'false',
         ...(this.ariaShortcut() ? { 'aria-keyshortcuts': this.ariaShortcut() } : {})
       },
       [
-        icon('bug', 18, 1.9),
-        this.launcherBadge,
-        this.launcherHint
+        this.launcherPulse,
+        h('span', { class: 'rdt-launcher__icon' }, icon('terminal', 15, 2)),
+        this.launcherStatus,
+        this.launcherBadge
       ]
     )
 
-    this.rail = h('nav', { class: 'rdt-rail', 'aria-label': '调试工具面板' })
+    this.pillNav = h('div', { class: 'rdt-launcher-pill__nav' })
+    this.pillKbd = h('span', { class: 'rdt-launcher-pill__kbd' })
+    this.launcherPill = h(
+      'div',
+      {
+        class: 'rdt-launcher-pill',
+        role: 'toolbar',
+        'aria-label': '开发者工具快捷入口'
+      },
+      [
+        h('span', { class: 'rdt-launcher-pill__env' }, [
+          h('span', {
+            class: 'rdt-launcher-pill__dot',
+            dataset: { local: env.local ? 'true' : 'false' }
+          }),
+          h('span', { text: env.label })
+        ]),
+        this.pillNav,
+        this.pillKbd
+      ]
+    )
+
+    this.railIndicator = h('span', { class: 'rdt-rail__indicator', 'aria-hidden': 'true' })
+    this.rail = h('nav', { class: 'rdt-rail', role: 'tablist', 'aria-label': '调试工具面板' })
     this.titleEl = h('h2', { class: 'rdt-content__title', text: '' })
     this.subtitleEl = h('p', { class: 'rdt-content__subtitle', text: '' })
     this.bodyEl = h('div', { class: 'rdt-content__body' })
     this.statusNet = h('span', { class: 'rdt-statusbar__item' })
     this.statusLogs = h('span', { class: 'rdt-statusbar__item' })
     this.statusCapture = h('button', {
-      class: 'rdt-statusbar__item',
+      class: 'rdt-statusbar__item rdt-statusbar__capture',
       type: 'button',
       title: '暂停 / 恢复网络采集',
-      style: {
-        background: 'transparent',
-        border: '0',
-        padding: '0',
-        color: 'inherit',
-        font: 'inherit',
-        cursor: 'pointer'
-      },
       onClick: () => {
         this.rt.network.setCapturing(!this.rt.network.capturing())
         this.refreshBadges()
@@ -156,11 +226,20 @@ export class Shell {
       text: this.shortcutHint()
     })
 
-    this.panel = h('section', { class: 'rdt-panel', 'data-dock': ui.dock, 'aria-label': 'Rinova 开发者工具' }, [
-      h('div', { class: 'rdt-resizer', title: '拖拽调整宽度' }),
-      h('header', { class: 'rdt-panel__header' }, [
+    this.headerEl = h(
+      'header',
+      {
+        class: 'rdt-panel__header',
+        title: '按住可任意拖拽位置 · 双击收起/展开',
+        onDblclick: (event: MouseEvent) => {
+          if (this.suppressedHeaderDblClick) return
+          if ((event.target as Element | null)?.closest('button')) return
+          this.rt.ui.setCollapsed(!this.ui.collapsed)
+        }
+      },
+      [
         h('div', { class: 'rdt-brand' }, [
-          h('span', { class: 'rdt-brand__mark' }, icon('bug', 13, 2.2)),
+          h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
           h('span', { class: 'rdt-brand__name', text: this.rt.options.appName }),
           h('span', {
             class: 'rdt-brand__env',
@@ -168,7 +247,9 @@ export class Shell {
             dataset: { local: env.local ? 'true' : 'false' }
           })
         ]),
+        h('div', { class: 'rdt-header__context' }, [this.titleEl, this.subtitleEl]),
         h('div', { class: 'rdt-header__actions' }, [
+          this.collapseButton,
           this.themeButton,
           h(
             'button',
@@ -179,86 +260,228 @@ export class Shell {
               'aria-label': '关闭',
               onClick: () => this.close()
             },
-            icon('x', 15, 2)
+            icon('x', 13, 2)
           )
         ])
-      ]),
-      h('div', { class: 'rdt-main' }, [
-        this.rail,
-        h('div', { class: 'rdt-content' }, [
-          h('div', { class: 'rdt-content__head' }, [
-            h('div', { class: 'rdt-content__titles' }, [this.titleEl, this.subtitleEl]),
-            h('div', { class: 'rdt-content__actions' })
-          ]),
-          this.bodyEl
+      ]
+    )
+
+    this.panel = h(
+      'section',
+      {
+        class: 'rdt-panel',
+        role: 'region',
+        'data-size': ui.size,
+        'data-collapsed': String(ui.collapsed),
+        'aria-label': 'Rinova 开发者工具'
+      },
+      [
+        this.headerEl,
+        h('div', { class: 'rdt-main' }, [this.rail, h('div', { class: 'rdt-content' }, [this.bodyEl])]),
+        h('footer', { class: 'rdt-statusbar' }, [
+          this.statusCapture,
+          this.statusNet,
+          this.statusLogs,
+          h('span', { class: 'rdt-statusbar__spacer' }),
+          this.statusShortcut
         ])
-      ]),
-      h('footer', { class: 'rdt-statusbar' }, [
-        this.statusCapture,
-        this.statusNet,
-        this.statusLogs,
-        h('span', { class: 'rdt-statusbar__spacer' }),
-        this.statusShortcut
-      ])
-    ])
+      ]
+    )
 
-    this.root.append(this.panel, this.launcher, this.toastsEl)
+    this.root.append(this.panel, this.launcherPill, this.launcher, this.toastsEl)
 
-    this.root.style.setProperty('--rdt-width', `${this.resolveWidth(ui.width)}px`)
-    this.applyHeight()
+    this.lastNetTotal = this.rt.network.entries().length
+    this.lastErrorCount = this.computeErrorCount()
+
+    this.applyPanelGeometry()
     this.applyTheme()
+    this.syncCollapseButton()
+    this.refreshShortcut()
     this.bindLauncher()
-    this.bindResizer()
+    this.bindPanelDrag()
     this.bindGlobal()
 
-    this.statusCapture.innerHTML = ''
-    this.statusCapture.appendChild(h('span', { class: 'rdt-statusbar__dot' }))
-    this.statusCapture.appendChild(h('span', { text: 'capturing' }))
-
     this.listeners.push(
-      rt.network.subscribeChange(() => this.refreshBadges()),
+      rt.network.subscribeChange(() => {
+        this.onNetworkActivity()
+        this.refreshBadges()
+      }),
       rt.logs.subscribeChange(() => this.refreshBadges()),
       rt.bus.on('network:change', () => this.refreshBadges()),
       rt.bus.on('log:change', () => this.refreshBadges()),
+      rt.bus.on('ui:themes', () => {
+        this.syncCustomThemeStyles()
+        this.applyTheme()
+      }),
       rt.bus.on('ui:theme', () => this.applyTheme()),
-      rt.bus.on('ui:dock', ({ dock }: { dock: DockSide }) => {
-        this.panel.dataset.dock = dock
-        this.ui.dock = dock
+      rt.bus.on('ui:size', ({ size, prev }: { size: PanelSize; prev: PanelSize }) => {
+        this.onSizeTransition(size, prev)
       }),
-      rt.bus.on('ui:width', ({ width }: { width: number }) => {
-        this.root.style.setProperty('--rdt-width', `${this.resolveWidth(width)}px`)
-        this.ui.width = width
+      rt.bus.on('ui:collapsed', ({ collapsed }: { collapsed: boolean }) => {
+        this.onCollapsedTransition(collapsed)
       }),
-      rt.bus.on('ui:height', ({ height }: { height: number | null }) => {
-        this.ui.height = height
-        this.applyHeight()
+      rt.bus.on('ui:autotuck', ({ autoTuck }: { autoTuck: boolean }) => {
+        this.ui.autoTuck = autoTuck
+        if (!autoTuck) this.wakeLauncher(0)
+        else this.scheduleTuck()
+      }),
+      rt.bus.on('ui:pos', () => {
+        if (!this.ui.panelPos) {
+          this.ui.collapsedPos = null
+          this.saveUi({ collapsedPos: null })
+        }
+        this.applyPanelGeometry()
       }),
       rt.bus.on('ui:shortcut', () => this.refreshShortcut()),
       rt.bus.on('ui:reset', () => this.applyReset()),
       rt.bus.on('ui:launcher-reset', () => this.applyLauncherPosition())
     )
 
-    this.refreshBadges()
+    this.refreshBadges(true)
     this.applyLauncherPosition()
   }
 
-  private resolveWidth(width: number): number {
-    const { minWidth, maxWidth } = this.rt.options
-    const viewportMax = typeof window === 'undefined' ? Infinity : window.innerWidth - 24
-    const upper = Math.max(minWidth, Math.min(maxWidth, viewportMax))
-    return Math.max(minWidth, Math.min(upper, width))
+  private schedule(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
+    const timer = setTimeout(() => {
+      this.timers.delete(timer)
+      fn()
+    }, ms)
+    this.timers.add(timer)
+    return timer
   }
 
-  private resolveHeight(height: number): number {
-    return clampDockHeight(height)
+  private clearTimer(timer: ReturnType<typeof setTimeout> | null): null {
+    if (timer) {
+      clearTimeout(timer)
+      this.timers.delete(timer)
+    }
+    return null
   }
 
-  private applyHeight(): void {
-    if (this.ui.height === null) {
-      this.root.style.removeProperty('--rdt-height')
+  /** 按当前视口计算指定档位的实际安全宽高（小屏自动收敛，绝不超出视口） */
+  private resolveDimensions(size: PanelSize = this.ui.size, positioned = Boolean(this.ui.panelPos)): {
+    width: number
+    height: number
+    collapsedWidth: number
+    collapsedHeight: number
+  } {
+    const spec = PANEL_SIZE_SPECS[size]
+    if (typeof window === 'undefined') {
+      return {
+        width: spec.width,
+        height: spec.height,
+        collapsedWidth: spec.collapsedWidth,
+        collapsedHeight: spec.collapsedHeight
+      }
+    }
+    const maxW = Math.max(180, window.innerWidth - SAFE_GAP * 2)
+    const bottomReserve = positioned ? SAFE_GAP : DEFAULT_BOTTOM_OFFSET
+    const maxH = Math.max(150, window.innerHeight - bottomReserve - SAFE_GAP)
+    return {
+      width: Math.min(spec.width, maxW),
+      height: Math.min(spec.height, maxH),
+      collapsedWidth: Math.min(spec.collapsedWidth, maxW),
+      collapsedHeight: spec.collapsedHeight
+    }
+  }
+
+  private clampCollapsedPos(x: number, y: number): PanelPosition {
+    if (typeof window === 'undefined') return { x: Math.round(x), y: Math.round(y) }
+    const { collapsedWidth, collapsedHeight } = this.resolveDimensions(this.ui.size, true)
+    const maxX = Math.max(SAFE_GAP, window.innerWidth - collapsedWidth - SAFE_GAP)
+    const maxY = Math.max(SAFE_GAP, window.innerHeight - collapsedHeight - SAFE_GAP)
+    return {
+      x: Math.max(SAFE_GAP, Math.min(maxX, Math.round(x))),
+      y: Math.max(SAFE_GAP, Math.min(maxY, Math.round(y)))
+    }
+  }
+
+  private clampExpandedPos(x: number, y: number, size: PanelSize = this.ui.size): PanelPosition {
+    if (typeof window === 'undefined') return { x: Math.round(x), y: Math.round(y) }
+    const { width, height } = this.resolveDimensions(size, true)
+    const maxX = Math.max(SAFE_GAP, window.innerWidth - width - SAFE_GAP)
+    const maxY = Math.max(SAFE_GAP, window.innerHeight - height - SAFE_GAP)
+    return {
+      x: Math.max(SAFE_GAP, Math.min(maxX, Math.round(x))),
+      y: Math.max(SAFE_GAP, Math.min(maxY, Math.round(y)))
+    }
+  }
+
+  /** 在设置面板切换 小 / 默认 / 大 档位：若已自定义拖拽坐标，按屏幕左/右半区锚定并严格防越界 */
+  private onSizeTransition(size: PanelSize, prev: PanelSize): void {
+    if (this.ui.panelPos && typeof window !== 'undefined') {
+      const oldDim = this.resolveDimensions(prev, true)
+      const newDim = this.resolveDimensions(size, true)
+      const onRightHalf = this.ui.panelPos.x + oldDim.width / 2 >= window.innerWidth / 2
+      const rawX = onRightHalf ? this.ui.panelPos.x + oldDim.width - newDim.width : this.ui.panelPos.x
+      this.ui.panelPos = this.clampExpandedPos(rawX, this.ui.panelPos.y, size)
+      this.saveUi({ panelPos: this.ui.panelPos })
+    }
+    this.ui.size = size
+    this.root.dataset.size = size
+    this.panel.dataset.size = size
+    this.applyPanelGeometry()
+    this.schedule(() => this.syncRailIndicator(), 20)
+  }
+
+  private onCollapsedTransition(collapsed: boolean): void {
+    if (collapsed) {
+      if (this.ui.panelPos && !this.ui.collapsedPos) {
+        const dim = this.resolveDimensions(this.ui.size, true)
+        const pos = this.clampCollapsedPos(
+          this.ui.panelPos.x + dim.width - dim.collapsedWidth,
+          this.ui.panelPos.y
+        )
+        this.ui.collapsedPos = pos
+        this.saveUi({ collapsedPos: pos })
+      }
+    } else if (this.ui.collapsedPos) {
+      const dim = this.resolveDimensions(this.ui.size, true)
+      const expandedPos = this.clampExpandedPos(
+        this.ui.collapsedPos.x + dim.collapsedWidth - dim.width,
+        this.ui.collapsedPos.y,
+        this.ui.size
+      )
+      this.ui.panelPos = expandedPos
+      this.ui.collapsedPos = null
+      this.saveUi({ panelPos: expandedPos, collapsedPos: null })
+    }
+    this.ui.collapsed = collapsed
+    this.panel.dataset.collapsed = String(collapsed)
+    this.syncCollapseButton()
+    this.applyPanelGeometry()
+    if (!collapsed) this.schedule(() => this.syncRailIndicator(), 20)
+  }
+
+  private applyPanelGeometry(): void {
+    const positioned = Boolean(this.ui.panelPos)
+    const dim = this.resolveDimensions(this.ui.size, positioned)
+    this.root.style.setProperty('--rdt-w', `${dim.width}px`)
+    this.root.style.setProperty('--rdt-h', `${dim.height}px`)
+
+    if (this.ui.collapsed && this.ui.collapsedPos) {
+      const pos = this.clampCollapsedPos(this.ui.collapsedPos.x, this.ui.collapsedPos.y)
+      this.ui.collapsedPos = pos
+      this.root.style.setProperty('--rdt-collapsed-x', `${pos.x}px`)
+      this.root.style.setProperty('--rdt-collapsed-y', `${pos.y}px`)
+      this.panel.dataset.hasCollapsedPos = 'true'
+    } else {
+      this.root.style.removeProperty('--rdt-collapsed-x')
+      this.root.style.removeProperty('--rdt-collapsed-y')
+      delete this.panel.dataset.hasCollapsedPos
+    }
+
+    if (!this.ui.panelPos) {
+      this.root.style.removeProperty('--rdt-x')
+      this.root.style.removeProperty('--rdt-y')
+      delete this.panel.dataset.positioned
       return
     }
-    this.root.style.setProperty('--rdt-height', `${this.resolveHeight(this.ui.height)}px`)
+    const clamped = this.clampExpandedPos(this.ui.panelPos.x, this.ui.panelPos.y, this.ui.size)
+    this.ui.panelPos = clamped
+    this.root.style.setProperty('--rdt-x', `${clamped.x}px`)
+    this.root.style.setProperty('--rdt-y', `${clamped.y}px`)
+    this.panel.dataset.positioned = 'true'
   }
 
   private envLabel(): { label: string; local: boolean } {
@@ -292,29 +515,67 @@ export class Shell {
     return formatHotkey(this.rt.ui.getShortcut())
   }
 
-  /** 快捷键或语言环境变化后同步 tooltip、状态栏与 aria */
   private refreshShortcut(): void {
+    const raw = this.rt.ui.getShortcut()
     const hint = this.shortcutHint()
-    this.launcherHint.textContent = `开发者工具 · ${hint}`
     if (this.statusShortcut) this.statusShortcut.textContent = hint
+    this.pillKbd.textContent = hint
+    this.pillKbd.style.display = raw ? '' : 'none'
     const aria = this.ariaShortcut()
     if (aria) this.launcher.setAttribute('aria-keyshortcuts', aria)
     else this.launcher.removeAttribute('aria-keyshortcuts')
   }
 
+  private syncCollapseButton(): void {
+    clear(this.collapseButton)
+    this.collapseButton.appendChild(icon(this.ui.collapsed ? 'chevron-up' : 'minus', 13, 2))
+    this.collapseButton.classList.toggle('is-active', this.ui.collapsed)
+    this.collapseButton.title = this.ui.collapsed ? '展开面板（自动适配可视区域）' : '收起为可拖拽胶囊（双击顶栏同效）'
+    this.collapseButton.setAttribute('aria-label', this.ui.collapsed ? '展开面板' : '折叠面板')
+  }
+
   // ---------------------------------------------------------------- theme
 
-  private resolvedTheme(): 'dark' | 'light' {
-    if (this.ui.theme !== 'auto') return this.ui.theme
+  private syncCustomThemeStyles(): void {
+    const rules: string[] = []
+    for (const theme of this.rt.themes.values()) {
+      const safeId = theme.id.replace(/[^a-zA-Z0-9_-]/g, '')
+      if (!safeId) continue
+      const decls: string[] = []
+      for (const [rawKey, rawVal] of Object.entries(theme.tokens)) {
+        const key = sanitizeTokenName(rawKey)
+        const val = sanitizeCssValue(rawVal)
+        if (key && val) decls.push(`  ${key}: ${val};`)
+      }
+      if (decls.length) {
+        rules.push(`.rdt-root[data-theme='${safeId}'] {\n${decls.join('\n')}\n}`)
+      }
+    }
+    this.styleEl.textContent = rules.length ? `${styles}\n${rules.join('\n')}` : styles
+  }
+
+  private resolvedBaseTheme(): 'dark' | 'light' {
+    const custom = this.rt.themes.get(this.ui.theme)
+    if (custom) return custom.base
+    if (this.ui.theme === 'dark') return 'dark'
+    if (this.ui.theme === 'light') return 'light'
     if (typeof window === 'undefined' || !window.matchMedia) return 'dark'
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
 
   private applyTheme(): void {
-    this.root.dataset.theme = this.resolvedTheme()
+    const custom = this.rt.themes.get(this.ui.theme)
+    const base = this.resolvedBaseTheme()
+    if (custom) {
+      this.root.dataset.theme = custom.id
+      this.root.dataset.themeBase = custom.base
+    } else {
+      this.root.dataset.theme = base
+      delete this.root.dataset.themeBase
+    }
     clear(this.themeButton)
-    this.themeButton.appendChild(icon(this.resolvedTheme() === 'dark' ? 'sun' : 'moon', 15, 1.9))
-    this.themeButton.title = this.resolvedTheme() === 'dark' ? '切换到浅色主题' : '切换到深色主题'
+    this.themeButton.appendChild(icon(base === 'dark' ? 'sun' : 'moon', 13, 1.9))
+    this.themeButton.title = base === 'dark' ? '切换到浅色主题' : '切换到深色主题'
 
     if (!this.mediaQuery && typeof window !== 'undefined' && window.matchMedia) {
       this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -323,7 +584,7 @@ export class Shell {
   }
 
   private toggleTheme(): void {
-    this.rt.ui.setTheme(this.resolvedTheme() === 'dark' ? 'light' : 'dark')
+    this.rt.ui.setTheme(this.resolvedBaseTheme() === 'dark' ? 'light' : 'dark')
   }
 
   // --------------------------------------------------------------- plugins
@@ -336,18 +597,16 @@ export class Shell {
     this.activate(this.entries.has(preferred) ? preferred : this.entries.keys().next().value ?? '')
   }
 
-  /** 没有任何插件时给一个说得清楚的空态，而不是一块空白 */
   private syncEmptyState(): void {
     if (this.entries.size === 0) {
       if (this.emptyView) return
       this.emptyView = h('div', { class: 'rdt-plugin-view is-active', dataset: { plugin: '__empty__' } }, [
         h('div', { class: 'rdt-empty' }, [
-          icon('layers', 24, 1.6),
+          icon('layers', 20, 1.6),
           h('p', { class: 'rdt-empty__text', text: '还没有可用的调试面板' }),
           h('p', {
             class: 'rdt-empty__text',
-            text: '通过 options.plugins 或 devtools.registerPlugin() 注册第一个面板。',
-            style: { marginTop: '-2px' }
+            text: '通过 options.plugins 或 devtools.registerPlugin() 注册第一个面板。'
           })
         ])
       ])
@@ -376,14 +635,17 @@ export class Shell {
       {
         class: 'rdt-rail__item',
         type: 'button',
+        role: 'tab',
+        'aria-selected': 'false',
         title: plugin.title,
         'aria-label': plugin.title,
         dataset: { plugin: plugin.id },
         onClick: () => {
+          if (this.ui.collapsed) this.rt.ui.setCollapsed(false)
           this.open(plugin.id)
         }
       },
-      [icon(plugin.icon ?? 'circle', 17, 1.8), badgeEl]
+      [icon(plugin.icon ?? 'circle', 15, 1.85), badgeEl]
     )
 
     const entry: PluginEntry = { plugin, view, railButton, badgeEl, disposers: [], mounted: false }
@@ -407,7 +669,7 @@ export class Shell {
 
     if (wasEmpty && !this.activeId) this.activate(plugin.id)
     else if (this.activeId === plugin.id) this.applyActive(this.activeId)
-    this.refreshBadges()
+    this.refreshBadges(true)
   }
 
   unregisterPlugin(id: string): void {
@@ -430,29 +692,106 @@ export class Shell {
       this.activeId = next ?? ''
     }
     this.renderRail()
+    this.renderQuickPill()
   }
 
-  private renderRail(): void {
-    clear(this.rail)
-    const sorted = [...this.entries.values()].sort((a, b) => {
+  private sortedEntries(): PluginEntry[] {
+    return [...this.entries.values()].sort((a, b) => {
       const orderA = a.plugin.order ?? 100
       const orderB = b.plugin.order ?? 100
       return orderA === orderB ? a.plugin.title.localeCompare(b.plugin.title) : orderA - orderB
     })
-    // 设置常驻底部，避免和业务面板混在一起
+  }
+
+  private renderRail(): void {
+    clear(this.rail)
+    this.rail.appendChild(this.railIndicator)
+    const sorted = this.sortedEntries()
     const settingsEntry = sorted.find((entry) => entry.plugin.id === 'settings')
     for (const entry of sorted) {
       if (entry === settingsEntry) continue
-      entry.railButton.classList.toggle('is-active', entry.plugin.id === this.activeId)
+      const active = entry.plugin.id === this.activeId
+      entry.railButton.classList.toggle('is-active', active)
+      entry.railButton.setAttribute('aria-selected', String(active))
       this.rail.appendChild(entry.railButton)
     }
     this.rail.appendChild(h('div', { class: 'rdt-rail__spacer' }))
     if (settingsEntry) {
-      settingsEntry.railButton.classList.toggle('is-active', settingsEntry.plugin.id === this.activeId)
+      const active = settingsEntry.plugin.id === this.activeId
+      settingsEntry.railButton.classList.toggle('is-active', active)
+      settingsEntry.railButton.setAttribute('aria-selected', String(active))
       this.rail.appendChild(settingsEntry.railButton)
     }
     const shortVersion = this.rt.options.version.match(/(\d+\.\d+)/)?.[1] ?? this.rt.options.version
     this.rail.appendChild(h('div', { class: 'rdt-rail__version', text: `v${shortVersion}` }))
+    this.syncRailIndicator()
+    this.renderQuickPill()
+  }
+
+  private syncRailIndicator(): void {
+    const activeEntry = this.entries.get(this.activeId)
+    if (!activeEntry || this.ui.size === 'sm') {
+      this.railIndicator.classList.remove('is-ready')
+      return
+    }
+    const btn = activeEntry.railButton
+    const height = btn.offsetHeight
+    if (height > 0) {
+      const y = btn.offsetTop + Math.round((height - 14) / 2)
+      this.railIndicator.style.transform = `translate3d(0, ${y}px, 0)`
+      this.railIndicator.classList.add('is-ready')
+    } else {
+      const buttons = [...this.rail.querySelectorAll<HTMLButtonElement>('.rdt-rail__item')]
+      const idx = buttons.indexOf(btn)
+      if (idx >= 0) {
+        this.railIndicator.style.transform = `translate3d(0, ${4 + idx * 32 + 8}px, 0)`
+        this.railIndicator.classList.add('is-ready')
+      }
+    }
+  }
+
+  private renderQuickPill(): void {
+    clear(this.pillNav)
+    const sorted = this.sortedEntries().slice(0, 5)
+    for (const entry of sorted) {
+      this.pillNav.appendChild(
+        h(
+          'button',
+          {
+            class: 'rdt-launcher-pill__btn',
+            type: 'button',
+            title: `打开「${entry.plugin.title}」`,
+            'aria-label': `打开${entry.plugin.title}`,
+            dataset: { quickPlugin: entry.plugin.id },
+            onClick: () => {
+              this.hidePill(true)
+              if (this.ui.collapsed) this.rt.ui.setCollapsed(false)
+              this.open(entry.plugin.id)
+            }
+          },
+          icon(entry.plugin.icon ?? 'circle', 13, 1.9)
+        )
+      )
+    }
+    this.syncQuickPillBadges()
+  }
+
+  private syncQuickPillBadges(): void {
+    const buttons = this.pillNav.querySelectorAll<HTMLButtonElement>('.rdt-launcher-pill__btn')
+    for (const btn of buttons) {
+      const id = btn.dataset.quickPlugin ?? ''
+      const entry = this.entries.get(id)
+      let hasBadge = false
+      if (entry) {
+        try {
+          const b = entry.plugin.badge?.()
+          hasBadge = Boolean(b && b !== 0 && b !== '')
+        } catch {
+          hasBadge = false
+        }
+      }
+      btn.classList.toggle('has-badge', hasBadge)
+    }
   }
 
   private createContext(plugin: DevtoolsPlugin, view: HTMLElement, entry: PluginEntry): PluginContext {
@@ -534,11 +873,13 @@ export class Shell {
       const active = entry.plugin.id === id
       entry.view.classList.toggle('is-active', active)
       entry.railButton.classList.toggle('is-active', active)
+      entry.railButton.setAttribute('aria-selected', String(active))
     }
     const entry = this.entries.get(id)
     if (!entry) return
     this.titleEl.textContent = entry.plugin.title
     this.updateSubtitle()
+    this.syncRailIndicator()
   }
 
   private updateSubtitle(): void {
@@ -550,8 +891,29 @@ export class Shell {
     this.subtitleEl.style.display = subtitle ? '' : 'none'
   }
 
-  refreshBadges(): void {
-    let errors = 0
+  private computeErrorCount(): number {
+    const netErrors = this.rt.network
+      .entries()
+      .filter((entry) => !entry.pending && (!entry.ok || entry.error)).length
+    const logErrors = this.rt.logs.entries().filter((entry) => entry.level === 'error').length
+    return netErrors + logErrors
+  }
+
+  private onNetworkActivity(): void {
+    const current = this.rt.network.entries().length
+    if (current > this.lastNetTotal) {
+      const now = Date.now()
+      if (now - this.lastPulseAt >= PULSE_THROTTLE_MS) {
+        this.lastPulseAt = now
+        this.launcherPulse.classList.remove('is-pulsing')
+        void this.launcherPulse.offsetWidth
+        this.launcherPulse.classList.add('is-pulsing')
+      }
+    }
+    this.lastNetTotal = current
+  }
+
+  refreshBadges(silent = false): void {
     for (const entry of this.entries.values()) {
       let badge: number | string | null = null
       try {
@@ -570,26 +932,37 @@ export class Shell {
     }
 
     const net = this.rt.network.entries()
-    errors += net.filter((entry) => !entry.pending && (!entry.ok || entry.error)).length
-    errors += this.rt.logs.entries().filter((entry) => entry.level === 'error').length
+    const capturing = this.rt.network.capturing()
+    const errors = this.computeErrorCount()
+
     if (errors > 0) {
       this.launcherBadge.style.display = ''
       this.launcherBadge.textContent = errors > 99 ? '99+' : String(errors)
+      this.launcherStatus.dataset.state = 'error'
+      if (!silent && errors > this.lastErrorCount) {
+        this.wakeLauncher(6000)
+        this.launcher.classList.remove('is-alerting')
+        this.launcherBadge.classList.remove('is-popping')
+        void this.launcher.offsetWidth
+        this.launcher.classList.add('is-alerting')
+        this.launcherBadge.classList.add('is-popping')
+      }
     } else {
       this.launcherBadge.style.display = 'none'
+      this.launcherStatus.dataset.state = capturing ? 'capturing' : 'paused'
     }
+    this.lastErrorCount = errors
 
     clear(this.statusNet)
-    this.statusNet.appendChild(
-      h('span', { text: `${net.length} 请求` })
-    )
+    this.statusNet.appendChild(h('span', { text: `${net.length} 请求` }))
     clear(this.statusLogs)
     this.statusLogs.appendChild(h('span', { text: `${this.rt.logs.entries().length} 日志` }))
 
     clear(this.statusCapture)
-    const dot = h('span', { class: `rdt-statusbar__dot${this.rt.network.capturing() ? '' : ' is-off'}` })
-    this.statusCapture.append(dot, h('span', { text: this.rt.network.capturing() ? 'capturing' : 'paused' }))
+    const dot = h('span', { class: `rdt-statusbar__dot${capturing ? '' : ' is-off'}` })
+    this.statusCapture.append(dot, h('span', { text: capturing ? 'capturing' : 'paused' }))
     this.updateSubtitle()
+    this.syncQuickPillBadges()
   }
 
   // ---------------------------------------------------------------- panel
@@ -601,8 +974,14 @@ export class Shell {
       if (first) this.activate(first)
     }
     this.openState = true
+    this.hidePill(true)
+    this.tuckTimer = this.clearTimer(this.tuckTimer)
+    this.launcher.dataset.tucked = 'false'
+    this.applyPanelGeometry()
     this.panel.classList.add('is-open')
     this.launcher.dataset.open = 'true'
+    this.launcher.setAttribute('aria-expanded', 'true')
+    this.schedule(() => this.syncRailIndicator(), 20)
     this.rt.bus.emit('open', { plugin: this.activeId })
     this.rt.options.onOpen?.()
   }
@@ -612,6 +991,8 @@ export class Shell {
     this.openState = false
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
+    this.launcher.setAttribute('aria-expanded', 'false')
+    this.scheduleTuck()
     this.rt.bus.emit('close', undefined)
     this.rt.options.onClose?.()
   }
@@ -627,8 +1008,72 @@ export class Shell {
 
   // ------------------------------------------------------------- launcher
 
+  private wakeLauncher(holdMs = IDLE_TUCK_MS): void {
+    this.tuckTimer = this.clearTimer(this.tuckTimer)
+    this.launcher.dataset.tucked = 'false'
+    if (holdMs > 0) this.scheduleTuck(holdMs)
+  }
+
+  private scheduleTuck(delay = IDLE_TUCK_MS): void {
+    this.tuckTimer = this.clearTimer(this.tuckTimer)
+    if (!this.ui.autoTuck || this.openState || this.pillVisible) return
+    const edge = this.launcher.dataset.edge || ''
+    if (!edge) return
+    this.tuckTimer = this.schedule(() => {
+      if (!this.ui.autoTuck || this.openState || this.pillVisible) return
+      this.launcher.dataset.tucked = 'true'
+    }, delay)
+  }
+
+  private syncPillPosition(): void {
+    const x = Number.parseFloat(this.launcher.style.left) || 0
+    const y = Number.parseFloat(this.launcher.style.top) || 0
+    const edge = this.launcher.dataset.edge || ''
+    this.launcherPill.dataset.edge = edge
+    if (edge === 'left') {
+      this.launcherPill.style.left = `${x + LAUNCHER_SIZE + 8}px`
+      this.launcherPill.style.top = `${y}px`
+      this.launcherPill.style.right = 'auto'
+      this.launcherPill.style.bottom = 'auto'
+    } else if (edge === 'right') {
+      this.launcherPill.style.right = `${Math.max(8, window.innerWidth - x + 8)}px`
+      this.launcherPill.style.top = `${y}px`
+      this.launcherPill.style.left = 'auto'
+      this.launcherPill.style.bottom = 'auto'
+    } else {
+      this.launcherPill.style.left = `${x + LAUNCHER_SIZE / 2}px`
+      this.launcherPill.style.bottom = `${Math.max(8, window.innerHeight - y + 8)}px`
+      this.launcherPill.style.right = 'auto'
+      this.launcherPill.style.top = 'auto'
+    }
+  }
+
+  private showPill(): void {
+    if (this.rt.options.launcher === false || !this.entries.size) return
+    this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
+    this.wakeLauncher(0)
+    this.syncPillPosition()
+    this.pillVisible = true
+    this.launcher.classList.add('is-pill-open')
+    this.launcherPill.classList.add('is-visible')
+  }
+
+  private hidePill(immediate = false): void {
+    this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
+    this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
+    const apply = () => {
+      this.pillVisible = false
+      this.launcher.classList.remove('is-pill-open')
+      this.launcherPill.classList.remove('is-visible')
+      this.scheduleTuck()
+    }
+    if (immediate) apply()
+    else this.pillCloseTimer = this.schedule(apply, 180)
+  }
+
   private bindLauncher(): void {
     const launcher = this.launcher
+    const pill = this.launcherPill
     const draggable =
       this.rt.options.launcher === false
         ? false
@@ -639,54 +1084,111 @@ export class Shell {
     let startY = 0
     let originX = 0
     let originY = 0
+    let lastX = 0
+    let lastTime = 0
+    let vx = 0
     let dragging = false
+    let launcherPointerId: number | null = null
+
+    const onEnter = () => {
+      this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
+      this.wakeLauncher(0)
+      if (!this.pillVisible && !dragging) {
+        this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
+        this.pillOpenTimer = this.schedule(() => this.showPill(), 220)
+      }
+    }
+
+    const onLeave = () => {
+      this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
+      if (!dragging) this.hidePill(false)
+    }
+
+    launcher.addEventListener('pointerenter', onEnter)
+    launcher.addEventListener('pointerleave', onLeave)
+    pill.addEventListener('pointerenter', () => {
+      this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
+    })
+    pill.addEventListener('pointerleave', onLeave)
+    launcher.addEventListener('focus', () => this.wakeLauncher(6000))
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!launcher.hasPointerCapture(event.pointerId)) return
+      if (launcherPointerId === null || event.pointerId !== launcherPointerId) return
       const dx = event.clientX - startX
       const dy = event.clientY - startY
       if (!dragging && Math.hypot(dx, dy) > 4) {
         dragging = true
+        this.hidePill(true)
+        launcher.classList.remove('is-snapping')
         launcher.classList.add('is-dragging')
       }
       if (!dragging) return
+      const now = performance.now()
+      const dt = now - lastTime
+      if (dt > 4) {
+        vx = (event.clientX - lastX) / dt
+        const tilt = Math.max(-7, Math.min(7, vx * 16))
+        launcher.style.setProperty('--rdt-drag-tilt', `${tilt.toFixed(1)}deg`)
+        lastX = event.clientX
+        lastTime = now
+      }
       const pos = this.clampLauncher(originX + dx, originY + dy)
       this.positionLauncher(pos.x, pos.y)
     }
 
     const finish = (event: PointerEvent) => {
-      if (!launcher.hasPointerCapture(event.pointerId)) return
-      launcher.releasePointerCapture(event.pointerId)
-      launcher.removeEventListener('pointermove', onPointerMove)
-      launcher.removeEventListener('pointerup', finish)
-      launcher.removeEventListener('pointercancel', finish)
+      if (launcherPointerId === null || event.pointerId !== launcherPointerId) return
+      launcherPointerId = null
+      try {
+        if (launcher.hasPointerCapture(event.pointerId)) launcher.releasePointerCapture(event.pointerId)
+      } catch {
+        // ignore synthetic pointer events
+      }
+      this.shadow.removeEventListener('pointermove', onPointerMove as EventListener)
+      this.shadow.removeEventListener('pointerup', finish as EventListener)
+      this.shadow.removeEventListener('pointercancel', finish as EventListener)
       if (dragging) {
         launcher.classList.remove('is-dragging')
-        const snapped = this.snapLauncher(
-          Number.parseFloat(launcher.style.left) || 0,
-          Number.parseFloat(launcher.style.top) || 0
-        )
+        launcher.style.removeProperty('--rdt-drag-tilt')
+        launcher.classList.add('is-snapping')
+        this.schedule(() => launcher.classList.remove('is-snapping'), 300)
+        const currentX = Number.parseFloat(launcher.style.left) || 0
+        const currentY = Number.parseFloat(launcher.style.top) || 0
+        const projectedX = Math.abs(vx) > 0.25 ? currentX + vx * 55 : currentX
+        const snapped = this.snapLauncher(projectedX, currentY)
         this.positionLauncher(snapped.x, snapped.y)
         this.saveUi({ launcher: snapped })
+        this.scheduleTuck()
         this.suppressedClick = true
-        setTimeout(() => {
+        this.schedule(() => {
           this.suppressedClick = false
         }, 0)
       }
+      vx = 0
       dragging = false
     }
 
     launcher.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || !draggable) return
+      launcherPointerId = event.pointerId
+      this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
+      this.wakeLauncher(0)
       const rect = launcher.getBoundingClientRect()
       startX = event.clientX
       startY = event.clientY
-      originX = rect.left
-      originY = rect.top
-      launcher.setPointerCapture(event.pointerId)
-      launcher.addEventListener('pointermove', onPointerMove)
-      launcher.addEventListener('pointerup', finish)
-      launcher.addEventListener('pointercancel', finish)
+      lastX = event.clientX
+      lastTime = performance.now()
+      vx = 0
+      originX = Number.parseFloat(launcher.style.left) || rect.left
+      originY = Number.parseFloat(launcher.style.top) || rect.top
+      try {
+        launcher.setPointerCapture(event.pointerId)
+      } catch {
+        // ignore synthetic pointer events
+      }
+      this.shadow.addEventListener('pointermove', onPointerMove as EventListener)
+      this.shadow.addEventListener('pointerup', finish as EventListener)
+      this.shadow.addEventListener('pointercancel', finish as EventListener)
     })
 
     launcher.addEventListener('click', () => {
@@ -695,20 +1197,20 @@ export class Shell {
     })
 
     this.listeners.push(() => {
-      launcher.removeEventListener('pointermove', onPointerMove)
-      launcher.removeEventListener('pointerup', finish)
-      launcher.removeEventListener('pointercancel', finish)
+      this.shadow.removeEventListener('pointermove', onPointerMove as EventListener)
+      this.shadow.removeEventListener('pointerup', finish as EventListener)
+      this.shadow.removeEventListener('pointercancel', finish as EventListener)
     })
   }
 
-  private clampLauncher(x: number, y: number): { x: number; y: number } {
+  private clampLauncher(x: number, y: number): PanelPosition {
     return {
-      x: Math.max(4, Math.min(window.innerWidth - LAUNCHER_SIZE - 4, x)),
-      y: Math.max(4, Math.min(window.innerHeight - LAUNCHER_SIZE - 4, y))
+      x: Math.max(4, Math.min(window.innerWidth - LAUNCHER_SIZE - 4, Math.round(x))),
+      y: Math.max(4, Math.min(window.innerHeight - LAUNCHER_SIZE - 4, Math.round(y)))
     }
   }
 
-  private snapLauncher(x: number, y: number): { x: number; y: number } {
+  private snapLauncher(x: number, y: number): PanelPosition {
     const maxX = window.innerWidth - LAUNCHER_SIZE
     const maxY = window.innerHeight - LAUNCHER_SIZE
     let nextX = x
@@ -734,71 +1236,146 @@ export class Shell {
     this.launcher.style.top = `${y}px`
     this.launcher.style.right = 'auto'
     this.launcher.style.bottom = 'auto'
+    if (this.pillVisible) this.syncPillPosition()
   }
 
   private applyLauncherPosition(): void {
     if (this.rt.options.launcher === false) {
       this.launcher.style.display = 'none'
+      this.launcherPill.style.display = 'none'
       return
     }
+    this.launcher.style.display = ''
+    this.launcherPill.style.display = ''
+    this.launcher.dataset.tucked = 'false'
     const saved = this.ui.launcher
     if (saved) {
       const pos = this.snapLauncher(saved.x, saved.y)
       this.positionLauncher(pos.x, pos.y)
+      this.scheduleTuck()
       return
     }
     const x = window.innerWidth - LAUNCHER_SIZE - LAUNCHER_MARGIN
     const y = window.innerHeight - LAUNCHER_SIZE - LAUNCHER_MARGIN
     this.positionLauncher(x, y)
     this.launcher.dataset.edge = 'right'
+    this.scheduleTuck()
   }
 
-  // -------------------------------------------------------------- resizer
+  // -------------------------------------------------------------- universal panel drag
 
-  private bindResizer(): void {
-    const handle = this.panel.querySelector('.rdt-resizer') as HTMLElement | null
-    if (!handle) return
-    let dragging = false
+  /** 面板展开态（小/默认/大）与收起胶囊态均支持按住顶栏任意拖拽位置，松手持久化 */
+  private bindPanelDrag(): void {
+    let pointerActive = false
+    let moving = false
+    let startX = 0
+    let startY = 0
+    let originX = 0
+    let originY = 0
 
-    const onMove = (event: PointerEvent) => {
-      if (!dragging) return
-      const dock = this.ui.dock
-      if (dock === 'bottom') {
-        const height = this.resolveHeight(window.innerHeight - event.clientY - 12)
-        this.root.style.setProperty('--rdt-height', `${height}px`)
+    const captureCurrentOrigin = () => {
+      const rect = this.panel.getBoundingClientRect()
+      const dim = this.resolveDimensions(this.ui.size, true)
+
+      if (this.ui.collapsed) {
+        if (this.ui.collapsedPos) {
+          originX = this.ui.collapsedPos.x
+          originY = this.ui.collapsedPos.y
+          return
+        }
+        if (rect.width > 0 && rect.height > 0) {
+          originX = Math.round(rect.left)
+          originY = Math.round(rect.top)
+          return
+        }
+        originX = window.innerWidth - dim.collapsedWidth - DEFAULT_RIGHT_GAP
+        originY = window.innerHeight - dim.collapsedHeight - DEFAULT_BOTTOM_OFFSET
         return
       }
-      const raw =
-        dock === 'right' ? window.innerWidth - event.clientX - HOST_MARGIN : event.clientX - HOST_MARGIN
-      const width = this.resolveWidth(raw)
-      this.root.style.setProperty('--rdt-width', `${width}px`)
-    }
 
-    const finish = (event: PointerEvent) => {
-      if (!dragging) return
-      dragging = false
-      handle.classList.remove('is-dragging')
-      handle.releasePointerCapture(event.pointerId)
-      handle.removeEventListener('pointermove', onMove)
-      handle.removeEventListener('pointerup', finish)
-      const dock = this.ui.dock
-      if (dock === 'bottom') {
-        const height = Number.parseFloat(this.root.style.getPropertyValue('--rdt-height'))
-        if (Number.isFinite(height)) this.saveUi({ height })
+      if (this.ui.panelPos) {
+        originX = this.ui.panelPos.x
+        originY = this.ui.panelPos.y
         return
       }
-      const width = Number.parseFloat(
-        getComputedStyle(this.root).getPropertyValue('--rdt-width') || `${this.ui.width}`
-      )
-      this.saveUi({ width })
+      if (rect.width > 0 && rect.height > 0) {
+        originX = Math.round(rect.left)
+        originY = Math.round(rect.top)
+        return
+      }
+      originX = window.innerWidth - dim.width - DEFAULT_RIGHT_GAP
+      originY = window.innerHeight - dim.height - DEFAULT_BOTTOM_OFFSET
     }
 
-    handle.addEventListener('pointerdown', (event) => {
-      dragging = true
-      handle.classList.add('is-dragging')
-      handle.setPointerCapture(event.pointerId)
-      handle.addEventListener('pointermove', onMove)
-      handle.addEventListener('pointerup', finish)
+    const onHeaderMove = (event: PointerEvent) => {
+      if (!pointerActive) return
+      const dx = event.clientX - startX
+      const dy = event.clientY - startY
+      if (!moving && Math.hypot(dx, dy) > 3) {
+        moving = true
+        captureCurrentOrigin()
+        this.panel.classList.add('is-moving')
+      }
+      if (!moving) return
+
+      if (this.ui.collapsed) {
+        const pos = this.clampCollapsedPos(originX + dx, originY + dy)
+        const dim = this.resolveDimensions(this.ui.size, true)
+        this.ui.collapsedPos = pos
+        this.ui.panelPos = this.clampExpandedPos(
+          pos.x + dim.collapsedWidth - dim.width,
+          pos.y,
+          this.ui.size
+        )
+      } else {
+        this.ui.collapsedPos = null
+        this.ui.panelPos = this.clampExpandedPos(originX + dx, originY + dy, this.ui.size)
+      }
+      this.applyPanelGeometry()
+    }
+
+    const onHeaderUp = (event: PointerEvent) => {
+      if (!pointerActive) return
+      pointerActive = false
+      try {
+        if (this.headerEl.hasPointerCapture(event.pointerId)) {
+          this.headerEl.releasePointerCapture(event.pointerId)
+        }
+      } catch {
+        // ignore synthetic pointer events
+      }
+      this.shadow.removeEventListener('pointermove', onHeaderMove as EventListener)
+      this.shadow.removeEventListener('pointerup', onHeaderUp as EventListener)
+      this.shadow.removeEventListener('pointercancel', onHeaderUp as EventListener)
+      if (moving) {
+        moving = false
+        this.panel.classList.remove('is-moving')
+        this.saveUi({
+          panelPos: this.ui.panelPos,
+          collapsedPos: this.ui.collapsedPos ?? null
+        })
+        this.suppressedHeaderDblClick = true
+        this.schedule(() => {
+          this.suppressedHeaderDblClick = false
+        }, 120)
+      }
+    }
+
+    this.headerEl.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return
+      if ((event.target as Element | null)?.closest('button')) return
+      pointerActive = true
+      moving = false
+      startX = event.clientX
+      startY = event.clientY
+      try {
+        this.headerEl.setPointerCapture(event.pointerId)
+      } catch {
+        // ignore synthetic pointer events
+      }
+      this.shadow.addEventListener('pointermove', onHeaderMove as EventListener)
+      this.shadow.addEventListener('pointerup', onHeaderUp as EventListener)
+      this.shadow.addEventListener('pointercancel', onHeaderUp as EventListener)
     })
   }
 
@@ -811,7 +1388,6 @@ export class Shell {
 
   private bindGlobal(): void {
     const onKeydown = (event: KeyboardEvent) => {
-      // 设置面板正在录制快捷键时，任何按键都不应该触发面板开关或关闭
       if (this.isShortcutRecorder(event.target)) return
       if (event.key === 'Escape' && this.openState) {
         event.stopPropagation()
@@ -828,9 +1404,9 @@ export class Shell {
         this.toggle()
       }
     }
+
     const onResize = () => {
-      this.root.style.setProperty('--rdt-width', `${this.resolveWidth(this.ui.width)}px`)
-      this.applyHeight()
+      this.applyPanelGeometry()
       if (!this.launcher.style.left) return
       const pos = this.clampLauncher(
         Number.parseFloat(this.launcher.style.left) || 0,
@@ -838,6 +1414,7 @@ export class Shell {
       )
       this.positionLauncher(pos.x, pos.y)
     }
+
     window.addEventListener('keydown', onKeydown, true)
     window.addEventListener('resize', onResize)
     this.listeners.push(() => {
@@ -854,11 +1431,9 @@ export class Shell {
       h('span', { text })
     ])
     this.toastsEl.appendChild(el)
-    setTimeout(() => {
-      el.style.opacity = '0'
-      el.style.transform = 'translateY(4px)'
-      el.style.transition = 'opacity .16s ease, transform .16s ease'
-      setTimeout(() => el.remove(), 170)
+    this.schedule(() => {
+      el.classList.add('is-leaving')
+      this.schedule(() => el.remove(), 160)
     }, 2100)
   }
 
@@ -866,12 +1441,15 @@ export class Shell {
 
   private applyReset(): void {
     this.ui.launcher = null
-    this.ui.width = this.rt.options.width
-    this.ui.height = null
-    this.root.style.setProperty('--rdt-width', `${this.ui.width}px`)
-    this.applyHeight()
-    this.panel.dataset.dock = this.rt.options.dock
-    this.ui.dock = this.rt.options.dock
+    this.ui.size = this.rt.options.size
+    this.ui.collapsed = false
+    this.ui.collapsedPos = null
+    this.ui.panelPos = null
+    this.root.dataset.size = this.ui.size
+    this.panel.dataset.size = this.ui.size
+    this.panel.dataset.collapsed = 'false'
+    this.applyPanelGeometry()
+    this.syncCollapseButton()
     this.refreshShortcut()
     this.applyLauncherPosition()
     const first = [...this.entries.keys()][0]
@@ -879,6 +1457,11 @@ export class Shell {
   }
 
   dispose(): void {
+    this.timers.forEach((timer) => clearTimeout(timer))
+    this.timers.clear()
+    this.tuckTimer = null
+    this.pillOpenTimer = null
+    this.pillCloseTimer = null
     this.listeners.forEach((off) => off())
     this.listeners = []
     if (this.mediaQuery) this.mediaQuery.removeEventListener('change', this.onMediaChange)

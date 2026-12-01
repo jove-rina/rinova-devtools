@@ -1,7 +1,6 @@
 import type { Runtime } from '../core/runtime'
 import { formatHotkey, hotkeyFromEvent } from '../utils/hotkey'
 import { button, h, segmented } from '../ui/dom'
-import { defaultDockHeight } from '../ui/shell'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
@@ -9,7 +8,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     title: '设置',
     icon: 'settings',
     order: 90,
-    subtitle: '外观、停靠与本地数据',
+    subtitle: '视图大小、主题与本地数据',
     render(container, ctx) {
       const body = h('div', { class: 'rdt-settings rdt-scroll' })
       container.appendChild(body)
@@ -23,100 +22,99 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-setting__control' }, control)
         ])
 
+      const switchBtn = (label: string, checked: boolean, onToggle: (next: boolean) => void) =>
+        h('button', {
+          class: 'rdt-switch',
+          type: 'button',
+          role: 'switch',
+          'aria-checked': String(checked),
+          'aria-label': label,
+          onClick: () => onToggle(!checked)
+        })
+
       let resetTimer: ReturnType<typeof setTimeout> | undefined
 
       const render = () => {
         body.replaceChildren()
 
+        const size = rt.ui.getSize()
         const theme = rt.ui.getTheme()
-        const dock = rt.ui.getDock()
-        const width = rt.ui.getWidth()
+        const customThemes = rt.ui.getThemes()
+        const autoTuck = rt.ui.getAutoTuck()
+
+        body.appendChild(
+          row(
+            '视图大小',
+            '小（12px 极简）· 默认（14px 标准）· 大（16px 双栏排障）',
+            segmented(
+              [
+                { value: 'sm', label: '小' },
+                { value: 'md', label: '默认' },
+                { value: 'lg', label: '大' }
+              ],
+              size,
+              (value) => rt.ui.setSize(value)
+            )
+          )
+        )
 
         body.appendChild(
           row(
             '主题',
-            '跟随系统时会实时响应系统外观变化',
+            '跟随系统时会实时响应外观变化',
             segmented(
               [
                 { value: 'dark', label: '深色', icon: 'moon' },
                 { value: 'light', label: '浅色', icon: 'sun' },
                 { value: 'auto', label: '跟随系统' }
               ],
-              theme,
+              theme === 'dark' || theme === 'light' || theme === 'auto' ? theme : ('dark' as 'dark' | 'light' | 'auto'),
               (value) => rt.ui.setTheme(value)
             )
           )
         )
 
+        if (customThemes.length > 0) {
+          const presets = h('div', { class: 'rdt-theme-presets', role: 'group', 'aria-label': '扩展主题预设' })
+          for (const item of customThemes) {
+            const dot = h('span', { class: 'rdt-theme-swatch__dot' })
+            if (item.preview) {
+              dot.style.background = `linear-gradient(135deg, ${item.preview[0]} 50%, ${item.preview[1]} 50%)`
+            } else {
+              dot.style.background = item.tokens['--rdt-accent'] ?? item.tokens.accent ?? 'var(--rdt-accent)'
+            }
+            const swatch = h(
+              'button',
+              {
+                class: `rdt-theme-swatch${theme === item.id ? ' is-active' : ''}`,
+                type: 'button',
+                dataset: { themeId: item.id },
+                onClick: () => rt.ui.setTheme(item.id)
+              },
+              [dot, h('span', { text: item.label })]
+            )
+            presets.appendChild(swatch)
+          }
+          body.appendChild(presets)
+        }
+
         body.appendChild(
           row(
-            '面板停靠',
-            '停靠方向影响面板滑入位置与尺寸',
-            segmented(
-              [
-                { value: 'right', label: '右侧' },
-                { value: 'left', label: '左侧' },
-                { value: 'bottom', label: '底部' }
-              ],
-              dock,
-              (value) => rt.ui.setDock(value)
-            )
+            '面板与悬浮球位置',
+            '面板顶栏与悬浮球均可任意拖拽；空闲 4 秒悬浮球轻度贴边',
+            h('div', { class: 'rdt-setting__range' }, [
+              switchBtn('悬浮球贴边隐匿', autoTuck, (next) => rt.ui.setAutoTuck(next)),
+              button('复位位置', {
+                icon: 'rotate-ccw',
+                onClick: () => {
+                  rt.ui.setPanelPos(null)
+                  rt.ui.resetLauncher()
+                  ctx.toast('面板与悬浮球已复位', 'success')
+                }
+              })
+            ])
           )
         )
-
-        const widthValue = h('span', { class: 'rdt-tag', text: `${width}px` })
-        const range = h('input', {
-          class: 'rdt-range',
-          type: 'range',
-          min: String(rt.options.minWidth),
-          max: String(rt.options.maxWidth),
-          step: '20',
-          value: String(width),
-          'aria-label': '面板宽度'
-        })
-        range.addEventListener('input', () => {
-          widthValue.textContent = `${range.value}px`
-          rt.ui.setWidth(Number(range.value))
-        })
-        body.appendChild(
-          row('面板宽度', '也可以直接拖拽面板边缘调整', h('div', { class: 'rdt-setting__range' }, [range, widthValue]))
-        )
-
-        if (dock === 'bottom') {
-          const currentHeight = rt.ui.getHeight() ?? defaultDockHeight()
-          const heightValue = h('span', { class: 'rdt-tag', text: `${currentHeight}px` })
-          const heightRange = h('input', {
-            class: 'rdt-range',
-            type: 'range',
-            min: '220',
-            max: String(Math.max(220, Math.round(window.innerHeight * 0.9))),
-            step: '10',
-            value: String(currentHeight),
-            'aria-label': '面板高度'
-          })
-          heightRange.addEventListener('input', () => {
-            heightValue.textContent = `${heightRange.value}px`
-            rt.ui.setHeight(Number(heightRange.value))
-          })
-          body.appendChild(
-            row(
-              '面板高度',
-              '仅底部停靠生效，刷新后保留',
-              h('div', { class: 'rdt-setting__range' }, [
-                heightRange,
-                heightValue,
-                button('自动', {
-                  tone: 'ghost',
-                  title: '恢复为按视口自动计算',
-                  onClick: () => {
-                    rt.ui.setHeight(null)
-                    render()
-                  }
-                })
-              ])
-            )
-          )
-        }
 
         const shortcut = rt.ui.getShortcut()
         const shortcutInput = h('input', {
@@ -185,26 +183,13 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         )
 
-        body.appendChild(
-          row(
-            '悬浮球位置',
-            '拖动悬浮球可移动，松手后自动吸附到最近的边缘',
-            button('复位', {
-              icon: 'rotate-ccw',
-              onClick: () => {
-                rt.ui.resetLauncher()
-                ctx.toast('悬浮球已复位', 'success')
-              }
-            })
-          )
-        )
-
         const resetButton = button('清除本工具数据', {
           icon: 'trash',
           tone: 'danger',
           onClick: () => {
             if (resetButton.dataset.armed !== 'true') {
               resetButton.dataset.armed = 'true'
+              resetButton.style.setProperty('--rdt-confirm-ms', '3000ms')
               resetButton.querySelector('.rdt-btn__label')!.textContent = '再次点击确认'
               resetTimer = setTimeout(() => {
                 resetButton.dataset.armed = 'false'
@@ -233,8 +218,10 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       render()
+      ctx.on('ui:size', () => render())
       ctx.on('ui:theme', () => render())
-      ctx.on('ui:dock', () => render())
+      ctx.on('ui:themes', () => render())
+      ctx.on('ui:autotuck', () => render())
       ctx.on('ui:shortcut', () => render())
       ctx.onDispose(() => {
         if (resetTimer) clearTimeout(resetTimer)

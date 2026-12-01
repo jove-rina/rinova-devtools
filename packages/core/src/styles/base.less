@@ -5,9 +5,9 @@
 }
 
 .rdt-root {
-  font-family: var(--rdt-font);
-  font-size: 12px;
-  line-height: 1.5;
+  font-family: var(--rdt-font-sans);
+  font-size: var(--rdt-font-base);
+  line-height: var(--rdt-leading-normal);
   color: var(--rdt-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -25,49 +25,68 @@ button {
   cursor: pointer;
 }
 
+button:focus-visible,
+[role='button']:focus-visible,
+[role='tab']:focus-visible,
+[role='switch']:focus-visible {
+  outline: 2px solid var(--rdt-focus-outline);
+  outline-offset: 1px;
+}
+
 .rdt-icon {
   flex: none;
   display: block;
 }
 
 ::selection {
-  background: var(--rdt-accent-soft);
+  background: var(--rdt-selection-bg);
 }
 
-/* 滚动条：不抢页面视觉 */
-.rdt-scroll {
+/* 细微滚动条：不抢页面视觉 */
+.rdt-scroll,
+.rdt-scroll-body {
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--rdt-border-strong) transparent;
+  scrollbar-color: var(--rdt-scrollbar-thumb) var(--rdt-scrollbar-track);
 }
 
-.rdt-scroll::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+.rdt-scroll::-webkit-scrollbar,
+.rdt-scroll-body::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 
-.rdt-scroll::-webkit-scrollbar-thumb {
-  background: var(--rdt-border-strong);
-  border: 2px solid transparent;
+.rdt-scroll::-webkit-scrollbar-thumb,
+.rdt-scroll-body::-webkit-scrollbar-thumb {
+  background: var(--rdt-scrollbar-thumb);
+  border: 1.5px solid transparent;
   background-clip: padding-box;
-  border-radius: 8px;
+  border-radius: var(--rdt-radius-pill);
 }
 
-.rdt-scroll::-webkit-scrollbar-track {
-  background: transparent;
+.rdt-scroll::-webkit-scrollbar-thumb:hover,
+.rdt-scroll-body::-webkit-scrollbar-thumb:hover {
+  background: var(--rdt-scrollbar-thumb-hover);
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+}
+
+.rdt-scroll::-webkit-scrollbar-track,
+.rdt-scroll-body::-webkit-scrollbar-track {
+  background: var(--rdt-scrollbar-track);
 }
 
 .rdt-mono {
-  font-family: var(--rdt-mono);
+  font-family: var(--rdt-font-mono);
   font-variant-ligatures: none;
 }
 
 .rdt-muted {
-  color: var(--rdt-dim);
+  color: var(--rdt-text-secondary);
 }
 
 .rdt-faint {
-  color: var(--rdt-faint);
+  color: var(--rdt-text-tertiary);
 }
 
 .rdt-sr-only {
@@ -83,10 +102,20 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rdt-root {
+    --rdt-duration-instant: 0ms;
+    --rdt-duration-fast: 80ms;
+    --rdt-duration-normal: 80ms;
+    --rdt-duration-slow: 80ms;
+    --rdt-duration-pulse: 0ms;
+    --rdt-ease-spring: ease;
+    --rdt-ease-spring-snappy: ease;
+  }
+
   .rdt-root *,
   .rdt-root *::before,
   .rdt-root *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

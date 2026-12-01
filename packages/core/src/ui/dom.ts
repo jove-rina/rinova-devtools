@@ -108,10 +108,26 @@ export function button(
       title: opts.title ?? label,
       onClick: opts.onClick
     },
-    [opts.icon ? icon(opts.icon, 14, 2) : null, label ? h('span', { class: 'rdt-btn__label', text: label }) : null]
+    [opts.icon ? icon(opts.icon, 13, 2) : null, label ? h('span', { class: 'rdt-btn__label', text: label }) : null]
   )
   if (!label) el.classList.add('rdt-btn--icon-only')
   return el
+}
+
+/** 复制成功微交互：按钮短暂切换为绿色对勾并回弹还原 */
+export function flashCopied(btn: HTMLButtonElement): void {
+  const svg = btn.querySelector('svg.rdt-icon')
+  btn.classList.add('is-copied')
+  if (svg) {
+    const checkSvg = icon('check', 13, 2.2)
+    svg.replaceWith(checkSvg)
+    setTimeout(() => {
+      btn.classList.remove('is-copied')
+      if (checkSvg.isConnected) checkSvg.replaceWith(svg)
+    }, 1200)
+  } else {
+    setTimeout(() => btn.classList.remove('is-copied'), 1200)
+  }
 }
 
 export function field(label: string, control: Node, hint?: string): HTMLElement {

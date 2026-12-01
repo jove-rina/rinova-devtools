@@ -94,36 +94,36 @@ describe('严格 CSP / style nonce', () => {
   })
 })
 
-describe('停靠高度持久化', () => {
-  it('拖拽 / 设置面板修改后写入本地，重新挂载沿用', () => {
-    const first = mountDevtools({ storagePrefix: 'dock-height', dock: 'bottom' })
+describe('视图大小三档持久化', () => {
+  it('切换为小/大档位后写入本地，重新挂载沿用对应档位尺寸', () => {
+    const first = mountDevtools({ storagePrefix: 'size-persist' })
     first.open('settings')
-    const ranges = qa<HTMLInputElement>('.rdt-range')
-    expect(ranges).toHaveLength(2)
-
-    ranges[1].value = '380'
-    ranges[1].dispatchEvent(new Event('input', { bubbles: true }))
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-height: 380px')
-    expect(JSON.parse(localStorage.getItem('dock-height:ui') ?? '{}').height).toBe(380)
+    const lgBtn = qa<HTMLButtonElement>('.rdt-segmented__item').find((b) => b.textContent?.trim() === '大')!
+    click(lgBtn)
+    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-w: 640px')
+    expect(JSON.parse(localStorage.getItem('size-persist:ui') ?? '{}').size).toBe('lg')
 
     first.destroy()
-    mountDevtools({ storagePrefix: 'dock-height', dock: 'bottom' })
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-height: 380px')
+    mountDevtools({ storagePrefix: 'size-persist' })
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
+    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-w: 640px')
   })
 
-  it('「自动」清除自定义高度', () => {
-    const devtools = mountDevtools({ storagePrefix: 'dock-height-auto', dock: 'bottom' })
+  it('「复位位置」清除自定义拖拽坐标并回到默认右下角', () => {
+    const devtools = mountDevtools({ storagePrefix: 'pos-reset' })
     devtools.open('settings')
-    const ranges = qa<HTMLInputElement>('.rdt-range')
-    ranges[1].value = '420'
-    ranges[1].dispatchEvent(new Event('input', { bubbles: true }))
+    const header = q('.rdt-panel__header')
+    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 800, clientY: 400, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 300, clientY: 200, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 300, clientY: 200, pointerId: 1 }))
+    expect(q('.rdt-panel').dataset.positioned).toBe('true')
 
-    const auto = qa<HTMLButtonElement>('.rdt-setting .rdt-btn').find((button) =>
-      button.textContent?.includes('自动')
+    const restore = qa<HTMLButtonElement>('.rdt-setting .rdt-btn').find((button) =>
+      button.textContent?.includes('复位位置')
     ) as HTMLButtonElement
-    click(auto)
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).not.toContain('--rdt-height')
-    expect(JSON.parse(localStorage.getItem('dock-height-auto:ui') ?? '{}').height).toBeNull()
+    click(restore)
+    expect(q('.rdt-panel').dataset.positioned).toBeUndefined()
+    expect(JSON.parse(localStorage.getItem('pos-reset:ui') ?? '{}').panelPos).toBeNull()
   })
 })
 
@@ -197,18 +197,18 @@ describe('网络列表虚拟化', () => {
     const rows = qa('.rdt-netrow')
     expect(rows.length).toBeGreaterThan(0)
     expect(rows.length).toBeLessThanOrEqual(40)
-    expect(q('.rdt-netlist__spacer').style.height).toBe('30000px')
+    expect(q('.rdt-netlist__spacer').style.height).toBe('32000px')
     expect(q('.rdt-count').textContent).toContain('1000')
 
     const list = q('.rdt-netlist')
-    list.scrollTop = 15000
+    list.scrollTop = 16000
     const started = performance.now()
     list.dispatchEvent(new Event('scroll'))
     const elapsed = performance.now() - started
 
     const indexes = qa('.rdt-netrow').map((row) => Number(row.dataset.index))
     expect(Math.min(...indexes)).toBeGreaterThanOrEqual(490)
-    expect(Math.max(...indexes)).toBeLessThanOrEqual(520)
+    expect(Math.max(...indexes)).toBeLessThanOrEqual(525)
     expect(indexes.length).toBeLessThanOrEqual(40)
     expect(elapsed).toBeLessThan(100)
   })

@@ -1,7 +1,7 @@
 import type { LogLevel } from '../types'
 import type { Runtime } from '../core/runtime'
 import { formatClock } from '../utils/format'
-import { button, clear, empty, h, icon } from '../ui/dom'
+import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
 
 type LevelFilter = 'all' | LogLevel
 
@@ -11,7 +11,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     title: '日志',
     icon: 'terminal',
     order: 40,
-    subtitle: 'console 与未捕获异常 · 双击一行可复制',
+    subtitle: 'console 与未捕获异常 · 双击复制',
     badge: () => {
       const errors = rt.logs.entries().filter((entry) => entry.level === 'error').length
       return errors || null
@@ -23,7 +23,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const searchInput = h('input', {
         class: 'rdt-input',
         type: 'search',
-        placeholder: '搜索日志内容',
+        placeholder: '搜索日志',
         'aria-label': '搜索日志'
       })
       searchInput.addEventListener('input', () => {
@@ -35,23 +35,27 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const listEl = h('div', { class: 'rdt-loglist rdt-scroll' })
       const countEl = h('span', { class: 'rdt-count' })
 
+      const copyAllBtn = button('', {
+        icon: 'copy',
+        tone: 'ghost',
+        title: '复制当前筛选结果',
+        onClick: () => {
+          flashCopied(copyAllBtn)
+          const text = filtered()
+            .slice()
+            .reverse()
+            .map((entry) => `[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
+            .join('\n')
+          void ctx.copy(text || '(空)')
+        }
+      })
+
       const toolbar = h('div', { class: 'rdt-toolbar' }, [
-        h('div', { class: 'rdt-search' }, [icon('search', 13, 2), searchInput]),
+        h('div', { class: 'rdt-search' }, [icon('search', 12, 2), searchInput]),
         countEl,
+        filterbar,
         h('div', { class: 'rdt-toolbar__spacer' }),
-        button('复制全部', {
-          icon: 'copy',
-          tone: 'ghost',
-          title: '复制当前筛选结果',
-          onClick: () => {
-            const text = filtered()
-              .slice()
-              .reverse()
-              .map((entry) => `[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
-              .join('\n')
-            void ctx.copy(text || '(空)')
-          }
-        }),
+        copyAllBtn,
         button('', {
           icon: 'trash',
           tone: 'ghost',
@@ -63,7 +67,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         })
       ])
 
-      container.append(h('div', { class: 'rdt-logs' }, [toolbar, filterbar, listEl]))
+      container.append(h('div', { class: 'rdt-logs' }, [toolbar, listEl]))
 
       const filtered = () => {
         return rt.logs.entries().filter((entry) => {
@@ -78,7 +82,11 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const entries = rt.logs.entries()
         const items: Array<{ id: LevelFilter; label: string; count: number }> = [
           { id: 'all', label: '全部', count: entries.length },
-          { id: 'info', label: '信息', count: entries.filter((entry) => entry.level === 'info' || entry.level === 'log').length },
+          {
+            id: 'info',
+            label: '信息',
+            count: entries.filter((entry) => entry.level === 'info' || entry.level === 'log').length
+          },
           { id: 'warn', label: '警告', count: entries.filter((entry) => entry.level === 'warn').length },
           { id: 'error', label: '错误', count: entries.filter((entry) => entry.level === 'error').length }
         ]
@@ -118,21 +126,25 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
 
         for (const entry of entries) {
-          const row = h('div', {
-            class: 'rdt-logrow',
-            dataset: { level: entry.level === 'log' ? 'info' : entry.level },
-            title: '双击复制这条日志',
-            onDblclick: () => {
-              void ctx.copy(`[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
-            }
-          }, [
-            h('span', { class: 'rdt-logrow__time', text: formatClock(entry.at) }),
-            h('span', { class: 'rdt-logrow__level', text: entry.level }),
-            h('span', { class: 'rdt-logrow__msg' }, [
-              h('span', { text: entry.args }),
-              entry.count > 1 ? h('span', { class: 'rdt-logrow__count', text: String(entry.count) }) : null
-            ])
-          ])
+          const row = h(
+            'div',
+            {
+              class: 'rdt-logrow',
+              dataset: { level: entry.level },
+              title: '双击复制这条日志',
+              onDblclick: () => {
+                void ctx.copy(`[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
+              }
+            },
+            [
+              h('span', { class: 'rdt-logrow__time', text: formatClock(entry.at), title: formatClock(entry.at) }),
+              h('span', { class: 'rdt-logrow__level', text: entry.level }),
+              h('span', { class: 'rdt-logrow__msg' }, [
+                h('span', { text: entry.args }),
+                entry.count > 1 ? h('span', { class: 'rdt-logrow__count', text: String(entry.count) }) : null
+              ])
+            ]
+          )
           listEl.appendChild(row)
         }
       }

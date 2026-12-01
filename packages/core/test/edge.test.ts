@@ -93,58 +93,63 @@ describe('配置 persist:false 的边界', () => {
   })
 })
 
-describe('停靠高度的边界', () => {
-  it('损坏 / 越界的持久化高度被夹取或忽略', () => {
+describe('视图档位与坐标夹取的边界', () => {
+  it('损坏 / 越界的持久化坐标自动夹取进可视区域，非法档位回退默认 md', () => {
     localStorage.setItem(
-      'edge-height-bad:ui',
-      JSON.stringify({ theme: 'dark', dock: 'bottom', width: 560, height: -50, activePlugin: '' })
+      'edge-pos-bad:ui',
+      JSON.stringify({ theme: 'dark', size: 'xl', panelPos: { x: 99999, y: 99999 }, activePlugin: '' })
     )
-    const first = mountDevtools({ storagePrefix: 'edge-height-bad', dock: 'bottom' })
+    const first = mountDevtools({ storagePrefix: 'edge-pos-bad' })
     first.open('settings')
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-height: 220px')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
+    const style = q('.rdt-root').getAttribute('style') ?? ''
+    const xMatch = Number(style.match(/--rdt-x:\s*(\d+)px/)?.[1] ?? 0)
+    const yMatch = Number(style.match(/--rdt-y:\s*(\d+)px/)?.[1] ?? 0)
+    expect(xMatch + 420).toBeLessThanOrEqual(window.innerWidth - 8)
+    expect(yMatch + 460).toBeLessThanOrEqual(window.innerHeight - 8)
 
     localStorage.setItem(
-      'edge-height-str:ui',
-      JSON.stringify({ theme: 'dark', dock: 'bottom', width: 560, height: 'tall', activePlugin: '' })
+      'edge-pos-str:ui',
+      JSON.stringify({ theme: 'dark', size: 'sm', panelPos: { x: 'far', y: 'away' }, activePlugin: '' })
     )
     first.destroy()
-    mountDevtools({ storagePrefix: 'edge-height-str', dock: 'bottom' })
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).not.toContain('--rdt-height')
+    mountDevtools({ storagePrefix: 'edge-pos-str' })
+    expect(q('.rdt-panel').dataset.size).toBe('sm')
+    expect(q('.rdt-panel').dataset.positioned).toBeUndefined()
   })
 
-  it('高度不会超过 90vh', () => {
+  it('在右下角小视图通过设置面板切换为大视图时，坐标自动向左上收敛不超出视口', () => {
     localStorage.setItem(
-      'edge-height-max:ui',
-      JSON.stringify({ theme: 'dark', dock: 'bottom', width: 560, height: 99999, activePlugin: '' })
+      'edge-size-grow:ui',
+      JSON.stringify({ theme: 'dark', size: 'sm', panelPos: { x: 716, y: 440 }, activePlugin: '' })
     )
-    const devtools = mountDevtools({ storagePrefix: 'edge-height-max', dock: 'bottom' })
+    const devtools = mountDevtools({ storagePrefix: 'edge-size-grow' })
     devtools.open('settings')
-    const expected = Math.max(220, Math.round(window.innerHeight * 0.9))
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain(`--rdt-height: ${expected}px`)
-    const heightRow = qa('.rdt-setting').find((row) => row.textContent?.includes('面板高度'))
-    expect(heightRow?.querySelector('.rdt-tag')?.textContent).toBe(`${expected}px`)
+    const lgBtn = qa<HTMLButtonElement>('.rdt-segmented__item').find((b) => b.textContent?.trim() === '大')!
+    click(lgBtn)
+    const saved = JSON.parse(localStorage.getItem('edge-size-grow:ui') ?? '{}')
+    expect(saved.size).toBe('lg')
+    expect(saved.panelPos.x + 640).toBeLessThanOrEqual(window.innerWidth - 8)
+    expect(saved.panelPos.y + 560).toBeLessThanOrEqual(window.innerHeight - 8)
   })
 
-  it('停靠切回右侧后高度变量保留但不影响布局，重置后清除', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-height-dock', dock: 'bottom' })
+  it('清除本地数据恢复默认视图大小并清空自定义坐标', () => {
+    const devtools = mountDevtools({ storagePrefix: 'edge-size-reset', size: 'md' })
     devtools.open('settings')
-    const ranges = qa<HTMLInputElement>('.rdt-range')
-    ranges[1].value = '360'
-    ranges[1].dispatchEvent(new Event('input', { bubbles: true }))
-    const right = qa<HTMLButtonElement>('.rdt-segmented__item').find((button) =>
-      button.textContent?.includes('右侧')
-    ) as HTMLButtonElement
-    click(right)
-    expect(q('.rdt-panel').dataset.dock).toBe('right')
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).toContain('--rdt-height: 360px')
+    const lgBtn = qa<HTMLButtonElement>('.rdt-segmented__item').find((b) => b.textContent?.trim() === '大')!
+    click(lgBtn)
+    const header = q('.rdt-panel__header')
+    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 700, clientY: 300, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 200, clientY: 160, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 200, clientY: 160, pointerId: 1 }))
 
-    devtools.open('settings')
     const reset = qa<HTMLButtonElement>('.rdt-btn').find((button) =>
       button.textContent?.includes('清除本工具数据')
     ) as HTMLButtonElement
     click(reset)
     click(reset)
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).not.toContain('--rdt-height')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.positioned).toBeUndefined()
   })
 })
 
@@ -457,15 +462,13 @@ describe('生命周期与配置边界', () => {
     expect(q('.rdt-toasts').getAttribute('aria-live')).toBe('polite')
     devtools.open('settings')
     expect(q('.rdt-shortcut').getAttribute('aria-label')).toBeTruthy()
-    expect(q('.rdt-range').getAttribute('aria-label')).toBeTruthy()
   })
 
-  it('清除本地数据同时清掉高度与快捷键覆盖', () => {
-    const devtools = mountDevtools({ storagePrefix: 'edge-reset-all', dock: 'bottom' })
+  it('清除本地数据同时清掉档位与快捷键覆盖', () => {
+    const devtools = mountDevtools({ storagePrefix: 'edge-reset-all' })
     devtools.open('settings')
-    const ranges = qa<HTMLInputElement>('.rdt-range')
-    ranges[1].value = '400'
-    ranges[1].dispatchEvent(new Event('input', { bubbles: true }))
+    const smBtn = qa<HTMLButtonElement>('.rdt-segmented__item').find((b) => b.textContent?.trim() === '小')!
+    click(smBtn)
     const recorder = q<HTMLInputElement>('.rdt-shortcut')
     recorder.focus()
     recorder.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))
@@ -475,10 +478,10 @@ describe('生命周期与配置边界', () => {
     ) as HTMLButtonElement
     click(reset)
     click(reset)
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('style')).not.toContain('--rdt-height')
+    expect(q('.rdt-panel').dataset.size).toBe('md')
     expect(q('.rdt-statusbar__shortcut').textContent).toBe('⌥⇧D')
     const saved = JSON.parse(localStorage.getItem('edge-reset-all:ui') ?? '{}')
-    expect(saved.height).toBeNull()
+    expect(saved.size).toBe('md')
     expect(saved.shortcut).toBeUndefined()
   })
 })

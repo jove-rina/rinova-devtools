@@ -1,67 +1,477 @@
-// 唯一颜色来源：面板主题通过 [data-theme] 切换变量
+// Design Tokens 单一事实来源：所有组件与插件仅通过 --rdt-* 变量取值，禁止硬编码颜色/阴影/层级
 .rdt-root {
-  --rdt-accent: #2f6feb;
-  --rdt-accent-strong: #4c85f5;
-  --rdt-accent-soft: rgba(47, 111, 235, 0.14);
-  --rdt-accent-line: rgba(47, 111, 235, 0.42);
+  /* 1. 品牌与强调色 (Brand & Accent) */
+  --rdt-accent: #3b82f6;
+  --rdt-accent-hover: #60a5fa;
+  --rdt-accent-active: #2563eb;
+  --rdt-accent-soft: rgba(59, 130, 246, 0.14);
+  --rdt-accent-soft-hover: rgba(59, 130, 246, 0.22);
+  --rdt-accent-border: rgba(59, 130, 246, 0.48);
+  --rdt-accent-text: #60a5fa;
+  --rdt-on-accent: #ffffff;
 
-  --rdt-bg: #12161b;
-  --rdt-surface: #171c22;
-  --rdt-surface-2: #1c232b;
-  --rdt-surface-3: #232b35;
-  --rdt-inset: #0d1116;
-  --rdt-border: #2a323c;
-  --rdt-border-strong: #3a4552;
+  /* 2. 中性背景与表面海拔 (Surfaces & Backgrounds) */
+  --rdt-inset: #0b0f14;
+  --rdt-inset-hover: #0f141b;
+  --rdt-bg: #11161c;
+  --rdt-bg-translucent: rgba(17, 22, 28, 0.88);
+  --rdt-surface: #161c23;
+  --rdt-surface-2: #1d242e;
+  --rdt-surface-3: #262f3b;
+  --rdt-surface-elevated: #1f2732;
+  --rdt-overlay: rgba(0, 0, 0, 0.36);
+  --rdt-backdrop-header: linear-gradient(180deg, var(--rdt-surface), var(--rdt-bg));
+  --rdt-highlight-top: rgba(255, 255, 255, 0.08);
+  --rdt-highlight-subtle: rgba(148, 184, 255, 0.18);
 
-  --rdt-text: #e7edf4;
-  --rdt-dim: #9aa7b5;
-  --rdt-faint: #6c7a89;
+  /* 3. 边框与分割线 (Borders & Dividers) */
+  --rdt-border-subtle: rgba(255, 255, 255, 0.055);
+  --rdt-border: #27303c;
+  --rdt-border-strong: #384454;
+  --rdt-border-focus: var(--rdt-accent-border);
+  --rdt-border-glass: rgba(255, 255, 255, 0.11);
+  --rdt-divider: var(--rdt-border);
+  --rdt-ring-offset: var(--rdt-surface);
 
+  /* 4. 文本与图标 (Text & Icons) */
+  --rdt-text: #e8eef5;
+  --rdt-text-secondary: #9ba8b8;
+  --rdt-text-tertiary: #6e7d8f;
+  --rdt-text-disabled: #4b5664;
+  --rdt-text-inverse: #0b0f14;
+  --rdt-icon: #9ba8b8;
+  --rdt-icon-hover: #e8eef5;
+  --rdt-icon-active: var(--rdt-accent-text);
+  --rdt-icon-muted: #5c6a7b;
+  --rdt-placeholder: var(--rdt-text-tertiary);
+
+  /* 5. 状态语义色 (Semantic Status) */
   --rdt-ok: #3fb950;
-  --rdt-ok-soft: rgba(63, 185, 80, 0.12);
-  --rdt-warn: #d29922;
-  --rdt-warn-soft: rgba(210, 153, 34, 0.13);
-  --rdt-error: #f85149;
-  --rdt-error-soft: rgba(248, 81, 73, 0.12);
-  --rdt-info: #58a6ff;
+  --rdt-ok-hover: #56d364;
+  --rdt-ok-soft: rgba(63, 185, 80, 0.13);
+  --rdt-ok-border: rgba(63, 185, 80, 0.36);
+  --rdt-on-ok: #ffffff;
 
-  --rdt-radius: 10px;
-  --rdt-radius-sm: 6px;
-  --rdt-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --rdt-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+  --rdt-warn: #e3a830;
+  --rdt-warn-hover: #f2bc49;
+  --rdt-warn-soft: rgba(227, 168, 48, 0.14);
+  --rdt-warn-border: rgba(227, 168, 48, 0.38);
+  --rdt-on-warn: #11161c;
+
+  --rdt-error: #f85149;
+  --rdt-error-hover: #ff7b72;
+  --rdt-error-soft: rgba(248, 81, 73, 0.13);
+  --rdt-error-border: rgba(248, 81, 73, 0.4);
+  --rdt-on-error: #ffffff;
+
+  --rdt-info: #58a6ff;
+  --rdt-info-hover: #79c0ff;
+  --rdt-info-soft: rgba(88, 166, 255, 0.13);
+  --rdt-info-border: rgba(88, 166, 255, 0.36);
+  --rdt-on-info: #ffffff;
+
+  /* 6. 开发者工具领域色 (Devtools Domain) */
+  --rdt-http-get: #60a5fa;
+  --rdt-http-post: #3fb950;
+  --rdt-http-put: #e3a830;
+  --rdt-http-delete: #f85149;
+  --rdt-http-other: #a371f7;
+
+  --rdt-status-2xx: var(--rdt-ok);
+  --rdt-status-3xx: var(--rdt-info);
+  --rdt-status-4xx: var(--rdt-warn);
+  --rdt-status-5xx: var(--rdt-error);
+  --rdt-status-pending: var(--rdt-text-tertiary);
+
+  --rdt-log-debug: #7e8c9e;
+  --rdt-log-log: var(--rdt-text-secondary);
+  --rdt-log-info: var(--rdt-info);
+  --rdt-log-warn: var(--rdt-warn);
+  --rdt-log-warn-bg: rgba(227, 168, 48, 0.06);
+  --rdt-log-error: var(--rdt-error);
+  --rdt-log-error-bg: rgba(248, 81, 73, 0.085);
+
+  --rdt-env-local: var(--rdt-ok);
+  --rdt-env-remote: var(--rdt-info);
+  --rdt-env-warn: var(--rdt-warn);
+
+  --rdt-syn-key: #79c0ff;
+  --rdt-syn-string: #a5d6ff;
+  --rdt-syn-number: #ffa657;
+  --rdt-syn-boolean: #d2a8ff;
+  --rdt-syn-null: #8b949e;
+  --rdt-syn-punct: #6e7d8f;
+
+  /* 7. 交互态与滚动条 (Interaction & Chrome) */
+  --rdt-hover: rgba(255, 255, 255, 0.048);
+  --rdt-active: rgba(255, 255, 255, 0.085);
+  --rdt-selected: var(--rdt-accent-soft);
+  --rdt-focus-ring: 0 0 0 2px var(--rdt-accent-soft);
+  --rdt-focus-outline: var(--rdt-accent-border);
+  --rdt-selection-bg: rgba(59, 130, 246, 0.28);
+  --rdt-scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --rdt-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+  --rdt-scrollbar-track: transparent;
+  --rdt-resizer-active: var(--rdt-accent-border);
+
+  /* 8. 排版系统 (Typography —— 默认档 md = 14px 基准字号) */
+  --rdt-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --rdt-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
-  --rdt-hover: rgba(255, 255, 255, 0.045);
-  --rdt-active: rgba(255, 255, 255, 0.075);
+  --rdt-font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --rdt-font-base: 14px;
+  --rdt-text-2xs: 11px;
+  --rdt-text-xs: 12px;
+  --rdt-text-sm: 14px;
+  --rdt-text-base: 15px;
+  --rdt-text-md: 16px;
+  --rdt-leading-none: 1;
+  --rdt-leading-tight: 1.35;
+  --rdt-leading-normal: 1.5;
+  --rdt-leading-relaxed: 1.6;
+  --rdt-weight-regular: 400;
+  --rdt-weight-medium: 500;
+  --rdt-weight-semibold: 600;
+  --rdt-tracking-tight: -0.01em;
+  --rdt-tracking-normal: 0;
+  --rdt-tracking-wide: 0.05em;
+
+  /* 9. 间距与默认档位尺寸 (Spacing & Default 'md' 14px Proportional Metrics) */
+  --rdt-space-0: 0px;
+  --rdt-space-1: 2px;
+  --rdt-space-2: 4px;
+  --rdt-space-3: 6px;
+  --rdt-space-4: 8px;
+  --rdt-space-5: 10px;
+  --rdt-space-6: 12px;
+  --rdt-space-7: 16px;
+  --rdt-space-8: 24px;
+
+  --rdt-panel-w: 420px;
+  --rdt-panel-h: 460px;
+  --rdt-panel-collapsed-w: 264px;
+  --rdt-header-h: 38px;
+  --rdt-toolbar-h: 36px;
+  --rdt-statusbar-h: 24px;
+  --rdt-rail-w: 40px;
+  --rdt-rail-top-h: 28px;
+  --rdt-rail-item-size: 30px;
+  --rdt-icon-sm: 14px;
+  --rdt-icon-md: 16px;
+  --rdt-iconbtn-size: 26px;
+  --rdt-brand-mark-size: 20px;
+  --rdt-row-h: 32px;
+  --rdt-tab-h: 32px;
+  --rdt-log-py: 4.5px;
+  --rdt-control-h-sm: 25px;
+  --rdt-control-h: 30px;
+  --rdt-tag-h: 20px;
+  --rdt-panel-gap: 12px;
+  --rdt-panel-pad-x: 11px;
+  --rdt-panel-pad-y: 8px;
+  --rdt-net-cols: 46px 38px minmax(0, 1fr) 52px;
+  --rdt-log-cols: 62px 40px minmax(0, 1fr);
+  --rdt-kv-key-w: 76px;
+  --rdt-shortcut-w: 124px;
+  --rdt-code-max-h: 230px;
+
+  /* 10. 圆角系统 (Radius) */
+  --rdt-radius-xs: 4px;
+  --rdt-radius-sm: 6px;
+  --rdt-radius-md: 8px;
+  --rdt-radius-lg: 12px;
+  --rdt-radius-xl: 16px;
+  --rdt-radius-pill: 9999px;
+  --rdt-radius-full: 50%;
+
+  /* 11. 阴影与毛玻璃 (Shadows & Blur) */
+  --rdt-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --rdt-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --rdt-shadow-md: 0 10px 26px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --rdt-shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.34);
+  --rdt-shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --rdt-shadow-toast: 0 10px 24px rgba(0, 0, 0, 0.38);
+  --rdt-shadow-launcher:
+    0 8px 22px rgba(0, 0, 0, 0.38),
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --rdt-shadow-launcher-hover:
+    0 12px 28px rgba(0, 0, 0, 0.42),
+    0 6px 20px rgba(59, 130, 246, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --rdt-shadow-launcher-drag:
+    0 18px 36px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(59, 130, 246, 0.24);
+  --rdt-blur-sm: 8px;
+  --rdt-blur-panel: 12px;
+
+  /* 12. 动效系统 (Motion) */
+  --rdt-duration-instant: 80ms;
+  --rdt-duration-fast: 140ms;
+  --rdt-duration-normal: 180ms;
+  --rdt-duration-slow: 280ms;
+  --rdt-duration-pulse: 520ms;
+  --rdt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --rdt-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --rdt-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --rdt-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --rdt-ease-spring-snappy: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --rdt-scale-press: 0.95;
+  --rdt-scale-drag: 1.06;
+
+  /* 13. 层级系统 (Z-Index) */
+  --rdt-z-base: 1;
+  --rdt-z-panel: 10;
+  --rdt-z-resizer: 15;
+  --rdt-z-launcher: 20;
+  --rdt-z-popover: 30;
+  --rdt-z-tooltip: 40;
+  --rdt-z-toast: 50;
+  --rdt-z-command: 60;
+
+  /* 14. 组件级 Tokens (Component-Scoped) */
+  --rdt-launcher-size: 36px;
+  --rdt-launcher-radius: var(--rdt-radius-lg);
+  --rdt-launcher-margin: 12px;
+  --rdt-launcher-bg: linear-gradient(155deg, #252e3a 0%, #171d26 52%, #11161d 100%);
+  --rdt-launcher-fg: #e6f0ff;
+  --rdt-launcher-border: rgba(148, 184, 255, 0.22);
+  --rdt-launcher-border-hover: rgba(96, 165, 250, 0.55);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(96, 165, 250, 0.26), transparent 62%);
+  --rdt-launcher-pulse-color: var(--rdt-accent);
+  --rdt-launcher-idle-opacity: 0.72;
+  --rdt-launcher-tuck-offset: 32%;
+  --rdt-launcher-pill-bg: var(--rdt-bg-translucent);
+  --rdt-launcher-pill-border: var(--rdt-border-glass);
+  --rdt-launcher-badge-bg: var(--rdt-error);
+  --rdt-launcher-badge-fg: var(--rdt-on-error);
+  --rdt-launcher-badge-ring: #11161d;
+
+  --rdt-panel-bg: var(--rdt-bg);
+  --rdt-panel-border: var(--rdt-border);
+  --rdt-panel-radius: var(--rdt-radius-lg);
+
+  --rdt-rail-bg: var(--rdt-surface);
+  --rdt-rail-indicator: var(--rdt-accent);
+  --rdt-rail-badge-bg: var(--rdt-error);
+  --rdt-rail-badge-fg: var(--rdt-on-error);
+
+  --rdt-switch-w: 32px;
+  --rdt-switch-h: 18px;
+  --rdt-switch-thumb-size: 12px;
+  --rdt-switch-shift: 14px;
+  --rdt-switch-track: var(--rdt-surface-3);
+  --rdt-switch-track-on: var(--rdt-accent);
+  --rdt-switch-thumb: var(--rdt-text-secondary);
+  --rdt-switch-thumb-on: var(--rdt-on-accent);
+
+  --rdt-code-bg: var(--rdt-inset);
+  --rdt-code-border: var(--rdt-border);
+
+  --rdt-toast-bg: var(--rdt-surface-elevated);
+  --rdt-toast-border: var(--rdt-border-strong);
+
+  /* 15. v0.2 向后兼容别名 (Legacy Aliases) */
+  --rdt-accent-strong: var(--rdt-accent-hover);
+  --rdt-accent-line: var(--rdt-accent-border);
+  --rdt-dim: var(--rdt-text-secondary);
+  --rdt-faint: var(--rdt-text-tertiary);
+  --rdt-font: var(--rdt-font-sans);
+  --rdt-mono: var(--rdt-font-mono);
+  --rdt-radius: var(--rdt-radius-lg);
+  --rdt-shadow: var(--rdt-shadow-panel);
 }
 
-.rdt-root[data-theme='light'] {
+/* 浅色基线（内置 light 主题，以及继承 light 的自定义主题） */
+.rdt-root[data-theme='light'],
+.rdt-root[data-theme-base='light'] {
   --rdt-accent: #2563eb;
-  --rdt-accent-strong: #1d4ed8;
+  --rdt-accent-hover: #1d4ed8;
+  --rdt-accent-active: #1e40af;
   --rdt-accent-soft: rgba(37, 99, 235, 0.1);
-  --rdt-accent-line: rgba(37, 99, 235, 0.32);
+  --rdt-accent-soft-hover: rgba(37, 99, 235, 0.16);
+  --rdt-accent-border: rgba(37, 99, 235, 0.36);
+  --rdt-accent-text: #1d4ed8;
+  --rdt-on-accent: #ffffff;
 
-  --rdt-bg: #f7f8fa;
+  --rdt-inset: #f4f6f9;
+  --rdt-inset-hover: #edf0f5;
+  --rdt-bg: #f8f9fb;
+  --rdt-bg-translucent: rgba(248, 249, 251, 0.88);
   --rdt-surface: #ffffff;
-  --rdt-surface-2: #f1f3f6;
-  --rdt-surface-3: #e8ebf0;
-  --rdt-inset: #fbfcfd;
-  --rdt-border: #e1e5ea;
-  --rdt-border-strong: #c9d0d9;
+  --rdt-surface-2: #f1f4f8;
+  --rdt-surface-3: #e5eaf0;
+  --rdt-surface-elevated: #ffffff;
+  --rdt-overlay: rgba(15, 23, 42, 0.16);
+  --rdt-highlight-top: rgba(255, 255, 255, 0.8);
+  --rdt-highlight-subtle: rgba(255, 255, 255, 0.65);
 
-  --rdt-text: #1c2024;
-  --rdt-dim: #5b6673;
-  --rdt-faint: #8792a0;
+  --rdt-border-subtle: rgba(15, 23, 42, 0.06);
+  --rdt-border: #dfe4ec;
+  --rdt-border-strong: #c5cedb;
+  --rdt-border-glass: rgba(15, 23, 42, 0.1);
+
+  --rdt-text: #18202a;
+  --rdt-text-secondary: #526071;
+  --rdt-text-tertiary: #7d8a9a;
+  --rdt-text-disabled: #adb7c4;
+  --rdt-text-inverse: #ffffff;
+  --rdt-icon: #526071;
+  --rdt-icon-hover: #18202a;
+  --rdt-icon-muted: #94a1b2;
 
   --rdt-ok: #1a7f37;
+  --rdt-ok-hover: #15692c;
   --rdt-ok-soft: rgba(26, 127, 55, 0.1);
-  --rdt-warn: #9a6700;
-  --rdt-warn-soft: rgba(154, 103, 0, 0.1);
-  --rdt-error: #d1242f;
-  --rdt-error-soft: rgba(209, 36, 47, 0.08);
-  --rdt-info: #0969da;
+  --rdt-ok-border: rgba(26, 127, 55, 0.28);
+  --rdt-on-ok: #ffffff;
 
-  --rdt-shadow: 0 26px 70px rgba(16, 24, 40, 0.18), 0 2px 8px rgba(16, 24, 40, 0.08);
-  --rdt-hover: rgba(16, 24, 40, 0.045);
-  --rdt-active: rgba(16, 24, 40, 0.075);
+  --rdt-warn: #9a6700;
+  --rdt-warn-hover: #7d5300;
+  --rdt-warn-soft: rgba(154, 103, 0, 0.1);
+  --rdt-warn-border: rgba(154, 103, 0, 0.28);
+  --rdt-on-warn: #ffffff;
+
+  --rdt-error: #d1242f;
+  --rdt-error-hover: #b41d27;
+  --rdt-error-soft: rgba(209, 36, 47, 0.08);
+  --rdt-error-border: rgba(209, 36, 47, 0.3);
+  --rdt-on-error: #ffffff;
+
+  --rdt-info: #0969da;
+  --rdt-info-hover: #0757b8;
+  --rdt-info-soft: rgba(9, 105, 218, 0.1);
+  --rdt-info-border: rgba(9, 105, 218, 0.28);
+  --rdt-on-info: #ffffff;
+
+  --rdt-http-get: #1d4ed8;
+  --rdt-http-post: #1a7f37;
+  --rdt-http-put: #9a6700;
+  --rdt-http-delete: #d1242f;
+  --rdt-http-other: #8250df;
+
+  --rdt-log-debug: #6e7781;
+  --rdt-log-warn-bg: rgba(154, 103, 0, 0.05);
+  --rdt-log-error-bg: rgba(209, 36, 47, 0.06);
+
+  --rdt-syn-key: #0550ae;
+  --rdt-syn-string: #0a3069;
+  --rdt-syn-number: #953800;
+  --rdt-syn-boolean: #8250df;
+  --rdt-syn-null: #6e7781;
+  --rdt-syn-punct: #8c959f;
+
+  --rdt-hover: rgba(15, 23, 42, 0.045);
+  --rdt-active: rgba(15, 23, 42, 0.08);
+  --rdt-selection-bg: rgba(37, 99, 235, 0.18);
+  --rdt-scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  --rdt-scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+
+  --rdt-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --rdt-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --rdt-shadow-md: 0 10px 26px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --rdt-shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --rdt-shadow-panel: 0 18px 48px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --rdt-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.12);
+  --rdt-shadow-launcher:
+    0 8px 22px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --rdt-shadow-launcher-hover:
+    0 12px 28px rgba(15, 23, 42, 0.16),
+    0 6px 20px rgba(37, 99, 235, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --rdt-shadow-launcher-drag:
+    0 18px 36px rgba(15, 23, 42, 0.22),
+    0 4px 12px rgba(37, 99, 235, 0.18);
+
+  --rdt-launcher-bg: linear-gradient(155deg, #ffffff 0%, #f3f6fa 60%, #e9eef5 100%);
+  --rdt-launcher-fg: #1e293b;
+  --rdt-launcher-border: rgba(15, 23, 42, 0.14);
+  --rdt-launcher-border-hover: rgba(37, 99, 235, 0.45);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(37, 99, 235, 0.1), transparent 62%);
+  --rdt-launcher-idle-opacity: 0.78;
+  --rdt-launcher-badge-ring: #ffffff;
+
+  --rdt-switch-thumb: #ffffff;
+}
+
+/* 视图大小与基准字体三档联动：小 (sm = 12px) · 默认 (md = 14px) · 大 (lg = 16px) */
+.rdt-root[data-size='sm'] {
+  --rdt-font-base: 12px;
+  --rdt-text-2xs: 10px;
+  --rdt-text-xs: 11px;
+  --rdt-text-sm: 12px;
+  --rdt-text-base: 13px;
+  --rdt-text-md: 14px;
+
+  --rdt-panel-w: 320px;
+  --rdt-panel-h: 360px;
+  --rdt-panel-collapsed-w: 228px;
+  --rdt-header-h: 32px;
+  --rdt-toolbar-h: 30px;
+  --rdt-statusbar-h: 20px;
+  --rdt-rail-w: 34px;
+  --rdt-rail-top-h: 28px;
+  --rdt-rail-item-size: 24px;
+  --rdt-icon-sm: 12px;
+  --rdt-icon-md: 14px;
+  --rdt-iconbtn-size: 22px;
+  --rdt-brand-mark-size: 17px;
+  --rdt-row-h: 26px;
+  --rdt-tab-h: 28px;
+  --rdt-log-py: 3px;
+  --rdt-control-h-sm: 21px;
+  --rdt-control-h: 26px;
+  --rdt-tag-h: 17px;
+  --rdt-switch-w: 28px;
+  --rdt-switch-h: 16px;
+  --rdt-switch-thumb-size: 10px;
+  --rdt-switch-shift: 12px;
+  --rdt-panel-pad-x: 8px;
+  --rdt-panel-pad-y: 6px;
+  --rdt-net-cols: 40px 32px minmax(0, 1fr) 44px;
+  --rdt-log-cols: 52px 34px minmax(0, 1fr);
+  --rdt-kv-key-w: 64px;
+  --rdt-shortcut-w: 106px;
+  --rdt-code-max-h: 170px;
+}
+
+.rdt-root[data-size='lg'] {
+  --rdt-font-base: 16px;
+  --rdt-text-2xs: 12px;
+  --rdt-text-xs: 14px;
+  --rdt-text-sm: 16px;
+  --rdt-text-base: 17px;
+  --rdt-text-md: 18px;
+
+  --rdt-panel-w: 640px;
+  --rdt-panel-h: 560px;
+  --rdt-panel-collapsed-w: 304px;
+  --rdt-header-h: 44px;
+  --rdt-toolbar-h: 42px;
+  --rdt-statusbar-h: 28px;
+  --rdt-rail-w: 46px;
+  --rdt-rail-top-h: 34px;
+  --rdt-rail-item-size: 34px;
+  --rdt-icon-sm: 16px;
+  --rdt-icon-md: 18px;
+  --rdt-iconbtn-size: 30px;
+  --rdt-brand-mark-size: 22px;
+  --rdt-row-h: 36px;
+  --rdt-tab-h: 38px;
+  --rdt-log-py: 6px;
+  --rdt-control-h-sm: 28px;
+  --rdt-control-h: 34px;
+  --rdt-tag-h: 22px;
+  --rdt-switch-w: 36px;
+  --rdt-switch-h: 20px;
+  --rdt-switch-thumb-size: 14px;
+  --rdt-switch-shift: 16px;
+  --rdt-panel-pad-x: 14px;
+  --rdt-panel-pad-y: 11px;
+  --rdt-net-cols: 54px 44px minmax(0, 1fr) 60px;
+  --rdt-log-cols: 72px 46px minmax(0, 1fr);
+  --rdt-kv-key-w: 90px;
+  --rdt-shortcut-w: 144px;
+  --rdt-code-max-h: 320px;
 }

@@ -80,7 +80,8 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         vanilla: fileURLToPath(new URL('vanilla.html', import.meta.url)),
-        react: fileURLToPath(new URL('react.html', import.meta.url))
+        react: fileURLToPath(new URL('react.html', import.meta.url)),
+        bare: fileURLToPath(new URL('bare.html', import.meta.url))
       }
     }
   }

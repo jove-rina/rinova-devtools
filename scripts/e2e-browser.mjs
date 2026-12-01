@@ -216,15 +216,52 @@ await evaluate(vue, 'new Promise((resolve) => setTimeout(resolve, 400))')
 
 await check('Vue 示例渲染宿主', vue, 'document.querySelectorAll("rinova-devtools").length', 1)
 await check(
-  'Vue 悬浮球真实可见',
+  'Vue 灵动悬浮球真实可见（36×36 探针）',
   vue,
-  '(() => { const r = document.querySelector("rinova-devtools").shadowRoot.querySelector(".rdt-launcher").getBoundingClientRect(); return r.width === 46 && r.height === 46 && r.right > 0 })()',
+  '(() => { const r = document.querySelector("rinova-devtools").shadowRoot.querySelector(".rdt-launcher").getBoundingClientRect(); return r.width === 36 && r.height === 36 && r.right > 0 })()',
   true
 )
 await check(
-  'Vue 点击悬浮球打开面板',
+  'Vue 点击悬浮球打开面板，且悬浮球始终常驻存在可再次点击',
   vue,
-  '(() => { const s = document.querySelector("rinova-devtools").shadowRoot; s.querySelector(".rdt-launcher").click(); return s.querySelector(".rdt-panel").classList.contains("is-open") })()',
+  `(() => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const launcher = s.querySelector(".rdt-launcher")
+    launcher.click()
+    const cs = getComputedStyle(launcher)
+    const lr = launcher.getBoundingClientRect()
+    return s.querySelector(".rdt-panel").classList.contains("is-open") && cs.opacity === "1" && cs.pointerEvents === "auto" && lr.width === 36
+  })()`,
+  true
+)
+await check(
+  'Vue 收起态可拖至极端右下角，展开时自动收敛不超出可视区域',
+  vue,
+  `(async () => {
+    await new Promise((r) => setTimeout(r, 220))
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const panel = s.querySelector(".rdt-panel")
+    const header = s.querySelector(".rdt-panel__header")
+    s.querySelector('button[aria-label="折叠面板"]').click()
+    const cr = panel.getBoundingClientRect()
+    header.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: cr.left + 20, clientY: cr.top + 10, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
+    const collapsedRect = panel.getBoundingClientRect()
+    s.querySelector('button[aria-label="展开面板"]').click()
+    await new Promise((r) => setTimeout(r, 220))
+    const exp = panel.getBoundingClientRect()
+    const ok =
+      Math.round(collapsedRect.right) <= window.innerWidth &&
+      Math.round(collapsedRect.bottom) <= window.innerHeight &&
+      exp.left >= 0 &&
+      exp.top >= 0 &&
+      Math.round(exp.right) <= window.innerWidth &&
+      Math.round(exp.bottom) <= window.innerHeight &&
+      exp.width >= 260 &&
+      exp.height >= 200
+    return ok ? true : { vw: window.innerWidth, vh: window.innerHeight, collapsedRect: collapsedRect.toJSON(), exp: exp.toJSON() }
+  })()`,
   true
 )
 await check(
@@ -283,54 +320,66 @@ await check(
   true
 )
 await check(
-  'Vue 设置底部停靠 + 高度 + 浅色',
+  'Vue 设置三档视图大小（大 -> 小）+ 浅色主题',
   vue,
   `(() => {
     const s = document.querySelector("rinova-devtools").shadowRoot
     s.querySelector('.rdt-rail__item[data-plugin="settings"]').click()
-    Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.includes("底部")).click()
-    const ranges = s.querySelectorAll(".rdt-range")
-    const height = ranges[1]
-    height.value = "360"
-    height.dispatchEvent(new Event("input", { bubbles: true }))
+    Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.trim() === "大").click()
     Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.includes("浅色")).click()
-    return JSON.stringify({ dock: s.querySelector(".rdt-panel").dataset.dock, height: JSON.parse(localStorage.getItem("polemoment-devtools:ui")).height, theme: s.querySelector(".rdt-root").dataset.theme })
+    return JSON.stringify({ size: s.querySelector(".rdt-panel").dataset.size, saved: JSON.parse(localStorage.getItem("polemoment-devtools:ui")).size, theme: s.querySelector(".rdt-root").dataset.theme })
   })()`,
-  JSON.stringify({ dock: 'bottom', height: 360, theme: 'light' })
+  JSON.stringify({ size: 'lg', saved: 'lg', theme: 'light' })
 )
 
 await evaluate(vue, 'location.href = location.href')
 await new Promise((resolve) => setTimeout(resolve, 1200))
 await waitFor(vue, 'document.querySelector("rinova-devtools") !== null')
 await check(
-  'Vue 刷新后停靠 / 高度 / 主题保持',
+  'Vue 刷新后视图档位与主题保持',
   vue,
   `(() => {
     const s = document.querySelector("rinova-devtools").shadowRoot
-    return JSON.stringify({ dock: s.querySelector(".rdt-panel").dataset.dock, height: s.querySelector(".rdt-root").style.getPropertyValue("--rdt-height"), theme: s.querySelector(".rdt-root").dataset.theme })
+    return JSON.stringify({ size: s.querySelector(".rdt-panel").dataset.size, w: s.querySelector(".rdt-root").style.getPropertyValue("--rdt-w"), theme: s.querySelector(".rdt-root").dataset.theme })
   })()`,
-  JSON.stringify({ dock: 'bottom', height: '360px', theme: 'light' })
+  JSON.stringify({ size: 'lg', w: '640px', theme: 'light' })
 )
 await check(
-  'Vue 底部面板尺寸 / 行高 / rail 宽度',
+  'Vue 三档字体与视图结构实机生效（仅在设置面板切换：大=16px 双栏 36px 行 / 默认=14px 32px 行 / 小=12px 顶部横栏 26px 行）',
   vue,
   `(async () => {
     const s = document.querySelector("rinova-devtools").shadowRoot
+    const root = s.querySelector(".rdt-root")
+    const pickSize = (label) => {
+      window.__RINOVA_DEVTOOLS__.open("settings")
+      Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.trim() === label).click()
+    }
     await fetch("/api/users")
     await new Promise((r) => setTimeout(r, 150))
     window.__RINOVA_DEVTOOLS__.open("network")
-    await new Promise((r) => setTimeout(r, 400))
-    const panel = s.querySelector(".rdt-panel").getBoundingClientRect()
-    const rail = s.querySelector(".rdt-rail").getBoundingClientRect()
-    const row = s.querySelector(".rdt-netrow")
-    return JSON.stringify({
-      height: Math.round(panel.height),
-      bottomGap: Math.round(window.innerHeight - panel.bottom),
-      rail: Math.round(rail.width),
-      row: row ? Math.round(row.getBoundingClientRect().height) : 0
-    })
+    await new Promise((r) => setTimeout(r, 260))
+    s.querySelector(".rdt-netrow").click()
+    const lgFont = getComputedStyle(root).fontSize
+    const lgBothVisible = getComputedStyle(s.querySelector(".rdt-netlist")).display !== "none" && getComputedStyle(s.querySelector(".rdt-detail")).display !== "none"
+    const lgRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+
+    pickSize("默认")
+    window.__RINOVA_DEVTOOLS__.open("network")
+    await new Promise((r) => setTimeout(r, 260))
+    s.querySelector('.rdt-detail .rdt-btn').click()
+    const mdFont = getComputedStyle(root).fontSize
+    const mdRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+
+    pickSize("小")
+    window.__RINOVA_DEVTOOLS__.open("network")
+    await new Promise((r) => setTimeout(r, 260))
+    const smFont = getComputedStyle(root).fontSize
+    const smPanel = Math.round(s.querySelector(".rdt-panel").getBoundingClientRect().width)
+    const smRailH = Math.round(s.querySelector(".rdt-rail").getBoundingClientRect().height)
+    const smRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+    return JSON.stringify({ noHeaderSize: s.querySelector(".rdt-size-switch") === null, lgFont, lgBothVisible, lgRow, mdFont, mdRow, smFont, smPanel, smRailH, smRow })
   })()`,
-  JSON.stringify({ height: 360, bottomGap: 12, rail: 52, row: 30 })
+  JSON.stringify({ noHeaderSize: true, lgFont: '16px', lgBothVisible: true, lgRow: 36, mdFont: '14px', mdRow: 32, smFont: '12px', smPanel: 320, smRailH: 28, smRow: 26 })
 )
 
 await vue.send('Emulation.setDeviceMetricsOverride', {
@@ -341,15 +390,15 @@ await vue.send('Emulation.setDeviceMetricsOverride', {
 })
 await new Promise((resolve) => setTimeout(resolve, 500))
 await check(
-  'Vue 390×844 面板全屏',
+  'Vue 390×844 切大档自动收敛进视口且无横向溢出',
   vue,
-  `(() => {
+  `(async () => {
     const s = document.querySelector("rinova-devtools").shadowRoot
-    window.__RINOVA_DEVTOOLS__.open()
+    window.__RINOVA_DEVTOOLS__.open("settings")
+    Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.trim() === "大").click()
+    await new Promise((r) => setTimeout(r, 260))
     const panel = s.querySelector(".rdt-panel").getBoundingClientRect()
-    const root = document.documentElement
-    const resizer = getComputedStyle(s.querySelector(".rdt-resizer")).display
-    return Math.round(panel.width) === root.clientWidth && Math.round(panel.height) === root.clientHeight && resizer === "none"
+    return panel.left >= 0 && Math.round(panel.right) <= window.innerWidth && panel.top >= 0 && Math.round(panel.bottom) <= window.innerHeight
   })()`,
   true
 )
@@ -359,10 +408,10 @@ await waitFor(vanilla, 'document.querySelector("rinova-devtools") !== null')
 await new Promise((resolve) => setTimeout(resolve, 400))
 await check('Vanilla 示例宿主', vanilla, 'document.querySelectorAll("rinova-devtools").length', 1)
 await check(
-  'Vanilla 底部停靠与 7 个面板',
+  'Vanilla 小视图 (sm) 与 7 个面板',
   vanilla,
-  `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify({ dock: s.querySelector(".rdt-panel").dataset.dock, rail: s.querySelectorAll(".rdt-rail__item").length }) })()`,
-  JSON.stringify({ dock: 'bottom', rail: 7 })
+  `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify({ size: s.querySelector(".rdt-panel").dataset.size, rail: s.querySelectorAll(".rdt-rail__item").length }) })()`,
+  JSON.stringify({ size: 'sm', rail: 7 })
 )
 
 const react = await openPage(`${origin}/react.html`)

@@ -1,6 +1,6 @@
 import type { ConfigField, PluginContext, SelectField } from '../types'
 import type { Runtime } from '../core/runtime'
-import { h, icon, button } from '../ui/dom'
+import { h, icon, button, flashCopied } from '../ui/dom'
 
 interface Control {
   sync(): void
@@ -202,15 +202,14 @@ function renderField(
       }
     })
     if (field.copyable) {
-      control = h('div', { class: 'rdt-input-group' }, [
-        input,
-        button('复制', {
-          icon: 'copy',
-          onClick: () => {
-            void ctx.copy(String(ctx.getValue(field.key, '')))
-          }
-        })
-      ])
+      const copyBtn = button('复制', {
+        icon: 'copy',
+        onClick: () => {
+          flashCopied(copyBtn)
+          void ctx.copy(String(ctx.getValue(field.key, '')))
+        }
+      })
+      control = h('div', { class: 'rdt-input-group' }, [input, copyBtn])
     } else {
       control = input
     }
