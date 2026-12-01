@@ -24,6 +24,8 @@
 | [15 P1 验收测试用例](./15-P1验收测试用例.md) | 代码测试、已有 e2e 与 playground 人工步骤（首轮与 `f7063ae` 补回归结果均已回填） |
 | [16 内置组件 API 与使用说明](./16-内置组件API与使用说明.md) | 已落地的组件 API、Vue / React 用法、以及 P1 明确留下的限制 |
 | [17 P1 体验走查报告](./17-P1体验走查报告.md) | P1 相关界面的交互与可用性走查：阻塞 / 重要 / 建议分级，配图在 `docs/assets/p1-ux-walkthrough/` |
+| [18 组件 API 速查](./18-组件API速查.md) | 官方内置组件的属性速查（含 P2 新增组件）；完整说明见《16》 |
+| [19 P2 审核报告](./19-P2审核报告.md) | P2 落地后的代码审核结论（条件通过；功能基准为 `b2b019a`） |
 
 ## 30 秒上手
 
@@ -61,7 +63,7 @@ docs                                    本目录
 
 ```bash
 pnpm typecheck    # 四个 workspace 全量类型检查
-pnpm test         # 当前为 core 194 + vue 16 + react 15，共 225 条
+pnpm test         # 当前为 core 210 + vue 19 + react 19，共 248 条
 pnpm test:coverage
 pnpm test:isolation
 pnpm test:pack    # tarball / node16 类型消费者 / ESM 导入
@@ -76,4 +78,4 @@ pnpm release      # verify + 全部发布前检查
 
 ## 工作日志
 
-按天记录在 [logs/](./logs/README.md)，文件名 `YYYY-MM-DD.md`。当天开发日志：[2026-12-01](./logs/2026-12-01.md)；P1 测试验收日志：[2026-12-01-P1测试验收](./logs/2026-12-01-P1测试验收.md)；P1 体验走查日志：[2026-12-01-P1体验走查](./logs/2026-12-01-P1体验走查.md)。
+按天记录在 [logs/](./logs/README.md)，文件名 `YYYY-MM-DD.md`。当天开发日志：[2026-12-02](./logs/2026-12-02.md)；P2 审核日志：[2026-12-02 P2 审核](./logs/2026-12-02-P2审核.md)；此前：[2026-12-01](./logs/2026-12-01.md)、[P1 测试验收](./logs/2026-12-01-P1测试验收.md)、[P1 体验走查](./logs/2026-12-01-P1体验走查.md)。
