@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
-import { createVueDevtools, RdtDatePicker, RdtField, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RdtTooltip, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
+import { createVueDevtools, RdtDatePicker, RdtField, RdtInput, RdtJsonView, RdtSection, RdtSegmented, RdtSwitch, RdtTable, RdtTextarea, RdtTooltip, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
 import type { DevtoolsInstance } from '@rinova/devtools'
 
 const apps: Array<{ unmount(): void }> = []
@@ -317,6 +317,32 @@ describe('Vue v-model, class 透传与单元格插槽', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }))
     await nextTick()
     expect(value.value).toBe('bc')
+  })
+
+  it('v-model 同步 Textarea 与 Segmented', async () => {
+    const text = ref('hello')
+    const mode = ref('a')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      setup: () => ({ text, mode, items: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] }),
+      template: '<RdtTextarea v-model="text" class="host-area" /><RdtSegmented v-model="mode" :items="items" />'
+    }))
+    app.component('RdtTextarea', RdtTextarea)
+    app.component('RdtSegmented', RdtSegmented)
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    const textarea = container.querySelector('textarea.rdt-textarea')!
+    expect(textarea.classList.contains('host-area')).toBe(true)
+    textarea.value = 'world'
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(text.value).toBe('world')
+    const option = [...container.querySelectorAll<HTMLButtonElement>('.rdt-segmented button')].find((btn) => btn.textContent === 'B')!
+    option.click()
+    await nextTick()
+    expect(mode.value).toBe('b')
   })
 
   it('字符串 style 透传到真实根节点，更新时替换而不是追加', async () => {

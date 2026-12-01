@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shellQuote, toCurl } from '../src/utils/curl'
-import { formatBytes, formatDuration, isProbablyJSON, prettyJSON, previewValue } from '../src/utils/format'
+import { formatBytes, formatClock, formatDuration, id, isProbablyJSON, normalizeHeaders, prettyJSON, previewValue, requestUrl, shortUrl, truncate } from '../src/utils/format'
 
 describe('toCurl', () => {
   it('生成带 header 与 JSON body 的 cURL', () => {
@@ -73,5 +73,34 @@ describe('format utils', () => {
     expect(isProbablyJSON('hello')).toBe(false)
     expect(prettyJSON('{"a":1}')).toBe('{\n  "a": 1\n}')
     expect(prettyJSON('not json')).toBe('not json')
+  })
+
+  it('covers remaining format helpers', () => {
+    expect(formatBytes(Number.NaN)).toBe('0 B')
+    expect(formatBytes(-3)).toBe('0 B')
+    expect(formatBytes(1024 ** 3 * 2)).toBe('2.0 GB')
+    expect(formatDuration(Number.NaN)).toBe('—')
+    expect(formatDuration(-1)).toBe('—')
+    expect(formatClock(Date.UTC(2020, 0, 2, 3, 4, 5, 6))).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/)
+    expect(truncate('abcd', 10)).toBe('abcd')
+    expect(truncate('abcdef', 3)).toBe('abc…')
+    expect(previewValue(() => {})).toContain('[Function')
+    expect(previewValue(undefined)).toBe('undefined')
+    expect(prettyJSON(undefined)).toBe('')
+    expect(prettyJSON('')).toBe('')
+    expect(isProbablyJSON(undefined)).toBe(false)
+    expect(isProbablyJSON('   ')).toBe(false)
+    expect(isProbablyJSON('[1,')).toBe(false)
+    expect(isProbablyJSON('[1,2]')).toBe(true)
+    expect(shortUrl('https://example.com/very/long/path/that/should/be/truncated?x=1', 20)).toContain('…')
+    expect(shortUrl('::::', 4).length).toBeLessThanOrEqual(5)
+    expect(id('x')).toMatch(/^x_/)
+    expect(requestUrl('https://a.test')).toBe('https://a.test')
+    expect(requestUrl(new URL('https://a.test/path'))).toBe('https://a.test/path')
+    expect(requestUrl(new Request('https://a.test/from-request'))).toBe('https://a.test/from-request')
+    expect(normalizeHeaders(undefined)).toEqual({})
+    expect(normalizeHeaders({ 'X-Test': '1' })['x-test']).toBe('1')
+    expect(normalizeHeaders(new Headers({ accept: 'ok' })).accept).toBe('ok')
+    expect(normalizeHeaders([['x-a', 'b']])['x-a']).toBe('b')
   })
 })

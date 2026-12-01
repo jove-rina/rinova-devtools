@@ -10,8 +10,9 @@
   height: var(--rdt-h, var(--rdt-panel-h));
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -62,9 +63,15 @@
 
 .rdt-panel__resize {
   position: absolute;
+  grid-row: 1 / -1;
+  grid-column: 1;
   z-index: 2;
   touch-action: none;
   user-select: none;
+}
+
+.rdt-panel__resize[data-edge='bottom'] {
+  z-index: 4;
 }
 
 .rdt-panel__resize[data-edge='top'],
@@ -154,6 +161,8 @@
 
 /* 单行紧凑合并顶栏 —— 展开态与收起态均可按住任意拖拽 */
 .rdt-panel__header {
+  grid-row: 1;
+  grid-column: 1;
   flex: none;
   display: flex;
   align-items: center;
@@ -304,9 +313,12 @@
 
 /* 默认 (md) 与大 (lg) 主体布局：左侧图标导航 + 右侧工作区 */
 .rdt-main {
-  flex: 1;
-  display: flex;
+  grid-row: 2;
+  grid-column: 1;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
+  display: flex;
 }
 
 .rdt-rail {
@@ -494,6 +506,8 @@
 
 /* 极简底部状态栏 */
 .rdt-statusbar {
+  grid-row: 3;
+  grid-column: 1;
   flex: none;
   display: flex;
   align-items: center;

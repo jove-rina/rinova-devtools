@@ -211,3 +211,57 @@ it('keeps Empty compact rules after the base block so padding and min-height are
   expect(css.slice(compact, compact + 280)).toMatch(/min-height:\s*0/)
 })
 
+it('lays the panel out as a header / main / status grid so the plugin view cannot extend under the footer', () => {
+  const css = readFileSync(path.join(process.cwd(), 'src/styles/panel.less'), 'utf8')
+  expect(css).toMatch(/\.rdt-panel \{[\s\S]*?grid-template-rows:\s*auto minmax\(0, 1fr\) auto/)
+  expect(css).toMatch(/\.rdt-main \{[\s\S]*?overflow:\s*hidden/)
+  expect(css).toMatch(/\.rdt-statusbar \{[\s\S]*?grid-row:\s*3/)
+  expect(css).toMatch(/\.rdt-panel__resize\[data-edge='bottom'\] \{[\s\S]*?z-index:\s*4/)
+})
+
+it('covers vertical splitter arrows, controlled size, empty span, and a mid-drag direction change', () => {
+  const onResize = vi.fn()
+  const split = mount(Splitter, { direction: 'vertical', defaultSize: 40, minSize: 20, maxSize: 80, height: 200, onResize }, document.body)
+  const handle = split.el.querySelector<HTMLElement>('[role="separator"]')!
+  try {
+    expect(split.el.classList.contains('is-vertical')).toBe(true)
+    expect(handle.getAttribute('aria-orientation')).toBe('horizontal')
+    expect(split.el.style.height).toBe('200px')
+    Object.defineProperty(split.el, 'clientHeight', { configurable: true, value: 208 })
+    Object.defineProperty(handle, 'offsetHeight', { configurable: true, value: 8 })
+    press('ArrowDown', {}, handle)
+    expect(onResize).toHaveBeenLastCalledWith(42)
+    press('ArrowUp', { shiftKey: true }, handle)
+    expect(onResize).toHaveBeenLastCalledWith(32)
+    press('ArrowLeft', {}, handle)
+    expect(onResize).toHaveBeenCalledTimes(2)
+    split.setProps({ direction: 'vertical', size: 32, minSize: 20, maxSize: 80, height: 200, onResize })
+    press('ArrowDown', {}, handle)
+    expect(onResize).toHaveBeenLastCalledWith(34)
+    expect(handle.getAttribute('aria-valuenow')).toBe('32')
+
+    const blocked = mount(Splitter, { defaultSize: 50, onResize }, document.body)
+    const blockedHandle = blocked.el.querySelector<HTMLElement>('[role="separator"]')!
+    Object.defineProperty(blocked.el, 'clientWidth', { configurable: true, value: 8 })
+    Object.defineProperty(blockedHandle, 'offsetWidth', { configurable: true, value: 8 })
+    const calls = onResize.mock.calls.length
+    blockedHandle.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 1, clientX: 10, bubbles: true }))
+    expect(onResize).toHaveBeenCalledTimes(calls)
+    blocked.dispose()
+
+    const capturing = mount(Splitter, { defaultSize: 40, onResize }, document.body)
+    const capHandle = capturing.el.querySelector<HTMLElement>('[role="separator"]')!
+    Object.defineProperty(capturing.el, 'clientWidth', { configurable: true, value: 208 })
+    Object.defineProperty(capHandle, 'offsetWidth', { configurable: true, value: 8 })
+    capHandle.setPointerCapture = () => { throw new Error('no capture') }
+    capHandle.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 7, clientX: 20, bubbles: true }))
+    window.dispatchEvent(new PointerEvent('pointermove', { button: 0, pointerId: 8, clientX: 80, bubbles: true }))
+    window.dispatchEvent(new PointerEvent('pointermove', { button: 0, pointerId: 7, clientX: 80, bubbles: true }))
+    capturing.setProps({ direction: 'vertical', defaultSize: 40, height: 200, onResize })
+    window.dispatchEvent(new PointerEvent('pointermove', { button: 0, pointerId: 7, clientX: 120, bubbles: true }))
+    capturing.dispose()
+  } finally {
+    split.dispose()
+  }
+})
+

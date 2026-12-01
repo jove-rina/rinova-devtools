@@ -46,6 +46,11 @@ handle.dispose()
 - Vue 未改造成泛型 `wrap()`；`RdtKeyValue` 仍不渲染框架节点
 - `DatePicker` 没有区间悬停预览、今日标记、`min` / `max` 或跨年跳转
 
+
+### 1.4 面板壳与文档流内容
+
+面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。底部缩放把手的层叠高于状态栏，避免被挡住。
+
 ## 2. 组件 API
 
 下列属性以内核类型为准，Vue / React 封装透传同名 props。

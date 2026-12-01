@@ -77,6 +77,66 @@ it('switches tabs with arrows while preserving DOM state in inactive panels', ()
   }
 })
 
+
+it('moves left-placed Tabs with vertical keys and Home / End, and drops removed items', () => {
+  const onChange = vi.fn()
+  const tabs = mount(Tabs, {
+    placement: 'left',
+    ariaLabel: '侧栏标签',
+    items: [
+      { key: 'a', label: 'A', icon: 'layers', badge: 2, content: 'one' },
+      { key: 'b', label: 'B', content: 'two' },
+      { key: 'c', label: 'C', disabled: true, content: 'skip' },
+      { key: 'd', label: 'D', content: 'four' }
+    ],
+    onChange
+  }, document.body)
+  try {
+    expect(tabs.el.classList.contains('is-vertical')).toBe(true)
+    const list = tabs.el.querySelector('[role="tablist"]')!
+    expect(list.getAttribute('aria-orientation')).toBe('vertical')
+    const buttons = [...tabs.el.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    expect(buttons[0].querySelector('svg')).not.toBeNull()
+    buttons[0].focus()
+    press('ArrowDown', {}, buttons[0])
+    expect(onChange).toHaveBeenLastCalledWith('b')
+    press('End', {}, document.activeElement as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith('d')
+    press('Home', {}, document.activeElement as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith('a')
+    press('ArrowUp', {}, document.activeElement as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith('d')
+    press('ArrowLeft', {}, document.activeElement as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith('d')
+    tabs.setProps({
+      placement: 'top',
+      items: [
+        { key: 'b', label: 'B', content: 'two-updated' },
+        { key: 'd', label: 'D', content: 'four' }
+      ],
+      onChange
+    })
+    expect(tabs.el.classList.contains('is-vertical')).toBe(false)
+    const remaining = [...tabs.el.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    expect(remaining.map((tab) => tab.textContent)).toEqual(['B', 'D'])
+    expect(tabs.el.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toBe('four')
+    remaining[0].click()
+    expect(onChange).toHaveBeenLastCalledWith('b')
+    expect(tabs.el.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toBe('two-updated')
+    const controlled = mount(Tabs, { items: [{ key: 'x', label: 'X', content: 'x' }, { key: 'y', label: 'Y', content: 'y' }], activeKey: 'y' })
+    try {
+      const tabsBtns = controlled.el.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+      expect(tabsBtns[1].getAttribute('aria-selected')).toBe('true')
+      tabsBtns[0].click()
+      expect(tabsBtns[1].getAttribute('aria-selected')).toBe('true')
+    } finally {
+      controlled.dispose()
+    }
+  } finally {
+    tabs.dispose()
+  }
+})
+
 it('cycles sort, activates a row, and keeps selection controlled with header select-all', () => {
   const rows = [{ id: 'a', ms: 3 }, { id: 'b', ms: 1 }, { id: 'c', ms: 2 }]
   const sort = vi.fn()
@@ -171,6 +231,33 @@ it('colors JsonView tokens, renders built-in objects, and restores expanded path
     view.dispose()
     if (original) Object.defineProperty(navigator, 'clipboard', original)
     else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
+it('opens new JsonView paths according to depth and keeps previously toggled paths', () => {
+  const view = mount(JsonView, { value: { keep: { a: 1 }, old: { b: 2 } }, depth: 2 })
+  try {
+    const keep = view.el.querySelector('details[data-path$=".keep"]') as HTMLDetailsElement
+    const old = view.el.querySelector('details[data-path$=".old"]') as HTMLDetailsElement
+    expect(keep.open).toBe(true)
+    expect(old.open).toBe(true)
+    old.open = false
+    old.dispatchEvent(new Event('toggle'))
+    view.setProps({ value: { keep: { a: 1 }, old: { b: 3 }, extra: { c: 4 } }, depth: 2 })
+    const kept = view.el.querySelector('details[data-path$=".keep"]') as HTMLDetailsElement
+    const closed = view.el.querySelector('details[data-path$=".old"]') as HTMLDetailsElement
+    const added = view.el.querySelector('details[data-path$=".extra"]') as HTMLDetailsElement
+    expect(kept.open).toBe(true)
+    expect(closed.open).toBe(false)
+    expect(added).not.toBeNull()
+    expect(added.open).toBe(true)
+    view.setProps({ value: { keep: { a: 1 }, old: { b: 3 }, extra: { c: 4 }, deep: { nest: { x: 1 } } }, depth: 2 })
+    const deep = view.el.querySelector('details[data-path$=".deep"]') as HTMLDetailsElement
+    const nest = view.el.querySelector('details[data-path$=".deep.nest"]') as HTMLDetailsElement
+    expect(deep.open).toBe(true)
+    expect(nest?.open ?? false).toBe(false)
+  } finally {
+    view.dispose()
   }
 })
 

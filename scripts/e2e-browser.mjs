@@ -751,6 +751,30 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
   })()`, true)
 }
 
+
+{
+  const page = await openPage(`${origin}/flow-clip.html`)
+  await waitFor(page, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-json-view, .rdt-key-value")')
+  await page.send('Page.bringToFront')
+  await check('文档流插件内容不画到状态栏上', page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    for (let i = 0; i < 20; i++) await frame()
+    const body = s.querySelector(".rdt-content__body")
+    const view = s.querySelector(".rdt-plugin-view")
+    const bar = s.querySelector(".rdt-statusbar")
+    const handle = s.querySelector(".rdt-panel__resize[data-edge='bottom']")
+    const clipped = (el) => Math.round(el.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
+    const before = clipped(body) && clipped(view) && view.scrollHeight > view.clientHeight
+      && Number(getComputedStyle(handle).zIndex) >= 4
+    const refresh = [...view.querySelectorAll("button")].find((button) => button.textContent === "刷新并追加新节点")
+    refresh.click()
+    for (let i = 0; i < 12; i++) await frame()
+    const added = Boolean(view.querySelector('details[data-path$=".extra"]'))
+    return before && added && clipped(body) && clipped(view)
+  })()`, true)
+}
+
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
 const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()
