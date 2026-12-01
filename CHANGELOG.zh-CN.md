@@ -4,6 +4,36 @@
 
 本文档记录项目的所有重要变更。三个包（`@rinova/devtools`、`@rinova/devtools-vue`、`@rinova/devtools-react`）统一版本号。
 
+## 未发布
+
+`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`）。包版本仍是 `0.10.0`。组件 API 与用法见 `docs/15-内置组件API与使用说明.md`。
+
+### 新增
+
+- 浮层与模态组件（`Tooltip`、`Popover`、`ContextMenu`、`Dialog`）支持自定义 `trigger` 和受控 `open` / `onOpenChange`。Vue 提供 `#trigger` 插槽。React 中 `Tooltip` / `ContextMenu` 可用 `children` 作触发器，`Popover` / `Dialog` 的 `children` 仍是内容。
+- `Dialog` 增加 `confirmTone`、`confirmDisabled`、`hideCancel`、异步 `onConfirm`（复用按钮 `loading`），以及 `modal: 'page' | 'panel'`。
+- `Table` 增加 `activeRowKey`、`onRowClick`、受控 `selectedKeys`、表头全选 / 半选和三态排序。playground 中 RequestDiagnostics 示例的详情区会跟随当前行。
+- Vue 表单与导航组件支持 `v-model`。React 的 `RdtToolbar.actions`、`RdtStatusBar.detail` 可传入 `ReactNode`。`class` / `className` / `style` 写到真实根节点。Vue `RdtTable` 支持 `#cell-{key}` 插槽，React 列 `render` 可返回 React 节点。
+- `DatePicker` 增加 `placeholder`、`clearable`、日历图标和区间高亮。`Field` 支持 `layout: 'horizontal'`。
+- `ComponentHandle.patchProps()` 可浅合并 props。布局插槽接受节点、字符串或它们的数组。
+
+### 修复
+
+- Vue 布尔属性简写生效（如 `<RdtInput disabled />`、`<RdtJsonView collapsed />`、`<RdtSwitch defaultValue />`），未传入的可选布尔不会被默认成 `false`。
+- 存储面板的 Tab 类名不再与公共 `Tabs` 样式冲突。
+- 按钮 `loading` 与小号图标尺寸、Dialog / CodeEditor / Tooltip 的 Design Tokens、`segmented()` 键盘行为（radiogroup、方向键、Home / End），以及设置面板重建后的焦点恢复。
+- Dialog 的 `::backdrop` 改用 `var(--rdt-overlay)`，并提供兜底值。
+- 受控 `ContextMenu` 会把右键坐标写入 `pendingPoint`，等 `open: true` 后再在该点打开。
+- `Dialog` 不再把已挂载的自定义触发器搬进包装节点，销毁时也不会摘掉它。
+- Vue 字符串 `style` 会记录并在下次更新时回滚，不会反复追加。
+- `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
+- `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
+
+### 验证
+
+- `pnpm typecheck`：core / vue / react / playground 通过。
+- `pnpm test`：core 194、vue 16、react 15。本轮未重跑 e2e。
+
 ## 0.10.0 - 2026-12-01
 
 版本号从 `0.2.0` 直接升到 `0.10.0`。本版本包含面板与悬浮球的 UX/UI 重设计、基于 Design Tokens 的主题系统，以及让发布前检查能在 Windows 上运行的修复。

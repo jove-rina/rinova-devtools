@@ -5,6 +5,36 @@ English | [简体中文](./CHANGELOG.zh-CN.md)
 All notable changes to this project are documented here. The three packages
 (`@rinova/devtools`, `@rinova/devtools-vue`, `@rinova/devtools-react`) are versioned together.
 
+## Unreleased
+
+Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`). Package versions are still `0.10.0`. Component APIs and usage are documented in `docs/15-内置组件API与使用说明.md`.
+
+### Added
+
+- Overlay and modal components (`Tooltip`, `Popover`, `ContextMenu`, `Dialog`) accept a custom `trigger` and controlled `open` / `onOpenChange`. Vue exposes a `#trigger` slot. In React, `Tooltip` / `ContextMenu` may use `children` as the trigger; `Popover` / `Dialog` still treat `children` as content.
+- `Dialog` adds `confirmTone`, `confirmDisabled`, `hideCancel`, async `onConfirm` (reuses the button `loading` state), and `modal: 'page' | 'panel'`.
+- `Table` adds `activeRowKey`, `onRowClick`, controlled `selectedKeys`, header select-all / mixed state, and three-state sorting. The RequestDiagnostics playground examples keep the detail pane in sync with the active row.
+- Vue form and navigation components support `v-model`. React `RdtToolbar.actions` and `RdtStatusBar.detail` accept `ReactNode`. `class` / `className` / `style` are applied to the real root node. Vue `RdtTable` has `#cell-{key}` slots; React column `render` may return React nodes.
+- `DatePicker` adds `placeholder`, `clearable`, a calendar icon, and range highlighting. `Field` supports `layout: 'horizontal'`.
+- `ComponentHandle.patchProps()` shallow-merges props. Layout slots accept a node, a string, or an array of either.
+
+### Fixed
+
+- Vue boolean attribute shorthand (for example `<RdtInput disabled />`, `<RdtJsonView collapsed />`, `<RdtSwitch defaultValue />`) is honored without forcing omitted optional booleans to `false`.
+- Storage panel tab classes no longer collide with the public `Tabs` styles.
+- Button `loading` and small icon-only sizing, Dialog / CodeEditor / Tooltip Design Tokens, `segmented()` keyboard behavior (radiogroup, arrow keys, Home / End), and Settings panel focus restoration after a rebuild.
+- Dialog `::backdrop` uses `var(--rdt-overlay)` with a fallback.
+- Controlled `ContextMenu` now records the pointer position in `pendingPoint` and opens at that point when `open` becomes `true`.
+- `Dialog` no longer moves an already-mounted custom trigger into its wrapper, and does not remove that trigger on dispose.
+- Vue string `style` values are recorded and rolled back on the next update instead of being appended repeatedly.
+- Clearing a `Select` also fires `onChange(null)`. Non-contiguous option groups are merged. A `MultiSelect` with more than one value shows “已选 N 项”.
+- `Field` is a `div` with `<label for>` pointing at the first focusable control; `error` sets `aria-invalid` and highlights the control.
+
+### Verification
+
+- `pnpm typecheck` passes for core, vue, react, and playground.
+- `pnpm test`: core 194, vue 16, react 15. End-to-end tests were not re-run for this work.
+
 ## 0.10.0 - 2026-12-01
 
 The version jumps from `0.2.0` straight to `0.10.0`. This release contains the UX/UI redesign of the

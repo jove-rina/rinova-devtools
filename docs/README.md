@@ -19,6 +19,8 @@
 | [11 Design Tokens 与主题规范](./11-Design-Tokens与主题规范.md) | 三层全量 Design Tokens 定义（Dark/Light）、组件变量、主题扩展 API 与硬编码清理 |
 | [12 插件组件体系方案](./12-插件组件体系方案.md) | 官方面板域组件集、组件模型、popup 基建、P1/P2 范围与决策 |
 | [13 内置组件审核报告](./13-内置组件审核报告.md) | 全量内置组件与框架适配层优缺点走查、共性缺陷分析与 P0–P3 优化优先级矩阵 |
+| [14 P1 审核报告](./14-P1审核报告.md) | P1 落地后的代码审核结论、重要问题 I1–I3 与建议项 |
+| [15 内置组件 API 与使用说明](./15-内置组件API与使用说明.md) | 已落地的组件 API、Vue / React 用法、以及 P1 明确留下的限制 |
 
 ## 30 秒上手
 
@@ -56,7 +58,7 @@ docs                                    本目录
 
 ```bash
 pnpm typecheck    # 四个 workspace 全量类型检查
-pnpm test         # core 163 + vue 5 + react 11，共 179 条
+pnpm test         # 当前为 core 194 + vue 16 + react 15，共 225 条
 pnpm test:coverage
 pnpm test:isolation
 pnpm test:pack    # tarball / node16 类型消费者 / ESM 导入
