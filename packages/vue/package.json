@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools-vue",
-  "version": "0.2.0",
+  "version": "0.10.0",
   "description": "@rinova/devtools 的 Vue 3 适配器：插件、组合式函数与即插即用组件",
   "type": "module",
   "license": "MIT",

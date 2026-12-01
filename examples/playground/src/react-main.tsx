@@ -11,7 +11,7 @@ interface Summary {
 
 const { devtools, Provider } = createReactDevtools({
   appName: 'React 报价台',
-  version: '0.2.0-demo',
+  version: '0.10.0-demo',
   theme: 'auto',
   size: 'md',
   storagePrefix: 'react-demo',

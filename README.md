@@ -1,30 +1,34 @@
 # Rinova Devtools
 
-框架无关的前端调试面板。一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
+English | [简体中文](./README.zh-CN.md)
 
-- 内核只依赖 DOM，**Vue / React / Svelte / 原生页面同一套能力**
-- UI 运行在 Shadow DOM，宿主样式与组件库互不污染
-- 深色 / 浅色主题，右侧 / 左侧 / 底部停靠，悬浮球可拖拽吸附
-- 网络面板支持复制 cURL、重放请求，1000 条记录虚拟滚动
-- 配置面板 schema 驱动、即时生效；`persist: false` 的敏感值不落 localStorage
-- 快捷键与底部停靠高度可在设置面板修改并持久化
-- 严格 CSP 站点通过 `styleNonce` 接入
-- 只支持 Chromium 内核（Chrome / Edge 111+），不承诺 Firefox / Safari
-- 内置面板与业务插件同构，新增一个面板 ≤ 40 行
+A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
+storage, console and quick actions, and lets your app extend it with its own debugging plugins.
 
-![内置面板](./docs/assets/panel-dark.png)
+- The core depends only on the DOM: **Vue / React / Svelte / plain pages share one feature set**
+- The UI runs in Shadow DOM, so host styles and component libraries never leak in or out
+- Dark / light / custom themes (Design Tokens), a free-drag panel with three sizes (small / default / large),
+  and a draggable launcher that snaps to screen edges
+- The network panel can copy cURL and replay requests, with virtual scrolling for 1000 entries
+- The config panel is schema-driven and applies instantly; values with `persist: false` never reach localStorage
+- Shortcut, view size and theme can be changed in the Settings panel and are persisted
+- Strict-CSP sites integrate through `styleNonce`
+- Chromium only (Chrome / Edge 111+); Firefox and Safari are not supported
+- Built-in panels and app plugins share one shape; a new panel takes 40 lines or fewer
 
-## 安装
+![Built-in panels](./docs/assets/panel-dark.png)
+
+## Install
 
 ```bash
 pnpm add @rinova/devtools
 # Vue 3
 pnpm add @rinova/devtools-vue
+# React 18+
+pnpm add @rinova/devtools-react
 ```
 
-> v0.1 尚未发布到 npm；当前通过 workspace 使用。
-
-## 快速开始
+## Quick start
 
 ```ts
 import { createDevtools } from '@rinova/devtools'
@@ -33,20 +37,21 @@ createDevtools({
   appName: 'My App',
   enabled: import.meta.env.DEV,
   theme: 'auto',
+  size: 'md',
   storagePrefix: 'my-app-devtools',
   config: [
     {
       key: 'gateway',
       type: 'select',
-      label: '网关',
+      label: 'Gateway',
       allowCustom: true,
       options: [
-        { label: '本地', value: 'http://localhost:8080' },
-        { label: '测试', value: 'https://test.example.com' }
+        { label: 'Local', value: 'http://localhost:8080' },
+        { label: 'Test', value: 'https://test.example.com' }
       ]
     },
     { key: 'token', type: 'text', label: 'TOKEN', copyable: true, mono: true },
-    { key: 'abDebug', type: 'switch', label: 'AB 调试' }
+    { key: 'abDebug', type: 'switch', label: 'AB debug' }
   ],
   onConfigChange: ({ changed, values }) => {
     console.info('[devtools]', changed, values[changed])
@@ -54,7 +59,7 @@ createDevtools({
 }).mount()
 ```
 
-Vue 3：
+Vue 3:
 
 ```ts
 import { createVueDevtools } from '@rinova/devtools-vue'
@@ -66,7 +71,7 @@ app.use(createVueDevtools({ appName: 'My App', config: [...] }))
 const { values, open } = useDevtools()
 ```
 
-React 18+：
+React 18+:
 
 ```tsx
 import { createReactDevtools, useDevtools } from '@rinova/devtools-react'
@@ -81,63 +86,87 @@ function App() {
 }
 ```
 
-快捷键 `alt+shift+d`，或点击右下角悬浮球。快捷键、停靠高度都可以在设置面板里改，用户改动会持久化。
+Press `alt+shift+d` or click the launcher. The shortcut, the view size and the theme can all be changed in the
+Settings panel, and the changes are persisted.
 
-## 包
+### Custom themes
 
-| 包 | 说明 |
+```ts
+createDevtools({
+  themes: [
+    {
+      id: 'emerald-dark',
+      label: 'Emerald',
+      base: 'dark', // tokens you do not declare fall back to the dark theme
+      preview: ['#0f1714', '#10b981'],
+      tokens: { '--rdt-accent': '#10b981' }
+    }
+  ],
+  theme: 'emerald-dark'
+})
+```
+
+Themes can also be added at runtime with `registerTheme()`. The full token list is in
+[docs/11-Design-Tokens与主题规范.md](./docs/11-Design-Tokens与主题规范.md) (Chinese).
+
+## Packages
+
+| Package | Description |
 | --- | --- |
-| `packages/core` → `@rinova/devtools` | 框架无关内核：Shell、配置、网络、日志、内置面板、插件系统 |
-| `packages/vue` → `@rinova/devtools-vue` | Vue 3 插件、`useDevtools()`、`<RinovaDevtools>` 组件 |
-| `packages/react` → `@rinova/devtools-react` | React Provider、`useDevtools()`、`<RinovaDevtools>` 组件 |
-| `examples/playground` | Vue 3 演示（`/`）、纯 DOM 演示（`/vanilla.html`）、React 演示（`/react.html`） |
+| `packages/core` → `@rinova/devtools` | Framework-agnostic core: shell, config, network, console, built-in panels, plugin system |
+| `packages/vue` → `@rinova/devtools-vue` | Vue 3 plugin, `useDevtools()`, `<RinovaDevtools>` component |
+| `packages/react` → `@rinova/devtools-react` | React provider, `useDevtools()`, `<RinovaDevtools>` component |
+| `examples/playground` | Vue 3 demo (`/`), plain DOM demo (`/vanilla.html`), React demo (`/react.html`) |
 
-## 本地开发
+## Local development
 
 ```bash
 pnpm install
 pnpm dev          # http://localhost:5178
 pnpm typecheck
-pnpm test         # core 163 + vue 5 + react 11
+pnpm test         # core 172 + vue 5 + react 11
 pnpm test:coverage
-pnpm test:isolation  # 生产摇树
-pnpm test:pack       # tarball / node16 类型消费者 / ESM 导入
-pnpm test:csp        # 严格 CSP nonce 实机检查（需本机 Chrome）
-pnpm test:e2e        # 真实 Chrome 跑三个示例（19 项断言）
+pnpm test:isolation  # production tree-shaking
+pnpm test:pack       # tarballs / node16 type consumer / ESM import
+pnpm test:csp        # strict CSP nonce check in a real browser (needs local Chrome or Edge)
+pnpm test:e2e        # three examples in real Chrome (19 assertions)
 pnpm build
 pnpm verify       # build + typecheck + test
-pnpm release      # verify + 全部发布前检查
+pnpm release      # verify + all pre-release checks
 ```
 
-要求 Node ≥ 22.12，pnpm 12。
+Requires Node ≥ 22.12 and pnpm 12. See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 
-## 文档
+## Documentation
 
-从 [docs/README.md](./docs/README.md) 开始：
+Start from [docs/README.md](./docs/README.md). The documents are written in Chinese:
 
-- [产品定义](./docs/01-产品定义.md)
-- [架构设计](./docs/02-架构设计.md)
-- [配置与状态](./docs/03-配置与状态.md)
-- [插件开发](./docs/04-插件开发.md)
-- [框架接入](./docs/05-框架接入.md)
-- [内置面板](./docs/06-内置面板.md)
-- [决策与路线图](./docs/07-决策与路线图.md)
-- [测试计划与用例](./docs/08-测试计划与用例.md)
+- [Product definition](./docs/01-产品定义.md)
+- [Architecture](./docs/02-架构设计.md)
+- [Config and state](./docs/03-配置与状态.md)
+- [Plugin development](./docs/04-插件开发.md)
+- [Framework integration](./docs/05-框架接入.md)
+- [Built-in panels](./docs/06-内置面板.md)
+- [Decisions and roadmap](./docs/07-决策与路线图.md)
+- [Test plan and cases](./docs/08-测试计划与用例.md)
+- [Design Tokens and theme spec](./docs/11-Design-Tokens与主题规范.md)
 
-## 浏览器支持
+## Browser support
 
-只支持 **Chromium 内核 111+**（Chrome、Edge 及同内核浏览器）：
+**Chromium 111+ only** (Chrome, Edge and other browsers on the same engine):
 
-- 构建目标固定为 `chrome111`；CSS 使用 `color-mix()`（Chrome 111 起）与 `dvh`（108 起）。
-- 测试基线是真实 Chrome 156：`pnpm test:e2e` 跑 19 项 UI 断言，`pnpm test:csp` 跑严格 CSP。
-- 不承诺 Firefox / Safari；这两者的问题不作为发布门槛。
+- The build target is fixed to `chrome111`; the CSS uses `color-mix()` (Chrome 111+) and `dvh` (108+).
+- The test baseline is real Chrome 158: `pnpm test:e2e` runs 19 UI assertions and `pnpm test:csp` runs the
+  strict CSP check.
+- Firefox and Safari are not supported, and issues there do not block a release.
 
-## 技术栈
+## Tech stack
 
-TypeScript 5.9 · Vite 8（lib 模式）· Less 4.9 · lucide 1.68 · Vue 3.5（仅适配器与示例）· React 19（仅适配器与示例）· Vitest 5
+TypeScript 5.9 · Vite 8 (lib mode) · Less 4.9 · lucide 1.68 · Vue 3.5 (adapter and examples only) · React 19
+(adapter and examples only) · Vitest 5
 
-无 UI 组件库、无 CSS 框架、无远程资源、无遥测。
+No UI component library, no CSS framework, no remote resources, no telemetry.
 
-## 许可
+## License
 
 MIT

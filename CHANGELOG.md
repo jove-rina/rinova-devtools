@@ -1,0 +1,90 @@
+# Changelog
+
+English | [简体中文](./CHANGELOG.zh-CN.md)
+
+All notable changes to this project are documented here. The three packages
+(`@rinova/devtools`, `@rinova/devtools-vue`, `@rinova/devtools-react`) are versioned together.
+
+## 0.10.0 - 2026-12-01
+
+The version jumps from `0.2.0` straight to `0.10.0`. This release contains the UX/UI redesign of the
+panel and launcher, a theme system built on Design Tokens, and fixes that make the release checks run
+on Windows.
+
+### Added
+
+- **Three panel sizes**: `size: 'sm' | 'md' | 'lg'` (default `'md'`). Each size drives font size, row
+  height and layout; `lg` uses a two-column layout. The size can also be changed in the Settings panel and
+  is persisted.
+- **Free-drag panel**: the panel can be dragged anywhere, in both the expanded and the collapsed state.
+  Switching size or expanding clamps the panel into the viewport.
+- **Collapsed strip**: the panel can be collapsed into a draggable mini strip that keeps only the brand
+  name, the current title, and the expand/close buttons.
+- **Launcher redesign**: a draggable launcher that snaps to screen edges. With `launcher: { autoTuck: true }`
+  (default) it half-hides against the snapped edge after 4 seconds of inactivity.
+- **Theme system**:
+  - `themes` option and runtime `registerTheme()` / `listThemes()` for custom themes.
+  - A theme declares `id`, `label`, `base` (`'dark' | 'light'`) and incremental `tokens`; tokens it does not
+    declare fall back to the base theme.
+  - `theme` now accepts any registered theme id in addition to `'dark' | 'light' | 'auto'`.
+  - Registered themes appear as presets in the Settings panel.
+  - Full Design Tokens (colors, typography, spacing, radius, shadow, motion, z-index) are documented in
+    `docs/11-Design-Tokens与主题规范.md`.
+- New exported types: `DevtoolsBuiltinTheme`, `DevtoolsThemeDefinition`, `PanelSize`, `PanelPosition`,
+  `LauncherOptions`, `FloatRect`.
+- New icons for the redesigned shell.
+- Design documents `09` (product design), `10` (UX/UI redesign) and `11` (Design Tokens), plus a `bare.html`
+  demo page in the playground.
+- Changelog and README in English and Simplified Chinese.
+
+### Changed
+
+- **Toast notifications now follow the panel** instead of always appearing in the bottom-right corner. When
+  the panel is open they appear at the bottom center of the panel; when it is collapsed they appear just
+  below the strip; when only the launcher is visible they fall back to the bottom-right corner. The
+  position is computed when a toast appears and does not follow a panel that is dragged while the toast is
+  visible.
+- All built-in panels (Config, Network, Storage, Console, Actions, Settings) were made more compact and
+  restyled with the new Design Tokens.
+- The panel header was merged into a single draggable row; view size is configured only in the Settings
+  panel.
+- Type exports: `DevtoolsTheme` is now `DevtoolsBuiltinTheme | (string & {})`.
+
+### Deprecated
+
+These options still type-check but no longer have an effect. Use `size` instead.
+
+- `DockSide` and the dock-related options: the right/left/bottom dock switch was removed in favor of free
+  dragging.
+- `DevtoolsDensity` and `density`.
+- The panel width and height options.
+
+### Fixed
+
+- Release scripts now run on Windows:
+  - `pnpm` is invoked through a shell (`spawn pnpm ENOENT`).
+  - `tar` extraction uses relative paths, because GNU tar treated `D:` as a remote host.
+  - `tsc` is run through `node` instead of the `.bin` shim.
+  - Chrome / Edge are auto-detected on Windows and Linux, and the executable path is normalized. A
+    forward-slash executable path made Chrome exit immediately with code 21.
+
+### Verification
+
+- Unit tests: 188 (core 172, vue 5, react 11).
+- `pnpm test:isolation`, `pnpm test:pack`, `pnpm test:csp` and `pnpm test:e2e` (19 browser assertions on
+  Chrome 158) pass.
+
+## 0.2.0
+
+- React adapter `@rinova/devtools-react`, API-aligned with the Vue adapter.
+- Network list virtualization: 1000 entries.
+- Panel width and bottom height are persisted; the shortcut key is configurable.
+- Config fields support `persist: false`, so sensitive values never reach localStorage.
+- Strict CSP support through `styleNonce`; build target fixed to `chrome111` (Chromium only).
+- Distribution through the root `prepare` script and per-package `prepack`; `scripts/check-packages.mjs`
+  validates version consistency, tarball contents, `workspace:` rewriting and ESM imports.
+
+## 0.1.0
+
+- Initial release: framework-agnostic core with Shadow DOM UI, six built-in panels (Config, Network,
+  Storage, Console, Actions, Settings), the plugin system, and the Vue 3 adapter.
