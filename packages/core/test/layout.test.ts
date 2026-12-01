@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { empty, Empty, field, Field, mount, ScrollArea, Section, StatusBar, Splitter, Toolbar } from '../src/index'
 import { press } from './helpers'
@@ -196,3 +198,16 @@ it('compacts Empty and resets Splitter to the default size on double-click', () 
   expect(onResize).toHaveBeenCalledWith(40)
   split.dispose()
 })
+
+it('keeps Empty compact rules after the base block so padding and min-height are not overwritten', () => {
+  const css = readFileSync(path.join(process.cwd(), 'src/styles/widgets.less'), 'utf8')
+  const base = css.indexOf('.rdt-empty {')
+  const compact = css.indexOf('.rdt-empty.rdt-empty--compact')
+  expect(base).toBeGreaterThan(-1)
+  expect(compact).toBeGreaterThan(base)
+  const baseBlock = css.slice(base, compact)
+  expect(baseBlock).toMatch(/height:\s*auto/)
+  expect(baseBlock).not.toMatch(/height:\s*100%/)
+  expect(css.slice(compact, compact + 280)).toMatch(/min-height:\s*0/)
+})
+

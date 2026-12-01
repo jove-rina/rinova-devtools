@@ -682,6 +682,14 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(sortMark)
       && !header.textContent.includes("↑")
       && !header.textContent.includes("↓")
+    const table = view.querySelector(".rdt-table")
+    const tableScroll = table.scrollHeight > table.clientHeight
+      && getComputedStyle(header).position === "sticky"
+    const body = s.querySelector(".rdt-content__body")
+    const bar = s.querySelector(".rdt-statusbar")
+    const footerClip = getComputedStyle(body).overflow !== "visible"
+      && Number(getComputedStyle(bar).zIndex) >= 1
+      && Math.round(body.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
     view.querySelector("th:last-child button").click()
     await until(() => rows()[0] === "/api/summary")
     const sorted = view.querySelector("th:last-child .rdt-table__sort")?.getAttribute("data-dir")
@@ -723,11 +731,15 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     probe.style.color = token?.classList.contains("rdt-code-token--key") ? "var(--rdt-syn-key)" : "var(--rdt-syn-string)"
     const synColor = Boolean(token) && getComputedStyle(token).color === getComputedStyle(probe).color
     probe.remove()
-    const compactEmpty = Boolean(overlays.querySelector(".rdt-empty--compact"))
+    const defaultEmpty = [...overlays.querySelectorAll(".rdt-empty")].find((el) => !el.classList.contains("rdt-empty--compact"))
+    const compactEl = overlays.querySelector(".rdt-empty--compact")
+    const compactEmpty = Boolean(compactEl && defaultEmpty)
+      && compactEl.getBoundingClientRect().height < defaultEmpty.getBoundingClientRect().height
+      && getComputedStyle(compactEl).minHeight !== "130px"
     ;[...overlays.querySelectorAll("button")].find((button) => button.textContent === "查看属性").click()
     const popover = s.querySelector(".rdt-popover")
     return details && tabDemo && tableStyles && (sorted === "asc" || sorted === "desc")
-      && formExtras && synColor && compactEmpty
+      && tableScroll && footerClip && formExtras && synColor && compactEmpty
       && !view.classList.contains("is-active")
       && !form.classList.contains("is-active")
       && s.querySelectorAll('.rdt-rail__item[data-plugin^="components-"]').length === 3

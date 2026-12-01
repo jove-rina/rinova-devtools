@@ -28,7 +28,7 @@ function RequestDiagnostics() {
       </RdtToolbar>
       <RdtTabs items={dataTabs} panels={{
         requests: <RdtSplitter height={190} second={<RdtKeyValue items={requestDetail(selected)} compact />}>
-          <RdtTable ariaLabel="诊断请求列表" columns={columns} rows={rows} maxHeight={180} empty="没有匹配的请求"
+          <RdtTable ariaLabel="诊断请求列表" columns={columns} rows={rows} maxHeight={108} empty="没有匹配的请求"
             activeRowKey={selected?.id} onRowClick={setActiveKey} />
         </RdtSplitter>,
         source: <RdtKeyValue items={galleryMetadata} compact />

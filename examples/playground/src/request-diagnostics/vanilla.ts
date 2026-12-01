@@ -34,7 +34,7 @@ startGallery('Native', (category, container, ctx) => {
         updateResults()
       }
     })
-    const tableProps = { ariaLabel: '诊断请求列表', columns, maxHeight: 180, empty: '没有匹配的请求' }
+    const tableProps = { ariaLabel: '诊断请求列表', columns, maxHeight: 108, empty: '没有匹配的请求' }
     let activeKey: string | undefined
     const table = control(Table, { ...tableProps, rows: [], onRowClick(key) { activeKey = String(key); updateResults() } })
     const json = control(JsonView, { value: [] })

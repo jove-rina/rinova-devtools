@@ -28,6 +28,9 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- `Empty` compact sizing is no longer overwritten by the later `.rdt-empty` rule. The default height is `auto` instead of `100%`, so stacked empties in normal flow are not stretched to the parent height.
+- Panel plugin views clip above the status bar (`z-index` raised). A `Table` inside a Splitter pane is the scroll container, so sticky headers stay put.
+
 - Vue boolean attribute shorthand (for example `<RdtInput disabled />`, `<RdtJsonView collapsed />`, `<RdtSwitch defaultValue />`) is honored without forcing omitted optional booleans to `false`.
 - Storage panel tab classes no longer collide with the public `Tabs` styles.
 - Button `loading` and small icon-only sizing, Dialog / CodeEditor / Tooltip Design Tokens, `segmented()` keyboard behavior (radiogroup, arrow keys, Home / End), and Settings panel focus restoration after a rebuild.
@@ -53,7 +56,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 - Vue and React packages now have official `test:coverage` scripts; the root `pnpm test:coverage` runs all three packages.
 - `pnpm typecheck` passes for core, vue, react, and playground.
-- `pnpm test`: core 210, vue 19, react 19.
+- `pnpm test`: core 211, vue 19, react 19.
 - `pnpm test:e2e`: all 27 browser assertions pass, including the three component example pages.
 - `pnpm test:coverage` passes the package thresholds. Core `layout.ts` is at 94.64% statements / 81.25% branches; `overlays.ts` is at 75% branches; React `form-controls.ts` is at 65.09% branches.
 

@@ -41,7 +41,7 @@ function reset() {
     <RdtTabs :items="dataTabs">
       <template #panel-requests>
         <RdtSplitter :height="190">
-          <RdtTable ariaLabel="诊断请求列表" :columns="columns" :rows="rows" :maxHeight="180" empty="没有匹配的请求"
+          <RdtTable ariaLabel="诊断请求列表" :columns="columns" :rows="rows" :maxHeight="108" empty="没有匹配的请求"
             :activeRowKey="selected?.id" @row-click="activeKey = $event" />
           <template #second><RdtKeyValue :items="requestDetail(selected)" :compact="true" /></template>
         </RdtSplitter>

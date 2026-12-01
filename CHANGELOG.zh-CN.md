@@ -27,6 +27,8 @@
 
 ### 修复
 
+- `Empty` 的 compact 尺寸不再被后面的 `.rdt-empty` 规则盖掉。默认高度改为 `auto`，不再用 `height: 100%`，避免文档流中连续放置时被撑满父级。
+- 面板内容会在状态栏上方裁切（状态栏提高层叠）。Splitter 窗格内由 `Table` 自己滚动，表头才能钉住。
 - Vue 布尔属性简写生效（如 `<RdtInput disabled />`、`<RdtJsonView collapsed />`、`<RdtSwitch defaultValue />`），未传入的可选布尔不会被默认成 `false`。
 - 存储面板的 Tab 类名不再与公共 `Tabs` 样式冲突。
 - 按钮 `loading` 与小号图标尺寸、Dialog / CodeEditor / Tooltip 的 Design Tokens、`segmented()` 键盘行为（radiogroup、方向键、Home / End），以及设置面板重建后的焦点恢复。
@@ -52,7 +54,7 @@
 
 - Vue / React 包新增正式 `test:coverage` 脚本；根目录 `pnpm test:coverage` 会跑完三个包。
 - `pnpm typecheck`：core / vue / react / playground 通过。
-- `pnpm test`：core 210、vue 19、react 19。
+- `pnpm test`：core 211、vue 19、react 19。
 - `pnpm test:e2e`：27 项浏览器断言全部通过（含三套组件示例页）。
 - `pnpm test:coverage`：三个包均通过阈值。内核 `layout.ts` 语句 94.64%、分支 81.25%；`overlays.ts` 分支 75%；React `form-controls.ts` 分支 65.09%。
 
