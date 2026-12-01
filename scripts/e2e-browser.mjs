@@ -17,7 +17,13 @@ const chromeCandidates = [
   process.env.CHROME_PATH,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium'
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium'
 ].filter(Boolean)
 
 const chromePath = (
@@ -25,7 +31,7 @@ const chromePath = (
     chromeCandidates.map(async (candidate) => {
       try {
         await fs.access(candidate)
-        return candidate
+        return path.normalize(candidate)
       } catch {
         return null
       }
@@ -37,6 +43,7 @@ assert.ok(chromePath, '未找到 Chrome / Edge / Chromium，可用 CHROME_PATH �
 console.log('→ 构建 playground')
 execFileSync('pnpm', ['--filter', '@rinova/devtools-playground', 'build'], {
   cwd: repoRoot,
+  shell: process.platform === 'win32',
   stdio: 'inherit'
 })
 

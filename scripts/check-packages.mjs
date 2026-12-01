@@ -45,6 +45,7 @@ const results = []
 for (const pkg of manifests) {
   const raw = execFileSync('pnpm', ['pack', '--json', '--pack-destination', outDir], {
     cwd: path.join(repoRoot, pkg.dir),
+    shell: process.platform === 'win32',
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024
   })
@@ -71,7 +72,9 @@ for (const pkg of manifests) {
   // 解包到 consumer/node_modules，模拟真实安装后的目录结构
   const target = path.join(consumerDir, 'node_modules', ...pkg.name.split('/'))
   await fs.mkdir(target, { recursive: true })
-  execFileSync('tar', ['-xzf', tarball, '-C', target, '--strip-components=1'])
+  execFileSync('tar', ['-xzf', path.relative(target, tarball).replaceAll('\\', '/'), '--strip-components=1'], {
+    cwd: target
+  })
 }
 
 // workspace:^ 必须被改写成真实版本范围，否则发布后装不上
@@ -185,9 +188,9 @@ await fs.writeFile(
     2
   )
 )
-const tscBin = path.join(repoRoot, 'node_modules', '.bin', 'tsc')
+const tscBin = path.join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc')
 for (const config of ['tsconfig.bundler.json', 'tsconfig.node16.json']) {
-  execFileSync(tscBin, ['-p', config], { cwd: typeConsumer, stdio: 'pipe' })
+  execFileSync(process.execPath, [tscBin, '-p', config], { cwd: typeConsumer, stdio: 'pipe' })
 }
 
 console.log(`PASS 三个包版本一致：${version}`)
