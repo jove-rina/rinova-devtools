@@ -6,6 +6,7 @@
 
 .rdt-table table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -13,7 +14,9 @@
 .rdt-table :is(th, td) {
   padding: var(--rdt-space-2) var(--rdt-space-3);
   border-bottom: 1px solid var(--rdt-border);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rdt-table.is-dense :is(th, td) {
@@ -32,6 +35,14 @@
   border: 0;
   background: transparent;
   text-align: inherit;
+}
+
+.rdt-table th button {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rdt-table__select {

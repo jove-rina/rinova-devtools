@@ -212,10 +212,13 @@ it('keeps a dialog open and clears loading when async onConfirm rejects', async 
     confirm.click()
     expect(confirm.getAttribute('aria-busy')).toBe('true')
     expect(dialog.open).toBe(true)
-    fail(new Error('nope'))
+    fail(new Error('磁盘已满'))
     await vi.waitFor(() => expect(confirm.getAttribute('aria-busy')).toBeNull())
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
+    const alert = dialog.querySelector<HTMLElement>('.rdt-dialog__error')!
+    expect(alert.hidden).toBe(false)
+    expect(alert.textContent).toBe('磁盘已满')
   } finally {
     component.dispose()
   }
@@ -244,5 +247,76 @@ it('moves the date picker calendar focus with arrow keys', () => {
     expect(shadow().activeElement?.getAttribute('data-date')).toBe('2024-02-03')
   } finally {
     picker.dispose()
+  }
+})
+
+it('resets confirm loading when an async dialog is reopened after success', async () => {
+  const closed = vi.fn()
+  mountDevtools().open()
+  let resolve!: () => void
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: 'Save',
+    confirmLabel: '保存',
+    onConfirm: () => new Promise<void>((next) => { resolve = next }),
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  const rect = new DOMRect(30, 30, 40, 24)
+  vi.spyOn(trigger, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  try {
+    trigger.click()
+    const confirm = [...dialog.querySelectorAll('button')].find((button) => button.textContent === '保存')!
+    confirm.click()
+    expect(confirm.getAttribute('aria-busy')).toBe('true')
+    resolve()
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith('confirm'))
+    expect(dialog.open).toBe(false)
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    expect(confirm.getAttribute('aria-busy')).not.toBe('true')
+    expect((confirm as HTMLButtonElement).disabled).toBe(false)
+    expect(dialog.querySelector<HTMLElement>('.rdt-dialog__error')?.hidden).toBe(true)
+  } finally {
+    component.dispose()
+  }
+})
+
+it('closes a panel-local dialog with Escape and visually hides the cancel button', () => {
+  const closed = vi.fn()
+  mountDevtools().open()
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: '只读',
+    confirmLabel: '知道了',
+    hideCancel: true,
+    modal: 'panel',
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  const rect = new DOMRect(30, 30, 40, 24)
+  vi.spyOn(trigger, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const cancel = [...dialog.querySelectorAll<HTMLButtonElement>('footer button')].find((button) => button.textContent === '取消')!
+    expect(cancel.hidden).toBe(true)
+    expect(getComputedStyle(cancel).display).toBe('none')
+    press('Escape', { composed: true }, dialog)
+    expect(closed).toHaveBeenCalledWith('cancel')
+    expect(dialog.open).toBe(false)
+  } finally {
+    component.dispose()
   }
 })

@@ -35,17 +35,37 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     const body = h('div')
     const cancel = button('')
     const confirm = button('', { tone: 'primary' })
+    const error = h('p', { class: 'rdt-dialog__error', role: 'alert' })
+    error.hidden = true
     const dialog = h('dialog', { class: 'rdt-dialog', 'aria-labelledby': title.id }, [
-      h('div', { class: 'rdt-dialog__body' }, [title, body, h('footer', null, [cancel, confirm])])
+      h('div', { class: 'rdt-dialog__body' }, [title, body, error, h('footer', null, [cancel, confirm])])
     ])
     // Keep an already-mounted custom trigger where it is; only wrap unmounted / default triggers.
     const keepTriggerInPlace = Boolean(!defaultTrigger && trigger.isConnected)
     const el = h('span', { class: 'rdt-dialog-trigger' }, keepTriggerInPlace ? [dialog] : [trigger, dialog])
     let backdrop: HTMLElement | undefined
+    let escapeRoot: HTMLElement | undefined
     let backdropDown = false
     let frame = 0
     let submitting = false
     const win = el.ownerDocument.defaultView
+
+    function setConfirmError(reason?: unknown) {
+      let text = ''
+      if (reason !== undefined && reason !== null) {
+        if (reason instanceof Error) text = reason.message.trim()
+        else if (typeof reason === 'string') text = reason.trim()
+        if (!text) text = '操作失败，请重试'
+      }
+      error.textContent = text
+      error.hidden = !text
+    }
+
+    function resetSubmitState() {
+      submitting = false
+      setConfirmError()
+      paintConfirm(false)
+    }
 
     function paintConfirm(loading = false) {
       const tone = props.confirmTone === 'danger' ? 'danger' : 'primary'
@@ -68,6 +88,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         backdrop.addEventListener('click', onBackdropClick)
         dialog.classList.add('is-local')
         layer.append(backdrop, dialog)
+        escapeRoot = layer
+        escapeRoot.addEventListener('keydown', onPanelEscape, true)
         if (typeof dialog.show === 'function') dialog.show()
         else dialog.open = true
       } else if (typeof dialog.showModal === 'function') {
@@ -83,6 +105,10 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         backdrop.remove()
         backdrop = undefined
       }
+      if (escapeRoot) {
+        escapeRoot.removeEventListener('keydown', onPanelEscape, true)
+        escapeRoot = undefined
+      }
       dialog.classList.remove('is-local')
       if (dialog.parentElement !== el) el.append(dialog)
     }
@@ -91,11 +117,19 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       if (props.closeOnBackdrop !== false && !submitting) finish('cancel')
     }
 
+    function onPanelEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!submitting) finish('cancel')
+    }
+
     const finish = (result: DialogResult, notify = true, restoreFocus = true) => {
       if (!dialog.open) return
       if (submitting && result === 'cancel' && notify) return
       win?.cancelAnimationFrame(frame)
       hideDialog()
+      resetSubmitState()
       closeDialogPopups(dialog)
       if (restoreFocus) trigger.focus()
       if (notify) {
@@ -107,6 +141,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
 
     function openDialog() {
       if (dialog.open || !el.isConnected) return
+      resetSubmitState()
       showDialog()
       ;(props.hideCancel ? confirm : cancel).focus()
       if (win) frame = win.requestAnimationFrame(checkAnchor)
@@ -133,6 +168,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
 
     async function submit() {
       if (props.confirmDisabled || submitting) return
+      setConfirmError()
       const run = props.onConfirm
       if (run) {
         const result = run()
@@ -141,12 +177,14 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
           paintConfirm(true)
           try {
             await result
-          } catch {
+          } catch (reason) {
             submitting = false
             paintConfirm(false)
+            setConfirmError(reason)
             return
           }
           submitting = false
+          paintConfirm(false)
         }
       }
       finish('confirm')

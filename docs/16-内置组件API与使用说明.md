@@ -1,6 +1,6 @@
 # 16 内置组件 API 与使用说明
 
-> 状态：对应当前本地提交 `59b89cb`（P1-1～P1-7 及审核补丁 I1–I3）。包版本仍是 `0.10.0`，这些能力尚未随正式版本发布。
+> 状态：对应当前本地 `master`（P1-1～P1-7、I1–I3，以及其后的覆盖率与体验补丁）。包版本仍是 `0.10.0`，这些能力尚未随正式版本发布。
 > 关联：[12-插件组件体系方案](./12-插件组件体系方案.md) 是设计草案；本文记录已落地的 API 与用法。[13-内置组件审核报告](./13-内置组件审核报告.md) 记录缺陷与优先级。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
@@ -67,10 +67,10 @@ handle.dispose()
 | `confirmLabel` / `cancelLabel` | 按钮文案，默认「确定」「取消」 |
 | `confirmTone` | `'primary'`（默认）或 `'danger'` |
 | `confirmDisabled` | 禁用确认按钮 |
-| `hideCancel` | 隐藏取消，只留确认（适合只读查看） |
+| `hideCancel` | 隐藏取消，只留确认（适合只读查看）。取消按钮带 `hidden`，样式上也会从布局中去掉 |
 | `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消 |
-| `modal` | `'page'`（默认，`showModal()` 锁整页）或 `'panel'`（遮罩只盖住 DevTools 面板，用非模态 `show()`） |
-| `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading，失败则保持打开 |
+| `modal` | `'page'`（默认，`showModal()` 锁整页）或 `'panel'`（遮罩只盖住 DevTools 面板，用非模态 `show()`）。两种模式都可用 Escape 取消 |
+| `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
 ### 2.2 Table

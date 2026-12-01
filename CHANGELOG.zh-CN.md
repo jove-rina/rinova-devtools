@@ -28,6 +28,11 @@
 - Vue 字符串 `style` 会记录并在下次更新时回滚，不会反复追加。
 - Vue 适配层会在首次挂载前创建插槽传送宿主，自定义 `#trigger` 不会落在默认按钮上。
 - React 适配层首次挂载使用投影后的 props，表格列 `render` 返回的 React 节点不会再被内核当作 DOM 节点插入。
+- 异步 Dialog 成功关闭后再打开，确定按钮不再残留 loading。
+- 异步 `onConfirm` 失败时，对话框内会显示简短错误并允许重试。
+- `hideCancel` 的取消按钮在视觉和无障碍树上都会被隐藏（`.rdt-btn[hidden]` 不再被 `display: inline-flex` 盖掉）。
+- `modal: 'panel'` 的对话框可用 Escape 关闭，行为与页面级模态对齐。
+- 表格单元格与可排序表头改为不换行并用省略号截断，避免排序后路径和表头被挤换行。
 - `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
 
@@ -35,7 +40,7 @@
 
 - Vue / React 包新增正式 `test:coverage` 脚本；根目录 `pnpm test:coverage` 会跑完三个包。
 - `pnpm typecheck`：core / vue / react / playground 通过。
-- `pnpm test`：core 200、vue 17、react 17。本轮未重跑 e2e。
+- `pnpm test`：core 202、vue 17、react 17。本轮未重跑 e2e。
 - `pnpm test:coverage`：三个包均通过阈值。内核 `layout.ts` 语句 94.64%、分支 81.25%；`overlays.ts` 分支 75%；React `form-controls.ts` 分支 65.09%。
 
 ## 0.10.0 - 2026-12-01
