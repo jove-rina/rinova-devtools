@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { empty, field, mount, Section, Splitter, Toolbar } from '../src/index'
+import { empty, Empty, field, Field, mount, ScrollArea, Section, StatusBar, Splitter, Toolbar } from '../src/index'
 import { press } from './helpers'
 
 it('preserves legacy field and empty signatures and accepts new options', () => {
@@ -74,5 +74,82 @@ it('accepts array toolbar content and shallow-merges patchProps', () => {
     expect(bar.el.querySelectorAll('button')).toHaveLength(2)
   } finally {
     bar.dispose()
+  }
+})
+
+it('updates Field, StatusBar, ScrollArea and Empty as components', () => {
+  const input = document.createElement('input')
+  const field = mount(Field, { label: 'Name', control: input, hint: 'Required' })
+  try {
+    expect(field.el.tagName).toBe('DIV')
+    expect(field.el.classList.contains('rdt-field--row')).toBe(false)
+    expect(field.el.querySelector('label')?.htmlFor).toBe(input.id)
+    expect(field.el.querySelector('.rdt-field__hint')?.textContent).toBe('Required')
+    expect(input.getAttribute('aria-describedby')).toBe(field.el.querySelector('.rdt-field__hint')?.id)
+    field.patchProps({ label: 'Name', control: input, hint: 'Required', error: 'Invalid', layout: 'horizontal' })
+    expect(field.el.classList.contains('rdt-field--row')).toBe(true)
+    expect(field.el.classList.contains('is-error')).toBe(true)
+    expect(field.el.querySelector('.rdt-field__text')?.contains(field.el.querySelector('.rdt-field__hint')!)).toBe(true)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-describedby')).toBe(field.el.querySelector('.rdt-field__error')?.id)
+  } finally {
+    field.dispose()
+  }
+
+  const status = mount(StatusBar, { status: ['Ready', '·'], detail: 'meta' })
+  try {
+    expect(status.el.classList.contains('rdt-layout-bar--status')).toBe(true)
+    expect(status.el.textContent).toContain('Ready')
+    expect(status.el.textContent).toContain('meta')
+    status.patchProps({ status: ['Ready', '·'], detail: 'updated' })
+    expect(status.el.textContent).toContain('updated')
+    status.patchProps({ status: ['Ready', '·'], detail: 'updated' })
+    expect(status.el.textContent).toContain('updated')
+  } finally {
+    status.dispose()
+  }
+
+  const area = mount(ScrollArea, { content: 'Body', ariaLabel: '日志', maxHeight: 120 })
+  try {
+    expect(area.el.getAttribute('aria-label')).toBe('日志')
+    expect(area.el.style.maxHeight).toBe('120px')
+    expect(area.el.textContent).toBe('Body')
+    area.patchProps({ content: 'Body', maxHeight: 0 })
+    expect(area.el.style.maxHeight).toBe('0px')
+    area.setProps({ content: 'Next' })
+    expect(area.el.style.maxHeight).toBe('')
+    expect(area.el.getAttribute('aria-label')).toBe('滚动内容')
+  } finally {
+    area.dispose()
+  }
+
+  const retry = document.createElement('button')
+  const vacant = mount(Empty, { text: 'None', icon: 'search', action: retry })
+  try {
+    expect(vacant.el.textContent).toContain('None')
+    expect(vacant.el.querySelector('svg')).not.toBeNull()
+    expect(vacant.el.querySelector('button')).toBe(retry)
+    vacant.setProps({ text: 'Empty', action: retry })
+    expect(vacant.el.textContent).toContain('Empty')
+    expect(vacant.el.querySelector('svg')).toBeNull()
+  } finally {
+    vacant.dispose()
+  }
+})
+
+it('moves a section body when toggling collapsible', () => {
+  const input = document.createElement('input')
+  const section = mount(Section, { title: 'Filters', content: input })
+  try {
+    expect(section.el.querySelector('details')?.hidden).toBe(true)
+    expect(section.el.querySelector('h3')?.hidden).toBe(false)
+    expect(input.parentElement?.parentElement).toBe(section.el)
+    section.setProps({ title: 'Filters', content: input, collapsible: true, defaultOpen: true })
+    const details = section.el.querySelector('details')!
+    expect(details.hidden).toBe(false)
+    expect(section.el.querySelector('h3')?.hidden).toBe(true)
+    expect(details.contains(input)).toBe(true)
+  } finally {
+    section.dispose()
   }
 })

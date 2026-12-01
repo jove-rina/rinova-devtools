@@ -316,3 +316,84 @@ it('opens a controlled context menu at the remembered pointer position', () => {
     row.remove()
   }
 })
+
+it('wraps a non-element trigger and labels it, and keeps hover tooltips on a delay', () => {
+  vi.useFakeTimers()
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const text = document.createTextNode('Hint host')
+  const holder = document.createElement('span')
+  holder.append(text)
+  root.append(holder)
+  const tooltip = mount(Tooltip, { trigger: text, text: 'Delayed', label: 'Help', delay: 300 }, root)
+  sizeAnchor(tooltip.el)
+  try {
+    expect(tooltip.el.classList.contains('rdt-overlay-trigger')).toBe(true)
+    expect(tooltip.el.textContent).toContain('Hint host')
+    expect(tooltip.el.getAttribute('aria-label')).toBe('Help')
+    tooltip.el.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'touch' }))
+    vi.advanceTimersByTime(400)
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+    tooltip.el.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+    vi.advanceTimersByTime(300)
+    const content = q('[role="tooltip"]')
+    expect(content.textContent).toBe('Delayed')
+    content.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }))
+    tooltip.el.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    vi.advanceTimersByTime(200)
+    expect(content.isConnected).toBe(true)
+    content.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    vi.advanceTimersByTime(120)
+    expect(content.isConnected).toBe(false)
+    tooltip.patchProps({ text: '' })
+    tooltip.el.dispatchEvent(new FocusEvent('focus', { bubbles: true }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    tooltip.dispose()
+    holder.remove()
+    vi.useRealTimers()
+  }
+})
+
+it('opens a default context menu from click and keyboard, and ignores disabled items', () => {
+  const select = vi.fn()
+  mountDevtools().open()
+  const menu = mount(ContextMenu, {
+    label: 'Actions',
+    items: [
+      { value: 'copy', label: 'Copy' },
+      { value: 'disabled', label: 'Disabled', disabled: true },
+      { value: 'clear', label: 'Clear' }
+    ],
+    onSelect: select
+  }, q<HTMLElement>('.rdt-root'))
+  sizeAnchor(menu.el)
+  try {
+    menu.el.click()
+    expect(q('[role="menu"]')).toBeTruthy()
+    expect(shadow().activeElement).toBe(q('[data-value="copy"]'))
+    q<HTMLButtonElement>('[data-value="disabled"]').click()
+    expect(select).not.toHaveBeenCalled()
+    expect(q('[role="menu"]')).toBeTruthy()
+    press('End', { composed: true }, q('[role="menu"]'))
+    expect(shadow().activeElement).toBe(q('[data-value="clear"]'))
+    press('Home', { composed: true }, q('[role="menu"]'))
+    expect(shadow().activeElement).toBe(q('[data-value="copy"]'))
+    press('Tab', { composed: true }, q('[role="menu"]'))
+    expect(shadow().querySelector('[role="menu"]')).toBeNull()
+    expect(shadow().activeElement).toBe(menu.el)
+    press('ArrowUp', {}, menu.el)
+    expect(shadow().activeElement).toBe(q('[data-value="clear"]'))
+    press('Escape', { composed: true }, q('[role="menu"]'))
+    press('F10', { shiftKey: true }, menu.el)
+    expect(q('[role="menu"]')).toBeTruthy()
+    press('Escape', { composed: true }, q('[role="menu"]'))
+    menu.el.dispatchEvent(new MouseEvent('contextmenu', {
+      clientX: 0, clientY: 0, bubbles: true, cancelable: true
+    }))
+    expect(q('[role="menu"]')).toBeTruthy()
+  } finally {
+    menu.dispose()
+  }
+})

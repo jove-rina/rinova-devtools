@@ -6,7 +6,7 @@
 
 ## 未发布
 
-`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`）。包版本仍是 `0.10.0`。组件 API 与用法见 `docs/16-内置组件API与使用说明.md`。
+`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`，以及其后的文档与覆盖率补丁）。包版本仍是 `0.10.0`。组件 API 与用法见 `docs/16-内置组件API与使用说明.md`。
 
 ### 新增
 
@@ -26,13 +26,17 @@
 - 受控 `ContextMenu` 会把右键坐标写入 `pendingPoint`，等 `open: true` 后再在该点打开。
 - `Dialog` 不再把已挂载的自定义触发器搬进包装节点，销毁时也不会摘掉它。
 - Vue 字符串 `style` 会记录并在下次更新时回滚，不会反复追加。
+- Vue 适配层会在首次挂载前创建插槽传送宿主，自定义 `#trigger` 不会落在默认按钮上。
+- React 适配层首次挂载使用投影后的 props，表格列 `render` 返回的 React 节点不会再被内核当作 DOM 节点插入。
 - `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
 
 ### 验证
 
+- Vue / React 包新增正式 `test:coverage` 脚本；根目录 `pnpm test:coverage` 会跑完三个包。
 - `pnpm typecheck`：core / vue / react / playground 通过。
-- `pnpm test`：core 194、vue 16、react 15。本轮未重跑 e2e。
+- `pnpm test`：core 200、vue 17、react 17。本轮未重跑 e2e。
+- `pnpm test:coverage`：三个包均通过阈值。内核 `layout.ts` 语句 94.64%、分支 81.25%；`overlays.ts` 分支 75%；React `form-controls.ts` 分支 65.09%。
 
 ## 0.10.0 - 2026-12-01
 

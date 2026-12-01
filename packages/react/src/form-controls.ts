@@ -54,7 +54,7 @@ function wrap<P, E, Extra = {}>(def: ComponentDef<P, E>,
 
     useEffect(() => {
       if (!host.current) return
-      const component = mount(def, rest as P, host.current)
+      const component = mount(def, next, host.current)
       handle.current = component
       return () => {
         handle.current = null

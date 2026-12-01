@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { CodeEditor, DatePicker, Dialog, mount } from '../src/index'
-import { mountDevtools, q, shadow } from './helpers'
+import { mountDevtools, press, q, shadow } from './helpers'
 
 it('confirms and cancels a native dialog, restoring focus without closing DevTools', () => {
   const devtools = mountDevtools()
@@ -183,5 +183,66 @@ it('does not move an already-mounted custom dialog trigger into the wrapper', ()
     expect(trigger.parentElement).toBe(row)
   } finally {
     row.remove()
+  }
+})
+
+it('keeps a dialog open and clears loading when async onConfirm rejects', async () => {
+  const closed = vi.fn()
+  mountDevtools().open()
+  let fail!: (reason?: unknown) => void
+  const pending = new Promise<void>((_, reject) => { fail = reject })
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmLabel: '删除',
+    onConfirm: () => pending,
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  const rect = new DOMRect(30, 30, 40, 24)
+  vi.spyOn(trigger, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  try {
+    trigger.click()
+    const confirm = [...dialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    confirm.click()
+    expect(confirm.getAttribute('aria-busy')).toBe('true')
+    expect(dialog.open).toBe(true)
+    fail(new Error('nope'))
+    await vi.waitFor(() => expect(confirm.getAttribute('aria-busy')).toBeNull())
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+  } finally {
+    component.dispose()
+  }
+})
+
+it('moves the date picker calendar focus with arrow keys', () => {
+  mountDevtools().open()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Day',
+    defaultValue: '2024-02-03'
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    picker.el.click()
+    const start = q<HTMLButtonElement>('[data-date="2024-02-03"]')
+    start.focus()
+    press('ArrowRight', {}, start)
+    expect(shadow().activeElement?.getAttribute('data-date')).toBe('2024-02-04')
+    press('ArrowDown', {}, shadow().activeElement!)
+    expect(shadow().activeElement?.getAttribute('data-date')).toBe('2024-02-11')
+    press('ArrowLeft', {}, shadow().activeElement!)
+    expect(shadow().activeElement?.getAttribute('data-date')).toBe('2024-02-10')
+    press('ArrowUp', {}, shadow().activeElement!)
+    expect(shadow().activeElement?.getAttribute('data-date')).toBe('2024-02-03')
+  } finally {
+    picker.dispose()
   }
 })

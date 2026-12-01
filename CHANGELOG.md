@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The three packages
 
 ## Unreleased
 
-Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`). Package versions are still `0.10.0`. Component APIs and usage are documented in `docs/16-内置组件API与使用说明.md`.
+Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later docs and coverage patches). Package versions are still `0.10.0`. Component APIs and usage are documented in `docs/16-内置组件API与使用说明.md`.
 
 ### Added
 
@@ -27,13 +27,17 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`). Package ve
 - Controlled `ContextMenu` now records the pointer position in `pendingPoint` and opens at that point when `open` becomes `true`.
 - `Dialog` no longer moves an already-mounted custom trigger into its wrapper, and does not remove that trigger on dispose.
 - Vue string `style` values are recorded and rolled back on the next update instead of being appended repeatedly.
+- The Vue adapter creates teleport hosts before the first mount, so a custom `#trigger` slot is used instead of the default button.
+- The React adapter mounts with projected props, so table column `render` results that are React nodes are no longer passed to the core as DOM nodes.
 - Clearing a `Select` also fires `onChange(null)`. Non-contiguous option groups are merged. A `MultiSelect` with more than one value shows “已选 N 项”.
 - `Field` is a `div` with `<label for>` pointing at the first focusable control; `error` sets `aria-invalid` and highlights the control.
 
 ### Verification
 
+- Vue and React packages now have official `test:coverage` scripts; the root `pnpm test:coverage` runs all three packages.
 - `pnpm typecheck` passes for core, vue, react, and playground.
-- `pnpm test`: core 194, vue 16, react 15. End-to-end tests were not re-run for this work.
+- `pnpm test`: core 200, vue 17, react 17. End-to-end tests were not re-run for this work.
+- `pnpm test:coverage` passes the package thresholds. Core `layout.ts` is at 94.64% statements / 81.25% branches; `overlays.ts` is at 75% branches; React `form-controls.ts` is at 65.09% branches.
 
 ## 0.10.0 - 2026-12-01
 

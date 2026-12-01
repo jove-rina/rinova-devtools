@@ -1,7 +1,7 @@
 import { act, createContext, useContext, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createReactDevtools, RdtStatusBar, RdtSwitch, RdtTabs, RdtToolbar, RinovaDevtools, useDevtools } from '../src/index'
+import { createReactDevtools, RdtInput, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtToolbar, RinovaDevtools, useDevtools } from '../src/index'
 
 let container: HTMLDivElement | null = null
 let root: Root | null = null
@@ -166,4 +166,50 @@ it('renders a StatusBar detail slot as a React node', () => {
   render(<RdtStatusBar detail={<em>meta</em>}>Ready</RdtStatusBar>)
   expect(container!.querySelector('.rdt-layout-bar--status')?.textContent).toContain('Ready')
   expect(container!.querySelector('em')?.textContent).toBe('meta')
+})
+
+it('renders table cells from React nodes and applies object style to the real root', () => {
+  function Probe() {
+    const [style, setStyle] = useState({ width: '180px' })
+    return (
+      <>
+        <RdtInput ariaLabel="Name" style={style} />
+        <button type="button" id="widen" onClick={() => setStyle({ width: '240px' })}>widen</button>
+        <RdtTable
+          ariaLabel="表格"
+          columns={[{ key: 'id', title: 'ID', render: (value) => <em>{String(value)}</em> }]}
+          rows={[{ id: 'row-1' }]}
+        />
+      </>
+    )
+  }
+  render(<Probe />)
+  act(() => { root!.render(<Probe />) })
+  const input = container!.querySelector('input')!
+  expect(input.style.width).toBe('180px')
+  act(() => { (container!.querySelector('#widen') as HTMLButtonElement).click() })
+  expect(input.style.width).toBe('240px')
+  expect(input.getAttribute('style') ?? '').not.toMatch(/180px/)
+  expect(container!.querySelector('td em')?.textContent).toBe('row-1')
+})
+
+it('accepts both second and secondPane on a React splitter', () => {
+  render(
+    <RdtSplitter secondPane={<span id="legacy">Legacy</span>}>
+      <span id="first">First</span>
+    </RdtSplitter>
+  )
+  expect(container!.querySelector('#first')?.textContent).toBe('First')
+  expect(container!.querySelector('#legacy')?.textContent).toBe('Legacy')
+  act(() => root?.unmount())
+  root = createRoot(container!)
+  act(() => {
+    root!.render(
+      <RdtSplitter second={<span id="named">Named</span>} secondPane={<span id="legacy">Legacy</span>}>
+        <span id="first">First</span>
+      </RdtSplitter>
+    )
+  })
+  expect(container!.querySelector('#named')?.textContent).toBe('Named')
+  expect(container!.querySelector('#legacy')).toBeNull()
 })

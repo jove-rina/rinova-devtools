@@ -14,7 +14,7 @@
     "prepare": "pnpm build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "test:coverage": "pnpm --filter @rinova/devtools test:coverage",
+    "test:coverage": "pnpm -r --if-present test:coverage",
     "test:isolation": "node scripts/check-prod-isolation.mjs",
     "test:pack": "node scripts/check-packages.mjs",
     "test:csp": "node scripts/check-csp.mjs",

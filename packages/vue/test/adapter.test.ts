@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
-import { createVueDevtools, RdtDatePicker, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
+import { createVueDevtools, RdtDatePicker, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RdtTooltip, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
 import type { DevtoolsInstance } from '@rinova/devtools'
 
 const apps: Array<{ unmount(): void }> = []
@@ -359,5 +359,21 @@ describe('Vue v-model, class 透传与单元格插槽', () => {
     await nextTick()
     await nextTick()
     expect(container.querySelector('td em')?.textContent).toBe('row-1')
+  })
+
+  it('用 #trigger 插槽挂自定义触发器', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const app = createApp(defineComponent({
+      components: { RdtTooltip },
+      template: '<RdtTooltip text="Hint"><template #trigger><button class="custom-tip">Tip</button></template></RdtTooltip>'
+    }))
+    app.mount(container)
+    apps.push(app)
+    await nextTick()
+    await nextTick()
+    const trigger = container.querySelector('button.custom-tip')
+    expect(trigger?.textContent).toBe('Tip')
+    expect(trigger).toBeTruthy()
   })
 })

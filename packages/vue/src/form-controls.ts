@@ -123,8 +123,18 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
 
     onMounted(() => {
       if (!host.value) return
-      handle = mount(def, withModel(next), host.value)
-      sync()
+      const updated = new Map<string, HTMLElement>()
+      for (const key of children.keys()) {
+        const target = host.value.ownerDocument.createElement('span')
+        target.style.display = 'contents'
+        updated.set(key, target)
+      }
+      const first = project
+        ? withModel(project({ ...props } as P, (key) => updated.get(key), slots))
+        : withModel(next)
+      handle = mount(def, first, host.value)
+      applyAppearance(handle.el, attrs.class, attrs.style)
+      targets.value = updated
     })
     onUpdated(sync)
     onBeforeUnmount(() => handle?.dispose())
