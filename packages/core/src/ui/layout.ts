@@ -148,7 +148,14 @@ export const Field = defineComponent<FieldProps, NoEvents>({
     const el = h('div', { class: 'rdt-field' }, [text, body, hint, error])
     text.append(label)
     const setControl = slot(body)
+    let current = props
+    const bind = () => {
+      const describedBy = current.error ? errorId : current.hint ? hintId : undefined
+      const controlId = bindFieldControl(current.control, { id, invalid: Boolean(current.error), describedBy }) ?? id
+      label.htmlFor = controlId
+    }
     const update = (next: FieldProps) => {
+      current = next
       const horizontal = next.layout === 'horizontal'
       el.classList.toggle('rdt-field--row', horizontal)
       el.classList.toggle('is-error', Boolean(next.error))
@@ -160,12 +167,12 @@ export const Field = defineComponent<FieldProps, NoEvents>({
       if (horizontal && hint.parentElement !== text) text.append(hint)
       else if (!horizontal && hint.parentElement !== el) el.insertBefore(hint, error)
       setControl(next.control)
-      const describedBy = next.error ? errorId : next.hint ? hintId : undefined
-      const controlId = bindFieldControl(next.control, { id, invalid: Boolean(next.error), describedBy }) ?? id
-      label.htmlFor = controlId
+      bind()
     }
+    const observer = new MutationObserver(bind)
+    observer.observe(body, { childList: true, subtree: true })
     update(props)
-    return { el, update }
+    return { el, update, dispose: () => observer.disconnect() }
   }
 })
 

@@ -1,7 +1,7 @@
 import { act, createContext, useContext, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createReactDevtools, RdtInput, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtToolbar, RinovaDevtools, useDevtools } from '../src/index'
+import { createReactDevtools, RdtField, RdtInput, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtToolbar, RinovaDevtools, useDevtools } from '../src/index'
 
 let container: HTMLDivElement | null = null
 let root: Root | null = null
@@ -213,3 +213,25 @@ it('accepts both second and secondPane on a React splitter', () => {
   expect(container!.querySelector('#named')?.textContent).toBe('Named')
   expect(container!.querySelector('#legacy')).toBeNull()
 })
+
+it('clicks a Field label to toggle the wrapped Switch without duplicating its id', () => {
+  function Probe() {
+    const [value, setValue] = useState(false)
+    return (
+      <RdtField label="采集开关">
+        <RdtSwitch value={value} onChange={setValue} />
+      </RdtField>
+    )
+  }
+  render(<Probe />)
+  const label = container!.querySelector<HTMLLabelElement>('.rdt-field__label')!
+  const toggle = container!.querySelector<HTMLButtonElement>('button[role="switch"]')!
+  expect(toggle.id).toBeTruthy()
+  expect(label.htmlFor).toBe(toggle.id)
+  expect(container!.querySelectorAll(`#${CSS.escape(toggle.id)}`)).toHaveLength(1)
+  expect(toggle.closest('span')?.id).toBeFalsy()
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  act(() => label.click())
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
+})
+

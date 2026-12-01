@@ -96,7 +96,7 @@ handle.dispose()
 
 ### 2.4 Field 与表单控件
 
-**Field** 容器是 `<div class="rdt-field">`，不再包一层会误触的 `<label>`。内部用 `<label for>` 关联第一个可聚焦控件。
+**Field** 容器是 `<div class="rdt-field">`，不再包一层会误触的 `<label>`。内部用 `<label for>` 关联第一个可聚焦控件；若控件被 Vue / React 的 `display: contents` 节点包裹，id 会落到内部可聚焦元素上，而不会和包裹节点重复。控件稍后挂上时也会重新绑定，因此点击标签可以切换 Switch。
 
 | 属性 | 说明 |
 | --- | --- |

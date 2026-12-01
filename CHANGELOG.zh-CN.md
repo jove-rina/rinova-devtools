@@ -33,6 +33,7 @@
 - `hideCancel` 的取消按钮在视觉和无障碍树上都会被隐藏（`.rdt-btn[hidden]` 不再被 `display: inline-flex` 盖掉）。
 - `modal: 'panel'` 的对话框可用 Escape 关闭，行为与页面级模态对齐。
 - 表格单元格与可排序表头改为不换行并用省略号截断，避免排序后路径和表头被挤换行。
+- Vue / React 下点击 Field 标签可切换内部 Switch：`label[for]` 只会落到可聚焦控件，不再和 `display: contents` 包裹节点共用同一个 id；控件稍后挂上时也会重新绑定。
 - `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
 
@@ -40,7 +41,7 @@
 
 - Vue / React 包新增正式 `test:coverage` 脚本；根目录 `pnpm test:coverage` 会跑完三个包。
 - `pnpm typecheck`：core / vue / react / playground 通过。
-- `pnpm test`：core 202、vue 17、react 17。本轮未重跑 e2e。
+- `pnpm test`：core 203、vue 18、react 18。本轮未重跑 e2e。
 - `pnpm test:coverage`：三个包均通过阈值。内核 `layout.ts` 语句 94.64%、分支 81.25%；`overlays.ts` 分支 75%；React `form-controls.ts` 分支 65.09%。
 
 ## 0.10.0 - 2026-12-01

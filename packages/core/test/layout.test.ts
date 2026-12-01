@@ -153,3 +153,29 @@ it('moves a section body when toggling collapsible', () => {
     section.dispose()
   }
 })
+
+it('moves a late-mounted field control id off the wrapper so the label can toggle it', async () => {
+  const wrap = document.createElement('span')
+  wrap.style.display = 'contents'
+  const field = mount(Field, { label: '采集开关', control: wrap })
+  try {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('role', 'switch')
+    button.setAttribute('aria-checked', 'false')
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-checked', String(button.getAttribute('aria-checked') !== 'true'))
+    })
+    wrap.append(button)
+    await vi.waitFor(() => {
+      expect(button.id).toBeTruthy()
+      expect(wrap.id).toBe('')
+      expect(field.el.querySelector('label')?.htmlFor).toBe(button.id)
+      expect(field.el.querySelectorAll(`#${CSS.escape(button.id)}`)).toHaveLength(1)
+    })
+    field.el.querySelector('label')!.click()
+    expect(button.getAttribute('aria-checked')).toBe('true')
+  } finally {
+    field.dispose()
+  }
+})

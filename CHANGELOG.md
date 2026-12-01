@@ -34,6 +34,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - `hideCancel` hides the cancel button both visually and from the accessibility tree (`.rdt-btn[hidden]` is no longer overridden by `display: inline-flex`).
 - Dialogs with `modal: 'panel'` close on Escape, matching page-level dialogs.
 - Table cells and sortable headers no longer wrap; long paths and sort labels are truncated with an ellipsis.
+- Clicking a Field label in Vue / React now toggles the inner Switch: `label[for]` points at the focusable control instead of sharing an id with a `display: contents` wrapper, and the binding is refreshed if the control mounts later.
 - Clearing a `Select` also fires `onChange(null)`. Non-contiguous option groups are merged. A `MultiSelect` with more than one value shows “已选 N 项”.
 - `Field` is a `div` with `<label for>` pointing at the first focusable control; `error` sets `aria-invalid` and highlights the control.
 
@@ -41,7 +42,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 - Vue and React packages now have official `test:coverage` scripts; the root `pnpm test:coverage` runs all three packages.
 - `pnpm typecheck` passes for core, vue, react, and playground.
-- `pnpm test`: core 202, vue 17, react 17. End-to-end tests were not re-run for this work.
+- `pnpm test`: core 203, vue 18, react 18. End-to-end tests were not re-run for this work.
 - `pnpm test:coverage` passes the package thresholds. Core `layout.ts` is at 94.64% statements / 81.25% branches; `overlays.ts` is at 75% branches; React `form-controls.ts` is at 65.09% branches.
 
 ## 0.10.0 - 2026-12-01

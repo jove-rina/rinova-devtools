@@ -161,10 +161,16 @@ export function bindFieldControl(control: Node | undefined, options: {
   describedBy?: string
 }): string | undefined {
   if (!control || !(control instanceof Element)) return undefined
-  const el = (control instanceof HTMLElement && control.matches(FIELD_FOCUSABLE)
+  const el = control instanceof HTMLElement && control.matches(FIELD_FOCUSABLE)
     ? control
-    : control.querySelector<HTMLElement>(FIELD_FOCUSABLE)) ?? (control instanceof HTMLElement ? control : undefined)
+    : control.querySelector<HTMLElement>(FIELD_FOCUSABLE)
+  if (control instanceof HTMLElement && control !== el && control.id === options.id) {
+    control.removeAttribute('id')
+  }
   if (!el) return undefined
+  for (const node of control.querySelectorAll(`#${CSS.escape(options.id)}`)) {
+    if (node !== el) node.removeAttribute('id')
+  }
   if (!el.id) el.id = options.id
   if (options.invalid) el.setAttribute('aria-invalid', 'true')
   else el.removeAttribute('aria-invalid')

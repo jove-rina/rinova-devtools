@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue'
-import { createVueDevtools, RdtDatePicker, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RdtTooltip, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
+import { createVueDevtools, RdtDatePicker, RdtField, RdtInput, RdtJsonView, RdtSection, RdtSwitch, RdtTable, RdtTooltip, RinovaDevtools, useDevtools, type UseDevtoolsReturn } from '../src/index'
 import type { DevtoolsInstance } from '@rinova/devtools'
 
 const apps: Array<{ unmount(): void }> = []
@@ -376,4 +376,30 @@ describe('Vue v-model, class 透传与单元格插槽', () => {
     expect(trigger?.textContent).toBe('Tip')
     expect(trigger).toBeTruthy()
   })
+})
+
+it('点击 Field 标签可切换内部的 Switch，且 id 不会落在包裹节点上', async () => {
+  const on = ref(false)
+  const container = document.createElement('div')
+  document.body.append(container)
+  const app = createApp(defineComponent({
+    components: { RdtField, RdtSwitch },
+    setup: () => ({ on }),
+    template: '<RdtField label="采集开关"><RdtSwitch :value="on" @change="on = $event" /></RdtField>'
+  }))
+  app.mount(container)
+  apps.push(app)
+  await nextTick()
+  await nextTick()
+  const label = container.querySelector<HTMLLabelElement>('.rdt-field__label')!
+  const toggle = container.querySelector<HTMLButtonElement>('button[role="switch"]')!
+  expect(toggle.id).toBeTruthy()
+  expect(label.htmlFor).toBe(toggle.id)
+  expect(container.querySelectorAll(`#${CSS.escape(toggle.id)}`)).toHaveLength(1)
+  expect(toggle.closest('span')?.id).toBeFalsy()
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  label.click()
+  await nextTick()
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
+  expect(on.value).toBe(true)
 })
