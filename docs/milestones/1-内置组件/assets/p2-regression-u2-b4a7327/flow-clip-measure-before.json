@@ -1,0 +1,191 @@
+{
+  "phase": "before",
+  "clipBody": {
+    "bottom": 991,
+    "barTop": 991,
+    "ebr": 991,
+    "btr": 991,
+    "d": 0,
+    "dr": 0,
+    "pass": true
+  },
+  "clipView": {
+    "bottom": 991,
+    "barTop": 991,
+    "ebr": 991,
+    "btr": 991,
+    "d": 0,
+    "dr": 0,
+    "pass": true
+  },
+  "body": {
+    "t": 595,
+    "b": 991,
+    "l": 974,
+    "rgt": 1352,
+    "w": 378,
+    "h": 396,
+    "ov": "hidden",
+    "oy": "hidden",
+    "z": "auto",
+    "pos": "relative",
+    "ch": 396,
+    "sh": 396,
+    "st": 0
+  },
+  "view": {
+    "t": 595,
+    "b": 991,
+    "l": 974,
+    "rgt": 1352,
+    "w": 378,
+    "h": 396,
+    "ov": "auto",
+    "oy": "auto",
+    "z": "auto",
+    "pos": "absolute",
+    "ch": 396,
+    "sh": 418,
+    "st": 0
+  },
+  "bar": {
+    "t": 991,
+    "b": 1015,
+    "l": 934,
+    "rgt": 1352,
+    "w": 418,
+    "h": 24,
+    "ov": "visible",
+    "oy": "visible",
+    "z": "3",
+    "pos": "relative",
+    "ch": 23,
+    "sh": 23,
+    "st": 0
+  },
+  "handle": {
+    "t": 0,
+    "b": 0,
+    "l": 0,
+    "rgt": 0,
+    "w": 0,
+    "h": 0,
+    "ov": "visible",
+    "oy": "visible",
+    "z": "4",
+    "pos": "absolute",
+    "ch": 0,
+    "sh": 0,
+    "st": 0
+  },
+  "panel": {
+    "t": 556,
+    "b": 1016,
+    "l": 933,
+    "rgt": 1353,
+    "w": 420,
+    "h": 460,
+    "ov": "hidden",
+    "oy": "hidden",
+    "z": "10",
+    "pos": "fixed",
+    "ch": 458,
+    "sh": 458,
+    "st": 0
+  },
+  "json": {
+    "t": 652.3125,
+    "b": 652.3125,
+    "l": 974,
+    "rgt": 1337,
+    "w": 363,
+    "h": 0,
+    "ov": "auto",
+    "oy": "auto",
+    "z": "auto",
+    "pos": "static",
+    "ch": 0,
+    "sh": 1339,
+    "st": 0
+  },
+  "kv": {
+    "t": 654.3125,
+    "b": 1012.8125,
+    "l": 974,
+    "rgt": 1337,
+    "w": 363,
+    "h": 358.5,
+    "ov": "visible",
+    "oy": "visible",
+    "z": "auto",
+    "pos": "static",
+    "ch": 359,
+    "sh": 359,
+    "st": 0
+  },
+  "btn": {
+    "t": 652.3125,
+    "b": 654.3125,
+    "l": 974,
+    "rgt": 1337,
+    "w": 363,
+    "h": 2,
+    "ov": "hidden",
+    "oy": "hidden",
+    "z": "auto",
+    "pos": "relative",
+    "ch": 0,
+    "sh": 11,
+    "st": 0
+  },
+  "handleVs": {
+    "hb": 0,
+    "ht": 0,
+    "bt": 991,
+    "z": "4"
+  },
+  "extra": false,
+  "users": true,
+  "details": 4,
+  "paths": [
+    "$",
+    "$.user",
+    "$.error",
+    "$.map"
+  ],
+  "kids": [
+    {
+      "t": "H3",
+      "c": "",
+      "h": 24.5625,
+      "t0": 611.375,
+      "b0": 635.9375,
+      "tx": "JsonView 补充"
+    },
+    {
+      "t": "DIV",
+      "c": "rdt-json-view",
+      "h": 0,
+      "t0": 652.3125,
+      "b0": 652.3125,
+      "tx": "$ {3}user {4}name: \"李婷\"ok: tru"
+    },
+    {
+      "t": "BUTTON",
+      "c": "rdt-btn rdt-btn--default",
+      "h": 2,
+      "t0": 652.3125,
+      "b0": 654.3125,
+      "tx": "刷新并追加新节点"
+    },
+    {
+      "t": "DL",
+      "c": "rdt-key-value is-compact",
+      "h": 358.5,
+      "t0": 654.3125,
+      "b0": 1012.8125,
+      "tx": "字段 1/api/users字段 2value-1字段 3v"
+    }
+  ],
+  "overflow": true
+}
