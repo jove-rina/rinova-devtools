@@ -1019,6 +1019,7 @@ export class Shell {
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
     this.launcher.setAttribute('aria-expanded', 'false')
+    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
     this.scheduleTuck()
     this.syncPluginVisibility()
     this.rt.bus.emit('close', undefined)

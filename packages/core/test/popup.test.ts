@@ -463,3 +463,35 @@ it('mounts a popup on a light-DOM root or document.body, and tracks layout witho
     root.remove()
   }
 })
+
+
+it('closes an open popup when the DevTools panel closes', () => {
+  const devtools = mountDevtools({ storagePrefix: 'popup-close-with-panel' })
+  devtools.open()
+  const select = mount(Select, {
+    ariaLabel: '演示环境',
+    defaultValue: 'local',
+    options: [
+      { value: 'local', label: '本地' },
+      { value: 'preview', label: '预览' }
+    ]
+  }, q<HTMLElement>('.rdt-panel'))
+  sizeAnchor(select.el)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    select.el.click()
+    expect(q('[role="listbox"]')).toBeTruthy()
+    devtools.close()
+    expect(devtools.isOpen()).toBe(false)
+    expect(queued.length).toBeGreaterThan(0)
+    while (queued.length) queued.shift()!(0)
+    expect(shadow().querySelector('[role="listbox"]')).toBeNull()
+  } finally {
+    raf.mockRestore()
+    select.dispose()
+  }
+})
