@@ -767,11 +767,14 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const clipped = (el) => Math.round(el.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
     const before = clipped(body) && clipped(view) && view.scrollHeight > view.clientHeight
       && Number(getComputedStyle(handle).zIndex) >= 4
+    const json = view.querySelector(".rdt-json-view")
     const refresh = [...view.querySelectorAll("button")].find((button) => button.textContent === "刷新并追加新节点")
+    const sized = json.getBoundingClientRect().height > 40 && refresh.getBoundingClientRect().height >= 24
     refresh.click()
     for (let i = 0; i < 12; i++) await frame()
     const added = Boolean(view.querySelector('details[data-path$=".extra"]'))
-    return before && added && clipped(body) && clipped(view)
+    const stillSized = json.getBoundingClientRect().height > 40 && refresh.getBoundingClientRect().height >= 24
+    return before && sized && added && stillSized && clipped(body) && clipped(view)
   })()`, true)
 }
 

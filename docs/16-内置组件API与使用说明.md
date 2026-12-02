@@ -49,7 +49,7 @@ handle.dispose()
 
 ### 1.4 面板壳与文档流内容
 
-面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。底部缩放把手的层叠高于状态栏，避免被挡住。
+面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
 
 ## 2. 组件 API
 

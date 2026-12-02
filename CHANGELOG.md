@@ -28,6 +28,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- In a document-flow plugin, `JsonView` no longer shrinks to 0 height because of `overflow: auto`, and action buttons keep a clickable height; the plugin view is the scroll container. Inside a definite-height Splitter or ScrollArea, `JsonView` still scrolls internally.
 - The panel is a header / main / status grid, so in-flow plugin content scrolls inside the main area and no longer paints onto the status bar or the bottom corner radius. The bottom resize handle stacks above the status bar.
 - `Empty` compact sizing is no longer overwritten by the later `.rdt-empty` rule. The default height is `auto` instead of `100%`, so stacked empties in normal flow are not stretched to the parent height.
 - Panel plugin views clip above the status bar (`z-index` raised). A `Table` inside a Splitter pane is the scroll container, so sticky headers stay put.

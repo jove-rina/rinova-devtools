@@ -504,6 +504,20 @@
   animation: rdt-view-in var(--rdt-duration-fast) var(--rdt-ease-enter);
 }
 
+/* Document-flow plugins: JsonView and action buttons keep their content size.
+   `.rdt-json-view { overflow: auto }` would otherwise shrink to 0 in this flex column.
+   Definite-height parents (Splitter / ScrollArea) still use the default overflow: auto. */
+.rdt-plugin-view > .rdt-json-view {
+  flex: 0 0 auto;
+  overflow: visible;
+  min-height: min-content;
+}
+
+.rdt-plugin-view > .rdt-btn {
+  flex: 0 0 auto;
+  min-height: var(--rdt-control-h);
+}
+
 /* 极简底部状态栏 */
 .rdt-statusbar {
   grid-row: 3;
