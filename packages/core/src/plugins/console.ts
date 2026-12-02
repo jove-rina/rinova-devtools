@@ -1,7 +1,10 @@
 import type { LogLevel } from '../types'
 import type { Runtime } from '../core/runtime'
 import { formatClock } from '../utils/format'
-import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
+import { button, clear, empty, flashCopied, h } from '../ui/dom'
+import { mount } from '../ui/component'
+import { Input } from '../ui/form-controls'
+import { ScrollArea, Toolbar } from '../ui/layout'
 
 type LevelFilter = 'all' | LogLevel
 
@@ -20,19 +23,19 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let level: LevelFilter = 'all'
       let query = ''
 
-      const searchInput = h('input', {
-        class: 'rdt-input',
+      const searchView = mount(Input, {
         type: 'search',
         placeholder: '搜索日志',
-        'aria-label': '搜索日志'
+        ariaLabel: '搜索日志',
+        onInput: (value) => {
+          query = value.trim().toLowerCase()
+          renderList()
+        }
       })
-      searchInput.addEventListener('input', () => {
-        query = searchInput.value.trim().toLowerCase()
-        renderList()
-      })
-
       const filterbar = h('div', { class: 'rdt-filterbar' })
-      const listEl = h('div', { class: 'rdt-loglist rdt-scroll' })
+      const listView = mount(ScrollArea, { ariaLabel: '日志列表' })
+      listView.el.classList.add('rdt-loglist')
+      const listEl = listView.el
       const countEl = h('span', { class: 'rdt-count' })
 
       const copyAllBtn = button('', {
@@ -50,24 +53,24 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       })
 
-      const toolbar = h('div', { class: 'rdt-toolbar' }, [
-        h('div', { class: 'rdt-search' }, [icon('search', 12, 2), searchInput]),
-        countEl,
-        filterbar,
-        h('div', { class: 'rdt-toolbar__spacer' }),
-        copyAllBtn,
-        button('', {
-          icon: 'trash',
-          tone: 'ghost',
-          title: '清空日志',
-          onClick: () => {
-            rt.logs.clear()
-            renderAll()
-          }
-        })
-      ])
+      const toolbar = mount(Toolbar, {
+        content: [searchView.el, countEl, filterbar],
+        actions: [
+          copyAllBtn,
+          button('', {
+            icon: 'trash',
+            tone: 'ghost',
+            title: '清空日志',
+            onClick: () => {
+              rt.logs.clear()
+              renderAll()
+            }
+          })
+        ]
+      })
+      toolbar.el.classList.add('rdt-toolbar')
 
-      container.append(h('div', { class: 'rdt-logs' }, [toolbar, listEl]))
+      container.append(h('div', { class: 'rdt-logs' }, [toolbar.el, listEl]))
 
       const filtered = () => {
         return rt.logs.entries().filter((entry) => {
@@ -155,6 +158,11 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       renderAll()
       ctx.onDispose(rt.logs.subscribeChange(() => renderAll()))
+      ctx.onDispose(() => {
+        searchView.dispose()
+        listView.dispose()
+        toolbar.dispose()
+      })
     }
   }
 }

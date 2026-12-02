@@ -2,7 +2,10 @@ import type { NetworkEntry } from '../types'
 import type { Runtime } from '../core/runtime'
 import { toCurl } from '../utils/curl'
 import { formatBytes, formatClock, formatDuration, isProbablyJSON, prettyJSON } from '../utils/format'
-import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
+import { button, clear, empty, flashCopied, h } from '../ui/dom'
+import { mount } from '../ui/component'
+import { Input, Switch } from '../ui/form-controls'
+import { ScrollArea, Toolbar } from '../ui/layout'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
 
 type Filter = 'all' | 'fetch' | 'xhr' | 'error'
@@ -39,19 +42,20 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let query = ''
       let selectedId: string | null = null
 
-      const searchInput = h('input', {
-        class: 'rdt-input',
+      const searchView = mount(Input, {
         type: 'search',
         placeholder: '过滤 URL / 方法 / 状态',
-        'aria-label': '过滤请求'
-      })
-      searchInput.addEventListener('input', () => {
-        query = searchInput.value.trim().toLowerCase()
-        renderList(true)
+        ariaLabel: '过滤请求',
+        onInput: (value) => {
+          query = value.trim().toLowerCase()
+          renderList(true)
+        }
       })
 
       const countEl = h('span', { class: 'rdt-count' })
-      const listEl = h('div', { class: 'rdt-netlist rdt-scroll' })
+      const listView = mount(ScrollArea, { ariaLabel: '网络请求列表' })
+      listView.el.classList.add('rdt-netlist')
+      const listEl = listView.el
       const listIsShown = () => listEl.style.display !== 'none' || listEl.clientHeight > 0
       const spacerEl = h('div', { class: 'rdt-netlist__spacer' })
       const windowEl = h('div', { class: 'rdt-netlist__window' })
@@ -67,43 +71,40 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let detailSignature = ''
       let listScrollTop = 0
 
-      const captureSwitch = h('button', {
-        class: 'rdt-switch',
-        type: 'button',
-        role: 'switch',
-        'aria-checked': String(ctx.network.capturing()),
-        'aria-label': '网络采集',
-        title: '暂停 / 恢复采集',
-        onClick: () => {
-          const next = captureSwitch.getAttribute('aria-checked') !== 'true'
+      const captureSwitch = mount(Switch, {
+        ariaLabel: '网络采集',
+        defaultValue: ctx.network.capturing(),
+        onChange: (next) => {
           ctx.network.setCapturing(next)
-          captureSwitch.setAttribute('aria-checked', String(next))
           renderList(true)
         }
       })
+      captureSwitch.el.title = '暂停 / 恢复采集'
 
-      const toolbar = h('div', { class: 'rdt-toolbar' }, [
-        h('div', { class: 'rdt-search' }, [icon('search', 12, 2), searchInput]),
-        countEl,
-        filterbar,
-        h('div', { class: 'rdt-toolbar__spacer' }),
-        h('label', { class: 'rdt-selectall' }, [h('span', { text: '采集' }), captureSwitch]),
-        button('', {
-          icon: 'trash',
-          title: '清空记录',
-          tone: 'ghost',
-          onClick: () => {
-            ctx.network.clear()
-            selectedId = null
-            detailSignature = ''
-            renderAll(true)
-          }
-        })
-      ])
+      const toolbar = mount(Toolbar, {
+        content: [searchView.el, countEl, filterbar],
+        actions: [
+          h('label', { class: 'rdt-selectall' }, [h('span', { text: '采集' }), captureSwitch.el]),
+          button('', {
+            icon: 'trash',
+            title: '清空记录',
+            tone: 'ghost',
+            onClick: () => {
+              ctx.network.clear()
+              selectedId = null
+              detailSignature = ''
+              renderAll(true)
+            }
+          })
+        ]
+      })
+      toolbar.el.classList.add('rdt-toolbar')
 
-      const detailEl = h('div', { class: 'rdt-detail rdt-scroll' })
+      const detailView = mount(ScrollArea, { ariaLabel: '请求详情' })
+      detailView.el.classList.add('rdt-detail')
+      const detailEl = detailView.el
       const netRoot = h('div', { class: 'rdt-net' }, [
-        toolbar,
+        toolbar.el,
         h('div', { class: 'rdt-net__body' }, [listEl, detailEl])
       ])
       container.append(netRoot)
@@ -494,6 +495,13 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const onResize = () => renderWindow(true)
       window.addEventListener('resize', onResize)
       ctx.onDispose(() => window.removeEventListener('resize', onResize))
+      ctx.onDispose(() => {
+        searchView.dispose()
+        listView.dispose()
+        detailView.dispose()
+        captureSwitch.dispose()
+        toolbar.dispose()
+      })
     }
   }
 }

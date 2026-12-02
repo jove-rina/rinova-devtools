@@ -951,7 +951,7 @@ createDevtools({
 
 ## 内置面板
 
-内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个。
+内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个。界面已改用官方 L2 组件搭建：`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`。配置里 `select + allowCustom` 仍是自定义组合输入（输入框 + 预设菜单），因为官方 `Select` 不支持自由输入；其余选择类字段使用官方 `Select`。测试依赖的选择器（如 `.rdt-setting[data-setting]`、`.rdt-combo`、`.rdt-group__title`、`.rdt-action__run .rdt-btn`）保持不变。
 
 ```ts
 createDevtools({ builtinPlugins: ['config', 'network'] }) // 数组 = 白名单

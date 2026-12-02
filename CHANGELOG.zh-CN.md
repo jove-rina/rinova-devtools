@@ -27,6 +27,7 @@
 - `createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、`resize`、`visualViewport`、`ResizeObserver` 和面板拖拽事件 `rdt-panel-move`（`PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到 `document.body`。同时导出 `watchLayout()`。
 - `JsonView` 在数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时按页展开，提供上一页 / 下一页，并在刷新时尽量保留当前页；普通对象不分页。
 - `CodeEditor` 在行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
+- 六个内置面板（配置、快捷操作、网络、日志、存储、设置）改用官方 L2 组件搭建界面（`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`）。配置里 `select + allowCustom` 仍使用原有组合输入，因为官方 `Select` 不支持自由输入。
 
 ### 修复
 

@@ -1,6 +1,9 @@
 import type { Runtime } from '../core/runtime'
 import { formatBytes } from '../utils/format'
 import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
+import { mount } from '../ui/component'
+import { Input, Textarea } from '../ui/form-controls'
+import { Field, ScrollArea, Toolbar } from '../ui/layout'
 
 type StoreKind = 'local' | 'session' | 'cookie'
 
@@ -53,26 +56,29 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
       let creating = false
 
       const tabsEl = h('div', { class: 'rdt-store-tabs' })
-      const searchInput = h('input', {
-        class: 'rdt-input',
+      const searchView = mount(Input, {
         type: 'search',
         placeholder: '按 key 过滤',
-        'aria-label': '过滤存储项'
+        ariaLabel: '过滤存储项',
+        onInput: (value) => {
+          query = value.trim().toLowerCase()
+          renderList()
+        }
       })
-      const listEl = h('div', { class: 'rdt-scroll rdt-list' })
-      const editorEl = h('div', { class: 'rdt-store-edit rdt-scroll' })
+      const listView = mount(ScrollArea, { ariaLabel: '存储列表' })
+      listView.el.classList.add('rdt-list')
+      const listEl = listView.el
+      const editorView = mount(ScrollArea, { ariaLabel: '存储编辑' })
+      editorView.el.classList.add('rdt-store-edit')
+      const editorEl = editorView.el
       const bodyEl = h('div', { class: 'rdt-store__body' })
+      const editorHandles: Array<{ dispose(): void }> = []
 
       const tabs: Array<{ id: StoreKind; label: string }> = [
         { id: 'local', label: 'Local' },
         { id: 'session', label: 'Session' },
         { id: 'cookie', label: 'Cookie' }
       ]
-
-      searchInput.addEventListener('input', () => {
-        query = searchInput.value.trim().toLowerCase()
-        renderList()
-      })
 
       const addButton = button('新增', {
         icon: 'plus',
@@ -83,21 +89,23 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
         }
       })
 
-      const toolbar = h('div', { class: 'rdt-toolbar' }, [
-        h('div', { class: 'rdt-search' }, [icon('search', 13, 2), searchInput]),
-        h('div', { class: 'rdt-toolbar__spacer' }),
-        addButton,
-        button('', {
-          icon: 'refresh-cw',
-          tone: 'ghost',
-          title: '刷新',
-          onClick: () => renderAll(),
-        })
-      ])
+      const toolbar = mount(Toolbar, {
+        content: [searchView.el],
+        actions: [
+          addButton,
+          button('', {
+            icon: 'refresh-cw',
+            tone: 'ghost',
+            title: '刷新',
+            onClick: () => renderAll()
+          })
+        ]
+      })
+      toolbar.el.classList.add('rdt-toolbar')
 
       const storeRoot = h('div', { class: 'rdt-net rdt-store' }, [
         tabsEl,
-        toolbar,
+        toolbar.el,
         bodyEl
       ])
       container.append(storeRoot)
@@ -191,6 +199,7 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderEditor = () => {
         if (!editing) {
+          for (const handle of editorHandles.splice(0)) handle.dispose()
           storeRoot.classList.remove('has-editor')
           editorEl.style.display = 'none'
           listEl.style.display = ''
@@ -201,15 +210,24 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
         editorEl.style.display = ''
         clear(editorEl)
 
-        const keyInput = h('input', {
-          class: 'rdt-input rdt-mono',
-          type: 'text',
+        for (const handle of editorHandles.splice(0)) handle.dispose()
+        const keyView = mount(Input, {
+          mono: true,
           placeholder: 'key',
           value: editing.key,
-          readonly: !creating
+          readonly: !creating,
+          ariaLabel: 'Key'
         })
-        const valueArea = h('textarea', { class: 'rdt-textarea rdt-mono', placeholder: 'value' })
-        valueArea.value = editing.value
+        editorHandles.push(keyView)
+        const keyInput = keyView.el.querySelector('input') as HTMLInputElement
+        const valueView = mount(Textarea, {
+          mono: true,
+          placeholder: 'value',
+          value: editing.value,
+          ariaLabel: 'Value'
+        })
+        editorHandles.push(valueView)
+        const valueArea = valueView.el
 
         const actions = h('div', { class: 'rdt-store-edit__actions' })
 
@@ -293,8 +311,8 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
           h('div', { class: 'rdt-store-edit__head' }, [
             h('span', { class: 'rdt-store-edit__key', text: kind === 'cookie' ? 'Cookie' : kind === 'local' ? 'localStorage' : 'sessionStorage' })
           ]),
-          h('div', { class: 'rdt-field' }, [h('span', { class: 'rdt-field__label', text: 'Key' }), keyInput]),
-          h('div', { class: 'rdt-field' }, [h('span', { class: 'rdt-field__label', text: 'Value' }), valueArea]),
+          mount(Field, { label: 'Key', control: keyView.el }).el,
+          mount(Field, { label: 'Value', control: valueView.el }).el,
           actions
         )
       }
@@ -311,6 +329,13 @@ export function storagePlugin(_rt: Runtime): import('../types').DevtoolsPlugin {
         if (id !== 'storage') return
         // 其它面板/业务代码可能刚写过存储，切回时重新读一遍
         if (!editing) renderAll()
+      })
+      ctx.onDispose(() => {
+        for (const handle of editorHandles.splice(0)) handle.dispose()
+        searchView.dispose()
+        listView.dispose()
+        editorView.dispose()
+        toolbar.dispose()
       })
     }
   }
