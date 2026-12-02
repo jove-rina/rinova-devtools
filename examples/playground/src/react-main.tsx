@@ -115,7 +115,7 @@ function App() {
           打一条 warn 日志
         </button>
       </div>
-      <p className="hint">点击右下角悬浮球打开面板。配置改动会即时同步到上面的文案。</p>
+      <p className="hint">点击左下角悬浮球打开面板。配置改动会即时同步到上面的文案。</p>
     </main>
   )
 }
