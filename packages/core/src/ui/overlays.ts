@@ -194,7 +194,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
       if (popup.isOpen()) return
       if (!popup.open()) return
       showState(trigger, id, true)
-      content.focus()
+      content.focus({ preventScroll: true })
       props.onOpen?.()
       emit('open', undefined)
     }

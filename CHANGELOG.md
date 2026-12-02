@@ -25,13 +25,16 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - `Splitter` uses a 1px visual line, an 8px hit area, a micro-grip, and double-click to reset to `defaultSize`.
 - `Empty` adds a `compact` size.
 - Added the component API cheatsheet `docs/API与使用说明.md`.
-- `createPopup` and `Dialog` now track anchors with `scroll` (capture), `resize`, `visualViewport`, `ResizeObserver`, and the `rdt-panel-move` panel event (`PANEL_MOVE_EVENT`), coalescing with a one-shot rAF instead of a resident per-frame loop. Light-DOM mounts fall back to an open `dialog.rdt-dialog[open]`, the nearest `.rdt-root`, a ShadowRoot, or `document.body`. `watchLayout()` is also exported.
+- `createPopup` and `Dialog` now track anchors with `scroll` (capture), `resize`, `visualViewport`, `ResizeObserver`, and the `rdt-panel-move` panel event (`PANEL_MOVE_EVENT`), coalescing with a one-shot rAF instead of a resident per-frame loop. Light-DOM mounts fall back to an open `dialog.rdt-dialog[open]`, the nearest `.rdt-root`, a ShadowRoot, or a style-bearing page overlay host (`#rdt-page-overlays`), not a bare `document.body`. `watchLayout()` is also exported.
 - `JsonView` paginates arrays longer than `JSON_VIEW_PAGE_SIZE` (100) with previous/next controls and restores the current page when the value refreshes. Plain objects are not paged.
 - `CodeEditor` skips syntax highlighting when the document exceeds `CODE_EDITOR_HIGHLIGHT_MAX_LINES` (500), rendering plain text and line numbers with an `is-plain` class on the root. It remains a read-only viewer: search and copy still work after the downgrade.
 - Built-in panels (config, actions, network, console, storage, settings) now compose official L2 components (`Field`, `Input`, `Textarea`, `Switch`, `Select`, `Segmented`, `Tag`, `Toolbar`, `ScrollArea`, `Section`, `Empty`). Config `select + allowCustom` still uses the existing combo field, because official `Select` has no free-text entry.
 
 ### Fixed
 
+- Official `Section` no longer clips a document-flow `JsonView` to 0 height; a JsonView inside a plugin-view Section sizes to content. Inside a definite-height Splitter or ScrollArea, `JsonView` still scrolls internally.
+- Dragging the panel title bar no longer dismisses an anchored popup as an outside click. The popup follows `rdt-panel-move` during the drag and stays open after release.
+- Page-level `createPopup` / `Popover` mounts into a fixed, official-styled overlay host (`#rdt-page-overlays`) instead of bare `document.body`, so opening no longer shoves the page or collapses the popup into an unthemed full-width bar.
 - Closing the panel now dispatches `rdt-panel-move`, so `createPopup` and Dialog still dismiss when the panel closes after the resident rAF loop was removed, instead of leaving a dropdown in the DOM.
 - In a document-flow plugin, `JsonView` no longer shrinks to 0 height because of `overflow: auto`, and action buttons keep a clickable height; the plugin view is the scroll container. Inside a definite-height Splitter or ScrollArea, `JsonView` still scrolls internally.
 - The panel is a header / main / status grid, so in-flow plugin content scrolls inside the main area and no longer paints onto the status bar or the bottom corner radius. The bottom resize handle stacks above the status bar.

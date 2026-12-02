@@ -1,4 +1,5 @@
 import { watchLayout, type LayoutWatch } from './layout-watch'
+import { pageOverlayRoot } from './page-layer'
 
 export type PopupPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto'
 export type PopupCloseReason = 'outside' | 'escape' | 'anchor-hidden' | 'program'
@@ -59,7 +60,16 @@ function push(doc: Document, entry: StackEntry): () => void {
       const path = event.composedPath()
       const top = active(path)
       if (!top || top.options.closeOnOutside === false) return
-      if (!path.includes(top.anchor) && !path.includes(top.content)) top.close('outside')
+      if (path.includes(top.anchor) || path.includes(top.content)) return
+      // Title-bar drag starts with pointerdown on `.rdt-panel__header`, which is
+      // neither the anchor nor the popup. Treat it as chrome, not an outside click,
+      // so the popup can follow `rdt-panel-move` and stay open after release.
+      if (isPanelHeaderPointer(path)) return
+      top.close('outside')
+    }
+
+    function isPanelHeaderPointer(path: EventTarget[]): boolean {
+      return path.some((node) => node instanceof Element && Boolean(node.closest('.rdt-panel__header')))
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.key !== 'Escape') return
@@ -197,7 +207,7 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
       const fallback = parent
         ?? (shadowRoot?.querySelector('.rdt-root') as HTMLElement | null)
         ?? shadowRoot
-        ?? doc.body
+        ?? pageOverlayRoot(doc)
       const mountTo = dialog ?? fallback
       if (!mountTo) return false
       content.classList.add('rdt-popup')

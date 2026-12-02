@@ -66,6 +66,15 @@ summary.rdt-layout-section__title {
   overflow: hidden;
 }
 
+/* A content-sized Section that only wraps JsonView must not clip the tree to 0.
+   Keep the shrinking clipper when the Section also hosts Tabs / Splitter / ScrollArea. */
+.rdt-plugin-view > .rdt-layout-section:has(.rdt-json-view):not(:has(.rdt-splitter, .rdt-layout-scroll, .rdt-tabs)) {
+  flex: 0 0 auto;
+  min-height: min-content;
+  max-height: none;
+  overflow: visible;
+}
+
 .rdt-plugin-view > .rdt-layout-section > .rdt-tabs,
 .rdt-plugin-view > .rdt-layout-section > .rdt-splitter {
   flex: 1 1 auto;

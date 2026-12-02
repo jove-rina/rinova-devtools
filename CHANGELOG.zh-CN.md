@@ -24,13 +24,16 @@
 - `Splitter` 改为 1px 视觉线 + 8px 命中区和微手柄，双击手柄回到 `defaultSize`。
 - `Empty` 增加 `compact` 尺寸。
 - 新增组件 API 速查 `docs/API与使用说明.md`。
-- `createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、`resize`、`visualViewport`、`ResizeObserver` 和面板拖拽事件 `rdt-panel-move`（`PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到 `document.body`。同时导出 `watchLayout()`。
+- `createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、`resize`、`visualViewport`、`ResizeObserver` 和面板拖拽事件 `rdt-panel-move`（`PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays`），不再直接挂到 `document.body`。同时导出 `watchLayout()`。
 - `JsonView` 在数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时按页展开，提供上一页 / 下一页，并在刷新时尽量保留当前页；普通对象不分页。
 - `CodeEditor` 在行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - 六个内置面板（配置、快捷操作、网络、日志、存储、设置）改用官方 L2 组件搭建界面（`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`）。配置里 `select + allowCustom` 仍使用原有组合输入，因为官方 `Select` 不支持自由输入。
 
 ### 修复
 
+- 官方 `Section` 包住文档流 `JsonView` 时不再把树压成 0 高，高度跟随内容。确定高度的分栏或滚动容器里，`JsonView` 仍在组件内部滚动。
+- 拖动面板标题栏不再把锚定浮层当成外部点击立刻关掉。拖动过程中浮层跟随 `rdt-panel-move` 重新定位，松手后仍保持打开。
+- 页面级 `createPopup` / `Popover` 改挂到带官方样式、`position: fixed` 的浮层宿主（`#rdt-page-overlays`），不再直接挂到 `document.body`，打开时不会把页面撑走，也不会在视口底部变成未套主题的通栏。
 - 关闭面板时会派发 `rdt-panel-move`，让 `createPopup` 与 Dialog 在去掉常驻 rAF 后仍能在面板关闭时收起，不会把下拉留在 DOM 里。
 - 文档流插件里的 `JsonView` 不再因 `overflow: auto` 被压成 0 高，操作按钮保持可点高度，改由插件视图滚动。确定高度的分栏或滚动容器里，`JsonView` 仍在组件内部滚动。
 - 面板改为 header / 主区 / 状态栏的 grid，文档流长内容在主区内滚动，不会画到状态栏或底部圆角上。底部缩放把手的层叠高于状态栏。

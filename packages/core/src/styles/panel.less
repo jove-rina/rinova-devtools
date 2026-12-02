@@ -505,12 +505,20 @@
 }
 
 /* Document-flow plugins: JsonView and action buttons keep their content size.
-   `.rdt-json-view { overflow: auto }` would otherwise shrink to 0 in this flex column.
+   `.rdt-json-view { overflow: auto }` would otherwise shrink to 0 in this flex column,
+   including when official Section wraps the tree.
    Definite-height parents (Splitter / ScrollArea) still use the default overflow: auto. */
-.rdt-plugin-view > .rdt-json-view {
+.rdt-plugin-view > .rdt-json-view,
+.rdt-plugin-view > .rdt-layout-section .rdt-json-view {
   flex: 0 0 auto;
   overflow: visible;
   min-height: min-content;
+}
+
+.rdt-plugin-view .rdt-splitter__pane .rdt-json-view,
+.rdt-plugin-view .rdt-layout-scroll .rdt-json-view {
+  overflow: auto;
+  min-height: 0;
 }
 
 .rdt-plugin-view > .rdt-btn {

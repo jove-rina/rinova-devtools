@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, PANEL_MOVE_EVENT, Popover, Select, Tooltip } from '../src/index'
+import { PAGE_OVERLAY_HOST_ID } from '../src/ui/page-layer'
+import officialStyles from '../src/styles/index.less?inline'
 import { click, mountDevtools, press, q, shadow, tick } from './helpers'
 
 function sizeAnchor(anchor: HTMLElement, y = 100) {
@@ -398,7 +400,7 @@ it('opens a default context menu from click and keyboard, and ignores disabled i
   }
 })
 
-it('mounts a popup on a light-DOM root or document.body, and tracks layout without a resident rAF loop', async () => {
+it('mounts a popup on a light-DOM root or the official page overlay, and tracks layout without a resident rAF loop', async () => {
   const root = document.createElement('div')
   root.className = 'rdt-root'
   const panel = document.createElement('div')
@@ -440,7 +442,13 @@ it('mounts a popup on a light-DOM root or document.body, and tracks layout witho
     const bodyContent = document.createElement('div')
     const bodyPopup = createPopup(loose, bodyContent)
     expect(bodyPopup.open()).toBe(true)
-    expect(bodyContent.parentElement).toBe(document.body)
+    const pageHost = document.getElementById(PAGE_OVERLAY_HOST_ID)
+    expect(pageHost?.shadowRoot).toBeTruthy()
+    expect(bodyContent.parentElement).toBe(pageHost!.shadowRoot!.querySelector('.rdt-root'))
+    expect(bodyContent.classList.contains('rdt-popup')).toBe(true)
+    expect(pageHost!.shadowRoot!.querySelector('style')?.textContent).toBe(officialStyles)
+    expect(getComputedStyle(pageHost!).position).toBe('fixed')
+    expect(getComputedStyle(pageHost!).pointerEvents).toBe('none')
     bodyPopup.dispose()
     loose.remove()
 
@@ -493,5 +501,41 @@ it('closes an open popup when the DevTools panel closes', () => {
   } finally {
     raf.mockRestore()
     select.dispose()
+  }
+})
+
+it('keeps an anchored popup open and tracking while the panel header is dragged', () => {
+  const devtools = mountDevtools({ storagePrefix: 'popup-follow-header-drag' })
+  devtools.open()
+  const select = mount(Select, {
+    ariaLabel: '演示环境',
+    defaultValue: 'local',
+    options: [
+      { value: 'local', label: '本地' },
+      { value: 'preview', label: '预览' }
+    ]
+  }, q<HTMLElement>('.rdt-panel'))
+  sizeAnchor(select.el)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    select.el.click()
+    expect(q('[role="listbox"]')).toBeTruthy()
+    const header = q<HTMLElement>('.rdt-panel__header')
+    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, clientX: 24, clientY: 12 }))
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+    q<HTMLElement>('.rdt-panel').dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    expect(queued.length).toBeGreaterThan(0)
+    while (queued.length) queued.shift()!(0)
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+    header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0, clientX: 80, clientY: 16 }))
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+  } finally {
+    raf.mockRestore()
+    select.dispose()
+    devtools.destroy()
   }
 })

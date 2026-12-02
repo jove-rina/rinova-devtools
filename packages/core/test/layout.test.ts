@@ -268,8 +268,11 @@ it('covers vertical splitter arrows, controlled size, empty span, and a mid-drag
 it('lets document-flow JsonView and action buttons size to content so the plugin view scrolls', () => {
   const panel = readFileSync(path.join(process.cwd(), 'src/styles/panel.less'), 'utf8')
   const data = readFileSync(path.join(process.cwd(), 'src/styles/data-components.less'), 'utf8')
+  const layout = readFileSync(path.join(process.cwd(), 'src/styles/layout.less'), 'utf8')
   expect(data).toMatch(/\.rdt-json-view \{[\s\S]*?overflow:\s*auto/)
-  expect(panel).toMatch(/\.rdt-plugin-view > \.rdt-json-view \{[\s\S]*?flex:\s*0 0 auto[\s\S]*?overflow:\s*visible/)
+  expect(panel).toMatch(/\.rdt-plugin-view > \.rdt-json-view,\s*\.rdt-plugin-view > \.rdt-layout-section \.rdt-json-view \{[\s\S]*?flex:\s*0 0 auto[\s\S]*?overflow:\s*visible/)
+  expect(panel).toMatch(/\.rdt-plugin-view \.rdt-splitter__pane \.rdt-json-view,\s*\.rdt-plugin-view \.rdt-layout-scroll \.rdt-json-view \{[\s\S]*?overflow:\s*auto[\s\S]*?min-height:\s*0/)
   expect(panel).toMatch(/\.rdt-plugin-view > \.rdt-btn \{[\s\S]*?min-height:\s*var\(--rdt-control-h\)/)
+  expect(layout).toMatch(/\.rdt-plugin-view > \.rdt-layout-section:has\(\.rdt-json-view\):not\(:has\(\.rdt-splitter, \.rdt-layout-scroll, \.rdt-tabs\)\) \{[\s\S]*?overflow:\s*visible/)
 })
 
