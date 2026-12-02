@@ -1142,6 +1142,47 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
   )
 }
 
+{
+  const page = await openPage(`${origin}/react.html`)
+  await waitFor(page, 'document.querySelector("rinova-devtools") !== null')
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false
+  })
+  await page.send('Page.bringToFront')
+  await evaluate(page, 'localStorage.removeItem("react-demo:ui")')
+  await page.send('Page.reload')
+  await waitFor(page, 'document.querySelector("rinova-devtools") !== null')
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await check(
+    '出厂 420 宽短应用名空间足够时完整显示环境微标，页名设置保持完整',
+    page,
+    `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      s.querySelector(".rdt-launcher").click()
+      await new Promise((r) => setTimeout(r, 400))
+      const panel = s.querySelector(".rdt-panel")
+      const width = Math.round(panel.getBoundingClientRect().width)
+      const factoryWidth = panel.dataset.size === "md" && width >= 410 && width <= 430
+      const settingsItem = s.querySelector('.rdt-rail__item[data-plugin="settings"]')
+      if (settingsItem) settingsItem.click()
+      await new Promise((r) => setTimeout(r, 240))
+      const name = s.querySelector(".rdt-brand__name")
+      const shortName = Boolean(name && name.textContent === "React 报价台" && name.scrollWidth <= name.clientWidth + 0.5)
+      const title = s.querySelector(".rdt-content__title")
+      const pageComplete = Boolean(title && title.textContent === "设置" && title.scrollWidth <= title.clientWidth + 0.5)
+      const env = s.querySelector(".rdt-brand__env")
+      const cs = env ? getComputedStyle(env) : null
+      const box = env ? env.getBoundingClientRect() : { width: 0 }
+      const envVisible = Boolean(env && !env.hidden && cs && cs.display !== "none" && box.width > 8 && env.textContent === "local")
+      return factoryWidth && shortName && pageComplete && envVisible
+    })()`,
+    true
+  )
+}
+
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
 const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()

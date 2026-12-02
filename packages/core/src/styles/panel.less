@@ -360,7 +360,7 @@
 
 /* 顶栏内联当前面板标题与副标题摘要 */
 .rdt-header__context {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 3em;
   display: flex;
   align-items: baseline;
@@ -553,11 +553,6 @@
 }
 
 /* 侧栏展开：图标 + 名称；收起仅图标，Tooltip 立即出现 */
-.rdt-header__context {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
 .rdt-rail.is-expanded {
   width: var(--rdt-rail-w-expanded);
 }

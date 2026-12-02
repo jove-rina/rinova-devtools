@@ -136,7 +136,7 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
-- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间不够时先完整收起环境微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下探针、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。缩小态单击胶囊非按钮区域（页名、应用名、空白）视为展开，拖过位移阈值仍只移动胶囊。缩小态单击悬浮球同样恢复展开，不关闭面板、不打开快捷入口。缩小胶囊按稿只保留展开和关闭，不显示放大。
 - **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。

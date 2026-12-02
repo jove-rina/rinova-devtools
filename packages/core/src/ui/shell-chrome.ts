@@ -111,6 +111,38 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
     const nameTip = mount(Tooltip, { trigger: appName, text: '', delay: 0, placement: 'bottom' })
     const mark = brand.querySelector('.rdt-brand__mark') as HTMLElement | null
 
+    const contextEl = el.querySelector('.rdt-header__context') as HTMLElement | null
+
+    const brandNeededWidth = (envWidth: number) => {
+      const gap = parseFloat(getComputedStyle(brand).columnGap || getComputedStyle(brand).gap) || 0
+      const markWidth = mark?.offsetWidth ?? 0
+      const pieces = (markWidth > 0 ? 1 : 0) + 1 + (envWidth > 0 ? 1 : 0)
+      return markWidth + appName.scrollWidth + envWidth + gap * Math.max(0, pieces - 1)
+    }
+
+    const brandAvailableWidth = () => {
+      const headerStyle = getComputedStyle(el)
+      const padX = (parseFloat(headerStyle.paddingLeft) || 0) + (parseFloat(headerStyle.paddingRight) || 0)
+      const headerGap = parseFloat(headerStyle.columnGap || headerStyle.gap) || 0
+      const showActions = actions.childElementCount > 0 || actions.offsetWidth > 0
+      const itemCount = 1 + (contextEl ? 1 : 0) + (showActions ? 1 : 0)
+      const gaps = headerGap * Math.max(0, itemCount - 1)
+      let contextMin = 0
+      if (contextEl) {
+        const cs = getComputedStyle(contextEl)
+        const chrome =
+          (parseFloat(cs.borderLeftWidth) || 0) +
+          (parseFloat(cs.paddingLeft) || 0) +
+          (parseFloat(cs.borderRightWidth) || 0) +
+          (parseFloat(cs.paddingRight) || 0)
+        const minCss = parseFloat(cs.minWidth)
+        contextMin = chrome + titleEl.scrollWidth
+        if (!Number.isNaN(minCss)) contextMin = Math.max(contextMin, minCss)
+      }
+      const actionsWidth = showActions ? actions.offsetWidth : 0
+      return el.clientWidth - padX - actionsWidth - contextMin - gaps
+    }
+
     const syncBrandOverflow = () => {
       if (!el.isConnected) return
       const panel = el.closest('.rdt-panel') as HTMLElement | null
@@ -119,12 +151,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       const cssHidesEnv = !env.hidden && getComputedStyle(env).display === 'none'
       if (!cssHidesEnv) {
         env.hidden = false
-        const gap = parseFloat(getComputedStyle(brand).gap) || 0
-        const envWidth = env.offsetWidth
-        const markWidth = mark?.offsetWidth ?? 0
-        const pieces = (markWidth > 0 ? 1 : 0) + 1 + (envWidth > 0 ? 1 : 0)
-        const needed = markWidth + appName.scrollWidth + envWidth + gap * Math.max(0, pieces - 1)
-        env.hidden = needed > brand.clientWidth + 0.5
+        env.hidden = brandNeededWidth(env.offsetWidth) > brandAvailableWidth() + 0.5
       }
       const nameOverflows = appName.scrollWidth > appName.clientWidth + 0.5
       nameTip.setProps({

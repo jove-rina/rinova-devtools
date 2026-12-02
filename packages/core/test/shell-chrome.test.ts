@@ -397,6 +397,10 @@ function mockBox(el: Element, clientWidth: number, scrollWidth: number): void {
   Object.defineProperty(el, 'scrollWidth', { configurable: true, value: scrollWidth })
 }
 
+function mockOffset(el: Element, width: number): void {
+  Object.defineProperty(el, 'offsetWidth', { configurable: true, value: width })
+}
+
 function sizeName(el: HTMLElement): void {
   const rect = new DOMRect(20, 8, 100, 20)
   vi.spyOn(el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
@@ -420,10 +424,18 @@ it('TitleBar 空间不够时完整收起环境微标，仍不够再截应用名�
   const brand = bar.el.querySelector('.rdt-brand') as HTMLElement
   const name = bar.el.querySelector('.rdt-brand__name') as HTMLElement
   const env = bar.el.querySelector('.rdt-brand__env') as HTMLElement
+  const mark = bar.el.querySelector('.rdt-brand__mark') as HTMLElement
+  const title = bar.el.querySelector('.rdt-content__title') as HTMLElement
+  const actionsEl = bar.el.querySelector('.rdt-title-bar__actions') as HTMLElement
 
   try {
-    mockBox(brand, 120, 240)
-    mockBox(name, 80, 180)
+    mockBox(bar.el, 200, 200)
+    mockOffset(actionsEl, 80)
+    mockBox(title, 28, 28)
+    mockOffset(mark, 18)
+    mockOffset(env, 44)
+    mockBox(brand, 80, 260)
+    mockBox(name, 40, 180)
     bar.setProps({ appName: fullName, envLabel: 'local', envLocal: true, pageTitle: '设置' })
     await flushFrame()
     expect(env.hidden).toBe(true)
@@ -433,12 +445,58 @@ it('TitleBar 空间不够时完整收起环境微标，仍不够再截应用名�
     const tip = q('[role="tooltip"]')
     expect(tip.textContent).toBe(fullName)
 
+    mockBox(bar.el, 420, 420)
+    mockOffset(actionsEl, 84)
+    mockBox(title, 28, 28)
+    mockOffset(mark, 18)
+    mockOffset(env, 44)
     mockBox(brand, 360, 200)
     mockBox(name, 220, 180)
     bar.setProps({ appName: fullName, envLabel: 'local', envLocal: true, pageTitle: '设置' })
     await flushFrame()
     expect(env.hidden).toBe(false)
     expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    bar.dispose()
+  }
+})
+
+it('TitleBar 标题栏并不紧时即使品牌区已被挤窄也完整显示环境微标', async () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-brand-available', appName: 'React 报价台' })
+  devtools.open()
+  const shortName = 'React 报价台'
+  const bar = mount(TitleBar, {
+    appName: shortName,
+    envLabel: 'local',
+    envLocal: true,
+    pageTitle: '设置',
+    pageSubtitle: '视图大小、主题与本地数据'
+  }, q<HTMLElement>('.rdt-root'))
+  const brand = bar.el.querySelector('.rdt-brand') as HTMLElement
+  const name = bar.el.querySelector('.rdt-brand__name') as HTMLElement
+  const env = bar.el.querySelector('.rdt-brand__env') as HTMLElement
+  const mark = bar.el.querySelector('.rdt-brand__mark') as HTMLElement
+  const title = bar.el.querySelector('.rdt-content__title') as HTMLElement
+  const actionsEl = bar.el.querySelector('.rdt-title-bar__actions') as HTMLElement
+
+  try {
+    mockBox(bar.el, 420, 420)
+    mockOffset(actionsEl, 84)
+    mockBox(title, 28, 28)
+    mockOffset(mark, 18)
+    mockOffset(env, 44)
+    // 品牌区已被 flex 挤窄，但不能只看已经收缩后的宽度
+    mockBox(brand, 80, 150)
+    mockBox(name, 72, 72)
+    bar.setProps({
+      appName: shortName,
+      envLabel: 'local',
+      envLocal: true,
+      pageTitle: '设置',
+      pageSubtitle: '视图大小、主题与本地数据'
+    })
+    await flushFrame()
+    expect(env.hidden).toBe(false)
   } finally {
     bar.dispose()
   }
