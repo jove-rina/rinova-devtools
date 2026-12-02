@@ -80,6 +80,8 @@ handle.dispose()
 | `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
+`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和面板拖拽事件 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
+
 ### 2.2 Table
 
 | 属性 | 说明 |
@@ -129,9 +131,9 @@ handle.dispose()
 - **ScrollArea**：`content`、`ariaLabel`、`maxHeight`
 - **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。分割条是 8px 命中区、中间 1px 视觉线和微手柄；双击手柄会回到 `defaultSize`（缺省 50）。React 额外接受旧名 `secondPane`。
 - **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
-- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，`Date` / `RegExp` 作为叶子展示。悬停或聚焦时提供「复制值 / 复制路径」（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径。
+- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，`Date` / `RegExp` 作为叶子展示。悬停或聚焦时提供「复制值 / 复制路径」（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时按页展开，带「上一页 / 下一页」和 `start–end / total` 状态；普通对象不分页。
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
-- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。
+- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
@@ -251,9 +253,9 @@ const dialog = mount(Dialog, {
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
 | `Table` | `columns`、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty` | `onSortChange`、`onRowClick`、选择变更。排序箭头预留宽度，不写入标题文本 |
-| `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；支持 `Error` / `Map` / `Set` / `Date` / `RegExp`；悬停复制值或路径；刷新保留展开路径 |
+| `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；支持 `Error` / `Map` / `Set` / `Date` / `RegExp`；悬停复制值或路径；刷新保留展开路径和当前页。数组超过 `JSON_VIEW_PAGE_SIZE`（100）项按页展开 |
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
-| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。语法色走 `--rdt-syn-*`，可跨行注释，搜索标记命中词 |
+| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。语法色走 `--rdt-syn-*`，可跨行注释，搜索标记命中词。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行时降级为纯文本，仍可阅读、搜索和复制 |
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
 
@@ -585,7 +587,7 @@ Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtC
 | 组件 | 用法 |
 | --- | --- |
 | `Table` | 传入 `rows` 和 `columns`。列用 `sortable: true` 或 `compare` 启用排序，`sort` / `onSortChange` 可外部控制。开启 `selectable` 时推荐提供稳定且唯一的 `rowKey`（默认读取 `id`，否则退回行索引）。自定义列可用 `render(value, row)` 返回文字或原生 DOM；核心的 `defineTable<Row>()` 可为回调指定行类型。 |
-| `JsonView` | `value` 传入数据对象，`depth` 控制初始展开层级，`collapsed` 使根节点初始折叠。节点展开时才生成子树；复制按钮复制形如 `$.requests[0]` 的路径。更新数据请替换对象引用。 |
+| `JsonView` | `value` 传入数据对象，`depth` 控制初始展开层级，`collapsed` 使根节点初始折叠。节点展开时才生成子树；复制按钮复制形如 `$.requests[0]` 的路径。更新数据请替换对象引用。数组长度超过 `JSON_VIEW_PAGE_SIZE`（默认 100）时分页展示，刷新时会尽量保留当前页。 |
 | `KeyValue` | `items` 接受 `{ key, value, copyable?, render? }`。复制的是原始值的文本表示，而不是自定义节点。`columns` 控制每行分组数。 |
 | `Tabs` | `items` 接受 `{ key, label, content?, icon?, badge?, disabled? }`。使用 Vue 的 `#panel-<key>` 或 React 的 `panels={{ [key]: <Panel /> }}` 可渲染框架组件。切换时只隐藏未选中的内容，不重新挂载；使用 `activeKey` / `onChange` 可由消费端控制选中状态。 |
 
@@ -617,7 +619,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 
 - `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
-- `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。
+- `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
 
 `RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
 
@@ -671,7 +673,7 @@ render(container, ctx) {
 - 所有内容在 Shadow DOM 内，宿主样式不会影响你，你的样式也不会泄漏。
 - 推荐使用内核 CSS 变量：`var(--rdt-text)`、`var(--rdt-surface)`、`var(--rdt-border)`、`var(--rdt-accent)`、`var(--rdt-mono)`。
 - `h / button / tag / empty / segmented` 是**便利工具**，它们依赖 `rdt-*` class；class 名称不承诺稳定，生产插件建议自带样式，只依赖 CSS 变量。
-- 不要在插件里 `document.body.appendChild` 浮层——它会在 shadow 之外，主题变量失效；用 `ctx.root` 或容器内绝对定位。
+- 不要在插件里 `document.body.appendChild` 浮层——它会在 shadow 之外，主题变量失效；用 `ctx.root` 或容器内绝对定位。`createPopup` 在没有打开的对话框、`.rdt-root` 或 ShadowRoot 时才会回退到 `document.body`，这时主题变量可能不可用。
 
 ### 6. 事件契约
 

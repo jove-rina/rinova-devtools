@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { JsonView, KeyValue, Table, Tabs, defineTable, mount } from '../src/index'
+import { JSON_VIEW_PAGE_SIZE, JsonView, KeyValue, Table, Tabs, defineTable, mount } from '../src/index'
 import { press } from './helpers'
 
 it('sorts a table without mutating rows and preserves selected row keys', () => {
@@ -299,4 +299,44 @@ it('reserves table sort indicators without putting arrows in the title', () => {
   button.click()
   expect(table.el.querySelector('.rdt-table__sort')?.getAttribute('data-dir')).toBe('asc')
   table.dispose()
+})
+
+it('paginates large arrays at 100 items and restores the current page', () => {
+  const value = Array.from({ length: JSON_VIEW_PAGE_SIZE + 1 }, (_, index) => index)
+  const view = mount(JsonView, { value })
+  try {
+    const root = view.el.querySelector('details') as HTMLDetailsElement
+    expect(root.open).toBe(true)
+    expect(view.el.querySelector('.rdt-json-view__pager-status')?.textContent).toBe(`1–${JSON_VIEW_PAGE_SIZE} / ${value.length}`)
+    const keys = [...view.el.querySelectorAll('.rdt-json-view__leaf .rdt-json-view__key')].map((item) => item.textContent)
+    expect(keys).toContain('0')
+    expect(keys).toContain(String(JSON_VIEW_PAGE_SIZE - 1))
+    expect(keys).not.toContain(String(JSON_VIEW_PAGE_SIZE))
+    const prev = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '上一页')!
+    const next = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '下一页')!
+    expect(prev.disabled).toBe(true)
+    expect(next.disabled).toBe(false)
+    next.click()
+    expect(view.el.querySelector('.rdt-json-view__pager-status')?.textContent).toBe(`${JSON_VIEW_PAGE_SIZE + 1}–${value.length} / ${value.length}`)
+    expect([...view.el.querySelectorAll('.rdt-json-view__leaf .rdt-json-view__key')].map((item) => item.textContent)).toContain(String(JSON_VIEW_PAGE_SIZE))
+    const prevPage = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '上一页')!
+    const nextPage = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '下一页')!
+    expect(prevPage.disabled).toBe(false)
+    expect(nextPage.disabled).toBe(true)
+
+    view.setProps({ value: [...value, JSON_VIEW_PAGE_SIZE + 1] })
+    expect(view.el.querySelector('.rdt-json-view__pager-status')?.textContent).toBe(`${JSON_VIEW_PAGE_SIZE + 1}–${value.length + 1} / ${value.length + 1}`)
+
+    const exact = mount(JsonView, { value: Array.from({ length: JSON_VIEW_PAGE_SIZE }, (_, index) => index) })
+    expect(exact.el.querySelector('.rdt-json-view__pager')).toBeNull()
+    exact.dispose()
+
+    const object: Record<string, number> = {}
+    for (let index = 0; index < JSON_VIEW_PAGE_SIZE + 1; index++) object[`k${index}`] = index
+    const objectView = mount(JsonView, { value: object })
+    expect(objectView.el.querySelector('.rdt-json-view__pager')).toBeNull()
+    objectView.dispose()
+  } finally {
+    view.dispose()
+  }
 })

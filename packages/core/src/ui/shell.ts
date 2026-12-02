@@ -12,6 +12,7 @@ import type {
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
 import { clear, h, icon } from './dom'
+import { PANEL_MOVE_EVENT } from './layout-watch'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
@@ -477,6 +478,7 @@ export class Shell {
       this.root.style.removeProperty('--rdt-x')
       this.root.style.removeProperty('--rdt-y')
       delete this.panel.dataset.positioned
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
       return
     }
     const clamped = this.clampExpandedPos(this.ui.panelPos.x, this.ui.panelPos.y, this.ui.size)
@@ -484,6 +486,7 @@ export class Shell {
     this.root.style.setProperty('--rdt-x', `${clamped.x}px`)
     this.root.style.setProperty('--rdt-y', `${clamped.y}px`)
     this.panel.dataset.positioned = 'true'
+    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
   }
 
   private envLabel(): { label: string; local: boolean } {

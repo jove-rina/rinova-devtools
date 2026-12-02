@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, Popover, Select, Tooltip } from '../src/index'
-import { click, mountDevtools, press, q, shadow } from './helpers'
+import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, PANEL_MOVE_EVENT, Popover, Select, Tooltip } from '../src/index'
+import { click, mountDevtools, press, q, shadow, tick } from './helpers'
 
 function sizeAnchor(anchor: HTMLElement, y = 100) {
   const rect = new DOMRect(20, y, 100, 24)
@@ -395,5 +395,71 @@ it('opens a default context menu from click and keyboard, and ignores disabled i
     expect(q('[role="menu"]')).toBeTruthy()
   } finally {
     menu.dispose()
+  }
+})
+
+it('mounts a popup on a light-DOM root or document.body, and tracks layout without a resident rAF loop', async () => {
+  const root = document.createElement('div')
+  root.className = 'rdt-root'
+  const panel = document.createElement('div')
+  panel.className = 'rdt-panel is-open'
+  const anchor = document.createElement('button')
+  panel.append(anchor)
+  root.append(panel)
+  document.body.append(root)
+  sizeAnchor(anchor)
+  const content = document.createElement('div')
+  const popup = createPopup(anchor, content)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    expect(popup.open()).toBe(true)
+    expect(content.parentElement).toBe(root)
+    expect(queued).toHaveLength(0)
+    await tick(16)
+    expect(queued).toHaveLength(0)
+
+    document.dispatchEvent(new Event('scroll'))
+    expect(queued).toHaveLength(1)
+    queued.shift()!(0)
+    expect(popup.isOpen()).toBe(true)
+    expect(queued).toHaveLength(0)
+
+    panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    expect(queued).toHaveLength(1)
+    queued.shift()!(0)
+    expect(queued).toHaveLength(0)
+
+    popup.close()
+    const loose = document.createElement('button')
+    document.body.append(loose)
+    sizeAnchor(loose)
+    const bodyContent = document.createElement('div')
+    const bodyPopup = createPopup(loose, bodyContent)
+    expect(bodyPopup.open()).toBe(true)
+    expect(bodyContent.parentElement).toBe(document.body)
+    bodyPopup.dispose()
+    loose.remove()
+
+    const dialog = document.createElement('dialog')
+    dialog.className = 'rdt-dialog'
+    dialog.open = true
+    const dialogAnchor = document.createElement('button')
+    dialog.append(dialogAnchor)
+    document.body.append(dialog)
+    sizeAnchor(dialogAnchor)
+    const dialogContent = document.createElement('div')
+    const dialogPopup = createPopup(dialogAnchor, dialogContent)
+    expect(dialogPopup.open()).toBe(true)
+    expect(dialogContent.parentElement).toBe(dialog)
+    dialogPopup.dispose()
+    dialog.remove()
+  } finally {
+    popup.dispose()
+    raf.mockRestore()
+    root.remove()
   }
 })

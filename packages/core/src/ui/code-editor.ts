@@ -3,6 +3,9 @@ import { defineComponent } from './component'
 import { button, flashCopied, h } from './dom'
 import type { CopyResult } from './inspectors'
 
+/** 超过该行数时不再做语法高亮，只保留纯文本与行号 */
+export const CODE_EDITOR_HIGHLIGHT_MAX_LINES = 500
+
 export interface CodeEditorProps {
   code: string
   language?: 'text' | 'json' | 'js' | 'css' | 'html'
@@ -150,7 +153,11 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     }
     function render() {
       lines = props.code.split(/\r\n?|\n/)
-      const painted = highlightDocument(props.code, props.language)
+      const highlight = lines.length <= CODE_EDITOR_HIGHLIGHT_MAX_LINES
+      el.classList.toggle('is-plain', !highlight)
+      const painted = highlight
+        ? highlightDocument(props.code, props.language)
+        : lines.map((line) => [document.createTextNode(line)])
       const fragment = document.createDocumentFragment()
       lines.forEach((_, index) => fragment.append(h('span', {
         class: 'rdt-code-editor__line',

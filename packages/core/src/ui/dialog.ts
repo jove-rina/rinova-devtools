@@ -1,6 +1,7 @@
 import { defineComponent } from './component'
 import { button, h, paintButton } from './dom'
 import { resolveTrigger } from './overlays'
+import { watchLayout, type LayoutWatch } from './layout-watch'
 import { closeDialogPopups } from './popup'
 
 export type DialogResult = 'confirm' | 'cancel'
@@ -46,9 +47,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     let backdrop: HTMLElement | undefined
     let escapeRoot: HTMLElement | undefined
     let backdropDown = false
-    let frame = 0
+    let watch: LayoutWatch | undefined
     let submitting = false
-    const win = el.ownerDocument.defaultView
 
     function setConfirmError(reason?: unknown) {
       let text = ''
@@ -127,7 +127,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     const finish = (result: DialogResult, notify = true, restoreFocus = true) => {
       if (!dialog.open) return
       if (submitting && result === 'cancel' && notify) return
-      win?.cancelAnimationFrame(frame)
+      watch?.stop()
+      watch = undefined
       hideDialog()
       resetSubmitState()
       closeDialogPopups(dialog)
@@ -144,7 +145,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       resetSubmitState()
       showDialog()
       ;(props.hideCancel ? confirm : cancel).focus()
-      if (win) frame = win.requestAnimationFrame(checkAnchor)
+      watch?.stop()
+      watch = watchLayout([trigger, el, dialog, el.closest('.rdt-panel')], checkAnchor)
     }
 
     const checkAnchor = () => {
@@ -153,7 +155,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       if (!trigger.getClientRects().length || (panel &&
         (!panel.classList.contains('is-open') || panel.getAttribute('data-collapsed') === 'true'))) {
         finish('cancel', true, false)
-      } else if (win) frame = win.requestAnimationFrame(checkAnchor)
+      }
     }
 
     function requestOpen() {

@@ -1,5 +1,8 @@
+import { watchLayout, type LayoutWatch } from './layout-watch'
+
 export type PopupPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto'
 export type PopupCloseReason = 'outside' | 'escape' | 'anchor-hidden' | 'program'
+
 
 export interface PopupOptions {
   placement?: PopupPlacement
@@ -130,7 +133,7 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
   const doc = anchor.ownerDocument
   const win = doc.defaultView
   let detach: (() => void) | undefined
-  let frame: number | undefined
+  let watch: LayoutWatch | undefined
   let disposed = false
   let lastGeometry: Array<number | string | undefined> | undefined
   let point: PopupPoint | undefined
@@ -149,8 +152,8 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
     if (!detach) return
     detach()
     detach = undefined
-    if (frame !== undefined) win?.cancelAnimationFrame(frame)
-    frame = undefined
+    watch?.stop()
+    watch = undefined
     lastGeometry = undefined
     point = undefined
     content.remove()
@@ -178,8 +181,6 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
       geometry[geometry.length - 1] = content.scrollHeight
       lastGeometry = geometry
     }
-    // A panel may move or animate without firing a resize or scroll event.
-    frame = win.requestAnimationFrame(track)
   }
 
   return {
@@ -191,12 +192,20 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
       if (!win || disposed || !visible()) return false
       const root = anchor.getRootNode()
       const parent = anchor.closest('.rdt-root')
-      if (!parent || !('host' in root)) return false
+      const dialog = anchor.closest<HTMLDialogElement>('dialog.rdt-dialog[open]')
+      const shadowRoot = root instanceof ShadowRoot ? root : null
+      const fallback = parent
+        ?? (shadowRoot?.querySelector('.rdt-root') as HTMLElement | null)
+        ?? shadowRoot
+        ?? doc.body
+      const mountTo = dialog ?? fallback
+      if (!mountTo) return false
       content.classList.add('rdt-popup')
       point = at
-      const dialog = anchor.closest<HTMLDialogElement>('dialog.rdt-dialog[open]')
-      ;(dialog ?? parent).appendChild(content)
+      mountTo.appendChild(content)
       detach = push(doc, { anchor, content, dialog, options, close })
+      const panel = anchor.closest('.rdt-panel')
+      watch = watchLayout([anchor, content, parent, panel], track)
       track()
       return Boolean(detach)
     },

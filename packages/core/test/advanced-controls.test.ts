@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { CodeEditor, DatePicker, Dialog, mount } from '../src/index'
+import { CODE_EDITOR_HIGHLIGHT_MAX_LINES, CodeEditor, DatePicker, Dialog, mount } from '../src/index'
 import { mountDevtools, press, q, shadow } from './helpers'
 
 it('confirms and cancels a native dialog, restoring focus without closing DevTools', () => {
@@ -338,5 +338,22 @@ it('closes a panel-local dialog with Escape and visually hides the cancel button
     expect(dialog.open).toBe(false)
   } finally {
     component.dispose()
+  }
+})
+
+it('skips highlighting when the document exceeds the line threshold', () => {
+  const short = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES }, (_, index) => `const n${index} = ${index}`).join('\n')
+  const editor = mount(CodeEditor, { language: 'js', code: short })
+  try {
+    expect(editor.el.classList.contains('is-plain')).toBe(false)
+    expect(editor.el.querySelector('.rdt-code-token--keyword')).not.toBeNull()
+    expect(editor.el.querySelectorAll('.rdt-code-editor__line')).toHaveLength(CODE_EDITOR_HIGHLIGHT_MAX_LINES)
+    editor.setProps({ language: 'js', code: `${short}\nconst extra = 1` })
+    expect(editor.el.classList.contains('is-plain')).toBe(true)
+    expect(editor.el.querySelector('.rdt-code-token--keyword')).toBeNull()
+    expect(editor.el.querySelectorAll('.rdt-code-editor__line')).toHaveLength(CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1)
+    expect(editor.el.querySelector('[data-line="501"]')?.textContent).toBe('const extra = 1')
+  } finally {
+    editor.dispose()
   }
 })

@@ -69,6 +69,9 @@ export const KeyValue = defineComponent<KeyValueProps, { copy: CopyResult }, HTM
   }
 })
 
+/** JsonView 超大数组按该页大小分片展开 */
+export const JSON_VIEW_PAGE_SIZE = 100
+
 export interface JsonViewProps {
   value: unknown
   /** Number of initially expanded levels (default 1). */
@@ -198,7 +201,7 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
       ])
     }
 
-    function node(value: unknown, label: string, path: string, level: number, ancestors: readonly object[], state: { known: Set<string>; open: Set<string> } | null): HTMLElement {
+    function node(value: unknown, label: string, path: string, level: number, ancestors: readonly object[], state: { known: Set<string>; open: Set<string>; page: Map<string, number> } | null): HTMLElement {
       const object = value !== null && typeof value === 'object'
       if (object && ancestors.includes(value)) return leaf(label, path, value, 'punct', '[Circular]')
       if (!object || value instanceof Date || value instanceof RegExp) return leaf(label, path, value)
@@ -209,6 +212,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
       const children = h('div', { class: 'rdt-json-view__children' })
       const defaultOpen = !props.collapsed && level < Math.min(20, props.depth ?? 1)
       const initiallyOpen = state ? (state.known.has(path) ? state.open.has(path) : defaultOpen) : defaultOpen
+      const paged = Array.isArray(value) && entries.length > JSON_VIEW_PAGE_SIZE
+      let page = state?.page.get(path) ?? 0
       const details = h('details', {
         open: initiallyOpen,
         dataset: { path }
@@ -220,31 +225,58 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         ]),
         children
       ])
-      let populated = false
-      function populate() {
-        if (populated || !details.open || disposed) return
-        populated = true
-        for (const entry of entries) {
+      function renderPage() {
+        if (!details.open || disposed) return
+        const pageCount = Math.max(1, Math.ceil(entries.length / JSON_VIEW_PAGE_SIZE))
+        page = Math.min(Math.max(0, page), pageCount - 1)
+        details.dataset.page = String(page)
+        const start = paged ? page * JSON_VIEW_PAGE_SIZE : 0
+        const slice = paged ? entries.slice(start, start + JSON_VIEW_PAGE_SIZE) : entries
+        children.replaceChildren()
+        for (const entry of slice) {
           children.append(node(entry.value, entry.key, childPath(path, entry.key, entry.array), level + 1, pathObjects, state))
         }
+        if (paged) {
+          const prev = button('上一页', { size: 'sm', disabled: page === 0 })
+          const next = button('下一页', { size: 'sm', disabled: page >= pageCount - 1 })
+          prev.addEventListener('click', (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            page -= 1
+            renderPage()
+          })
+          next.addEventListener('click', (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            page += 1
+            renderPage()
+          })
+          children.append(h('div', { class: 'rdt-json-view__pager' }, [
+            h('span', { class: 'rdt-json-view__pager-status', text: `${start + 1}–${start + slice.length} / ${entries.length}` }),
+            prev,
+            next
+          ]))
+        }
       }
-      details.addEventListener('toggle', populate)
-      populate()
+      details.addEventListener('toggle', renderPage)
+      renderPage()
       return details
     }
 
-    function collectState(): { known: Set<string>; open: Set<string> } | null {
+    function collectState(): { known: Set<string>; open: Set<string>; page: Map<string, number> } | null {
       const nodes = el.querySelectorAll<HTMLDetailsElement>('details[data-path]')
       if (!nodes.length) return null
       const known = new Set<string>()
       const open = new Set<string>()
+      const page = new Map<string, number>()
       for (const item of nodes) {
         const path = item.dataset.path
         if (!path) continue
         known.add(path)
         if (item.open) open.add(path)
+        if (item.dataset.page !== undefined) page.set(path, Number(item.dataset.page) || 0)
       }
-      return { known, open }
+      return { known, open, page }
     }
 
     function render(preserve: boolean) {
