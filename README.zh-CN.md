@@ -102,7 +102,7 @@ createDevtools({
 })
 ```
 
-也可以在运行时用 `registerTheme()` 动态添加。完整 token 列表见 [docs/交互设计.md](./docs/交互设计.md)。
+也可以在运行时用 `registerTheme()` 动态添加。完整 token 列表见 [docs/设计规范.md](./docs/设计规范.md)。
 
 ## 包
 
@@ -144,7 +144,7 @@ pnpm release      # verify + 全部发布前检查
 - [内置面板](./docs/API与使用说明.md)
 - [决策与路线图](./docs/产品需求.md)
 - [测试计划与用例](./docs/测试.md)
-- [Design Tokens 与主题规范](./docs/交互设计.md)
+- [Design Tokens 与主题规范](./docs/设计规范.md)
 
 ## 浏览器支持
 

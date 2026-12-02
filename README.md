@@ -107,7 +107,7 @@ createDevtools({
 ```
 
 Themes can also be added at runtime with `registerTheme()`. The full token list is in
-[docs/交互设计.md](./docs/交互设计.md) (Chinese).
+[docs/设计规范.md](./docs/设计规范.md) (Chinese).
 
 ## Packages
 
@@ -149,7 +149,7 @@ Start from [docs/README.md](./docs/README.md). The documents are written in Chin
 - [Built-in panels](./docs/API与使用说明.md)
 - [Decisions and roadmap](./docs/产品需求.md)
 - [Test plan and cases](./docs/测试.md)
-- [Design Tokens and theme spec](./docs/交互设计.md)
+- [Design Tokens and theme spec](./docs/设计规范.md)
 
 ## Browser support
 
