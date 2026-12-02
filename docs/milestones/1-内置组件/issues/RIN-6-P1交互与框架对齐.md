@@ -2,7 +2,7 @@
 
 - Linear：https://linear.app/rinova/issue/RIN-6
 - 状态：已完成（以 Linear 为准）
-- 范围：P1-1～P1-7，见 [开发.md](../开发.md)
+- 范围：P1-1～P1-7，见 [开发任务.md](../开发任务.md)
 
 ## 说明
 

@@ -2,7 +2,7 @@
 
 - Linear：https://linear.app/rinova/issue/RIN-7
 - 状态：进行中（以 Linear 为准）
-- 范围：P2-1～P2-4 及留给 P2 的视觉尾巴，见 [开发.md](../开发.md)
+- 范围：P2-1～P2-4 及留给 P2 的视觉尾巴，见 [开发任务.md](../开发任务.md)
 
 ## 说明
 

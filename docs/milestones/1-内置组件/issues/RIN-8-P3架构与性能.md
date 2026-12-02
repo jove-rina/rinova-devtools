@@ -2,7 +2,7 @@
 
 - Linear：https://linear.app/rinova/issue/RIN-8
 - 状态：Backlog（以 Linear 为准）
-- 范围：P3-1～P3-3，见 [开发.md](../开发.md)
+- 范围：P3-1～P3-3，见 [开发任务.md](../开发任务.md)
 
 ## 说明
 
