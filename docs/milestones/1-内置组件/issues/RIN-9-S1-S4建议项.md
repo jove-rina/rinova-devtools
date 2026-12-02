@@ -2,7 +2,7 @@
 
 - Linear：https://linear.app/rinova/issue/RIN-9
 - 状态：Backlog（以 Linear 为准）
-- 来源：[体验走查.md](../体验走查.md)
+- 来源：[体验验收.md](../体验验收.md)
 
 ## 说明
 
