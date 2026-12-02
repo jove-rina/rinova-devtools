@@ -30,11 +30,15 @@ export interface RuntimeUi {
   getThemes(): DevtoolsThemeDefinition[]
   getSize(): PanelSize
   getCollapsed(): boolean
+  getMaximized(): boolean
+  getRailExpanded(): boolean
   getAutoTuck(): boolean
   getPanelPos(): PanelPosition | null
   setTheme(theme: DevtoolsTheme): void
   setSize(size: PanelSize): void
   setCollapsed(collapsed: boolean): void
+  setMaximized(maximized: boolean): void
+  setRailExpanded(expanded: boolean): void
   setAutoTuck(autoTuck: boolean): void
   setPanelPos(pos: PanelPosition | null): void
   resetLauncher(): void

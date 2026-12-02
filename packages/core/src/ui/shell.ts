@@ -1,6 +1,7 @@
 import styles from '../styles/index.less?inline'
 import type {
   ConfigValue,
+  DefaultCorner,
   DevtoolsPlugin,
   DevtoolsTheme,
   PanelPosition,
@@ -11,8 +12,11 @@ import type {
 } from '../types'
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
+import { mount, type ComponentHandle } from './component'
 import { clear, h, icon } from './dom'
 import { PANEL_MOVE_EVENT } from './layout-watch'
+import { Tooltip, type TooltipProps } from './overlays'
+import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
@@ -20,9 +24,13 @@ export interface ShellUiState {
   panelDimensions: { width: number; height: number } | null
   /** 是否收起为迷你胶囊 */
   collapsed: boolean
+  /** 是否放大至视口安全区 */
+  maximized: boolean
+  /** 侧栏是否展开为图标+名称；默认收起。会话内记忆。 */
+  railExpanded: boolean
   /** 收起胶囊的自由停放坐标 */
   collapsedPos?: PanelPosition | null
-  /** 展开面板的自由拖拽坐标；null 表示默认停靠在右下角悬浮球上方 */
+  /** 展开面板的自由拖拽坐标；null 表示停靠在默认角（出厂为左下角）并与悬浮球错开 */
   panelPos: PanelPosition | null
   /** 悬浮球空闲 4s 自动向吸附边轻度半隐 */
   autoTuck: boolean
@@ -73,6 +81,14 @@ const SNAP_THRESHOLD = 46
 const IDLE_TUCK_MS = 4000
 const PULSE_THROTTLE_MS = 600
 
+export function resolveDefaultCorner(value: unknown): DefaultCorner {
+  if (value === 'top-left' || value === 'top-right' || value === 'bottom-left' || value === 'bottom-right') {
+    return value
+  }
+  return 'bottom-left'
+}
+
+
 function sanitizeTokenName(raw: string): string | null {
   const name = raw.startsWith('--rdt-') ? raw : raw.startsWith('--') ? null : `--rdt-${raw}`
   if (!name || !/^--rdt-[a-zA-Z0-9_-]+$/.test(name)) return null
@@ -99,8 +115,12 @@ export class Shell {
   private titleEl: HTMLElement
   private subtitleEl: HTMLElement
   private bodyEl: HTMLElement
-  private collapseButton: HTMLButtonElement
   private themeButton: HTMLButtonElement
+  private titleBar: ComponentHandle<TitleBarProps, Record<never, never>>
+  private windowControls: ComponentHandle<WindowControlsProps, Record<never, never>>
+  private sideNav: ComponentHandle<SideNavProps, Record<never, never>>
+  private titleTooltip: { dispose(): void; setProps(props: TooltipProps): void }
+  private railTips: Array<{ dispose(): void }> = []
   private toastsEl: HTMLElement
   private statusNet: HTMLElement
   private statusLogs: HTMLElement
@@ -148,18 +168,20 @@ export class Shell {
 
     const env = this.envLabel()
 
-    this.collapseButton = h('button', {
-      class: `rdt-iconbtn${ui.collapsed ? ' is-active' : ''}`,
-      type: 'button',
-      'aria-label': ui.collapsed ? '展开面板' : '折叠面板',
-      onClick: () => this.rt.ui.setCollapsed(!this.ui.collapsed)
-    })
     this.themeButton = h('button', {
-      class: 'rdt-iconbtn rdt-header__theme-btn',
+      class: 'rdt-iconbtn rdt-rail__theme',
       type: 'button',
       title: '切换主题',
       'aria-label': '切换主题',
       onClick: () => this.toggleTheme()
+    })
+    this.windowControls = mount(WindowControls, {
+      collapsed: ui.collapsed,
+      maximized: ui.maximized,
+      onMinimize: () => this.rt.ui.setCollapsed(true),
+      onExpand: () => this.rt.ui.setCollapsed(false),
+      onToggleMaximize: () => this.rt.ui.setMaximized(!this.ui.maximized),
+      onClose: () => this.close()
     })
 
     this.launcherPulse = h('span', { class: 'rdt-launcher__pulse', 'aria-hidden': 'true' })
@@ -211,7 +233,13 @@ export class Shell {
     )
 
     this.railIndicator = h('span', { class: 'rdt-rail__indicator', 'aria-hidden': 'true' })
-    this.rail = h('nav', { class: 'rdt-rail', role: 'tablist', 'aria-label': '调试工具面板' })
+    this.sideNav = mount(SideNav, {
+      expanded: ui.railExpanded,
+      expandable: ui.size !== 'sm',
+      indicator: this.railIndicator,
+      onToggleExpand: () => this.rt.ui.setRailExpanded(!this.ui.railExpanded)
+    })
+    this.rail = this.sideNav.el
     this.titleEl = h('h2', { class: 'rdt-content__title', text: '' })
     this.subtitleEl = h('p', { class: 'rdt-content__subtitle', text: '' })
     this.bodyEl = h('div', { class: 'rdt-content__body' })
@@ -228,45 +256,26 @@ export class Shell {
     })
     this.toastsEl = h('div', { class: 'rdt-toasts', role: 'status', 'aria-live': 'polite' })
 
-    this.headerEl = h(
-      'header',
-      {
-        class: 'rdt-panel__header',
-        title: '按住可任意拖拽位置 · 双击收起/展开',
-        onDblclick: (event: MouseEvent) => {
-          if (this.suppressedHeaderDblClick) return
-          if ((event.target as Element | null)?.closest('button')) return
-          this.rt.ui.setCollapsed(!this.ui.collapsed)
-        }
-      },
-      [
-        h('div', { class: 'rdt-brand' }, [
-          h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
-          h('span', { class: 'rdt-brand__name', text: this.rt.options.appName }),
-          h('span', {
-            class: 'rdt-brand__env',
-            text: env.label,
-            dataset: { local: env.local ? 'true' : 'false' }
-          })
-        ]),
-        h('div', { class: 'rdt-header__context' }, [this.titleEl, this.subtitleEl]),
-        h('div', { class: 'rdt-header__actions' }, [
-          this.collapseButton,
-          this.themeButton,
-          h(
-            'button',
-            {
-              class: 'rdt-iconbtn',
-              type: 'button',
-              title: '关闭 (Esc)',
-              'aria-label': '关闭',
-              onClick: () => this.close()
-            },
-            icon('x', 13, 2)
-          )
-        ])
-      ]
-    )
+    this.titleBar = mount(TitleBar, {
+      appName: this.rt.options.appName,
+      envLabel: env.label,
+      envLocal: env.local,
+      pageTitle: '',
+      pageSubtitle: '',
+      actions: this.windowControls.el,
+      collapsed: ui.collapsed,
+      maximized: ui.maximized,
+      onDblClick: () => {
+        if (this.suppressedHeaderDblClick || this.ui.collapsed) return
+        this.rt.ui.setMaximized(!this.ui.maximized)
+      }
+    })
+    this.headerEl = this.titleBar.el
+    const mountedTitle = this.headerEl.querySelector('.rdt-content__title')
+    const mountedSubtitle = this.headerEl.querySelector('.rdt-content__subtitle')
+    if (mountedTitle instanceof HTMLElement) this.titleEl = mountedTitle
+    if (mountedSubtitle instanceof HTMLElement) this.subtitleEl = mountedSubtitle
+    this.titleTooltip = mount(Tooltip, { trigger: this.titleEl, text: '', delay: 0, placement: 'bottom' })
 
     this.panel = h(
       'section',
@@ -275,6 +284,8 @@ export class Shell {
         role: 'region',
         'data-size': ui.size,
         'data-collapsed': String(ui.collapsed),
+        'data-corner': resolveDefaultCorner(this.rt.options.defaultCorner),
+        'data-maximized': String(ui.maximized),
         'aria-label': 'Rinova 开发者工具'
       },
       [
@@ -306,7 +317,7 @@ export class Shell {
 
     this.applyPanelGeometry()
     this.applyTheme()
-    this.syncCollapseButton()
+    this.syncWindowControls()
     this.bindLauncher()
     this.bindPanelDrag()
     this.bindGlobal()
@@ -329,6 +340,12 @@ export class Shell {
       }),
       rt.bus.on('ui:collapsed', ({ collapsed }: { collapsed: boolean }) => {
         this.onCollapsedTransition(collapsed)
+      }),
+      rt.bus.on('ui:maximized', ({ maximized }: { maximized: boolean }) => {
+        this.onMaximizedTransition(maximized)
+      }),
+      rt.bus.on('ui:rail', ({ expanded }: { expanded: boolean }) => {
+        this.onRailExpandedTransition(expanded)
       }),
       rt.bus.on('ui:autotuck', ({ autoTuck }: { autoTuck: boolean }) => {
         this.ui.autoTuck = autoTuck
@@ -385,10 +402,13 @@ export class Shell {
         collapsedHeight: spec.collapsedHeight
       }
     }
-    const rightReserve = positioned ? SAFE_GAP : DEFAULT_RIGHT_GAP
-    const maxW = Math.max(0, window.innerWidth - rightReserve - SAFE_GAP)
-    const bottomReserve = positioned ? SAFE_GAP : DEFAULT_BOTTOM_OFFSET
-    const maxH = Math.max(0, window.innerHeight - bottomReserve - SAFE_GAP)
+    const corner = this.defaultCorner()
+    const edgeGap = positioned ? SAFE_GAP : DEFAULT_RIGHT_GAP
+    const leftReserve = corner.endsWith('left') ? edgeGap : SAFE_GAP
+    const rightReserve = corner.endsWith('right') ? edgeGap : SAFE_GAP
+    const maxW = Math.max(0, window.innerWidth - leftReserve - rightReserve)
+    const vertReserve = positioned ? SAFE_GAP : this.launcherClearance()
+    const maxH = Math.max(0, window.innerHeight - vertReserve - SAFE_GAP)
     const width = Math.min(Math.max(preferred.width, MIN_PANEL_WIDTH), maxW)
     return {
       width,
@@ -439,41 +459,137 @@ export class Shell {
     this.root.dataset.size = size
     this.panel.dataset.size = size
     this.applyPanelGeometry()
+    this.sideNav.setProps({
+      ...this.sideNavProps(),
+      expandable: size !== 'sm',
+      expanded: size !== 'sm' && this.ui.railExpanded
+    })
+    this.renderRail()
     this.schedule(() => this.syncRailIndicator(), 20)
+  }
+
+  private defaultCorner(): DefaultCorner {
+    return resolveDefaultCorner(this.rt.options.defaultCorner)
+  }
+
+  private launcherClearance(): number {
+    return this.rt.options.launcher === false ? SAFE_GAP : DEFAULT_BOTTOM_OFFSET
+  }
+
+  private defaultLauncherPos(): PanelPosition {
+    if (typeof window === 'undefined') return { x: LAUNCHER_MARGIN, y: LAUNCHER_MARGIN }
+    const corner = this.defaultCorner()
+    return {
+      x: corner.endsWith('left') ? LAUNCHER_MARGIN : window.innerWidth - LAUNCHER_SIZE - LAUNCHER_MARGIN,
+      y: corner.startsWith('top') ? LAUNCHER_MARGIN : window.innerHeight - LAUNCHER_SIZE - LAUNCHER_MARGIN
+    }
+  }
+
+  private launcherPoint(): PanelPosition {
+    return this.ui.launcher ?? this.defaultLauncherPos()
+  }
+
+  private defaultCollapsedPos(): PanelPosition {
+    const corner = this.defaultCorner()
+    const { collapsedWidth, collapsedHeight } = this.resolveDimensions(this.ui.size, true)
+    if (typeof window === 'undefined') return { x: SAFE_GAP, y: SAFE_GAP }
+    if (this.rt.options.launcher === false) {
+      const x = corner.endsWith('left') ? SAFE_GAP : window.innerWidth - collapsedWidth - SAFE_GAP
+      const y = corner.startsWith('top') ? SAFE_GAP : window.innerHeight - collapsedHeight - SAFE_GAP
+      return this.clampCollapsedPos(x, y)
+    }
+    const launcher = this.launcherPoint()
+    const x = corner.endsWith('left') ? launcher.x : launcher.x + LAUNCHER_SIZE - collapsedWidth
+    const y = corner.startsWith('bottom')
+      ? launcher.y - collapsedHeight - SAFE_GAP
+      : launcher.y + LAUNCHER_SIZE + SAFE_GAP
+    return this.clampCollapsedPos(x, y)
+  }
+
+  private maximizeInsets(): { left: number; right: number; top: number; bottom: number } {
+    const gap = SAFE_GAP
+    const insets = { left: gap, right: gap, top: gap, bottom: gap }
+    if (typeof window === 'undefined' || this.rt.options.launcher === false) return insets
+    const launcher = this.launcherPoint()
+    const clearance = LAUNCHER_SIZE + LAUNCHER_MARGIN + gap
+    if (launcher.x + LAUNCHER_SIZE / 2 < window.innerWidth / 2) insets.left = Math.max(insets.left, clearance)
+    else insets.right = Math.max(insets.right, clearance)
+    if (launcher.y + LAUNCHER_SIZE / 2 < window.innerHeight / 2) insets.top = Math.max(insets.top, clearance)
+    else insets.bottom = Math.max(insets.bottom, clearance)
+    return insets
   }
 
   private onCollapsedTransition(collapsed: boolean): void {
     this.finishPanelResize?.()
-    if (!collapsed && this.ui.collapsedPos) {
-      const { x, y } = this.ui.collapsedPos
-      this.saveUi({ panelPos: this.clampExpandedPos(x, y), collapsedPos: null })
+    if (collapsed) {
+      this.ui.collapsedPos = this.defaultCollapsedPos()
+      this.saveUi({ collapsedPos: this.ui.collapsedPos })
+    } else {
+      this.ui.collapsedPos = null
+      this.saveUi({ collapsedPos: null })
     }
     this.ui.collapsed = collapsed
     this.panel.dataset.collapsed = String(collapsed)
-    this.syncCollapseButton()
+    this.syncWindowControls()
     this.applyPanelGeometry()
     if (!collapsed) this.schedule(() => this.syncRailIndicator(), 20)
     this.syncPluginVisibility()
   }
 
+  private onMaximizedTransition(maximized: boolean): void {
+    this.finishPanelResize?.()
+    this.ui.maximized = maximized
+    this.panel.dataset.maximized = String(maximized)
+    this.syncWindowControls()
+    this.applyPanelGeometry()
+  }
+
+  private onRailExpandedTransition(expanded: boolean): void {
+    this.ui.railExpanded = expanded
+    this.renderRail()
+    this.schedule(() => this.syncRailIndicator(), 20)
+  }
+
   private applyPanelGeometry(): void {
-    const positioned = Boolean(this.ui.panelPos)
+    const corner = this.defaultCorner()
+    this.panel.dataset.corner = corner
+    this.root.dataset.corner = corner
+    const positioned = Boolean(this.ui.panelPos) || (this.ui.maximized && !this.ui.collapsed)
     const dim = this.resolveDimensions(this.ui.size, positioned)
     this.root.style.setProperty('--rdt-w', `${dim.width}px`)
     this.root.style.setProperty('--rdt-h', `${dim.height}px`)
 
-    if (this.ui.collapsed && this.ui.collapsedPos) {
-      const pos = this.clampCollapsedPos(this.ui.collapsedPos.x, this.ui.collapsedPos.y)
+    if (this.ui.collapsed) {
+      const raw = this.ui.collapsedPos ?? this.defaultCollapsedPos()
+      const pos = this.clampCollapsedPos(raw.x, raw.y)
       this.ui.collapsedPos = pos
       this.root.style.setProperty('--rdt-collapsed-x', `${pos.x}px`)
       this.root.style.setProperty('--rdt-collapsed-y', `${pos.y}px`)
       this.panel.dataset.hasCollapsedPos = 'true'
-    } else {
-      this.root.style.removeProperty('--rdt-collapsed-x')
-      this.root.style.removeProperty('--rdt-collapsed-y')
-      delete this.panel.dataset.hasCollapsedPos
+      this.panel.dataset.maximized = 'false'
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+      return
     }
 
+    this.root.style.removeProperty('--rdt-collapsed-x')
+    this.root.style.removeProperty('--rdt-collapsed-y')
+    delete this.panel.dataset.hasCollapsedPos
+
+    if (this.ui.maximized && typeof window !== 'undefined') {
+      const insets = this.maximizeInsets()
+      const width = Math.max(MIN_PANEL_WIDTH, window.innerWidth - insets.left - insets.right)
+      const height = Math.max(MIN_PANEL_HEIGHT, window.innerHeight - insets.top - insets.bottom)
+      this.root.style.setProperty('--rdt-w', `${width}px`)
+      this.root.style.setProperty('--rdt-h', `${height}px`)
+      this.root.style.setProperty('--rdt-x', `${insets.left}px`)
+      this.root.style.setProperty('--rdt-y', `${insets.top}px`)
+      this.panel.dataset.positioned = 'true'
+      this.panel.dataset.maximized = 'true'
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+      return
+    }
+
+    this.panel.dataset.maximized = 'false'
     if (!this.ui.panelPos) {
       this.root.style.removeProperty('--rdt-x')
       this.root.style.removeProperty('--rdt-y')
@@ -505,12 +621,44 @@ export class Shell {
     }
   }
 
-  private syncCollapseButton(): void {
-    clear(this.collapseButton)
-    this.collapseButton.appendChild(icon(this.ui.collapsed ? 'chevron-up' : 'minus', 13, 2))
-    this.collapseButton.classList.toggle('is-active', this.ui.collapsed)
-    this.collapseButton.title = this.ui.collapsed ? '展开面板（自动适配可视区域）' : '收起为可拖拽胶囊（双击顶栏同效）'
-    this.collapseButton.setAttribute('aria-label', this.ui.collapsed ? '展开面板' : '折叠面板')
+  private syncWindowControls(): void {
+    this.windowControls.setProps({
+      collapsed: this.ui.collapsed,
+      maximized: this.ui.maximized,
+      onMinimize: () => this.rt.ui.setCollapsed(true),
+      onExpand: () => this.rt.ui.setCollapsed(false),
+      onToggleMaximize: () => this.rt.ui.setMaximized(!this.ui.maximized),
+      onClose: () => this.close()
+    })
+    this.titleBar.setProps({
+      appName: this.rt.options.appName,
+      envLabel: this.envLabel().label,
+      envLocal: this.envLabel().local,
+      pageTitle: this.titleEl.textContent ?? '',
+      pageSubtitle: this.subtitleEl.style.display === 'none' ? '' : (this.subtitleEl.textContent ?? ''),
+      actions: this.windowControls.el,
+      collapsed: this.ui.collapsed,
+      maximized: this.ui.maximized,
+      onDblClick: () => {
+        if (this.suppressedHeaderDblClick || this.ui.collapsed) return
+        this.rt.ui.setMaximized(!this.ui.maximized)
+      }
+    })
+  }
+
+  private sideNavProps(): SideNavProps {
+    return {
+      expanded: this.ui.size !== 'sm' && this.ui.railExpanded,
+      expandable: this.ui.size !== 'sm',
+      indicator: this.railIndicator,
+      onToggleExpand: () => this.rt.ui.setRailExpanded(!this.ui.railExpanded)
+    }
+  }
+
+  private syncTitleTooltip(): void {
+    const title = this.titleEl.textContent ?? ''
+    const truncated = this.titleEl.scrollWidth > this.titleEl.clientWidth
+    this.titleTooltip.setProps({ trigger: this.titleEl, text: truncated ? title : '', delay: 0, placement: 'bottom' })
   }
 
   // ---------------------------------------------------------------- theme
@@ -554,7 +702,12 @@ export class Shell {
     }
     clear(this.themeButton)
     this.themeButton.appendChild(icon(base === 'dark' ? 'sun' : 'moon', 13, 1.9))
+    this.themeButton.appendChild(h('span', {
+      class: 'rdt-rail__theme-label',
+      text: base === 'dark' ? '深色' : '浅色'
+    }))
     this.themeButton.title = base === 'dark' ? '切换到浅色主题' : '切换到深色主题'
+    this.themeButton.setAttribute('aria-label', '切换主题')
 
     if (!this.mediaQuery && typeof window !== 'undefined' && window.matchMedia) {
       this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -593,6 +746,7 @@ export class Shell {
       this.titleEl.textContent = '开发者工具'
       this.subtitleEl.textContent = '暂无面板'
       this.subtitleEl.style.display = ''
+      this.schedule(() => this.syncTitleTooltip(), 0)
       return
     }
     if (this.emptyView) {
@@ -616,7 +770,6 @@ export class Shell {
         type: 'button',
         role: 'tab',
         'aria-selected': 'false',
-        title: plugin.title,
         'aria-label': plugin.title,
         dataset: { plugin: plugin.id },
         onClick: () => {
@@ -629,7 +782,7 @@ export class Shell {
           this.open(plugin.id)
         }
       },
-      [icon(plugin.icon ?? 'circle', 15, 1.85), badgeEl]
+      [icon(plugin.icon ?? 'circle', 15, 1.85), h('span', { class: 'rdt-rail__label', text: plugin.title }), badgeEl]
     )
 
     const entry: PluginEntry = {
@@ -692,28 +845,58 @@ export class Shell {
   }
 
   private renderRail(): void {
-    clear(this.rail)
-    this.rail.appendChild(this.railIndicator)
     const sorted = this.sortedEntries()
     const settingsEntry = sorted.find((entry) => entry.plugin.id === 'settings')
+    const items: Node[] = []
     for (const entry of sorted) {
       if (entry === settingsEntry) continue
       const active = entry.plugin.id === this.activeId
       entry.railButton.classList.toggle('is-active', active)
       entry.railButton.setAttribute('aria-selected', String(active))
-      this.rail.appendChild(entry.railButton)
+      items.push(entry.railButton)
     }
-    this.rail.appendChild(h('div', { class: 'rdt-rail__spacer' }))
+    const footer: Node[] = []
+    const sm = this.ui.size === 'sm'
     if (settingsEntry) {
       const active = settingsEntry.plugin.id === this.activeId
       settingsEntry.railButton.classList.toggle('is-active', active)
       settingsEntry.railButton.setAttribute('aria-selected', String(active))
-      this.rail.appendChild(settingsEntry.railButton)
+      if (sm) footer.push(settingsEntry.railButton, this.themeButton)
+      else footer.push(this.themeButton, settingsEntry.railButton)
+    } else if (sm) {
+      footer.push(this.themeButton)
+    } else {
+      footer.push(this.themeButton)
     }
-    const shortVersion = this.rt.options.version.match(/(\d+\.\d+)/)?.[1] ?? this.rt.options.version
-    this.rail.appendChild(h('div', { class: 'rdt-rail__version', text: `v${shortVersion}` }))
+    if (!sm) {
+      const shortVersion = this.rt.options.version.match(/(\d+\.\d+)/)?.[1] ?? this.rt.options.version
+      footer.push(h('div', { class: 'rdt-rail__version', text: `v${shortVersion}` }))
+    }
+    this.sideNav.setProps({
+      ...this.sideNavProps(),
+      items,
+      footer
+    })
+    this.syncRailTips()
     this.syncRailIndicator()
     this.renderQuickPill()
+  }
+
+  private syncRailTips(): void {
+    for (const tip of this.railTips) tip.dispose()
+    this.railTips = []
+    const showTips = this.ui.size === 'sm' || !this.ui.railExpanded
+    if (!showTips) return
+    for (const btn of this.rail.querySelectorAll<HTMLButtonElement>('.rdt-rail__item')) {
+      const text = btn.getAttribute('aria-label') ?? ''
+      if (!text) continue
+      this.railTips.push(mount(Tooltip, {
+        trigger: btn,
+        text,
+        delay: 0,
+        placement: this.ui.size === 'sm' ? 'bottom' : 'right'
+      }))
+    }
   }
 
   private syncRailIndicator(): void {
@@ -725,7 +908,8 @@ export class Shell {
     const btn = activeEntry.railButton
     const height = btn.offsetHeight
     if (height > 0) {
-      const y = btn.offsetTop + Math.round((height - 14) / 2)
+      const railTop = this.rail.getBoundingClientRect().top
+      const y = Math.round(btn.getBoundingClientRect().top - railTop + (height - 14) / 2)
       this.railIndicator.style.transform = `translate3d(0, ${y}px, 0)`
       this.railIndicator.classList.add('is-ready')
     } else {
@@ -886,6 +1070,7 @@ export class Shell {
     if (!entry) return
     this.titleEl.textContent = entry.plugin.title
     this.updateSubtitle()
+    this.schedule(() => this.syncTitleTooltip(), 0)
     this.syncRailIndicator()
     this.syncPluginVisibility()
   }
@@ -914,6 +1099,7 @@ export class Shell {
       typeof entry.plugin.subtitle === 'function' ? entry.plugin.subtitle() : entry.plugin.subtitle ?? ''
     this.subtitleEl.textContent = subtitle
     this.subtitleEl.style.display = subtitle ? '' : 'none'
+    this.schedule(() => this.syncTitleTooltip(), 0)
   }
 
   private computeErrorCount(): number {
@@ -1284,10 +1470,9 @@ export class Shell {
       this.scheduleTuck()
       return
     }
-    const x = window.innerWidth - LAUNCHER_SIZE - LAUNCHER_MARGIN
-    const y = window.innerHeight - LAUNCHER_SIZE - LAUNCHER_MARGIN
-    this.positionLauncher(x, y)
-    this.launcher.dataset.edge = 'right'
+    const pos = this.defaultLauncherPos()
+    this.positionLauncher(pos.x, pos.y)
+    this.launcher.dataset.edge = this.defaultCorner().endsWith('left') ? 'left' : 'right'
     this.scheduleTuck()
   }
 
@@ -1299,7 +1484,7 @@ export class Shell {
     horizontal: number,
     vertical: number
   ): void {
-    if (event.button !== 0 || !this.openState || this.ui.collapsed || this.finishPanelResize ||
+    if (event.button !== 0 || !this.openState || this.ui.collapsed || this.ui.maximized || this.finishPanelResize ||
       this.panel.classList.contains('is-moving')) return
     event.preventDefault()
     this.panel.classList.add('is-resizing')
@@ -1398,9 +1583,9 @@ export class Shell {
         originY = Math.round(rect.top)
         return
       }
-      const dim = this.resolveDimensions(this.ui.size, false)
-      originX = window.innerWidth - dim.width - DEFAULT_RIGHT_GAP
-      originY = window.innerHeight - (this.ui.collapsed ? dim.collapsedHeight : dim.height) - DEFAULT_BOTTOM_OFFSET
+      const rectFallback = this.panel.getBoundingClientRect()
+      originX = Math.round(rectFallback.left)
+      originY = Math.round(rectFallback.top)
     }
 
     const onHeaderMove = (event: PointerEvent) => {
@@ -1415,9 +1600,7 @@ export class Shell {
       if (!moving) return
 
       if (this.ui.collapsed) {
-        const pos = this.clampCollapsedPos(originX + dx, originY + dy)
-        this.ui.collapsedPos = pos
-        this.ui.panelPos = this.clampExpandedPos(pos.x, pos.y)
+        this.ui.collapsedPos = this.clampCollapsedPos(originX + dx, originY + dy)
       } else {
         this.ui.collapsedPos = null
         this.ui.panelPos = this.clampExpandedPos(originX + dx, originY + dy, this.ui.size)
@@ -1453,7 +1636,7 @@ export class Shell {
     }
 
     this.headerEl.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || this.finishPanelResize) return
+      if (event.button !== 0 || this.finishPanelResize || this.ui.maximized) return
       if ((event.target as Element | null)?.closest('button')) return
       pointerActive = true
       moving = false
@@ -1532,13 +1715,16 @@ export class Shell {
     this.ui.launcher = null
     this.ui.size = this.rt.options.size
     this.ui.collapsed = false
+    this.ui.maximized = false
     this.ui.collapsedPos = null
     this.ui.panelPos = null
     this.root.dataset.size = this.ui.size
     this.panel.dataset.size = this.ui.size
     this.panel.dataset.collapsed = 'false'
+    this.panel.dataset.maximized = 'false'
     this.applyPanelGeometry()
-    this.syncCollapseButton()
+    this.syncWindowControls()
+    this.renderRail()
     this.applyLauncherPosition()
     const first = [...this.entries.keys()][0]
     if (first) this.activate(first)
@@ -1546,6 +1732,12 @@ export class Shell {
 
   dispose(): void {
     this.finishPanelResize?.()
+    for (const tip of this.railTips) tip.dispose()
+    this.railTips = []
+    this.titleTooltip.dispose()
+    this.titleBar.dispose()
+    this.windowControls.dispose()
+    this.sideNav.dispose()
     this.timers.forEach((timer) => clearTimeout(timer))
     this.timers.clear()
     this.tuckTimer = null

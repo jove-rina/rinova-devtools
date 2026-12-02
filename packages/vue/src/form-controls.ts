@@ -1,7 +1,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
   Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, Splitter, StatusBar, Toolbar,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
@@ -272,9 +272,9 @@ export const RdtEmpty = wrap(Empty, ['text', 'icon', 'action', 'compact'], {
 })
 export const RdtDialog = wrap(Dialog, [
   'label', 'title', 'content', 'trigger', 'open', 'onOpenChange', 'confirmLabel', 'cancelLabel', 'confirmTone',
-  'confirmDisabled', 'hideCancel', 'closeOnBackdrop', 'modal', 'onConfirm', 'onClose'
+  'confirmDisabled', 'hideCancel', 'closeOnBackdrop', 'modal', 'mask', 'onConfirm', 'onClose'
 ], {
-  booleans: ['closeOnBackdrop', 'open', 'confirmDisabled', 'hideCancel'],
+  booleans: ['closeOnBackdrop', 'mask', 'open', 'confirmDisabled', 'hideCancel'],
   project: (props, target) => ({
     ...props,
     trigger: target('trigger') ?? props.trigger,
@@ -288,3 +288,22 @@ export const RdtDatePicker = wrap(DatePicker, [
   model: { prop: 'value', event: 'onChange' }
 })
 export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })
+export const RdtTitleBar = wrap(TitleBar, [
+  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'collapsed', 'maximized', 'onDblClick'
+], {
+  booleans: ['envLocal', 'collapsed', 'maximized'],
+  project: (props, target) => ({ ...props, actions: target('actions') ?? props.actions })
+})
+export const RdtWindowControls = wrap(WindowControls, [
+  'collapsed', 'maximized', 'onMinimize', 'onExpand', 'onToggleMaximize', 'onClose'
+], { booleans: ['collapsed', 'maximized'] })
+export const RdtSideNav = wrap(SideNav, [
+  'ariaLabel', 'expanded', 'expandable', 'items', 'footer', 'indicator', 'onToggleExpand'
+], {
+  booleans: ['expanded', 'expandable'],
+  project: (props, target) => ({
+    ...props,
+    items: target('default') ?? props.items,
+    footer: target('footer') ?? props.footer
+  })
+})

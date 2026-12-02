@@ -1,0 +1,183 @@
+import { defineComponent } from './component'
+import { clear, h, icon } from './dom'
+
+type NoEvents = Record<never, never>
+
+export interface WindowControlsProps {
+  collapsed?: boolean
+  maximized?: boolean
+  onMinimize?(): void
+  onExpand?(): void
+  onToggleMaximize?(): void
+  onClose?(): void
+}
+
+export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
+  name: 'WindowControls',
+  create(props) {
+    const minimize = h('button', { class: 'rdt-iconbtn rdt-window-controls__min', type: 'button' })
+    const maximize = h('button', { class: 'rdt-iconbtn rdt-window-controls__max', type: 'button' })
+    const close = h('button', {
+      class: 'rdt-iconbtn rdt-window-controls__close',
+      type: 'button',
+      title: '关闭 (Esc)',
+      'aria-label': '关闭'
+    }, icon('x', 13, 2))
+    const el = h('div', { class: 'rdt-header__actions rdt-window-controls' }, [minimize, maximize, close])
+    let current = props
+
+    minimize.addEventListener('click', () => {
+      if (current.collapsed) current.onExpand?.()
+      else current.onMinimize?.()
+    })
+    maximize.addEventListener('click', () => current.onToggleMaximize?.())
+    close.addEventListener('click', () => current.onClose?.())
+
+    const update = (next: WindowControlsProps) => {
+      current = next
+      clear(minimize)
+      if (next.collapsed) {
+        minimize.appendChild(icon('chevron-up', 13, 2))
+        minimize.title = '展开面板'
+        minimize.setAttribute('aria-label', '展开')
+        maximize.hidden = true
+      } else {
+        minimize.appendChild(icon('minus', 13, 2))
+        minimize.title = '缩小'
+        minimize.setAttribute('aria-label', '缩小')
+        maximize.hidden = false
+        clear(maximize)
+        if (next.maximized) {
+          maximize.appendChild(icon('minimize-2', 13, 2))
+          maximize.title = '还原'
+          maximize.setAttribute('aria-label', '还原')
+        } else {
+          maximize.appendChild(icon('maximize-2', 13, 2))
+          maximize.title = '放大'
+          maximize.setAttribute('aria-label', '放大')
+        }
+      }
+    }
+
+    update(props)
+    return { el, update }
+  }
+})
+
+export interface TitleBarProps {
+  appName: string
+  envLabel: string
+  envLocal?: boolean
+  pageTitle?: string
+  pageSubtitle?: string
+  actions?: Node
+  collapsed?: boolean
+  maximized?: boolean
+  onDblClick?: (event: MouseEvent) => void
+}
+
+export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
+  name: 'TitleBar',
+  create(props) {
+    const appName = h('span', { class: 'rdt-brand__name' })
+    const env = h('span', { class: 'rdt-brand__env' })
+    const titleEl = h('h2', { class: 'rdt-content__title' })
+    const subtitleEl = h('p', { class: 'rdt-content__subtitle' })
+    const actions = h('div', { class: 'rdt-title-bar__actions' })
+    const el = h(
+      'header',
+      {
+        class: 'rdt-panel__header rdt-title-bar',
+        title: '按住可任意拖拽位置 · 双击放大/还原'
+      },
+      [
+        h('div', { class: 'rdt-brand' }, [
+          h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
+          appName,
+          env
+        ]),
+        h('div', { class: 'rdt-header__context' }, [titleEl, subtitleEl]),
+        actions
+      ]
+    )
+    let current = props
+    el.addEventListener('dblclick', (event) => {
+      if ((event.target as Element | null)?.closest('button')) return
+      current.onDblClick?.(event)
+    })
+
+    const update = (next: TitleBarProps) => {
+      current = next
+      appName.textContent = next.appName
+      env.textContent = next.envLabel
+      env.dataset.local = next.envLocal ? 'true' : 'false'
+      titleEl.textContent = next.pageTitle ?? ''
+      subtitleEl.textContent = next.pageSubtitle ?? ''
+      subtitleEl.style.display = next.pageSubtitle ? '' : 'none'
+      el.dataset.collapsed = String(Boolean(next.collapsed))
+      el.dataset.maximized = String(Boolean(next.maximized))
+      if (next.actions && next.actions !== actions.firstChild) {
+        actions.replaceChildren(next.actions)
+      } else if (!next.actions) {
+        actions.replaceChildren()
+      }
+    }
+
+    update(props)
+    return { el, update }
+  }
+})
+
+export interface SideNavProps {
+  ariaLabel?: string
+  expanded?: boolean
+  expandable?: boolean
+  items?: Node[]
+  footer?: Node[]
+  indicator?: Node
+  onToggleExpand?: () => void
+}
+
+export const SideNav = defineComponent<SideNavProps, NoEvents>({
+  name: 'SideNav',
+  create(props) {
+    const indicatorHost = h('div', { class: 'rdt-rail__indicator-host' })
+    const items = h('div', { class: 'rdt-rail__items' })
+    const footer = h('div', { class: 'rdt-rail__footer' })
+    const toggle = h('button', {
+      class: 'rdt-iconbtn rdt-rail__toggle',
+      type: 'button'
+    })
+    const el = h(
+      'nav',
+      { class: 'rdt-rail', role: 'tablist', 'aria-label': props.ariaLabel ?? '调试工具面板' },
+      [indicatorHost, items, h('div', { class: 'rdt-rail__spacer' }), footer, toggle]
+    )
+    let current = props
+    toggle.addEventListener('click', () => current.onToggleExpand?.())
+
+    const update = (next: SideNavProps) => {
+      current = next
+      el.classList.toggle('is-expanded', Boolean(next.expanded))
+      el.dataset.expanded = String(Boolean(next.expanded))
+      if (next.ariaLabel) el.setAttribute('aria-label', next.ariaLabel)
+      const expandable = next.expandable !== false
+      toggle.hidden = !expandable
+      clear(toggle)
+      toggle.appendChild(icon(next.expanded ? 'panel-left' : 'panel-right', 13, 2))
+      toggle.title = next.expanded ? '收起导航' : '展开导航'
+      toggle.setAttribute('aria-label', next.expanded ? '收起导航' : '展开导航')
+      toggle.setAttribute('aria-pressed', String(Boolean(next.expanded)))
+      if (next.indicator && next.indicator !== indicatorHost.firstChild) {
+        indicatorHost.replaceChildren(next.indicator)
+      } else if (!next.indicator) {
+        indicatorHost.replaceChildren()
+      }
+      items.replaceChildren(...(next.items ?? []))
+      footer.replaceChildren(...(next.footer ?? []))
+    }
+
+    update(props)
+    return { el, update }
+  }
+})

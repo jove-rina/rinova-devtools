@@ -13,6 +13,28 @@
   background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
 }
 
+.rdt-dialog.is-unmasked::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.rdt-dialog__titlebar {
+  cursor: move;
+  user-select: none;
+  margin: calc(var(--rdt-space-3) * -1) calc(var(--rdt-space-3) * -1) var(--rdt-space-2);
+  padding: var(--rdt-space-3) var(--rdt-space-3) var(--rdt-space-2);
+}
+
+.rdt-dialog__titlebar h3 {
+  margin: 0;
+}
+
+.rdt-dialog.is-dragging {
+  position: fixed !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
 .rdt-dialog__body,
 .rdt-calendar {
   padding: var(--rdt-space-3);
@@ -102,6 +124,11 @@
   inset: 0;
   background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
   z-index: var(--rdt-z-popover);
+}
+
+.rdt-panel[data-collapsed='true'] .rdt-dialog,
+.rdt-panel[data-collapsed='true'] .rdt-dialog-backdrop {
+  display: none !important;
 }
 
 .rdt-dialog.is-local {

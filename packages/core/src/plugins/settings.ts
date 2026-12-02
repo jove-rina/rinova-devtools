@@ -130,24 +130,29 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           setting(
             'position',
             '面板与悬浮球位置',
-            '面板顶栏与悬浮球均可任意拖拽；空闲 4 秒悬浮球轻度贴边',
-            h('div', { class: 'rdt-setting__range' }, [
-              track(
-                mount(Switch, {
-                  ariaLabel: '悬浮球贴边隐匿',
-                  value: autoTuck,
-                  onChange: (next) => rt.ui.setAutoTuck(next)
-                })
-              ).el,
-              button('复位位置', {
-                icon: 'rotate-ccw',
-                onClick: () => {
-                  rt.ui.setPanelPos(null)
-                  rt.ui.resetLauncher()
-                  ctx.toast('面板与悬浮球已复位', 'success')
-                }
+            '面板顶栏与悬浮球均可任意拖拽；复位后回到出厂默认角',
+            button('复位位置', {
+              icon: 'rotate-ccw',
+              onClick: () => {
+                rt.ui.setMaximized(false)
+                rt.ui.setCollapsed(false)
+                rt.ui.setPanelPos(null)
+                rt.ui.resetLauncher()
+                ctx.toast('面板与悬浮球已复位', 'success')
+              }
+            })
+          ),
+          setting(
+            'autotuck',
+            '悬浮球贴边隐匿',
+            '空闲 4 秒后悬浮球向吸附边轻度半隐',
+            track(
+              mount(Switch, {
+                ariaLabel: '悬浮球贴边隐匿',
+                value: autoTuck,
+                onChange: (next) => rt.ui.setAutoTuck(next)
               })
-            ])
+            ).el
           )
         )
 

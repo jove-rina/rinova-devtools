@@ -12,6 +12,8 @@ export { Splitter } from './ui/splitter'
 export type { SplitterProps } from './ui/splitter'
 export { Dialog } from './ui/dialog'
 export type { DialogProps, DialogResult } from './ui/dialog'
+export { TitleBar, WindowControls, SideNav } from './ui/shell-chrome'
+export type { TitleBarProps, WindowControlsProps, SideNavProps } from './ui/shell-chrome'
 export { DatePicker } from './ui/date-picker'
 export type { DatePickerProps, DatePickerValue, DateRange } from './ui/date-picker'
 export { CodeEditor, CODE_EDITOR_HIGHLIGHT_MAX_LINES } from './ui/code-editor'
@@ -54,6 +56,7 @@ export type {
   DevtoolsPlugin,
   DevtoolsTheme,
   DevtoolsThemeDefinition,
+  DefaultCorner,
   DockSide,
   FloatRect,
   IconName,
