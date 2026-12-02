@@ -86,7 +86,7 @@ on Windows.
   - `theme` now accepts any registered theme id in addition to `'dark' | 'light' | 'auto'`.
   - Registered themes appear as presets in the Settings panel.
   - Full Design Tokens (colors, typography, spacing, radius, shadow, motion, z-index) are documented in
-    `docs/交互设计.md`.
+    `docs/设计规范.md`.
 - New exported types: `DevtoolsBuiltinTheme`, `DevtoolsThemeDefinition`, `PanelSize`, `PanelPosition`,
   `LauncherOptions`, `FloatRect`.
 - New icons for the redesigned shell.
