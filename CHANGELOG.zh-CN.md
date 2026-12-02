@@ -6,7 +6,7 @@
 
 ## 未发布
 
-`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`，以及其后的文档与覆盖率补丁）。包版本是 `0.10.1`。组件 API 与用法见 `docs/16-内置组件API与使用说明.md`。
+`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`，以及其后的文档与覆盖率补丁）。包版本是 `0.10.1`。组件 API 与用法见 `docs/API与使用说明.md`。
 
 ### 新增
 
@@ -23,7 +23,7 @@
 - `KeyValue` 增加 `compact` 紧凑行，复制改为图标反馈并写入完整值。
 - `Splitter` 改为 1px 视觉线 + 8px 命中区和微手柄，双击手柄回到 `defaultSize`。
 - `Empty` 增加 `compact` 尺寸。
-- 新增组件 API 速查 `docs/18-组件API速查.md`。
+- 新增组件 API 速查 `docs/API与使用说明.md`。
 
 ### 修复
 
@@ -75,7 +75,7 @@
   - 主题声明 `id`、`label`、`base`（`'dark' | 'light'`）与增量 `tokens`；未声明的 token 回退到基准主题。
   - `theme` 除了 `'dark' | 'light' | 'auto'`，现在也接受任何已注册的主题 id。
   - 已注册的主题会作为预设显示在设置面板里。
-  - 完整的 Design Tokens（颜色、排版、间距、圆角、阴影、动效、层级）见 `docs/11-Design-Tokens与主题规范.md`。
+  - 完整的 Design Tokens（颜色、排版、间距、圆角、阴影、动效、层级）见 `docs/交互设计.md`。
 - 新增导出类型：`DevtoolsBuiltinTheme`、`DevtoolsThemeDefinition`、`PanelSize`、`PanelPosition`、`LauncherOptions`、`FloatRect`。
 - 为重设计后的外壳新增图标。
 - 新增设计文档 `09`（产品设计方案）、`10`（UX 与 UI 重设计方案）、`11`（Design Tokens 与主题规范），以及 playground 里的 `bare.html` 演示页。

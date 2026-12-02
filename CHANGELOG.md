@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The three packages
 
 ## Unreleased
 
-Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later docs and coverage patches). Package versions are `0.10.1`. Component APIs and usage are documented in `docs/16-内置组件API与使用说明.md`.
+Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later docs and coverage patches). Package versions are `0.10.1`. Component APIs and usage are documented in `docs/API与使用说明.md`.
 
 ### Added
 
@@ -24,7 +24,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - `KeyValue` adds a `compact` row layout; copy uses an icon, `flashCopied`, and the full value.
 - `Splitter` uses a 1px visual line, an 8px hit area, a micro-grip, and double-click to reset to `defaultSize`.
 - `Empty` adds a `compact` size.
-- Added the component API cheatsheet `docs/18-组件API速查.md`.
+- Added the component API cheatsheet `docs/API与使用说明.md`.
 
 ### Fixed
 
@@ -86,7 +86,7 @@ on Windows.
   - `theme` now accepts any registered theme id in addition to `'dark' | 'light' | 'auto'`.
   - Registered themes appear as presets in the Settings panel.
   - Full Design Tokens (colors, typography, spacing, radius, shadow, motion, z-index) are documented in
-    `docs/11-Design-Tokens与主题规范.md`.
+    `docs/交互设计.md`.
 - New exported types: `DevtoolsBuiltinTheme`, `DevtoolsThemeDefinition`, `PanelSize`, `PanelPosition`,
   `LauncherOptions`, `FloatRect`.
 - New icons for the redesigned shell.

@@ -1,0 +1,1077 @@
+<!-- 现行 API 与使用说明，由开发维护。对外接口变更须与代码、changelog 同一提交更新。由原 16、18、03、04、05、06 迁入。 -->
+
+# 16 内置组件 API 与使用说明
+
+> 状态：对应当前本地 `master`（已含 P2，功能基准 `b2b019a`）。包版本是 `0.10.1`，这些能力尚未随正式版本发布。
+> 关联：[12-插件组件体系方案](./架构设计.md) 是设计草案；本文记录已落地的 API 与用法。[13-内置组件审核报告](./milestones/1-内置组件/产品需求.md) 记录缺陷与优先级。
+
+本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
+
+## 1. 通用约定
+
+### 1.1 内核挂载
+
+```ts
+import { mount, Dialog } from '@rinova/devtools'
+
+const handle = mount(Dialog, { title: '确认', content: '继续？' }, parent)
+handle.setProps({ /* 全量快照 */ })
+handle.patchProps({ open: true }) // 浅合并，未列出的字段保持不变
+handle.on('close', (result) => {})
+handle.dispose()
+```
+
+`setProps` 仍是全量替换，框架适配层继续用它。插件里需要改个别字段时用 `patchProps`。`Toolbar` / `StatusBar` / `Section` / `ScrollArea` 的 `content`、`actions`、`status`、`detail` 现可传入单个节点、字符串或它们的数组。
+
+### 1.2 自定义触发器与受控开关
+
+`Tooltip`、`Popover`、`ContextMenu`、`Dialog` 都接受：
+
+| 属性 | 说明 |
+| --- | --- |
+| `trigger` | 自定义触发节点。未传时使用默认按钮，且只有默认按钮才会被写入 `textContent` |
+| `open` / `onOpenChange` | 受控开关。传入 `open` 后，用户手势只回调 `onOpenChange`，实际开合等外部把 `open` 设回来 |
+| `label` | 默认按钮文案 |
+| `placement` | 浮层位置（Dialog 除外） |
+| `onOpen` / `onClose` | 打开、关闭通知 |
+
+`ContextMenu` 可挂在已经在文档中的行或区域上：`mount()` 不会把已挂载的触发器挪走，`dispose()` 也不会把它从页面上摘掉。右键时会记住指针位置；若是受控模式，坐标会写入 `pendingPoint`，等 `open: true` 后再在该点打开。
+
+`Dialog` 同样不会把已挂载的自定义触发器搬进 `.rdt-dialog-trigger` 包装节点。从表格行按钮打开 Dialog 时，更稳妥的做法是用受控 `open`，不必把那颗按钮当作 `trigger`。
+
+### 1.3 已知未包含的能力
+
+以下项在先前迭代中明确留下，不是本文的缺口遗漏：
+
+- 没有命令式 `openAt({ x, y })`
+- `Table` 没有 `defaultSelectedKeys`
+- Vue 未改造成泛型 `wrap()`；`RdtKeyValue` 仍不渲染框架节点
+- `DatePicker` 没有区间悬停预览、今日标记、`min` / `max` 或跨年跳转
+
+
+### 1.4 面板壳与文档流内容
+
+面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
+
+## 2. 组件 API
+
+下列属性以内核类型为准，Vue / React 封装透传同名 props。
+
+### 2.1 浮层与 Dialog
+
+**Tooltip**：`text`（必填）、`delay`、`maxWidth`，以及 §1.2 的通用字段。
+
+**Popover**：`content`、`ariaLabel`、`closeOnOutside`，以及通用字段。
+
+**ContextMenu**：`items`（`{ value, label, icon?, danger?, disabled? }` 或 `{ divider: true }`）、`onSelect`，以及通用字段。
+
+**Dialog**：
+
+| 属性 | 说明 |
+| --- | --- |
+| `title` | 标题（必填） |
+| `content` | 正文，节点或字符串 |
+| `confirmLabel` / `cancelLabel` | 按钮文案，默认「确定」「取消」 |
+| `confirmTone` | `'primary'`（默认）或 `'danger'` |
+| `confirmDisabled` | 禁用确认按钮 |
+| `hideCancel` | 隐藏取消，只留确认（适合只读查看）。取消按钮带 `hidden`，样式上也会从布局中去掉 |
+| `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消 |
+| `modal` | `'page'`（默认，`showModal()` 锁整页）或 `'panel'`（遮罩只盖住 DevTools 面板，用非模态 `show()`）。两种模式都可用 Escape 取消 |
+| `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
+| `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
+
+### 2.2 Table
+
+| 属性 | 说明 |
+| --- | --- |
+| `columns` / `rows` | 列与数据。列可带 `width`、`align`、`sortable`、`compare`、`render` |
+| `rowKey` | 字段名或 `(row) => key`，默认 `'id'` |
+| `sort` / `defaultSort` / `onSortChange` | 受控或非受控排序；可清空为 `null`（三态） |
+| `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
+| `activeRowKey` / `onRowClick` | 当前行与点击 |
+| `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
+
+### 2.3 Select 与 DatePicker
+
+**Select / MultiSelect** 共用：`ariaLabel`、`options`（含 `group`）、`placeholder`、`disabled`、`searchable`、`searchPlaceholder`、`clearable`、`onOpen` / `onClose`。
+
+- 单选 `value` 为 `string | null`。清空会同时触发 `onClear` 与 `onChange(null)`。
+- 多选 `value` 为 `string[]`。选中超过 1 项时触发器展示「已选 N 项」。
+- 非连续的同名 `group` 会归并到一起。
+
+**DatePicker**：`ariaLabel`（必填）、`range`、`value` / `defaultValue`（单日为 `YYYY-MM-DD`，区间为 `[start, end]`，可空）、`disabled`、`placeholder`、`clearable`、`onChange`。已有日历图标和起止 / 区间高亮。
+
+### 2.4 Field 与表单控件
+
+**Field** 容器是 `<div class="rdt-field">`，不再包一层会误触的 `<label>`。内部用 `<label for>` 关联第一个可聚焦控件；若控件被 Vue / React 的 `display: contents` 节点包裹，id 会落到内部可聚焦元素上，而不会和包裹节点重复。控件稍后挂上时也会重新绑定，因此点击标签可以切换 Switch。
+
+| 属性 | 说明 |
+| --- | --- |
+| `label` | 标签文本 |
+| `control` | 控件节点 |
+| `hint` / `error` | 提示或错误；有 `error` 时给控件加上 `aria-invalid`、`aria-describedby`，并高亮边框 |
+| `layout` | `'vertical'`（默认）或 `'horizontal'`（复用 `.rdt-field--row`） |
+
+其它表单控件的 props 与类型导出一致：
+
+- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`。小号高度使用 `var(--rdt-control-h-sm)`。
+- **Input**：`clearable`、`mono`、`prefixIcon`、`size`（`'sm' | 'md'`）。`type="search"` 会隐藏浏览器自带的清除按钮，并在未指定 `prefixIcon` 时使用搜索图标；未指定 `clearable` 时同样可清除。组件根节点是 `.rdt-input-wrap`，`class` / `style` 写在包装节点上；工厂函数 `input()` 仍返回内部的 `HTMLInputElement`。
+- **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
+- **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。
+- **Segmented**（`RdtSegmented`）：受控或非受控的 `items` / `value` / `defaultValue`、`ariaLabel`、`disabled`、`onChange`。L1 `segmented()` 仍可用，但不能就地更新。
+- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致。
+
+### 2.5 布局与其它
+
+- **Toolbar**：`title`、`content`、`actions`
+- **StatusBar**：`status`、`detail`
+- **Section**：`title`、`content`、`collapsible`、`defaultOpen`
+- **ScrollArea**：`content`、`ariaLabel`、`maxHeight`
+- **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。分割条是 8px 命中区、中间 1px 视觉线和微手柄；双击手柄会回到 `defaultSize`（缺省 50）。React 额外接受旧名 `secondPane`。
+- **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
+- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，`Date` / `RegExp` 作为叶子展示。悬停或聚焦时提供「复制值 / 复制路径」（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径。
+- **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
+- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。
+- **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
+- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
+
+## 3. Vue 3 使用说明
+
+从 `@rinova/devtools-vue` 引入 `Rdt*` 组件。布尔属性可以写成简写（例如 `<RdtInput disabled />`、`<RdtTable selectable dense />`），未传入的可选布尔不会被默认成 `false`。
+
+`class` 与 `style`（对象或字符串）会写到真实根节点，不会落在 `display: contents` 的宿主上。字符串 `style` 会记录声明，并在下次更新时回滚，不会反复追加。
+
+以下组件支持 `v-model`（同时保留原来的 `value` / `onChange` 等）：
+
+`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
+
+常用插槽：
+
+| 组件 | 插槽 |
+| --- | --- |
+| `RdtTooltip` / `RdtPopover` / `RdtContextMenu` / `RdtDialog` | `#trigger`。Popover / Dialog 的默认插槽是内容；ContextMenu 的默认插槽也可作触发器 |
+| `RdtTable` | `#cell-{key}`，作用域为 `{ value, row, index, column }` |
+| `RdtTabs` | `#panel-{key}` |
+| `RdtToolbar` / `RdtStatusBar` | 默认插槽为 `content` / `status`，`#actions` / `#detail` 为另一侧 |
+| `RdtField` / `RdtSection` / `RdtScrollArea` / `RdtSplitter` | 默认插槽为控件或 `first`；Splitter 另有 `#second` |
+
+```vue
+<RdtInput v-model="name" class="host-input" style="width: 180px" />
+
+<RdtContextMenu :items="items" @select="onSelect">
+  <template #trigger>
+    <div class="row">{{ name }}</div>
+  </template>
+</RdtContextMenu>
+
+<RdtTable aria-label="请求" :columns="columns" :rows="rows" :active-row-key="active" @row-click="onRowClick">
+  <template #cell-id="{ value }">
+    <em>{{ value }}</em>
+  </template>
+</RdtTable>
+```
+
+## 4. React 使用说明
+
+从 `@rinova/devtools-react` 引入 `Rdt*` 组件。`className` 与 `style` 同样写到真实根节点。
+
+- `RdtTooltip` / `RdtContextMenu` 可用 `trigger`，或把默认 `children` 当作触发器。
+- `RdtPopover` / `RdtDialog` 的默认 `children` 是内容，自定义触发器请传 `trigger`。
+- `RdtToolbar.actions`、`RdtStatusBar.detail` 接受 `ReactNode`。
+- `RdtSplitter` 同时接受 `second` 与旧名 `secondPane`。
+- `RdtTable` 列的 `render` 可返回 React 节点，并带有泛型签名。
+
+```tsx
+<RdtToolbar title="请求" actions={<RdtButton label="刷新" onClick={reload} />} />
+
+<RdtContextMenu items={items} onSelect={onSelect}>
+  <div className="row">{name}</div>
+</RdtContextMenu>
+
+<RdtDialog title="删除" trigger={<button type="button">删除</button>} confirmTone="danger" onConfirm={remove}>
+  确定删除这条记录？
+</RdtDialog>
+```
+
+## 5. 原生示例
+
+```ts
+import { mount, ContextMenu, Dialog } from '@rinova/devtools'
+
+const row = document.querySelector('.row') as HTMLElement
+const menu = mount(ContextMenu, {
+  trigger: row,
+  items: [{ value: 'copy', label: '复制' }, { divider: true }, { value: 'remove', label: '删除', danger: true }],
+  onSelect(value) {
+    if (value === 'remove') dialog.patchProps({ open: true })
+  }
+})
+
+const dialog = mount(Dialog, {
+  title: '删除',
+  content: '确定删除？',
+  confirmTone: 'danger',
+  open: false,
+  onOpenChange(open) {
+    dialog.patchProps({ open })
+  },
+  async onConfirm() {
+    await removeRow()
+  }
+}, parent)
+```
+
+完整联动示例见 `examples/playground` 中的 RequestDiagnostics（Vue / React / vanilla）。
+
+---
+
+# 组件 API 速查
+
+# 组件 API 速查
+
+本文是官方内置组件的属性速查，按类别列出常用 props。完整说明、框架用法和示例见 [16-内置组件API与使用说明](./API与使用说明.md)。
+
+两端封装为 `Rdt*`：Vue 组件来自 `@rinova/devtools-vue`，React 组件来自 `@rinova/devtools-react`。内核工厂函数（如 `input()`、`textarea()`、`tag()`、`segmented()`）仍从 `@rinova/devtools` 导出。除非另有说明，`class` / `className` / `style` 写到组件真实根节点。
+
+## 表单
+
+| 组件 | 常用属性 | 事件 / 说明 |
+| --- | --- | --- |
+| `Button` | `label`、`icon`、`tone`、`size`（`sm` / `md`）、`disabled`、`loading`、`title`、`ariaLabel` | `onClick`。小号高度使用 `--rdt-control-h-sm` |
+| `Input` | `value` / `defaultValue`、`type`、`placeholder`、`disabled`、`readonly`、`clearable`、`mono`、`prefixIcon`、`size`、`ariaLabel` | `onInput` / `onChange` / `onEnter`。根节点是 `.rdt-input-wrap`；`input()` 返回内部 input。`type="search"` 默认带搜索图标且可清除，并隐藏 UA 清除按钮 |
+| `Textarea` | `value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel` | `onInput` / `onChange`。Vue `v-model` 绑定 `value` |
+| `Tag` | `text`、`tone`（`neutral` / `ok` / `warn` / `error` / `info`） | L1 `tag()` 不可就地更新，L2 `Tag` 可以 |
+| `Segmented` | `items`（`value` / `label` / `icon`）、`value` / `defaultValue`、`ariaLabel`、`disabled` | `onChange`。Vue `v-model` 绑定 `value`。L1 `segmented()` 仍可用 |
+| `Switch` | `ariaLabel`、`value` / `defaultValue`、`disabled` | `onChange` |
+| `Checkbox` / `Radio` | `label`、`checked` / `defaultChecked`、`disabled`、`name`、`value`；Checkbox 另有 `indeterminate` | `onChange` |
+| `CheckboxGroup` / `RadioGroup` | `label`、`options`、`value` / `defaultValue`、`disabled`、`name`、`orientation` | `onChange` |
+| `Select` / `MultiSelect` | `options`、`value` / `defaultValue`、`ariaLabel`、`searchable`、`clearable`、`disabled`、`placeholder` | `onChange`；Select 另有 `onClear` |
+| `DatePicker` | `value` / `defaultValue`、`range`、`placeholder`、`clearable`、`disabled`、`ariaLabel` | `onChange` |
+| `Field` | `label`、`control`、`hint`、`error`、`layout`（`vertical` / `horizontal`） | 默认插槽为控件。点击标签会聚焦或切换关联的可聚焦控件 |
+
+## 数据与展示
+
+| 组件 | 常用属性 | 事件 / 说明 |
+| --- | --- | --- |
+| `Table` | `columns`、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty` | `onSortChange`、`onRowClick`、选择变更。排序箭头预留宽度，不写入标题文本 |
+| `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；支持 `Error` / `Map` / `Set` / `Date` / `RegExp`；悬停复制值或路径；刷新保留展开路径 |
+| `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
+| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。语法色走 `--rdt-syn-*`，可跨行注释，搜索标记命中词 |
+| `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
+| `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
+
+## 布局
+
+| 组件 | 常用属性 | 事件 / 说明 |
+| --- | --- | --- |
+| `Toolbar` | `title`、`content`、`actions` | Vue 默认插槽是 `content`，`#actions` 为另一侧 |
+| `StatusBar` | `status`、`detail` | Vue `#detail`；React `detail` 可为 `ReactNode` |
+| `Section` | `title`、`content`、`collapsible`、`defaultOpen` | 默认插槽为内容 |
+| `ScrollArea` | `content`、`ariaLabel`、`maxHeight` | 默认插槽为内容 |
+| `Splitter` | `first` / `second`、`direction`、`height`、`size` / `defaultSize`、`minSize` / `maxSize`、`ariaLabel` | `onResize`。双击手柄回到 `defaultSize`。React 可用 `secondPane` |
+
+## 浮层
+
+| 组件 | 常用属性 | 事件 / 说明 |
+| --- | --- | --- |
+| `Tooltip` | `text`、`label`、`delay`、`maxWidth`、`trigger`、`open` / `onOpenChange` | Vue / React 可用自定义触发器 |
+| `Popover` | `content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
+| `ContextMenu` | `items`、`label`、`trigger`、`open` / `onOpenChange` | `onSelect`。受控打开会使用右键坐标 |
+| `Dialog` | `title`、`content`、`label`、`trigger`、`open` / `onOpenChange`、`confirmLabel`、`cancelLabel`、`confirmTone`、`confirmDisabled`、`hideCancel`、`closeOnBackdrop`、`modal`（`page` / `panel`） | `onConfirm`（可异步）、`onClose` |
+
+官方封装一共 29 个组件（在原有 26 个上增加了 `Textarea`、`Tag`、`Segmented`）。
+
+
+---
+
+# 配置与状态
+
+# 03 配置与状态
+
+配置面板不是"表单"，而是**接入方用 schema 描述的一组运行时常量**。它解决的是：本地 / 测试 / 灰度 / Mock 之间切换时，不想改 `.env` 再重启。
+
+## 1. 字段 schema
+
+```ts
+interface DevtoolsOptions {
+  groups?: ConfigGroup[]   // 分组顺序与说明
+  config?: ConfigField[]   // 字段定义
+  values?: ValueMap        // 代码侧初始值（低于本地保存值）
+}
+```
+
+### 字段类型
+
+| type | 必要属性 | 产出类型 | 说明 |
+| --- | --- | --- | --- |
+| `select` | `options` | `string` | 固定下拉；`allowCustom: true` 时渲染为可自由输入的组合框，右侧按钮展开预设 |
+| `text` | — | `string` | `copyable: true` 时只读并提供复制按钮；`mono` 使用等宽字体 |
+| `textarea` | — | `string` | 多行文本，适合长 token / JSON |
+| `number` | — | `number` | `min / max / step` |
+| `switch` | — | `boolean` | 行式布局，描述在左、开关在右 |
+
+公共属性：`key`、`label`、`group`、`description`、`disabled`、`defaultValue`、`persist`。
+
+`persist: false` 表示该字段不写入 localStorage：值只存在当前页面内存里，刷新后回到 `defaultValue`。token、密钥、临时验证码这类敏感值应使用它，避免落盘后被同域脚本或 DevTools 存储面板读到。
+
+```ts
+createDevtools({
+  groups: [
+    { id: 'iface', label: '接口', description: '网关与灰度' },
+    { id: 'debug', label: '调试开关' }
+  ],
+  config: [
+    {
+      key: 'gateway',
+      type: 'select',
+      label: '网关',
+      group: 'iface',
+      allowCustom: true,
+      options: [
+        { label: '本地', value: 'http://localhost:8081', description: 'vite' },
+        { label: '测试', value: 'https://test.example.com' }
+      ],
+      defaultValue: 'http://localhost:8081'
+    },
+    {
+      key: 'token',
+      type: 'text',
+      label: 'TOKEN',
+      group: 'iface',
+      copyable: true,
+      mono: true
+    },
+    { key: 'abDebug', type: 'switch', label: 'AB 调试', group: 'debug' }
+  ]
+})
+```
+
+## 2. 取值优先级
+
+```text
+localStorage 已保存值（persist !== false）  >  options.values / defaultValue  >  类型零值
+```
+
+- 用户改过一次之后，代码里再改默认值不会覆盖他的本地值；设置面板的"恢复默认"或 `resetConfig()` 可清除。
+- 新增字段时优先读取本地历史值（即使该字段是在挂载后通过 `registerConfigField` 动态注册的）。
+- 删除字段后，其历史值会在下次持久化时被丢弃。
+- `persist: false` 的字段永远不读 localStorage；即使旧版本曾把值写进去，启动时也会被清理掉。
+- `persist: false` 字段在配置面板里带「仅本页」标记。
+
+## 3. 业务侧读取
+
+```ts
+// 非响应式（事件回调、请求拦截器）
+const gateway = devtools.getValue('gateway', '')
+```
+
+Vue：
+
+```ts
+const { values } = useDevtools()
+console.log(values.value.gateway)
+```
+
+React：
+
+```tsx
+const { values } = useDevtools()
+console.log(values.gateway)
+```
+
+Svelte 等其它框架：监听 `config:change` 后写入自己的 store（见 05）。
+
+## 4. 写入与事件
+
+```ts
+devtools.setValue('gateway', 'https://gray.example.com') // source = program
+devtools.setValues({ abDebug: true, ueDebug: false })
+devtools.on('config:change', ({ values, changed, source }) => {
+  if (changed === 'gateway') rebuildHttpClient(values.gateway)
+})
+```
+
+`source` 用于区分：
+
+- `user`：用户在配置面板修改
+- `program`：代码 `setValue/setValues`
+- `reset`：恢复默认
+
+事件同步派发；持久化在派发前完成，监听器里读 `getValues()` 一定拿到新值。
+
+## 5. 持久化键
+
+| 键 | 内容 |
+| --- | --- |
+| `<prefix>:values` | 持久化字段的配置值（JSON，`persist:false` 的键不会出现） |
+| `<prefix>:ui` | 主题、停靠、宽度、底部高度、上次面板、悬浮球坐标 |
+| `<prefix>:plugin:<id>:<key>` | 插件私有状态 |
+
+界面偏好的优先级同样是"本地保存值 > options 默认值"。`ui` 里的 `height: null` 表示按视口自动（46vh，最多 460px）。面板不再支持全局快捷键：接入端应删除 `options.shortcut`，旧的本地快捷键设置会被忽略。
+
+`prefix` 默认 `rinova-devtools`。**不同项目共用同域时务必改 prefix**，否则会串配置。
+
+## 6. 网络 / 日志的保留策略
+
+- 网络：内存环形缓冲，默认 200 条，`network.maxEntries` 可调；单条响应体上限 200KB，超出截断并标注。
+- 日志：内存环形缓冲，默认 300 条，`maxLogEntries` 可调；同一级别、同一内容在 1.2 秒内重复会合并计数。
+- 两者都不落盘，刷新即清空；这是刻意设计，避免把 token、响应体写进 localStorage。
+
+## 7. 运行时开关
+
+```ts
+createDevtools({
+  enabled: import.meta.env.DEV,
+  captureNetwork: true,
+  captureConsole: true
+})
+```
+
+- `enabled: false` 时 `mount()` 直接返回，不插入 DOM、不补丁全局函数；`getValues()` 等纯状态 API 仍可用。
+- `enabled` 支持函数，每次 `mount()` / `open()` 时求值，可用于"当前用户是管理员才显示"。
+- 关闭网络采集用 `captureNetwork: false` 或运行时 `devtools.network.setCapturing(false)`。
+
+## 8. 主题
+
+`theme: 'dark' | 'light' | 'auto'`，默认深色。`auto` 跟随 `prefers-color-scheme` 并监听变化。用户可在设置面板覆盖，覆盖值持久化。
+
+颜色全部收敛在 `packages/core/src/styles/tokens.less` 的 CSS 变量里；业务不需要、也不应该覆盖内部 class。需要品牌化时优先换 `--rdt-accent`。
+
+
+---
+
+# 插件开发
+
+# 04 插件开发
+
+插件是内核唯一的一等扩展点：**一个 id、一个标题、一个渲染函数**。内置面板与业务插件使用完全相同的 API。
+
+## 1. 最小示例（原生 DOM）
+
+```ts
+import { definePlugin, h } from '@rinova/devtools'
+
+const orderPlugin = definePlugin({
+  id: 'orders',
+  title: '订单',
+  icon: 'layers',      // lucide 图标名，见 IconName
+  order: 20,           // 侧栏排序，数字小的靠前
+  subtitle: '最近 20 条订单',
+  badge: () => 3,      // 侧栏角标，返回 null 隐藏
+
+  render(container, ctx) {
+    const list = h('div', { style: { padding: '12px' } })
+    container.appendChild(list)
+
+    const load = async () => {
+      const rows = await fetch('/api/orders').then((r) => r.json())
+      list.replaceChildren(
+        ...rows.map((row) => h('div', { class: 'rdt-store-row', text: row.id }))
+      )
+    }
+
+    void load()
+    ctx.onDispose(() => list.remove())
+  }
+})
+```
+
+注册：
+
+```ts
+createDevtools({ plugins: [orderPlugin] })
+// 或运行时
+devtools.registerPlugin(orderPlugin)
+```
+
+## 2. DevtoolsPlugin
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | `string` | 唯一；与内置面板同 id 时覆盖内置 |
+| `title` | `string` | 侧栏 tooltip 与内容区标题 |
+| `icon` | `IconName` | 仅支持按需引入的 lucide 图标表，未知值回退为圆点 |
+| `order` | `number` | 默认 100；`settings` 固定吸底 |
+| `subtitle` | `string \| () => string` | 标题下说明；函数会在面板激活与数据变化时重新求值 |
+| `badge` | `() => number \| string \| null` | 侧栏角标 |
+| `enabled` | `boolean \| () => boolean` | 注册时求值；为 false 的插件不进入侧栏（内置面板同样适用） |
+| `render` | `(container, ctx) => void` | 首次注册时调用一次，之后容器常驻 |
+| `refresh` | `() => void` | 预留，供壳层主动刷新 |
+
+**生命周期**：`render` 在 `registerPlugin` 时立即执行；切换面板只控制容器显隐。需要清理的资源（定时器、订阅、子应用）用 `ctx.onDispose` 注册。移除插件或 `destroy()` 时统一执行。
+
+## 3. PluginContext
+
+| 成员 | 说明 |
+| --- | --- |
+| `container` | 插件独占容器（绝对定位、占满内容区） |
+| `root` | ShadowRoot，可用于挂自定义浮层 |
+| `isActive()` | 当前插件已选中，且面板打开、未折叠时返回 `true` |
+| `onActivate(fn)` | 内容从隐藏变为显示后调用，返回取消函数；订阅时不立即执行，卸载时自动清理 |
+| `addStyle(cssText)` | 注入共享 ShadowRoot，复用 `styleNonce`；返回移除函数，卸载时自动清理 |
+| `app` | `{ name, version }` |
+| `values` / `getValue(key, fallback)` | 当前配置快照 |
+| `setValue(key, value)` | 以 `program` 身份写入配置 |
+| `onChange(handler)` | 监听配置变化，返回取消函数（自动登记 dispose） |
+| `on(event, handler)` | 监听任意内核事件 |
+| `emit(event, payload)` | 自定义事件，其他插件/宿主可订阅 |
+| `storage.get/set/remove` | 以插件 id 为命名空间的持久化 |
+| `network.entries/clear/replay/capturing/setCapturing` | 网络采集 |
+| `toast(text, tone)` | 面板内轻提示（success / error / info / warning） |
+| `copy(text)` | 复制并自动提示，返回是否成功 |
+| `onDispose(fn)` | 注册清理函数 |
+| `devtools` | 内核实例，谨慎使用 |
+
+`render` 仍在注册时执行。图表等依赖尺寸的组件可以在 `ctx.onActivate(() => chart.resize())` 中重新测量；如果是异步初始化完成后才订阅，先用 `ctx.isActive()` 检查当前是否已经显示。需要跟踪后续尺寸变化时，仍应使用 `ResizeObserver`。
+
+`addStyle()` 不改写选择器。请给自定义样式加插件作用域，例如 `[data-plugin="orders"] .orders-toolbar { display: flex; }`，避免影响共享 ShadowRoot 内的壳层和其他插件。
+
+### 3.1 使用内置表单控件
+
+在插件面板里，内置控件直接使用 DevTools 主题，不需要额外引入样式。简单场景可用 `button()`、`input()`、`switchControl()`、`radio()` 和 `checkbox()`；需要程序化更新时，用 `mount()`。
+
+```ts
+import { definePlugin, Input, mount, switchControl } from '@rinova/devtools'
+
+export const filters = definePlugin({
+  id: 'filters',
+  title: '筛选',
+  render(container, ctx) {
+    const query = mount(Input, { ariaLabel: '搜索', defaultValue: '' }, container)
+    query.on('input', (value) => ctx.storage.set('query', value))
+    ctx.onDispose(() => query.dispose())
+    container.append(switchControl({
+      ariaLabel: '仅显示错误',
+      onChange: (value) => ctx.storage.set('errorsOnly', value)
+    }))
+  }
+})
+```
+
+Vue SFC 中从 `@rinova/devtools-vue` 导入，在模板里直接使用：
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { RdtInput } from '@rinova/devtools-vue'
+
+const query = ref('')
+</script>
+
+<template>
+  <RdtInput ariaLabel="搜索" :value="query" @input="query = $event" />
+</template>
+```
+
+React 从 `@rinova/devtools-react` 导入对应组件，例如 `<RdtInput ariaLabel="搜索" value={query} onInput={setQuery} />`。两端都提供 `RdtButton`、`RdtInput`、`RdtSwitch`、`RdtRadio`、`RdtCheckbox`。输入框的 `input` 在编辑时触发，`change` 在浏览器提交值时触发。单选框使用同一 `name` 分组，不同组应使用不同 `name`。
+
+带浮层的单选下拉用 `mount(Select, props, container)`，或从适配器导入 `RdtSelect`。Vue 可写成 `<RdtSelect ariaLabel="环境" :options="options" :value="environment" @change="environment = $event" />`；React 用 `ariaLabel`、`options`、`value` 和 `onChange`。`options` 接受 `{ value, label, disabled? }[]`。如果不需要外部维护选中状态，只传 `defaultValue`。浮层留在 DevTools 的 Shadow DOM 内，`Esc` 只关闭下拉，不关闭面板。
+
+单选和多选都支持 `searchable`（按标签或值筛选）、`clearable`（提供清空按钮，触发器聚焦时也可按 `Delete`），以及选项上的 `group`（给同组连续选项添加标题）。单选清空使用 `onClear` / Vue `@clear`，受控模式下将 `value` 更新为 `null`；选中时的 `onChange` 仍只接收字符串。多选用 `mount(MultiSelect, ...)` 或 `RdtMultiSelect`，`value` / `defaultValue` 接收字符串数组，清空时 `onChange` 收到 `[]`，切换选项时保持下拉打开。
+
+单选组和复选组可用 `radioGroup()` / `checkboxGroup()` 创建，或通过 `mount(RadioGroup, ...)` / `mount(CheckboxGroup, ...)` 动态更新。Vue / React 对应 `RdtRadioGroup` / `RdtCheckboxGroup`。设置 `label` 和 `options: [{ value, label, disabled? }]`（每个 `value` 唯一）；`RadioGroup` 的值为字符串或 `null`，`CheckboxGroup` 的值为字符串数组。使用 `defaultValue` 指定初值，或用 `value` 和 `onChange`（Vue `@change`）控制选择。工厂的 `value` 也只作为初值。省略 `name` 时各单选组自动隔离；如需原生表单提交，可显式指定 `name`，不同单选组应使用不同名称。
+
+### 3.2 使用浮层组件
+
+`Tooltip` 用于悬停或聚焦时显示文字提示；`Popover` 点击打开，`content` 接受文字或原生 DOM 节点；`ContextMenu` 支持点击、右键定位和方向键导航。`ContextMenu` 的 `items` 接受 `{ value, label, icon?, danger?, disabled? }` 与 `{ divider: true }`，选中后回调 `onSelect(value)`。在原生插件中用 `mount()` 并登记 `ctx.onDispose()` 清理。
+
+Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtContextMenu`。`RdtPopover` 支持 Vue 默认插槽或 React children；也可继续通过 `content` 传入文本或 DOM。
+
+```vue
+<template>
+  <RdtTooltip label="说明" text="只展示匹配当前筛选的请求" />
+  <RdtPopover label="详情" content="当前请求由调试环境发出。" />
+  <RdtContextMenu label="操作" :items="menuItems" @select="handleAction" />
+</template>
+```
+
+### 3.3 使用数据展示组件
+
+原生插件通过 `mount()` 使用 `Table`、`JsonView`、`KeyValue` 和 `Tabs`，并用 `ctx.onDispose()` 清理。Vue / React 从对应适配器包导入 `RdtTable`、`RdtJsonView`、`RdtKeyValue` 和 `RdtTabs`。
+
+| 组件 | 用法 |
+| --- | --- |
+| `Table` | 传入 `rows` 和 `columns`。列用 `sortable: true` 或 `compare` 启用排序，`sort` / `onSortChange` 可外部控制。开启 `selectable` 时推荐提供稳定且唯一的 `rowKey`（默认读取 `id`，否则退回行索引）。自定义列可用 `render(value, row)` 返回文字或原生 DOM；核心的 `defineTable<Row>()` 可为回调指定行类型。 |
+| `JsonView` | `value` 传入数据对象，`depth` 控制初始展开层级，`collapsed` 使根节点初始折叠。节点展开时才生成子树；复制按钮复制形如 `$.requests[0]` 的路径。更新数据请替换对象引用。 |
+| `KeyValue` | `items` 接受 `{ key, value, copyable?, render? }`。复制的是原始值的文本表示，而不是自定义节点。`columns` 控制每行分组数。 |
+| `Tabs` | `items` 接受 `{ key, label, content?, icon?, badge?, disabled? }`。使用 Vue 的 `#panel-<key>` 或 React 的 `panels={{ [key]: <Panel /> }}` 可渲染框架组件。切换时只隐藏未选中的内容，不重新挂载；使用 `activeKey` / `onChange` 可由消费端控制选中状态。 |
+
+Playground 的「接入说明」面板可以试用这四个组件。
+
+### 3.4 使用面板布局组件
+
+`toolbar()` / `statusBar()` 用于组织面板操作和状态信息，`section()` 支持折叠分组，`scrollArea()` 提供独立滚动区。`field(label, control, hint)` 和 `empty(text, icon)` 的原有写法不变；也可传 `{ hint, error }` 或 `{ icon, action }`。
+
+左右或上下分栏用 `mount(Splitter, props, container)`。`size` / `defaultSize` 表示第一栏所占的百分比，`minSize` / `maxSize` 限定调整范围。上下布局使用 `direction: 'vertical'`，可传 `height`（像素）来限制整个分栏高度。拖动和键盘操作会触发 `onResize`，尺寸是否持久化由插件决定：
+
+```ts
+const split = mount(Splitter, {
+  first: listElement,
+  second: detailElement,
+  defaultSize: ctx.storage.get('split-size', 45),
+  minSize: 25,
+  maxSize: 70,
+  onResize: (size) => ctx.storage.set('split-size', size)
+}, container)
+ctx.onDispose(() => split.dispose())
+```
+
+Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrollArea`、`RdtSplitter`、`RdtStatusBar` 和 `RdtEmpty`。默认插槽 / children 分别填充工具栏内容、分组内容、表单控件、滚动区内容、第一栏、主要状态和空态操作。Vue 还支持工具栏 `#actions`、分栏 `#second`、状态栏 `#detail`；React 分栏可用 `secondPane`。未传插槽时，仍可使用原有 DOM 或文本 props。
+
+### 3.5 使用对话框、日期和代码查看器
+
+原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
+
+- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
+- `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
+- `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。
+
+`RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
+
+### 3.6 对照案例：请求诊断
+
+运行 `pnpm dev` 后，从 Playground 首页的「内置组件示例」导航打开下列页面。每页自动打开 DevTools，从侧栏切换「数据与布局」「表单控件」「浮层与其他」三个独立插件。每版均覆盖 26 个公共组件；`Tabs` 在「数据与布局」内独立演示，不用于承载分类。三版共用本地数据，无需接口或第三方 UI 库。
+
+| 页面 | 源码 | 接入方式 |
+| --- | --- | --- |
+| `/components-native.html` | [vanilla.ts](../examples/playground/src/request-diagnostics/vanilla.ts) | 内置工厂与 `mount()` |
+| `/components-vue.html` | [RequestDiagnostics.vue](../examples/playground/src/request-diagnostics/RequestDiagnostics.vue) | `Rdt*` 组件与 SFC 插槽 |
+| `/components-react.html` | [react.tsx](../examples/playground/src/request-diagnostics/react.tsx) | `Rdt*` 组件与 children |
+
+## 4. 用 Vue 写插件
+
+插件容器是普通 DOM，直接挂一个 Vue 子应用即可；**别忘记卸载**。
+
+```ts
+import { createApp, h as vh } from 'vue'
+import { definePlugin } from '@rinova/devtools'
+import OrderPanel from './OrderPanel.vue'
+
+export const orderPlugin = definePlugin({
+  id: 'orders',
+  title: '订单',
+  icon: 'layers',
+  render(container, ctx) {
+    const app = createApp({
+      render: () => vh(OrderPanel, { token: ctx.getValue('token', '') })
+    })
+    app.mount(container)
+    ctx.onDispose(() => app.unmount())
+  }
+})
+```
+
+React 同理：
+
+```tsx
+import { createRoot } from 'react-dom/client'
+
+render(container, ctx) {
+  const root = createRoot(container)
+  root.render(<OrderPanel token={ctx.getValue('token', '')} />)
+  ctx.onDispose(() => root.unmount())
+}
+```
+
+## 5. 样式
+
+- 所有内容在 Shadow DOM 内，宿主样式不会影响你，你的样式也不会泄漏。
+- 推荐使用内核 CSS 变量：`var(--rdt-text)`、`var(--rdt-surface)`、`var(--rdt-border)`、`var(--rdt-accent)`、`var(--rdt-mono)`。
+- `h / button / tag / empty / segmented` 是**便利工具**，它们依赖 `rdt-*` class；class 名称不承诺稳定，生产插件建议自带样式，只依赖 CSS 变量。
+- 不要在插件里 `document.body.appendChild` 浮层——它会在 shadow 之外，主题变量失效；用 `ctx.root` 或容器内绝对定位。
+
+## 6. 事件契约
+
+| 事件 | 用途 |
+| --- | --- |
+| `plugin:activate` | `{ id }`，切到本面板时做一次懒刷新（存储面板即用此机制） |
+| `config:change` | 配置变化 |
+| `network:change` | 采集列表变化（开始/结束/清空） |
+| `log:change` | 日志变化 |
+| `ui:theme` / `ui:dock` / `ui:width` | 设置变化 |
+| `actions:change` | 快捷操作增删 |
+
+自定义事件是自由命名空间，例如 `orders:refresh`；注意避免与内核事件重名。
+
+## 7. 快捷操作
+
+动作不是面板，而是"一键执行"，出现在 `快捷操作` 面板中。
+
+```ts
+actions: [
+  {
+    id: 'copy-token',
+    label: '复制 TOKEN',
+    description: '从配置读取 token 字段',
+    icon: 'key',
+    run: async (ctx) => {
+      await ctx.copy(String(ctx.getValue('token', '')))
+    }
+  },
+  {
+    id: 'clear-cache',
+    label: '清空演示缓存',
+    tone: 'danger',
+    confirm: '确认清空？', // 第一次点击变为「确认执行？」
+    run: (ctx) => {
+      localStorage.removeItem('demo-draft')
+      ctx.toast('已清空', 'success')
+    }
+  }
+]
+```
+
+运行时注册：`devtools.registerAction(action)`，返回注销函数。同 id 覆盖。
+
+## 8. 约定与限制
+
+- `render` 抛错不会影响内核，容器会显示错误信息，控制台有完整堆栈。
+- 插件一旦注册即渲染，**不要在 render 里做昂贵的一次性初始化**；需要懒加载时监听 `plugin:activate`。
+- 侧栏图标不支持运行时从字符串动态加载全部 lucide（会拖垮体积）；新增图标请在 `icons.ts` 登记。
+- 网络面板、日志面板的数据源是全局采集器，插件可以通过 `ctx.network` 读取，但不要直接替换它们。
+
+
+---
+
+# 框架接入
+
+# 05 框架接入
+
+内核只要求 DOM。下面每种方式最终都调用同一个 `createDevtools()`。
+
+## 1. 原生 / 任意框架
+
+```html
+<script type="module">
+  import { createDevtools } from '@rinova/devtools'
+
+  const devtools = createDevtools({
+    appName: 'My App',
+    enabled: true,
+    theme: 'auto',
+    config: [
+      { key: 'apiBase', type: 'text', label: 'API 地址' }
+    ]
+  })
+
+  devtools.mount()
+</script>
+```
+
+完整可运行示例：`examples/playground/vanilla.html`（无框架，纯 DOM）。
+
+## 2. Vue 3
+
+```bash
+pnpm add @rinova/devtools @rinova/devtools-vue
+```
+
+```ts
+// main.ts
+import { createApp } from 'vue'
+import App from './App.vue'
+import { createVueDevtools } from '@rinova/devtools-vue'
+import { devtoolsOptions } from './devtools-options'
+
+const app = createApp(App)
+app.use(createVueDevtools(devtoolsOptions))
+app.mount('#app')
+```
+
+```ts
+// 任意组件
+import { useDevtools } from '@rinova/devtools-vue'
+
+const { values, isOpen, open, close, toggle, getValue, setValue } = useDevtools()
+
+console.log(values.value.gateway) // 响应式
+toggle()                          // 打开 / 关闭
+open('network')                   // 直接打开网络面板
+```
+
+`useDevtools()` 返回：
+
+| 成员 | 类型 | 说明 |
+| --- | --- | --- |
+| `devtools` | `DevtoolsInstance` | 内核实例 |
+| `values` | `ShallowRef<ValueMap>` | 配置值响应式快照，变化时整体替换 |
+| `isOpen` | `ShallowRef<boolean>` | 面板开关 |
+| `open` / `close` / `toggle` | `(pluginId?: string) => void` | 面板控制 |
+| `getValue` / `setValue` | — | 透传内核 |
+
+组件方式（不装插件）：
+
+```vue
+<RinovaDevtools :options="{ appName: 'Demo' }" />
+```
+
+组件挂载时创建实例、卸载时 `destroy()`；但它 `provide` 的是自身子树，**父组件无法 `useDevtools()`**。需要组合式函数时用插件方式。
+
+面板内使用官方组件时，从 `@rinova/devtools-vue` 引入 `Rdt*` 组件：支持布尔属性简写、`v-model`，以及 `class` / `style` 透传到真实根节点。插槽与 API 见 [16-内置组件API与使用说明](./API与使用说明.md)。
+
+## 3. React 18+
+
+```bash
+pnpm add @rinova/devtools @rinova/devtools-react react react-dom
+```
+
+```tsx
+// main.tsx
+import { createReactDevtools, useDevtools } from '@rinova/devtools-react'
+import { devtoolsOptions } from './devtools-options'
+
+const { devtools, Provider } = createReactDevtools(devtoolsOptions)
+
+root.render(
+  <Provider>
+    <App />
+  </Provider>
+)
+
+function App() {
+  const { values, isOpen, open, close, toggle } = useDevtools()
+  return <span>{String(values.gateway)}</span>
+}
+```
+
+`useDevtools()` 返回：`values`（普通对象快照）、`isOpen`（boolean）、`open / close / toggle`、`getValue / setValue`。内部用 `useSyncExternalStore` 订阅 `config:change` / `open` / `close`，并发渲染下不会丢更新。
+
+即插即用组件（包裹子树，父子组件都能用 hook）：
+
+```tsx
+<RinovaDevtools appName="My App" enabled={import.meta.env.DEV}>
+  <App />
+</RinovaDevtools>
+```
+
+`options` 只在首次渲染读取，之后改配置请用 `devtools.setValue()` 或设置面板。完整示例：`examples/playground/react.html`。
+
+面板内使用官方组件时，从 `@rinova/devtools-react` 引入 `Rdt*` 组件。`className` / `style` 会写到真实根节点；`Toolbar` / `StatusBar` 等可直接传入 React 节点。用法见 [16-内置组件API与使用说明](./API与使用说明.md)。
+
+## 4. Svelte
+
+```ts
+import { onMount } from 'svelte'
+import { writable } from 'svelte/store'
+import { createDevtools } from '@rinova/devtools'
+
+const values = writable({})
+
+onMount(() => {
+  const devtools = createDevtools({ appName: 'Svelte App', config })
+  const off = devtools.on('config:change', ({ values: v }) => values.set(v))
+  devtools.mount()
+  return () => {
+    off()
+    devtools.destroy()
+  }
+})
+```
+
+## 5. 生产环境隔离
+
+推荐按需动态导入，让 devtools 完全不进入生产 chunk：
+
+```ts
+if (import.meta.env.DEV) {
+  const { createDevtools } = await import('@rinova/devtools')
+  const { default: options } = await import('./devtools-options')
+  createDevtools(options).mount()
+}
+```
+
+或者保留依赖但关闭：
+
+```ts
+createDevtools({ enabled: import.meta.env.DEV })
+```
+
+`enabled: false` 时不插入 DOM、不补丁全局函数；只是模块仍会被打包。对体积敏感的项目用动态导入。
+
+## 6. SSR / Nuxt / Next
+
+- `createDevtools()` 本身可在 Node 中执行（只创建对象，不碰 DOM）。
+- `mount()` 在 `typeof document === 'undefined'` 时直接返回。
+- Vue 插件在 `document.readyState === 'loading'` 时延迟到 `DOMContentLoaded`。
+- Nuxt 只在客户端 plugin 中调用：`plugins/devtools.client.ts`。
+
+## 7. 调试与自动化
+
+- `exposeGlobal: true` 会挂到 `window.__RINOVA_DEVTOOLS__`，可在控制台执行：
+  `__RINOVA_DEVTOOLS__.open('network')`、`.setValue('gateway', '...')`。
+- 自定义全局名：`exposeGlobal: 'MY_TOOLS'`。
+- Shadow DOM 是 `open` 模式，Playwright / CDP 可穿透：
+
+```ts
+const host = page.locator('rinova-devtools')
+await host.locator('.rdt-launcher').click()
+await host.locator('[data-plugin="network"]').click()
+```
+
+## 8. 多实例？
+
+不要。网络与日志通过全局补丁实现，多实例会重复包装、`destroy()` 只还原一层。需要多个入口时共享同一个实例：
+
+```ts
+export const devtools = createDevtools(options)
+```
+
+## 9. 严格 CSP（style-src nonce）
+
+面板样式放在 Shadow DOM 的 `<style>` 里；站点若只允许 `style-src 'nonce-xxx'`，需要把同一个 nonce 传给工具：
+
+```ts
+createDevtools({
+  styleNonce: window.__CSP_NONCE__          // 字符串
+  // 或每次挂载求值： styleNonce: () => document.querySelector('meta[name=csp-nonce]')?.content
+})
+```
+
+要求：
+
+- `<meta>` / 响应头里的 `style-src` 必须带 `'nonce-<值>'`；脚本本身走 `script-src 'self'` 或对应 nonce。
+- 所有尺寸、定位都通过 CSSOM（`element.style.setProperty`）设置，不走 `style="..."` 属性，因此不触发 `style-src-attr`。
+- 验证方式：`pnpm test:csp` 会用真实 Chrome 加载两份页面（有 nonce / 无 nonce），断言前者 0 条违规且面板样式生效，后者确实被拦截。本机实测结果：面板 `border-radius: 14px`、悬浮球 `15px`，0 违规。
+
+## 10. 分发方式
+
+| 方式 | 适用 | 做法 |
+| --- | --- | --- |
+| 私有 npm registry | 团队日常（推荐） | `pnpm release` 通过后 `pnpm -r --filter './packages/*' publish --access restricted` |
+| tarball / `file:` | 离线、内网无 registry | 每个包 `pnpm pack` 生成 `.tgz`，使用方 `pnpm add ./rinova-devtools-0.2.0.tgz` |
+| workspace 源码 | 本仓库内示例 | `workspace:^`，Vite alias 指向 `src` |
+
+仓库根目录的 `prepare` 会在 `pnpm install` 后构建三个包，`file:` 指向包目录时也能拿到 `dist`；发布前 `prepack` 会重新构建。`pnpm test:pack` 会校验三包版本一致、tarball 只含 `dist + README + LICENSE`、`workspace:^` 已改写为真实版本范围、解包后 ESM 可导入。
+
+## 11. 接入检查清单
+
+- [ ] `storagePrefix` 改成项目专属，避免同域串配置
+- [ ] `enabled` 绑定环境，生产关闭
+- [ ] 配置的 `key` 与业务读取处一一对应，避免拼写漂移
+- [ ] token 一类敏感字段加 `persist: false`（或 `copyable` 只读），避免落 localStorage
+- [ ] 严格 CSP 站点传 `styleNonce`
+- [ ] 真机 / 窄屏确认面板不遮挡关键操作（窄屏为全屏抽屉）
+- [ ] 自定义插件在 `onDispose` 里清理定时器与子应用
+
+
+---
+
+# 内置面板
+
+# 06 内置面板
+
+内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个。
+
+```ts
+createDevtools({ builtinPlugins: ['config', 'network'] }) // 数组 = 白名单
+createDevtools({ builtinPlugins: false })                 // 全部关闭
+```
+
+## 1. 配置（config）
+
+- 按 `groups` 顺序渲染字段；未声明的分组追加在末尾。
+- 所有修改**即时生效**并写入 localStorage，没有"保存"按钮。
+- `persist: false` 的字段不落盘，标签旁显示「仅本页」，刷新后回到默认值。
+- 底部提供"恢复默认"。
+- `select + allowCustom` 渲染为输入框 + 预设菜单，支持任意自定义地址。
+- `text + copyable` 渲染为只读输入 + 复制按钮，适合 token、灰度号。
+
+## 2. 网络（network）
+
+**采集**
+
+- 在 `mount()` 时补丁 `window.fetch` 与 `XMLHttpRequest`，面板未打开也持续记录。
+- 记录：方法、URL、状态码、状态文案、耗时、请求头、请求体、响应头、响应体、大小。
+- 响应体仅采集文本类型（json / text / xml / javascript / html / form），单条上限 200KB；二进制只记录大小。
+- 流式响应（SSE）读取 clone 时最多等待 4 秒，拿不到内容会留空，不影响业务请求。
+- XHR 无法读取请求头（浏览器不暴露），请求体为序列化后的字符串。
+
+**列表**
+
+- 搜索：URL / 方法 / 状态码。
+- 过滤：全部 / 异常 / Fetch / XHR；异常 = 请求失败、非 2xx/3xx 或网络错误。
+- 每行：方法、状态、路径（跨域时带 host）、耗时。
+- **虚拟滚动**：固定行高 30px，只渲染可视区 ±6 行；1000 条记录时 DOM 里约 24 行，占位高度 30000px。滚动只重算窗口，不重建过滤结果。
+- **增量通知**：同一 tick 内的多次采集合并成一次渲染，批量请求不会触发 N 次全量重绘。
+- 顶部开关可暂停采集，暂停期间请求不被记录（但也不会被阻塞）。
+
+**详情**
+
+- 状态、耗时、大小、类型、开始时间。
+- 请求头 / 响应头键值表；请求体 / 响应体 JSON 自动格式化。
+- 操作：`复制 cURL`、`重放`（使用记录到的 method / headers / body 重新发一次 fetch）、`复制响应体`。
+- 请求和响应头只显示页面脚本可采集的部分。浏览器自动追加且未公开的请求头、响应的 `Set-Cookie` 和未通过 CORS 公开的跨域响应头不在此列；需要查看实际发送的头时请使用浏览器原生网络面板。复制的 cURL 可能包含业务设置的 `Authorization`，分享前请先脱敏。
+
+**已知限制**
+
+- 只记录 `mount()` 之后的请求。
+- 不记录 `EventSource`、WebSocket、`sendBeacon`。
+- 重放走 `fetch`，原请求若依赖 XHR 特有行为（上传进度等）不等价。
+- 不提供请求改写 / Mock / 断点。
+
+## 3. 存储（storage）
+
+- 三个页签：Local / Session / Cookie，实时统计数量。
+- 搜索 key；点击一行打开编辑器。
+- Local / Session：修改值、新增 key、删除 key；写入失败（配额）会提示。
+- Cookie：只读展示与删除（`path=/` 与当前路径各尝试一次）。**HttpOnly Cookie 不可见**，属浏览器限制。
+- 切回本面板时会重新读取一次，能拿到业务刚写入的数据；不会监听同页后续写入（避免频繁重排）。
+
+## 4. 日志（console）
+
+- 补丁 `console.log / info / warn / error / debug`，保留原始输出。
+- 同时捕获 `window.onerror` 与 `unhandledrejection`，计为 error。
+- 过滤：全部 / 信息（log + info）/ 警告 / 错误；支持全文搜索。
+- 同一级别 + 相同内容在 1.2 秒内重复出现会合并为计数，避免循环日志刷屏。
+- 双击一行复制该条日志；右上角可复制当前筛选结果、清空。
+- 对象按 JSON 预览（处理循环引用、函数、BigInt），单条最长 600 字符。
+
+## 5. 快捷操作（actions）
+
+- 展示 `actions` 选项与 `registerAction()` 注册的动作。
+- 卡片整体可点击，右侧也有执行按钮；`Enter / Space` 可触发。
+- `tone: 'danger'` 使用红色图标；`confirm` 启用两段式确认（第一次点击变成"确认执行？"，2.6 秒后复原）。
+- 动作异常会被捕获并 toast，不会中断面板。
+
+## 6. 设置（settings）
+
+| 项 | 行为 |
+| --- | --- |
+| 主题 | 深色 / 浅色 / 跟随系统，持久化；跟随系统时监听系统切换 |
+| 面板停靠 | 右侧 / 左侧 / 底部，持久化 |
+| 面板宽度 | `minWidth`–`maxWidth` 滑块（默认 400–900），也可直接拖拽面板内边缘；持久化 |
+| 面板高度 | 仅底部停靠时出现，220px – 90vh；拖拽上边缘或滑杆修改，持久化；「自动」恢复 46vh / 460px |
+| 悬浮球位置 | 复位到右下角 |
+| 本地数据 | 清除本命名空间下的配置、界面偏好、插件存储；两段式确认 |
+| 关于 | 版本、接入方式、存储命名空间 |
+
+## 7. 交互约定
+
+- 悬浮球：单击开关面板；拖拽移动，松手后靠近边缘会吸附；位置持久化。
+- 面板通过悬浮球或实例 API 开关，不监听全局快捷键。
+- 面板内所有控件可键盘操作；但未实现完整焦点陷阱（面板不是 modal，不锁定页面滚动）。
+- 窄屏（< 720px）：面板全屏，隐藏 resize 手柄。
+- 面板打开时悬浮球淡出，避免遮挡关闭按钮。
+- 严格 CSP：`styleNonce` 同时写到 Shadow DOM 的 `<style>` 上；见 05 第 9 节。
+
+## 8. 视觉规范
+
+- 深色为默认（调试工具语境），浅色完整可用。
+- 强调色 `--rdt-accent: #2f6feb`，与 rinova 产品线一致。
+- 字体：系统 UI 字体；数据区（URL、headers、代码、日志）使用等宽字体。
+- 动效：面板滑入 260ms，悬浮球 160ms，toast 180ms；`prefers-reduced-motion` 下全部降级。
+- 信息密度优先：列表行 30px，日志行 22–30px，标题 13px，正文 11.5px。
+
+## 9. 截图
+
+深色 · 网络详情：
+
+![深色网络面板](./assets/panel-dark.png)
+
+浅色 · 设置：
+
+![浅色设置面板](./assets/panel-light.png)
+
+窄屏 · 全屏抽屉：
+
+![移动端面板](./assets/panel-mobile.png)
