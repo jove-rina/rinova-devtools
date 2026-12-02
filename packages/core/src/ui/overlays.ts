@@ -129,7 +129,7 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     const update = (next: TooltipProps) => {
       props = next
       paintTrigger(trigger, defaultTrigger, props.label)
-      trigger.title = defaultTrigger ? '' : trigger.title
+      if (defaultTrigger) trigger.removeAttribute('title')
       content.textContent = props.text
       options.placement = props.placement ?? 'top'
       options.maxWidth = props.maxWidth ?? 260

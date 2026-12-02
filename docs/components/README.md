@@ -40,6 +40,9 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 
 - [Toolbar](./Toolbar.md)
 - [StatusBar](./StatusBar.md)
+- [TitleBar](./TitleBar.md)
+- [WindowControls](./WindowControls.md)
+- [SideNav](./SideNav.md)
 - [Section](./Section.md)
 - [ScrollArea](./ScrollArea.md)
 - [Splitter](./Splitter.md)
@@ -51,7 +54,7 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 - [ContextMenu](./ContextMenu.md)
 - [Dialog](./Dialog.md)
 
-官方封装共 29 个组件。底层弹层能力由 `createPopup` 提供，不单独作为产品组件文档。
+官方封装共 32 个组件。底层弹层能力由 `createPopup` 提供，不单独作为产品组件文档。
 
 ## 文档模板
 

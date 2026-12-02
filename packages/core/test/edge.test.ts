@@ -367,7 +367,7 @@ describe('生命周期与配置边界', () => {
     expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova 开发者工具')
     for (const button of qa('.rdt-rail__item')) {
       expect(button.getAttribute('aria-label')).toBeTruthy()
-      expect(button.getAttribute('title')).toBeTruthy()
+      expect(button.getAttribute('title')).toBeFalsy()
     }
     expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova 开发者工具')
     expect(q('.rdt-toasts').getAttribute('aria-live')).toBe('polite')

@@ -245,53 +245,144 @@ await check(
   true
 )
 await check(
-  'Vue 默认停靠和自由定位均向左收起，拖动胶囊后展开不越界',
+  'Vue 缩小落到默认左下角并与悬浮球错开，展开恢复原几何，拖动胶囊不改展开目标',
   vue,
   `(async () => {
-    const settle = () => new Promise((r) => setTimeout(r, 220))
+    const settle = () => new Promise((r) => setTimeout(r, 260))
+    const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    const nearly = (a, b) => Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2
     await settle()
     const s = document.querySelector("rinova-devtools").shadowRoot
     const panel = s.querySelector(".rdt-panel")
     const header = s.querySelector(".rdt-panel__header")
-    const collapse = () => s.querySelector('button[aria-label="折叠面板"]').click()
-    const expand = () => s.querySelector('button[aria-label="展开面板"]').click()
-    const shrinksLeft = (before, after) =>
-      Math.abs(before.left - after.left) < 1 && after.right < before.right
+    const launcher = () => s.querySelector(".rdt-launcher").getBoundingClientRect()
+    const minimize = () => s.querySelector('button[aria-label="缩小"]').click()
+    const expand = () => s.querySelector('button[aria-label="展开"]').click()
     const docked = panel.getBoundingClientRect()
-    collapse()
+    if (docked.left > window.innerWidth / 2 || docked.bottom < window.innerHeight / 2 || overlap(docked, launcher())) {
+      return { reason: "default-dock", docked: docked.toJSON(), launcher: launcher().toJSON() }
+    }
+    minimize()
     await settle()
-    const cr = panel.getBoundingClientRect()
-    if (!shrinksLeft(docked, cr)) return { docked: docked.toJSON(), collapsed: cr.toJSON() }
+    const capsule = panel.getBoundingClientRect()
+    if (panel.dataset.collapsed !== "true" || capsule.left > window.innerWidth / 2 || overlap(capsule, launcher()) || capsule.bottom > launcher().top + 1) {
+      return { reason: "minimize-corner", capsule: capsule.toJSON(), launcher: launcher().toJSON() }
+    }
+    header.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: capsule.left + 20, clientY: capsule.top + 10, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: window.innerWidth - 24, clientY: 24, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, clientX: window.innerWidth - 24, clientY: 24, pointerId: 1 }))
+    await settle()
+    const dragged = panel.getBoundingClientRect()
     expand()
     await settle()
-    if (panel.getBoundingClientRect().right !== docked.right || panel.dataset.positioned) return false
+    const restored = panel.getBoundingClientRect()
+    if (!nearly(restored, docked) || dragged.left < window.innerWidth / 2) {
+      return { reason: "restore", docked: docked.toJSON(), dragged: dragged.toJSON(), restored: restored.toJSON() }
+    }
+    s.querySelector('button[aria-label="放大"]').click()
+    await settle()
+    const maxRect = panel.getBoundingClientRect()
+    if (panel.dataset.maximized !== "true" || overlap(maxRect, launcher()) || !s.querySelector('button[aria-label="还原"]')) {
+      return { reason: "maximize", maxRect: maxRect.toJSON(), launcher: launcher().toJSON() }
+    }
+    s.querySelector('button[aria-label="还原"]').click()
+    await settle()
+    if (s.querySelector('button[aria-label="放大"]') === null) return { reason: "restore-max" }
+    s.querySelector('button[aria-label="关闭"]').click()
+    await settle()
+    const launcherVisible = s.querySelector(".rdt-launcher") && getComputedStyle(s.querySelector(".rdt-launcher")).display !== "none"
+    const closed = panel.classList.contains("is-open") === false && launcherVisible
+    s.querySelector(".rdt-launcher").click()
+    await settle()
+    return closed && panel.classList.contains("is-open")
+  })()`,
+  true
+)
 
-    collapse()
+await check(
+  'Vue 侧栏默认为收起，主题在侧栏而不在窗口按钮组',
+  vue,
+  `(() => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    if (!s.querySelector(".rdt-panel").classList.contains("is-open")) {
+      s.querySelector(".rdt-launcher").click()
+    }
+    const rail = s.querySelector(".rdt-rail")
+    const themeInControls = s.querySelector(".rdt-window-controls .rdt-rail__theme, .rdt-window-controls .rdt-header__theme-btn")
+    const theme = s.querySelector(".rdt-rail__theme")
+    const itemsOk = [...s.querySelectorAll(".rdt-rail__item")].every((item) => item.getAttribute("aria-label") && !item.getAttribute("title"))
+    const themeOk = Boolean(theme) && !theme.getAttribute("title") && Boolean(theme.getAttribute("aria-label"))
+    s.querySelector('button[aria-label="展开导航"]').click()
+    const expanded = rail.classList.contains("is-expanded") && Boolean(s.querySelector(".rdt-rail__label"))
+    s.querySelector('button[aria-label="收起导航"]').click()
+    return !rail.classList.contains("is-expanded") && !themeInControls && themeOk && itemsOk && expanded
+  })()`,
+  true
+)
+
+await check(
+  'Vue 设置能看到「悬浮球贴边隐匿」和「复位位置」，滚动区夹在标题栏与状态栏之间',
+  vue,
+  `(async () => {
+    const settle = () => new Promise((r) => setTimeout(r, 220))
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    if (!s.querySelector(".rdt-panel").classList.contains("is-open")) {
+      s.querySelector(".rdt-launcher").click()
+      await settle()
+    }
+    window.__RINOVA_DEVTOOLS__.open("settings")
     await settle()
-    header.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: cr.left + 20, clientY: cr.top + 10, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: window.innerWidth + 200, clientY: window.innerHeight + 200, pointerId: 1 }))
-    const collapsedRect = panel.getBoundingClientRect()
-    expand()
+    const view = s.querySelector('.rdt-plugin-view[data-plugin="settings"]')
+    const text = view?.textContent ?? ""
+    const hide = [...(view?.querySelectorAll("label, .rdt-field, [aria-label]") ?? [])].find((el) => (el.getAttribute("aria-label") || el.textContent || "").includes("悬浮球贴边隐匿"))
+    const reset = [...(view?.querySelectorAll("button") ?? [])].find((button) => button.textContent.trim() === "复位位置")
+    const bar = s.querySelector(".rdt-statusbar")
+    const header = s.querySelector(".rdt-panel__header")
+    const body = s.querySelector(".rdt-content__body")
+    const clipped = Math.round(body.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
+      && body.getBoundingClientRect().top >= header.getBoundingClientRect().bottom - 1
+      && getComputedStyle(body).overflow !== "visible"
+    hide?.scrollIntoView()
+    reset?.scrollIntoView()
+    const hideRect = hide?.getBoundingClientRect()
+    const resetRect = reset?.getBoundingClientRect()
+    const afterScroll = hide && reset
+      && hideRect.bottom <= bar.getBoundingClientRect().top + 1
+      && resetRect.bottom <= bar.getBoundingClientRect().top + 1
+      && hideRect.top >= header.getBoundingClientRect().bottom - 1
+      && resetRect.top >= header.getBoundingClientRect().bottom - 1
+    if (text.includes("悬浮球贴边隐匿") && text.includes("复位位置") && !text.includes("复位到右下角") && clipped && afterScroll) return true
+    return { textHas: { hide: text.includes("悬浮球贴边隐匿"), reset: text.includes("复位位置"), old: text.includes("复位到右下角") }, clipped, afterScroll, hideRect: hideRect?.toJSON?.(), resetRect: resetRect?.toJSON?.() }
+  })()`,
+  true
+)
+await check(
+  'Vue 配置页滚动区夹在标题栏与状态栏之间，「恢复默认」可滚进可视区域',
+  vue,
+  `(async () => {
+    const settle = () => new Promise((r) => setTimeout(r, 220))
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    if (!s.querySelector(".rdt-panel").classList.contains("is-open")) {
+      s.querySelector(".rdt-launcher").click()
+      await settle()
+    }
+    window.__RINOVA_DEVTOOLS__.open("config")
     await settle()
-    const exp = panel.getBoundingClientRect()
-    collapse()
-    await settle()
-    const freeCollapsed = panel.getBoundingClientRect()
-    expand()
-    await settle()
-    const ok =
-      shrinksLeft(exp, freeCollapsed) &&
-      Math.abs(exp.left - panel.getBoundingClientRect().left) < 1 &&
-      Math.round(collapsedRect.right) <= window.innerWidth &&
-      Math.round(collapsedRect.bottom) <= window.innerHeight &&
-      exp.left >= 0 &&
-      exp.top >= 0 &&
-      Math.round(exp.right) <= window.innerWidth &&
-      Math.round(exp.bottom) <= window.innerHeight &&
-      exp.width >= 260 &&
-      exp.height >= 200
-    return ok ? true : { collapsedRect: collapsedRect.toJSON(), exp: exp.toJSON(), freeCollapsed: freeCollapsed.toJSON() }
+    const view = s.querySelector('.rdt-plugin-view[data-plugin="config"]')
+    const footer = [...(view?.querySelectorAll("button") ?? [])].find((button) => button.textContent.trim() === "恢复默认")
+    const bar = s.querySelector(".rdt-statusbar")
+    const header = s.querySelector(".rdt-panel__header")
+    const body = s.querySelector(".rdt-content__body")
+    const clipped = Math.round(body.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
+      && body.getBoundingClientRect().top >= header.getBoundingClientRect().bottom - 1
+      && getComputedStyle(view).overflow === "hidden"
+    footer?.scrollIntoView()
+    const footerRect = footer?.getBoundingClientRect()
+    const afterScroll = Boolean(footer)
+      && footerRect.bottom <= bar.getBoundingClientRect().top + 1
+      && footerRect.top >= header.getBoundingClientRect().bottom - 1
+    if (clipped && afterScroll) return true
+    return { clipped, afterScroll, viewOverflow: view && getComputedStyle(view).overflow, footerRect: footerRect?.toJSON?.() }
   })()`,
   true
 )
@@ -590,37 +681,55 @@ await check(
     }
     const rect = () => evaluate(vanilla, `${shadow}.querySelector(".rdt-panel").getBoundingClientRect().toJSON()`)
     const drag = async (edge, dx, dy) => {
-      const handle = await evaluate(vanilla, `${shadow}.querySelector('[data-edge="${edge}"]').getBoundingClientRect().toJSON()`)
-      const x = Math.round(handle.left + handle.width / 2)
-      const y = Math.round(handle.top + handle.height / 2)
-      const end = { x: Math.max(1, x + dx), y: Math.max(1, y + dy) }
-      await vanilla.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 })
-      await vanilla.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...end, buttons: 1 })
-      await evaluate(vanilla, 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-      await vanilla.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...end, button: 'left', clickCount: 1 })
+      await evaluate(vanilla, `(() => {
+        const handle = ${shadow}.querySelector('[data-edge="${edge}"]')
+        const box = handle.getBoundingClientRect()
+        const isCorner = ${JSON.stringify(edge)}.includes('-')
+        const insetX = isCorner ? (${JSON.stringify(edge)}.includes('left') ? 6 : ${JSON.stringify(edge)}.includes('right') ? -6 : 0) : 0
+        const insetY = isCorner ? (${JSON.stringify(edge)}.includes('top') ? 6 : -6) : 0
+        const x = Math.round(box.left + box.width / 2 + insetX)
+        const y = Math.round(box.top + box.height / 2 + insetY)
+        const endX = Math.max(1, x + ${dx})
+        const endY = Math.max(1, y + ${dy})
+        const opts = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true }
+        handle.dispatchEvent(new PointerEvent('pointerdown', { ...opts, button: 0, buttons: 1, clientX: x, clientY: y }))
+        window.dispatchEvent(new PointerEvent('pointermove', { ...opts, button: 0, buttons: 1, clientX: endX, clientY: endY }))
+        // Flush layout while is-resizing still suppresses width/height transitions.
+        handle.getBoundingClientRect()
+        window.dispatchEvent(new PointerEvent('pointerup', { ...opts, button: 0, buttons: 0, clientX: endX, clientY: endY }))
+      })()`)
+      await evaluate(vanilla, 'new Promise((resolve) => setTimeout(resolve, 200))')
     }
     await open()
     const initial = await rect()
-    await drag('left', -95, 0)
+    // 出厂默认停靠左下角，向右拖右边、向上拖顶边来放大，左边和底边保持不动
+    await drag('right', 95, 0)
     const wider = await rect()
     assert.equal(wider.width, initial.width + 95)
     assert.equal(wider.height, initial.height)
+    assert.equal(Math.round(wider.left), Math.round(initial.left))
+    assert.equal(Math.round(wider.bottom), Math.round(initial.bottom))
     await drag('top', 0, -80)
     const taller = await rect()
     assert.equal(taller.width, wider.width)
     assert.equal(taller.height, initial.height + 80)
-    assert.equal(taller.right, initial.right)
-    assert.equal(taller.bottom, initial.bottom)
+    assert.equal(Math.round(taller.left), Math.round(initial.left))
+    assert.equal(Math.round(taller.bottom), Math.round(initial.bottom))
 
     await vanilla.send('Page.reload')
     await open()
-    assert.deepEqual(await rect(), taller)
-    await drag('top-left', -850, -680)
+    const reloaded = await rect()
+    assert.equal(Math.round(reloaded.width), Math.round(taller.width))
+    assert.equal(Math.round(reloaded.height), Math.round(taller.height))
+    assert.equal(Math.round(reloaded.left), Math.round(taller.left))
+    assert.equal(Math.round(reloaded.bottom), Math.round(taller.bottom))
+    await drag('top-right', 850, -680)
     const largest = await rect()
-    assert.deepEqual(
-      [largest.left, largest.top, largest.right, largest.bottom],
-      [8, 8, taller.right, taller.bottom]
-    )
+    assert.equal(Math.round(largest.left), Math.round(taller.left))
+    assert.equal(Math.round(largest.top), 8)
+    assert.equal(Math.round(largest.bottom), Math.round(taller.bottom))
+    assert.ok(Math.round(largest.right) <= 900 - 8)
+    assert.ok(largest.width > taller.width)
     return true
   },
   true

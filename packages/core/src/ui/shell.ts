@@ -73,7 +73,10 @@ const RESIZE_HANDLES = {
   bottom: [0, 1],
   left: [-1, 0],
   right: [1, 0],
-  'top-left': [-1, -1]
+  'top-left': [-1, -1],
+  'top-right': [1, -1],
+  'bottom-left': [-1, 1],
+  'bottom-right': [1, 1]
 } as const
 const LAUNCHER_MARGIN = 12
 const LAUNCHER_SIZE = 36
@@ -120,6 +123,7 @@ export class Shell {
   private windowControls: ComponentHandle<WindowControlsProps, Record<never, never>>
   private sideNav: ComponentHandle<SideNavProps, Record<never, never>>
   private titleTooltip: { dispose(): void; setProps(props: TooltipProps): void }
+  private themeTip?: { dispose(): void }
   private railTips: Array<{ dispose(): void }> = []
   private toastsEl: HTMLElement
   private statusNet: HTMLElement
@@ -171,7 +175,6 @@ export class Shell {
     this.themeButton = h('button', {
       class: 'rdt-iconbtn rdt-rail__theme',
       type: 'button',
-      title: '切换主题',
       'aria-label': '切换主题',
       onClick: () => this.toggleTheme()
     })
@@ -706,8 +709,9 @@ export class Shell {
       class: 'rdt-rail__theme-label',
       text: base === 'dark' ? '深色' : '浅色'
     }))
-    this.themeButton.title = base === 'dark' ? '切换到浅色主题' : '切换到深色主题'
-    this.themeButton.setAttribute('aria-label', '切换主题')
+    this.themeButton.removeAttribute('title')
+    this.themeButton.setAttribute('aria-label', base === 'dark' ? '切换到浅色主题' : '切换到深色主题')
+    this.syncThemeTip()
 
     if (!this.mediaQuery && typeof window !== 'undefined' && window.matchMedia) {
       this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -886,6 +890,7 @@ export class Shell {
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
     const showTips = this.ui.size === 'sm' || !this.ui.railExpanded
+    this.syncThemeTip()
     if (!showTips) return
     for (const btn of this.rail.querySelectorAll<HTMLButtonElement>('.rdt-rail__item')) {
       const text = btn.getAttribute('aria-label') ?? ''
@@ -897,6 +902,21 @@ export class Shell {
         placement: this.ui.size === 'sm' ? 'bottom' : 'right'
       }))
     }
+  }
+
+  private syncThemeTip(): void {
+    this.themeTip?.dispose()
+    this.themeTip = undefined
+    this.themeButton.removeAttribute('title')
+    const showTips = this.ui.size === 'sm' || !this.ui.railExpanded
+    const text = this.themeButton.getAttribute('aria-label') || '切换主题'
+    if (!showTips) return
+    this.themeTip = mount(Tooltip, {
+      trigger: this.themeButton,
+      text,
+      delay: 0,
+      placement: this.ui.size === 'sm' ? 'bottom' : 'right'
+    })
   }
 
   private syncRailIndicator(): void {
@@ -1505,7 +1525,7 @@ export class Shell {
     }
     const onMove = (move: PointerEvent) => {
       if (move.pointerId !== pointerId) return
-      // Keep the opposite edge fixed; the default dock already anchors the right and bottom.
+      // Keep the opposite edge fixed; an unpositioned dock keeps its default-corner edges anchored.
       const maxWidth = horizontal < 0 ? origin.right - SAFE_GAP : window.innerWidth - origin.left - SAFE_GAP
       const maxHeight = vertical < 0 ? origin.bottom - SAFE_GAP : window.innerHeight - origin.top - SAFE_GAP
       const nextWidth = horizontal
@@ -1734,6 +1754,8 @@ export class Shell {
     this.finishPanelResize?.()
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
+    this.themeTip?.dispose()
+    this.themeTip = undefined
     this.titleTooltip.dispose()
     this.titleBar.dispose()
     this.windowControls.dispose()

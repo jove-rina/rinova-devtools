@@ -75,12 +75,13 @@ handle.dispose()
 | `confirmTone` | `'primary'`（默认）或 `'danger'` |
 | `confirmDisabled` | 禁用确认按钮 |
 | `hideCancel` | 隐藏取消，只留确认（适合只读查看）。取消按钮带 `hidden`，样式上也会从布局中去掉 |
-| `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消 |
+| `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消。无遮罩时点击背景不能关闭 |
+| `mask` | 是否显示遮罩，默认 `true`，与 `modal`、`closeOnBackdrop` 独立。页面级无遮罩仍走 `showModal()`，并用 `is-unmasked` 把 `::backdrop` 做成透明且不可点 |
 | `modal` | `'page'`（默认，`showModal()` 锁整页）或 `'panel'`（遮罩只盖住 DevTools 面板，用非模态 `show()`）。两种模式都可用 Escape 取消 |
 | `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
-`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、收起或展开、以及关闭时都会派发该事件，以便浮层重新定位，或在锚点随面板一起不可用时关闭。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
+`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、缩小或展开、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；缩小或锚点矩形暂时为空时保持打开，并由样式随面板隐藏。页面级 Dialog 不会在缩小时进入胶囊，也不会随面板关闭而关闭。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板标题栏不是对话框的背景。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
 
 ### 2.2 Table
 
@@ -135,6 +136,9 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名（过长才截断，完整名称用官方 Tooltip），右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。
+- **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
 ## 3. Vue 3 使用说明
@@ -268,6 +272,9 @@ const dialog = mount(Dialog, {
 | `Section` | `title`、`content`、`collapsible`、`defaultOpen` | 默认插槽为内容 |
 | `ScrollArea` | `content`、`ariaLabel`、`maxHeight` | 默认插槽为内容 |
 | `Splitter` | `first` / `second`、`direction`、`height`、`size` / `defaultSize`、`minSize` / `maxSize`、`ariaLabel` | `onResize`。双击手柄回到 `defaultSize`。React 可用 `secondPane` |
+| `TitleBar` | `appName`、`envLabel`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized` | 双击只切换放大 / 还原。Vue / React 为 `RdtTitleBar` |
+| `WindowControls` | `collapsed`、`maximized` | `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。Vue / React 为 `RdtWindowControls` |
+| `SideNav` | `items`、`footer`、`expanded`、`expandable`、`indicator` | `onToggleExpand`。收起时用 `aria-label` 和官方 Tooltip。Vue / React 为 `RdtSideNav` |
 
 ### 浮层
 
@@ -276,9 +283,9 @@ const dialog = mount(Dialog, {
 | `Tooltip` | `text`、`label`、`delay`、`maxWidth`、`trigger`、`open` / `onOpenChange` | Vue / React 可用自定义触发器 |
 | `Popover` | `content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
 | `ContextMenu` | `items`、`label`、`trigger`、`open` / `onOpenChange` | `onSelect`。受控打开会使用右键坐标 |
-| `Dialog` | `title`、`content`、`label`、`trigger`、`open` / `onOpenChange`、`confirmLabel`、`cancelLabel`、`confirmTone`、`confirmDisabled`、`hideCancel`、`closeOnBackdrop`、`modal`（`page` / `panel`） | `onConfirm`（可异步）、`onClose` |
+| `Dialog` | `title`、`content`、`label`、`trigger`、`open` / `onOpenChange`、`confirmLabel`、`cancelLabel`、`confirmTone`、`confirmDisabled`、`hideCancel`、`closeOnBackdrop`、`mask`、`modal`（`page` / `panel`） | `onConfirm`（可异步）、`onClose`。可拖自己的标题栏 |
 
-官方封装一共 29 个组件（在原有 26 个上增加了 `Textarea`、`Tag`、`Segmented`）。
+官方封装一共 32 个组件（在原有 29 个上增加了 `TitleBar`、`WindowControls`、`SideNav`）。
 
 
 ---
@@ -611,13 +618,13 @@ const split = mount(Splitter, {
 ctx.onDispose(() => split.dispose())
 ```
 
-Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrollArea`、`RdtSplitter`、`RdtStatusBar` 和 `RdtEmpty`。默认插槽 / children 分别填充工具栏内容、分组内容、表单控件、滚动区内容、第一栏、主要状态和空态操作。Vue 还支持工具栏 `#actions`、分栏 `#second`、状态栏 `#detail`；React 分栏可用 `secondPane`。未传插槽时，仍可使用原有 DOM 或文本 props。
+Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrollArea`、`RdtSplitter`、`RdtStatusBar`、`RdtEmpty`，以及壳层封装 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`。默认插槽 / children 分别填充工具栏内容、分组内容、表单控件、滚动区内容、第一栏、主要状态和空态操作。Vue 还支持工具栏 `#actions`、分栏 `#second`、状态栏 `#detail`；React 分栏可用 `secondPane`。未传插槽时，仍可使用原有 DOM 或文本 props。
 
 #### 3.5 使用对话框、日期和代码查看器
 
 原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
 
-- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
+- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开；页面级对话框不进入缩小胶囊，也不随面板关闭。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
 - `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
 
@@ -750,6 +757,8 @@ actions: [
   devtools.mount()
 </script>
 ```
+
+`defaultCorner` 控制出厂默认角，默认 `'bottom-left'`。同一取值同时约束：无拖拽记忆时的首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。用户拖拽后的本地记忆优先，直到复位。
 
 完整可运行示例：`examples/playground/vanilla.html`（无框架，纯 DOM）。
 
@@ -963,7 +972,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 按 `groups` 顺序渲染字段；未声明的分组追加在末尾。
 - 所有修改**即时生效**并写入 localStorage，没有"保存"按钮。
 - `persist: false` 的字段不落盘，标签旁显示「仅本页」，刷新后回到默认值。
-- 底部提供"恢复默认"。
+- 底部提供「恢复默认」。滚动区只在标题栏和状态栏之间，「恢复默认」在滚动内容里，不会被底栏挡住。
 - `select + allowCustom` 渲染为输入框 + 预设菜单，支持任意自定义地址。
 - `text + copyable` 渲染为只读输入 + 复制按钮，适合 token、灰度号。
 
@@ -1032,9 +1041,11 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 | 面板停靠 | 右侧 / 左侧 / 底部，持久化 |
 | 面板宽度 | `minWidth`–`maxWidth` 滑块（默认 400–900），也可直接拖拽面板内边缘；持久化 |
 | 面板高度 | 仅底部停靠时出现，220px – 90vh；拖拽上边缘或滑杆修改，持久化；「自动」恢复 46vh / 460px |
-| 悬浮球位置 | 复位到右下角 |
+| 面板与悬浮球位置 | 「复位位置」清除拖拽记忆、最大化与缩小，回到 `defaultCorner`（默认左下角），并与悬浮球错开 |
+| 悬浮球贴边隐匿 | 可见标签与无障碍名称一致，独立于「复位位置」，使用官方 Field + Switch |
 | 本地数据 | 清除本命名空间下的配置、界面偏好、插件存储；两段式确认 |
 | 关于 | 版本、接入方式、存储命名空间 |
+| 滚动 | 只在标题栏和状态栏之间滚动，首屏与底部操作不被底栏挡住 |
 
 ### 7. 交互约定
 

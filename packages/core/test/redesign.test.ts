@@ -197,30 +197,36 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     expect(q<HTMLTextAreaElement>('.rdt-store-edit textarea').value).toBe('222')
   })
 
-  it('收起胶囊可拖拽至极端右下角/左上角任意位置，展开或切大档后严格不超出可视区域', () => {
+  it('缩小后拖动胶囊不改展开目标，展开后仍回到缩小前的几何并保持在可视区域内', () => {
     const devtools = mountDevtools({ storagePrefix: 'collapsed-drag-clamp', size: 'lg' })
     devtools.open('network')
+    const panel = q('.rdt-panel')
+    const before = panel.getBoundingClientRect()
+    const uiBefore = JSON.parse(localStorage.getItem('collapsed-drag-clamp:ui') ?? '{}')
 
-    click(q<HTMLButtonElement>('button[aria-label="折叠面板"]'))
-    expect(q('.rdt-panel').dataset.collapsed).toBe('true')
+    click(q<HTMLButtonElement>('button[aria-label="缩小"]'))
+    expect(panel.dataset.collapsed).toBe('true')
 
-    // 拖至极端右下角 (268×36 胶囊)
     const header = q('.rdt-panel__header')
-    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 800, clientY: 700, pointerId: 1 }))
+    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 80, clientY: 40, pointerId: 1 }))
     header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 1500, clientY: 1200, pointerId: 1 }))
     header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 1500, clientY: 1200, pointerId: 1 }))
 
     const collapsedSaved = JSON.parse(localStorage.getItem('collapsed-drag-clamp:ui') ?? '{}')
     expect(collapsedSaved.collapsedPos.x).toBe(window.innerWidth - 304 - 8)
     expect(collapsedSaved.collapsedPos.y).toBe(window.innerHeight - 44 - 8)
+    expect(collapsedSaved.panelPos ?? null).toEqual(uiBefore.panelPos ?? null)
 
-    // 展开为 640×560 大面板：严格收敛在可视区域内
-    click(q<HTMLButtonElement>('button[aria-label="展开面板"]'))
-    const expandedPos = JSON.parse(localStorage.getItem('collapsed-drag-clamp:ui') ?? '{}').panelPos
-    expect(expandedPos.x).toBeGreaterThanOrEqual(8)
-    expect(expandedPos.y).toBeGreaterThanOrEqual(8)
-    expect(expandedPos.x + 640).toBeLessThanOrEqual(window.innerWidth - 8)
-    expect(expandedPos.y + 560).toBeLessThanOrEqual(window.innerHeight - 8)
+    click(q<HTMLButtonElement>('button[aria-label="展开"]'))
+    const restored = panel.getBoundingClientRect()
+    expect(Math.abs(restored.left - before.left)).toBeLessThan(2)
+    expect(Math.abs(restored.top - before.top)).toBeLessThan(2)
+    expect(Math.abs(restored.width - before.width)).toBeLessThan(2)
+    expect(Math.abs(restored.height - before.height)).toBeLessThan(2)
+    expect(restored.x).toBeGreaterThanOrEqual(0)
+    expect(restored.y).toBeGreaterThanOrEqual(0)
+    expect(Math.round(restored.right)).toBeLessThanOrEqual(window.innerWidth)
+    expect(Math.round(restored.bottom)).toBeLessThanOrEqual(window.innerHeight)
   })
 })
 

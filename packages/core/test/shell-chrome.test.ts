@@ -1,0 +1,222 @@
+import { expect, it, vi } from 'vitest'
+import { Dialog, mount } from '../src/index'
+import { click, mountDevtools, q, qa, shadow } from './helpers'
+
+function cssVar(name: string): string {
+  return q('.rdt-root').style.getPropertyValue(name)
+}
+
+function stored(prefix: string): Record<string, unknown> {
+  return JSON.parse(localStorage.getItem(`${prefix}:ui`) ?? '{}')
+}
+
+function dragHeader(fromX: number, fromY: number, toX: number, toY: number): void {
+  const header = q('.rdt-panel__header')
+  header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: fromX, clientY: fromY, pointerId: 1 }))
+  header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: toX, clientY: toY, pointerId: 1 }))
+  header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: toX, clientY: toY, pointerId: 1 }))
+}
+
+function windowButton(label: string): HTMLButtonElement {
+  return q<HTMLButtonElement>(`button[aria-label="${label}"]`)
+}
+
+it('WindowControls 使用缩小 / 展开 / 放大 / 还原 / 关闭，主题不在窗口按钮组里', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-controls' })
+  devtools.open()
+  const controls = q('.rdt-window-controls')
+  expect(controls.querySelector('[aria-label="缩小"]')).not.toBeNull()
+  expect(controls.querySelector('[aria-label="放大"]')).not.toBeNull()
+  expect(controls.querySelector('[aria-label="关闭"]')).not.toBeNull()
+  expect(controls.querySelector('[aria-label="折叠面板"]')).toBeNull()
+  expect(shadow().querySelector('.rdt-window-controls .rdt-rail__theme, .rdt-window-controls .rdt-header__theme-btn')).toBeNull()
+  expect(q('.rdt-rail__theme')).not.toBeNull()
+  expect(q('.rdt-rail__theme').getAttribute('title')).toBeNull()
+  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toMatch(/切换到/)
+
+  click(windowButton('缩小'))
+  expect(q('.rdt-panel').dataset.collapsed).toBe('true')
+  const expand = windowButton('展开')
+  expect(expand.title).toBe('展开面板')
+  expect(q<HTMLButtonElement>('.rdt-window-controls [aria-label="放大"]').hidden).toBe(true)
+  click(expand)
+  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
+  expect(windowButton('放大')).toBeTruthy()
+})
+
+it('双击标题栏只切换放大 / 还原，放大铺满安全区且给悬浮球留空', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-maximize' })
+  devtools.open()
+  const header = q('.rdt-panel__header')
+  header.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  expect(q('.rdt-panel').dataset.maximized).toBe('true')
+  expect(q('.rdt-panel').dataset.positioned).toBe('true')
+  const clearance = 36 + 12 + 8
+  expect(cssVar('--rdt-x')).toBe(`${clearance}px`)
+  expect(cssVar('--rdt-y')).toBe('8px')
+  expect(cssVar('--rdt-w')).toBe(`${window.innerWidth - clearance - 8}px`)
+  expect(cssVar('--rdt-h')).toBe(`${window.innerHeight - 8 - clearance}px`)
+  expect(windowButton('还原')).toBeTruthy()
+
+  click(windowButton('还原'))
+  expect(q('.rdt-panel').dataset.maximized).not.toBe('true')
+  expect(windowButton('放大')).toBeTruthy()
+})
+
+it('关闭面板后面板收起，悬浮球仍在', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-close' })
+  devtools.open()
+  expect(devtools.isOpen()).toBe(true)
+  click(windowButton('关闭'))
+  expect(devtools.isOpen()).toBe(false)
+  expect(q('.rdt-panel').classList.contains('is-open')).toBe(false)
+  expect(q('.rdt-launcher').style.display).not.toBe('none')
+})
+
+it('默认角为左下，缩小落在默认角并与悬浮球错开；拖动胶囊不改展开目标', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-corner' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  expect(panel.dataset.corner).toBe('bottom-left')
+  expect(q('.rdt-launcher').dataset.edge).toBe('left')
+  expect(panel.dataset.positioned).toBeFalsy()
+
+  const uiBefore = stored('chrome-corner')
+  click(windowButton('缩小'))
+  expect(panel.dataset.collapsed).toBe('true')
+  const collapsed = stored('chrome-corner').collapsedPos as { x: number; y: number }
+  // md 胶囊 264×38；悬浮球在左下，胶囊叠在其上方并留 8px 间隙
+  expect(collapsed.x).toBe(12)
+  expect(collapsed.y).toBe(window.innerHeight - 36 - 12 - 38 - 8)
+  expect(cssVar('--rdt-collapsed-x')).toBe('12px')
+  expect(cssVar('--rdt-collapsed-y')).toBe(`${collapsed.y}px`)
+
+  dragHeader(20, 20, window.innerWidth - 20, 20)
+  const uiDragged = stored('chrome-corner')
+  expect((uiDragged.collapsedPos as { x: number }).x).toBeGreaterThan(window.innerWidth / 2)
+  expect(uiDragged.panelPos ?? null).toEqual(uiBefore.panelPos ?? null)
+
+  click(windowButton('展开'))
+  expect(panel.dataset.collapsed).not.toBe('true')
+  expect(panel.dataset.positioned).toBeFalsy()
+  expect(stored('chrome-corner').panelPos ?? null).toEqual(uiBefore.panelPos ?? null)
+  expect(cssVar('--rdt-collapsed-x')).toBe('')
+})
+
+it('接入方可改 defaultCorner，复位也回到该角', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-top-right', defaultCorner: 'top-right' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  expect(panel.dataset.corner).toBe('top-right')
+  expect(q('.rdt-root').dataset.corner).toBe('top-right')
+  expect(q('.rdt-launcher').dataset.edge).toBe('right')
+  expect(panel.dataset.positioned).toBeFalsy()
+
+  click(windowButton('缩小'))
+  const collapsed = stored('chrome-top-right').collapsedPos as { x: number; y: number }
+  const launcherX = window.innerWidth - 36 - 12
+  expect(collapsed.x).toBe(launcherX + 36 - 264)
+  expect(collapsed.y).toBe(12 + 36 + 8)
+  expect(collapsed.x).toBeGreaterThan(window.innerWidth / 2)
+  expect(collapsed.y).toBeLessThan(window.innerHeight / 2)
+
+  click(windowButton('展开'))
+  click(windowButton('放大'))
+  expect(panel.dataset.maximized).toBe('true')
+  devtools.open('settings')
+  const resetBtn = qa<HTMLButtonElement>('.rdt-btn').find((button) => button.textContent?.trim() === '复位位置')!
+  click(resetBtn)
+  expect(panel.dataset.maximized).not.toBe('true')
+  expect(panel.dataset.collapsed).not.toBe('true')
+  expect(panel.dataset.corner).toBe('top-right')
+  expect(panel.dataset.positioned).toBeFalsy()
+  expect(stored('chrome-top-right').panelPos ?? null).toBeNull()
+})
+
+it('侧栏默认为收起，用 aria-label 而不是原生 title，可显式展开', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-rail' })
+  devtools.open()
+  const rail = q('.rdt-rail')
+  expect(rail.classList.contains('is-expanded')).toBe(false)
+  for (const item of qa('.rdt-rail__item')) {
+    expect(item.getAttribute('aria-label')).toBeTruthy()
+    expect(item.getAttribute('title')).toBeFalsy()
+  }
+  click(q('button[aria-label="展开导航"]'))
+  expect(q('.rdt-rail').classList.contains('is-expanded')).toBe(true)
+  expect(q('.rdt-rail__label')).not.toBeNull()
+})
+
+it('设置里「悬浮球贴边隐匿」与「复位位置」分开，复位会清掉最大化和缩小', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-settings' })
+  devtools.open('settings')
+  const body = q('.rdt-plugin-view[data-plugin="settings"], .rdt-plugin-view.is-active')
+  const text = body.textContent ?? ''
+  expect(text).toContain('悬浮球贴边隐匿')
+  expect(text).toContain('复位位置')
+  expect(text).not.toContain('复位到右下角')
+  const hideSwitch = qa<HTMLElement>('[role="switch"]').find((el) =>
+    (el.getAttribute('aria-label') ?? '') === '悬浮球贴边隐匿'
+    || (el.closest('.rdt-field')?.textContent ?? '').includes('悬浮球贴边隐匿')
+  )
+  expect(hideSwitch).toBeTruthy()
+  const reset = qa<HTMLButtonElement>('.rdt-btn').find((button) => button.textContent?.trim() === '复位位置')
+  expect(reset).toBeTruthy()
+
+  click(windowButton('放大'))
+  expect(q('.rdt-panel').dataset.maximized).toBe('true')
+  click(reset!)
+  expect(q('.rdt-panel').dataset.maximized).not.toBe('true')
+  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
+})
+
+it('Dialog 可用标题栏拖动，mask 为 false 时不能点遮罩关闭', () => {
+  const closed = vi.fn()
+  const host = document.createElement('div')
+  document.body.append(host)
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '可拖动',
+    mask: false,
+    modal: 'page',
+    content: '正文',
+    onClose: closed
+  }, host)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  trigger.click()
+  expect(dialog.open).toBe(true)
+  expect(dialog.classList.contains('is-unmasked')).toBe(true)
+  dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  expect(dialog.open).toBe(true)
+  expect(closed).not.toHaveBeenCalled()
+
+  const titlebar = dialog.querySelector('.rdt-dialog__titlebar') as HTMLElement
+  expect(titlebar).not.toBeNull()
+  const beforeTop = dialog.style.top
+  titlebar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 40, clientY: 20, pointerId: 2 }))
+  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 80, clientY: 70, pointerId: 2 }))
+  window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: 80, clientY: 70, pointerId: 2 }))
+  expect(dialog.style.top !== beforeTop || dialog.style.left !== '').toBe(true)
+  component.dispose()
+  host.remove()
+})
+
+it('四个对角都有缩放手柄，未定位的左下角停靠会藏起贴边的左边、底边和左下角手柄', async () => {
+  const { promises: fs } = await import('node:fs')
+  const path = await import('node:path')
+  const cssRaw = await fs.readFile(path.join(__dirname, '../src/styles/panel.less'), 'utf8')
+  expect(cssRaw).toContain("[data-corner='bottom-left'] .rdt-panel__resize[data-edge='left']")
+  expect(cssRaw).toContain("[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom']")
+  expect(cssRaw).toContain("[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom-left']")
+  const devtools = mountDevtools({ storagePrefix: 'chrome-resize-handles' })
+  devtools.open()
+  expect(qa('.rdt-panel__resize').map((el) => el.getAttribute('data-edge'))).toEqual([
+    'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'
+  ])
+})

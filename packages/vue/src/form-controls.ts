@@ -64,6 +64,12 @@ function tableRowKey(props: TableProps, row: object, index: number) {
   return typeof key === 'number' || typeof key === 'string' ? key : index
 }
 
+
+function asNodeList(value: HTMLElement | Node[] | undefined): Node[] | undefined {
+  if (!value) return value
+  return Array.isArray(value) ? value : [value]
+}
+
 function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P & string>,
   options?: {
     booleans?: ReadonlyArray<BooleanPropKey<P>>
@@ -303,7 +309,7 @@ export const RdtSideNav = wrap(SideNav, [
   booleans: ['expanded', 'expandable'],
   project: (props, target) => ({
     ...props,
-    items: target('default') ?? props.items,
-    footer: target('footer') ?? props.footer
+    items: asNodeList(target('default') ?? props.items),
+    footer: asNodeList(target('footer') ?? props.footer)
   })
 })

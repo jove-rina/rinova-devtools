@@ -126,24 +126,80 @@
   width: 4px;
 }
 
+.rdt-panel__resize[data-edge='top-left'],
+.rdt-panel__resize[data-edge='top-right'],
+.rdt-panel__resize[data-edge='bottom-left'],
+.rdt-panel__resize[data-edge='bottom-right'] {
+  width: 18px;
+  height: 18px;
+  z-index: 6;
+}
+
 .rdt-panel__resize[data-edge='top-left'] {
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
   cursor: nwse-resize;
 }
 
-.rdt-panel__resize[data-edge='top-left']::after {
+.rdt-panel__resize[data-edge='top-right'] {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.rdt-panel__resize[data-edge='bottom-left'] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.rdt-panel__resize[data-edge='bottom-right'] {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+.rdt-panel__resize[data-edge='top-left']::after,
+.rdt-panel__resize[data-edge='top-right']::after,
+.rdt-panel__resize[data-edge='bottom-left']::after,
+.rdt-panel__resize[data-edge='bottom-right']::after {
   content: '';
   position: absolute;
-  top: 4px;
-  left: 4px;
   width: 8px;
   height: 8px;
-  border-top: 2px solid var(--rdt-text-secondary);
-  border-left: 2px solid var(--rdt-text-secondary);
+  border: 2px solid var(--rdt-text-secondary);
+}
+
+.rdt-panel__resize[data-edge='top-left']::after {
+  top: 4px;
+  left: 4px;
+  border-right: 0;
+  border-bottom: 0;
   border-top-left-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='top-right']::after {
+  top: 4px;
+  right: 4px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='bottom-left']::after {
+  bottom: 4px;
+  left: 4px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='bottom-right']::after {
+  bottom: 4px;
+  right: 4px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 4px;
 }
 
 .rdt-panel__resize:hover::after {
@@ -152,12 +208,16 @@
 
 .rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom-left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='bottom'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='bottom-right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top-left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'],
 .rdt-panel[data-collapsed='true'] .rdt-panel__resize,
 .rdt-panel[data-maximized='true'] .rdt-panel__resize {
   display: none;
@@ -655,20 +715,25 @@
   min-height: var(--rdt-control-h);
 }
 
-/* 设置等配置页：只在标题栏与状态栏之间滚动，底部留白避免首屏裁切到底 */
-.rdt-plugin-view[data-plugin='settings'] {
+/* 设置、配置页：只在标题栏与状态栏之间滚动，底部留白避免首屏被底栏挡住 */
+.rdt-plugin-view[data-plugin='settings'],
+.rdt-plugin-view[data-plugin='config'] {
   overflow: hidden;
 }
 
 .rdt-plugin-view[data-plugin='settings'] .rdt-settings,
-.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll {
+.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll,
+.rdt-plugin-view[data-plugin='config'] .rdt-config,
+.rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll,
+.rdt-plugin-view[data-plugin='config'] .rdt-scroll-body {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
 }
 
 .rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll__content,
-.rdt-settings .rdt-layout-scroll__content {
+.rdt-settings .rdt-layout-scroll__content,
+.rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll__content {
   padding-bottom: var(--rdt-space-8);
 }
 

@@ -46,7 +46,7 @@ function flushQueued(queued: FrameRequestCallback[]) {
   expect(queued).toHaveLength(0)
 }
 
-it('closes a dialog when its anchor disappears or the panel is collapsed', () => {
+it('keeps a panel dialog open when collapsed or the anchor rect is empty, and closes it when the panel closes', () => {
   const devtools = mountDevtools({ storagePrefix: 'p3-dialog' })
   devtools.open()
   const panel = q('.rdt-panel')
@@ -57,41 +57,79 @@ it('closes a dialog when its anchor disappears or the panel is collapsed', () =>
     queued.push(cb)
     return queued.length
   })
+  const flushIfQueued = () => {
+    if (queued.length) flushQueued(queued)
+  }
   const { component, dialog, trigger, closed } = prepareDialog(panel)
 
   try {
     trigger.click()
     expect(dialog.open).toBe(true)
-    expect(queued).toHaveLength(0)
 
     vi.spyOn(trigger, 'getClientRects').mockReturnValue([] as unknown as DOMRectList)
     document.dispatchEvent(new Event('scroll'))
-    flushQueued(queued)
-    expect(dialog.open).toBe(false)
-    expect(closed).toHaveBeenCalledWith('cancel')
+    flushIfQueued()
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
 
     sizeTrigger(trigger)
     closed.mockClear()
-    trigger.click()
-    expect(dialog.open).toBe(true)
     panel.setAttribute('data-collapsed', 'true')
     panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
-    flushQueued(queued)
-    expect(dialog.open).toBe(false)
-    expect(closed).toHaveBeenCalledWith('cancel')
+    flushIfQueued()
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
 
     panel.removeAttribute('data-collapsed')
     closed.mockClear()
-    trigger.click()
-    expect(dialog.open).toBe(true)
     panel.classList.remove('is-open')
     window.dispatchEvent(new Event('resize'))
-    flushQueued(queued)
+    flushIfQueued()
     expect(dialog.open).toBe(false)
     expect(closed).toHaveBeenCalledWith('cancel')
   } finally {
     component.dispose()
     raf.mockRestore()
+  }
+})
+
+it('keeps a page-level dialog open when the panel is minimized or closed', () => {
+  const devtools = mountDevtools({ storagePrefix: 'p3-page-dialog' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const pageHost = document.createElement('div')
+  document.body.append(pageHost)
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    onClose: closed
+  }, pageHost)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  sizeTrigger(trigger)
+
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    panel.setAttribute('data-collapsed', 'true')
+    panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+    panel.classList.remove('is-open')
+    window.dispatchEvent(new Event('resize'))
+    devtools.close()
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+  } finally {
+    component.dispose()
+    pageHost.remove()
   }
 })
 

@@ -4,8 +4,8 @@ import { afterEach, expect, it } from 'vitest'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
   RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
-  RdtSection, RdtSegmented, RdtSelect, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
-  RdtToolbar, RdtTooltip
+  RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
+  RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
 
 let container: HTMLDivElement | null = null
@@ -60,6 +60,9 @@ it('covers official React wrappers with props, slots and events', () => {
       <RdtScrollArea ariaLabel="滚动">滚动内容</RdtScrollArea>
       <RdtSplitter height={80} second="右">左</RdtSplitter>
       <RdtStatusBar status="就绪" />
+      <RdtTitleBar appName="App" envLabel="本地" />
+      <RdtWindowControls collapsed={false} maximized={false} />
+      <RdtSideNav ariaLabel="导航" />
       <RdtEmpty text="暂无" compact />
       <RdtDialog label="打开" title="标题">正文</RdtDialog>
       <RdtDatePicker ariaLabel="日期" />
@@ -84,6 +87,9 @@ it('covers official React wrappers with props, slots and events', () => {
   expect(node.querySelector('.rdt-scroll')).not.toBeNull()
   expect(node.querySelector('.rdt-splitter')).not.toBeNull()
   expect(node.querySelector('.rdt-layout-bar--status')?.textContent).toContain('就绪')
+  expect(node.querySelector('.rdt-title-bar')).not.toBeNull()
+  expect(node.querySelector('.rdt-window-controls')).not.toBeNull()
+  expect(node.querySelector('.rdt-rail')).not.toBeNull()
   expect(node.querySelector('.rdt-empty--compact')?.textContent).toContain('暂无')
   expect(node.querySelector('.rdt-dialog-trigger')).not.toBeNull()
   expect(node.querySelector('.rdt-code-editor')?.classList.contains('is-bare')).toBe(true)

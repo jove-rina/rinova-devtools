@@ -10,6 +10,10 @@
 
 ### 新增
 
+- 壳层开放官方封装 `TitleBar`、`WindowControls`、`SideNav`（Vue / React 为 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`）。标题栏左侧是探针、应用名和环境标签，中间是当前页名，右侧只放缩小 / 放大（还原）/ 关闭；主题不进窗口按钮组。
+- `createDevtools({ defaultCorner })` 出厂默认角为 `'bottom-left'`，同时约束首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。缩小落到该角并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态；拖动缩小胶囊不会改写展开目标。放大铺满视口安全区并避开悬浮球，不是浏览器全屏。
+- `Dialog` 增加 `mask`（默认 `true`，与 `modal`、`closeOnBackdrop` 独立），并可用自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后保持打开；页面级对话框不进入缩小胶囊，也不随面板关闭。
+- 设置将「面板与悬浮球位置」的「复位位置」与「悬浮球贴边隐匿」分开，后者使用可见标签且与无障碍名称一致。设置页和配置页的滚动区都只在标题栏和状态栏之间，首屏与底部操作（包括配置页的「恢复默认」）不被底栏挡住。侧栏收起时，主题入口与页签一样使用立即出现的官方 Tooltip，不再依赖原生 `title`。未定位停靠会露出对角的自由缩放手柄（出厂左下角时为右上角），并隐藏贴在默认角那一侧的边和对角手柄。
 - 浮层与模态组件（`Tooltip`、`Popover`、`ContextMenu`、`Dialog`）支持自定义 `trigger` 和受控 `open` / `onOpenChange`。Vue 提供 `#trigger` 插槽。React 中 `Tooltip` / `ContextMenu` 可用 `children` 作触发器，`Popover` / `Dialog` 的 `children` 仍是内容。
 - `Dialog` 增加 `confirmTone`、`confirmDisabled`、`hideCancel`、异步 `onConfirm`（复用按钮 `loading`），以及 `modal: 'page' | 'panel'`。
 - `Table` 增加 `activeRowKey`、`onRowClick`、受控 `selectedKeys`、表头全选 / 半选和三态排序。playground 中 RequestDiagnostics 示例的详情区会跟随当前行。
