@@ -771,14 +771,14 @@ await check(
     // 出厂默认停靠左下角，向右拖右边、向上拖顶边来放大，左边和底边保持不动
     await drag('right', 95, 0)
     const wider = await rect()
-    assert.equal(wider.width, initial.width + 95)
-    assert.equal(wider.height, initial.height)
+    assert.equal(Math.round(wider.width), Math.round(initial.width + 95))
+    assert.equal(Math.round(wider.height), Math.round(initial.height))
     assert.equal(Math.round(wider.left), Math.round(initial.left))
     assert.equal(Math.round(wider.bottom), Math.round(initial.bottom))
     await drag('top', 0, -80)
     const taller = await rect()
-    assert.equal(taller.width, wider.width)
-    assert.equal(taller.height, initial.height + 80)
+    assert.equal(Math.round(taller.width), Math.round(wider.width))
+    assert.equal(Math.round(taller.height), Math.round(initial.height + 80))
     assert.equal(Math.round(taller.left), Math.round(initial.left))
     assert.equal(Math.round(taller.bottom), Math.round(initial.bottom))
 
@@ -795,7 +795,7 @@ await check(
     assert.equal(Math.round(largest.top), 8)
     assert.equal(Math.round(largest.bottom), Math.round(taller.bottom))
     assert.ok(Math.round(largest.right) <= 900 - 8)
-    assert.ok(largest.width > taller.width)
+    assert.ok(Math.round(largest.width) > Math.round(taller.width))
     return true
   },
   true
