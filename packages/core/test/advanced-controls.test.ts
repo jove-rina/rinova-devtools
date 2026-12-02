@@ -11,6 +11,7 @@ it('confirms and cancels a native dialog, restoring focus without closing DevToo
   // jsdom does not implement the native modal methods.
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!
@@ -221,6 +222,7 @@ it('keeps a dialog open and clears loading when async onConfirm rejects', async 
   const dialog = component.el.querySelector('dialog')!
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!
@@ -284,6 +286,7 @@ it('resets confirm loading when an async dialog is reopened after success', asyn
   const dialog = component.el.querySelector('dialog')!
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!

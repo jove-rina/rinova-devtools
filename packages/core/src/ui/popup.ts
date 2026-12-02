@@ -49,8 +49,7 @@ function push(doc: Document, entry: StackEntry): () => void {
   if (!stack) {
     const entries: StackEntry[] = []
     const active = (path: EventTarget[]) => {
-      const dialog = path.find((target) => (target as Element).localName === 'dialog' &&
-        (target as Element).matches(':modal'))
+      const dialog = path.find((target) => target instanceof HTMLDialogElement && target.open)
       for (let i = entries.length - 1; i >= 0; i--) {
         if (entries[i].dialog === (dialog ?? null)) return entries[i]
       }

@@ -3,6 +3,7 @@ import { button, h, paintButton } from './dom'
 import { resolveTrigger } from './overlays'
 import { watchLayout, type LayoutWatch } from './layout-watch'
 import { closeDialogPopups } from './popup'
+import { pageOverlayRoot } from './page-layer'
 
 export type DialogResult = 'confirm' | 'cancel'
 
@@ -19,7 +20,7 @@ export interface DialogProps {
   confirmDisabled?: boolean
   hideCancel?: boolean
   closeOnBackdrop?: boolean
-  /** `page` uses `showModal()` and locks the host page; `panel` scopes the backdrop to the DevTools panel. */
+  /** `page` locks the host page without `showModal()` so window chrome stays usable; `panel` scopes the backdrop to the panel content area. */
   modal?: 'page' | 'panel'
   /**
    * 是否显示遮罩，默认 true。与 `modal`、`closeOnBackdrop` 独立。
@@ -56,6 +57,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     let watch: LayoutWatch | undefined
     let submitting = false
     let dragOffset: { x: number; y: number } | null = null
+    const inerted: HTMLElement[] = []
+    let trapTargets: Array<Document | ShadowRoot> = []
 
     function maskEnabled(): boolean {
       return props.mask !== false
@@ -70,6 +73,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       dialog.classList.remove('is-dragging')
       dialog.style.left = ''
       dialog.style.top = ''
+      dialog.style.right = ''
+      dialog.style.bottom = ''
       dialog.style.margin = ''
       dialog.style.position = ''
       dialog.style.transform = ''
@@ -106,8 +111,190 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       return (el.closest('.rdt-panel') ?? el.closest('.rdt-root') ?? el) as HTMLElement
     }
 
+    function pageLayerHost(): HTMLElement {
+      const root = (el.closest('.rdt-root') ?? (trigger as Element).closest?.('.rdt-root')) as HTMLElement | null
+      if (root) return root
+      return pageOverlayRoot(el.ownerDocument ?? document)
+    }
+
+    function ownerDoc(): Document {
+      return el.ownerDocument ?? document
+    }
+
+    function findPanel(): HTMLElement | null {
+      const direct = (dialog.closest('.rdt-panel')
+        ?? el.closest('.rdt-panel')
+        ?? (trigger as Element).closest?.('.rdt-panel')) as HTMLElement | null
+      if (direct) return direct
+      const visit = (root: Document | ShadowRoot): HTMLElement | null => {
+        const found = root.querySelector('.rdt-panel')
+        if (found instanceof HTMLElement) return found
+        for (const node of root.querySelectorAll('*')) {
+          if (node.shadowRoot) {
+            const inner = visit(node.shadowRoot)
+            if (inner) return inner
+          }
+        }
+        return null
+      }
+      return visit(ownerDoc())
+    }
+
+    function findPanelHeader(): HTMLElement | null {
+      return findPanel()?.querySelector('.rdt-panel__header') ?? null
+    }
+
+    function isPanelChrome(node: EventTarget | null): boolean {
+      const target = node instanceof Element ? node : (node as Node | null)?.parentElement
+      if (!target) return false
+      return Boolean(target.closest('.rdt-panel__header') || target.closest('.rdt-window-controls'))
+    }
+
+    function isPanelChromeEvent(event: Event): boolean {
+      return event.composedPath().some((item) => isPanelChrome(item))
+    }
+
+    function clearPageInert(): void {
+      for (const node of inerted) node.removeAttribute('inert')
+      inerted.length = 0
+    }
+
+    function markInert(node: Element | null): void {
+      if (!(node instanceof HTMLElement) || node.hasAttribute('inert')) return
+      if (node === dialog || node === backdrop) return
+      node.setAttribute('inert', '')
+      inerted.push(node)
+    }
+
+    function setPageInert(on: boolean): void {
+      clearPageInert()
+      if (!on) return
+      const panel = findPanel()
+      const header = findPanelHeader()
+      const layer = pageLayerHost()
+      for (const child of [...layer.children]) {
+        if (child === dialog || child === backdrop) continue
+        if (panel && child === panel) {
+          for (const part of [...panel.children]) {
+            if (part !== header && part !== dialog && part !== backdrop) markInert(part)
+          }
+          continue
+        }
+        markInert(child)
+      }
+      const rootNode = layer.getRootNode()
+      const host = rootNode instanceof ShadowRoot ? rootNode.host : null
+      const body = ownerDoc().body
+      if (body) {
+        for (const child of [...body.children]) {
+          if (host && (child === host || child.contains(host))) continue
+          if (child === dialog || child === backdrop || child.contains(dialog)) continue
+          markInert(child)
+        }
+      }
+      if (host?.parentElement) {
+        for (const child of [...host.parentElement.children]) {
+          if (child !== host) markInert(child)
+        }
+      }
+    }
+
+    function openNonModal(): void {
+      try {
+        if (typeof dialog.show === 'function') dialog.show()
+        else dialog.open = true
+      } catch {
+        dialog.open = true
+      }
+    }
+
+    function syncPageBackdropCutout(): void {
+      if (!backdrop || !backdrop.classList.contains('is-page')) return
+      const header = findPanelHeader()
+      if (!header) {
+        backdrop.style.clipPath = ''
+        return
+      }
+      const rect = header.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) {
+        backdrop.style.clipPath = ''
+        return
+      }
+      const w = ownerDoc().defaultView?.innerWidth ?? 0
+      const h = ownerDoc().defaultView?.innerHeight ?? 0
+      backdrop.style.clipPath = `polygon(evenodd, 0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0, ${rect.left}px ${rect.top}px, ${rect.right}px ${rect.top}px, ${rect.right}px ${rect.bottom}px, ${rect.left}px ${rect.bottom}px)`
+    }
+
+    function focusables(): HTMLElement[] {
+      return [...dialog.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )].filter((item) => !item.hidden && !('disabled' in item && (item as HTMLButtonElement).disabled) && item.tabIndex >= 0)
+    }
+
+    function onPageFocusIn(event: FocusEvent) {
+      if (!dialog.open || props.modal === 'panel') return
+      const path = event.composedPath()
+      if (path.includes(dialog)) return
+      if (isPanelChromeEvent(event)) return
+      if (path.some((item) => item instanceof Element && (item.closest?.('.rdt-popup') || item.classList.contains('rdt-popup')))) return
+      const target = event.target
+      if (target instanceof Node && dialog.contains(target)) return
+      ;(focusables()[0] ?? dialog).focus({ preventScroll: true })
+    }
+
+    function onPageKeydown(event: KeyboardEvent) {
+      if (!dialog.open || props.modal === 'panel') return
+      if (event.key === 'Escape') {
+        if (dialog.querySelector('[role="listbox"], .rdt-popup')) return
+        event.preventDefault()
+        event.stopPropagation()
+        if (!submitting) finish('cancel')
+        return
+      }
+      if (event.key !== 'Tab') return
+      const list = focusables()
+      if (!list.length) {
+        event.preventDefault()
+        return
+      }
+      const first = list[0]
+      const last = list[list.length - 1]
+      const active = (event.target instanceof Element ? event.target : null)
+        ?? ((ownerDoc().activeElement instanceof Element ? ownerDoc().activeElement : null))
+      const inDialog = active ? dialog.contains(active) : false
+      if (event.shiftKey && (active === first || !inDialog)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !inDialog)) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    function bindPageTrap() {
+      const roots: Array<Document | ShadowRoot> = [ownerDoc()]
+      const node = dialog.getRootNode()
+      if (node instanceof ShadowRoot) roots.push(node)
+      trapTargets = roots
+      for (const root of roots) {
+        root.addEventListener('keydown', onPageKeydown as EventListener, true)
+        root.addEventListener('focusin', onPageFocusIn as EventListener, true)
+      }
+      setPageInert(true)
+    }
+
+    function unbindPageTrap() {
+      for (const root of trapTargets) {
+        root.removeEventListener('keydown', onPageKeydown as EventListener, true)
+        root.removeEventListener('focusin', onPageFocusIn as EventListener, true)
+      }
+      trapTargets = []
+      clearPageInert()
+    }
+
     function showDialog() {
       dialog.classList.toggle('is-unmasked', !maskEnabled())
+      dialog.setAttribute('aria-modal', 'true')
       resetDialogPos()
       if (props.modal === 'panel') {
         const layer = layerHost()
@@ -120,20 +307,32 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         layer.append(dialog)
         escapeRoot = layer
         escapeRoot.addEventListener('keydown', onPanelEscape, true)
-        if (typeof dialog.show === 'function') dialog.show()
-        else dialog.open = true
-      } else if (typeof dialog.showModal === 'function') {
-        dialog.showModal()
-      } else dialog.open = true
+        openNonModal()
+      } else {
+        const layer = pageLayerHost()
+        if (maskEnabled()) {
+          backdrop = h('div', { class: 'rdt-dialog-backdrop is-page' })
+          backdrop.addEventListener('click', onBackdropClick)
+          layer.append(backdrop)
+        }
+        dialog.classList.add('is-page')
+        layer.append(dialog)
+        openNonModal()
+        bindPageTrap()
+        syncPageBackdropCutout()
+      }
     }
 
     function hideDialog() {
       resetDialogPos()
       dialog.classList.remove('is-unmasked')
-      if (typeof dialog.close === 'function') dialog.close()
-      else dialog.open = false
+      dialog.removeAttribute('aria-modal')
+      if (typeof dialog.close === 'function') {
+        try { dialog.close() } catch { dialog.open = false }
+      } else dialog.open = false
       if (backdrop) {
         backdrop.removeEventListener('click', onBackdropClick)
+        backdrop.style.clipPath = ''
         backdrop.remove()
         backdrop = undefined
       }
@@ -141,7 +340,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         escapeRoot.removeEventListener('keydown', onPanelEscape, true)
         escapeRoot = undefined
       }
-      dialog.classList.remove('is-local')
+      unbindPageTrap()
+      dialog.classList.remove('is-local', 'is-page')
       if (dialog.parentElement !== el) el.append(dialog)
     }
 
@@ -184,7 +384,10 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     const checkAnchor = () => {
       if (!dialog.open) return
       // 页面级对话框锚在页面上：缩小不进胶囊，关面板也不关掉。
-      if (props.modal !== 'panel') return
+      if (props.modal !== 'panel') {
+        syncPageBackdropCutout()
+        return
+      }
       const panel = dialog.closest('.rdt-panel') ?? el.closest('.rdt-panel')
       if (panel) {
         if (!panel.isConnected || !panel.classList.contains('is-open')) {
@@ -229,6 +432,12 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       finish('confirm')
     }
 
+    function headerOffset(box: DOMRect): number {
+      const header = layerHost().querySelector('.rdt-panel__header')
+      if (!(header instanceof HTMLElement)) return 0
+      return Math.max(0, header.getBoundingClientRect().bottom - box.top)
+    }
+
     const onTitleDown = (event: PointerEvent) => {
       if (event.button !== 0 || submitting) return
       if ((event.target as Element | null)?.closest('button')) return
@@ -237,9 +446,18 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       dialog.classList.add('is-dragging')
       dialog.style.margin = '0'
       dialog.style.transform = 'none'
-      dialog.style.position = 'fixed'
-      dialog.style.left = `${rect.left}px`
-      dialog.style.top = `${rect.top}px`
+      dialog.style.right = 'auto'
+      dialog.style.bottom = 'auto'
+      if (props.modal === 'panel') {
+        const box = layerHost().getBoundingClientRect()
+        dialog.style.position = 'absolute'
+        dialog.style.left = `${rect.left - box.left}px`
+        dialog.style.top = `${rect.top - box.top}px`
+      } else {
+        dialog.style.position = 'fixed'
+        dialog.style.left = `${rect.left}px`
+        dialog.style.top = `${rect.top}px`
+      }
       dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top }
       titlebar.setPointerCapture(event.pointerId)
     }
@@ -247,7 +465,19 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       if (!dragOffset) return
       const width = dialog.offsetWidth
       const height = dialog.offsetHeight
-      const maxX = Math.max(8, window.innerWidth - Math.min(width, window.innerWidth - 8) )
+      if (props.modal === 'panel') {
+        const box = layerHost().getBoundingClientRect()
+        const minX = 8
+        const minY = headerOffset(box)
+        const maxX = Math.max(minX, box.width - width - 8)
+        const maxY = Math.max(minY, box.height - height - 8)
+        const x = Math.max(minX, Math.min(maxX, event.clientX - dragOffset.x - box.left))
+        const y = Math.max(minY, Math.min(maxY, event.clientY - dragOffset.y - box.top))
+        dialog.style.left = `${x}px`
+        dialog.style.top = `${y}px`
+        return
+      }
+      const maxX = Math.max(8, window.innerWidth - Math.min(width, window.innerWidth - 8))
       const maxY = Math.max(8, window.innerHeight - Math.min(height, window.innerHeight - 8))
       const x = Math.max(8, Math.min(maxX, event.clientX - dragOffset.x))
       const y = Math.max(8, Math.min(maxY, event.clientY - dragOffset.y))

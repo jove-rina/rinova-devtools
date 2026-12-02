@@ -626,13 +626,13 @@ await check(
       const s = ${root}
       const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
       ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
-      const trigger = view.querySelector(".rdt-dialog-trigger > button")
+      const trigger = [...view.querySelectorAll(".rdt-dialog-trigger > button")].find((btn) => btn.textContent === "打开确认框")
       trigger.focus()
       trigger.click()
-      const dialog = view.querySelector(".rdt-dialog")
+      const dialog = s.querySelector(".rdt-dialog.is-page")
       const inDialog = dialog.contains(s.activeElement)
       trigger.focus()
-      const trapped = dialog.matches(":modal") && inDialog && dialog.contains(s.activeElement)
+      const trapped = dialog.open && dialog.getAttribute("aria-modal") === "true" && inDialog && dialog.contains(s.activeElement)
       dialog.querySelector('.rdt-select-trigger').click()
       const list = dialog.querySelector('[role="listbox"]')
       const search = dialog.querySelector(".rdt-select-search")
@@ -648,20 +648,86 @@ await check(
     await escape()
     const stillModal = await evaluate(vanilla, `(() => {
       const s = ${root}
-      const dialog = s.querySelector('[data-plugin="vanilla-note"] .rdt-dialog')
+      const dialog = s.querySelector('.rdt-dialog.is-page')
       return dialog.open && !dialog.querySelector('[role="listbox"]') &&
         s.activeElement === dialog.querySelector('.rdt-select-trigger')
     })()`)
     await escape()
-    await waitFor(vanilla, `!${root}.querySelector('[data-plugin="vanilla-note"] .rdt-dialog').open`)
+    await waitFor(vanilla, `!${root}.querySelector('.rdt-dialog.is-page')?.open`)
     return opened && stillModal && await evaluate(vanilla, `(() => {
       const s = ${root}
-      const restored = s.activeElement === s.querySelector('[data-plugin="vanilla-note"] .rdt-dialog-trigger > button')
+      const restored = s.activeElement?.textContent === "打开确认框"
       const dt = window.__RINOVA_DEVTOOLS__
       const stillOpen = dt.isOpen()
       dt.close()
       return restored && stillOpen
     })()`)
+  },
+  true
+)
+
+await check(
+  'Vanilla 打开面板级对话框后点缩小，面板收起且对话框保持打开，展开后仍在',
+  vanilla,
+  async () => {
+    const result = await evaluate(vanilla, `(() => {
+      const dt = window.__RINOVA_DEVTOOLS__
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      dt.open("vanilla-note")
+      const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
+      ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
+      const trigger = [...view.querySelectorAll(".rdt-dialog-trigger > button")].find((btn) => btn.textContent === "打开面板级对话框")
+      trigger.click()
+      const dialog = s.querySelector(".rdt-dialog.is-local")
+      const opened = Boolean(dialog?.open)
+      const min = s.querySelector('button[aria-label="缩小"]')
+      const minBox = min.getBoundingClientRect()
+      const hit = s.elementFromPoint(minBox.x + minBox.width / 2, minBox.y + minBox.height / 2)
+      const headerFree = Boolean(hit && (hit === min || min.contains(hit) || hit.closest?.('.rdt-panel__header')))
+      min.click()
+      const panel = s.querySelector('.rdt-panel')
+      const stayedCollapsed = panel.dataset.collapsed === 'true' && dialog.open
+      s.querySelector('button[aria-label="展开"]').click()
+      const stayedExpanded = panel.dataset.collapsed === 'false' && dialog.open
+      const cancel = [...dialog.querySelectorAll('footer button')].find((btn) => btn.textContent === '取消')
+      cancel?.click()
+      dt.close()
+      return Boolean(opened && headerFree && stayedCollapsed && stayedExpanded)
+    })()`)
+    return result
+  },
+  true
+)
+
+await check(
+  'Vanilla 页面级对话框打开时仍可点缩小，对话框保持打开且不进胶囊',
+  vanilla,
+  async () => {
+    const result = await evaluate(vanilla, `(() => {
+      const dt = window.__RINOVA_DEVTOOLS__
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      dt.open("vanilla-note")
+      const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
+      ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
+      const trigger = [...view.querySelectorAll(".rdt-dialog-trigger > button")].find((btn) => btn.textContent === "打开确认框")
+      trigger.click()
+      const dialog = s.querySelector(".rdt-dialog.is-page")
+      const opened = Boolean(dialog?.open) && dialog.getAttribute("aria-modal") === "true"
+      const min = s.querySelector('button[aria-label="缩小"]')
+      const minBox = min.getBoundingClientRect()
+      const hit = s.elementFromPoint(minBox.x + minBox.width / 2, minBox.y + minBox.height / 2)
+      const headerFree = Boolean(hit && (hit === min || min.contains(hit) || hit.closest?.('.rdt-panel__header')))
+      min.click()
+      const panel = s.querySelector('.rdt-panel')
+      const stayed = panel.dataset.collapsed === 'true' && dialog.open
+      const stillVisible = window.getComputedStyle(dialog).display !== 'none'
+      s.querySelector('button[aria-label="展开"]').click()
+      const cancel = [...dialog.querySelectorAll('footer button')].find((btn) => btn.textContent === '取消')
+      cancel?.click()
+      dt.close()
+      return Boolean(opened && headerFree && stayed && stillVisible)
+    })()`)
+    return result
   },
   true
 )
@@ -813,9 +879,9 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     input.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
     await until(() => rows().length === 1 && rows()[0] === "/api/quotes")
     view.querySelector(".rdt-dialog-trigger > button").click()
-    const dialog = view.querySelector("dialog")
-    const details = dialog.open && dialog.textContent.includes("/api/quotes") && !dialog.textContent.includes("/api/users")
-    dialog.querySelector("footer button").click()
+    const dialog = s.querySelector("dialog.rdt-dialog[open]") || s.querySelector(".rdt-dialog.is-page")
+    const details = dialog?.open && dialog.textContent.includes("/api/quotes") && !dialog.textContent.includes("/api/users")
+    dialog?.querySelector("footer button")?.click()
     ;[...view.querySelectorAll("button")].find((button) => button.textContent === "重置筛选").click()
     await until(() => rows().length === 3)
     const tabs = [...view.querySelectorAll('[role="tab"]')]

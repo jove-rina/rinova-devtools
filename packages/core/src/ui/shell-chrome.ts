@@ -1,5 +1,6 @@
-import { defineComponent } from './component'
+import { defineComponent, mount } from './component'
 import { clear, h, icon } from './dom'
+import { Tooltip } from './overlays'
 
 type NoEvents = Record<never, never>
 
@@ -154,6 +155,7 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
       [indicatorHost, items, h('div', { class: 'rdt-rail__spacer' }), footer, toggle]
     )
     let current = props
+    const toggleTip = mount(Tooltip, { trigger: toggle, text: '展开导航', delay: 0, placement: 'right' })
     toggle.addEventListener('click', () => current.onToggleExpand?.())
 
     const update = (next: SideNavProps) => {
@@ -165,8 +167,10 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
       toggle.hidden = !expandable
       clear(toggle)
       toggle.appendChild(icon(next.expanded ? 'panel-left' : 'panel-right', 13, 2))
-      toggle.title = next.expanded ? '收起导航' : '展开导航'
-      toggle.setAttribute('aria-label', next.expanded ? '收起导航' : '展开导航')
+      toggle.removeAttribute('title')
+      const tipText = next.expanded ? '收起导航' : '展开导航'
+      toggle.setAttribute('aria-label', tipText)
+      toggleTip.setProps({ trigger: toggle, text: expandable ? tipText : '', delay: 0, placement: 'right' })
       toggle.setAttribute('aria-pressed', String(Boolean(next.expanded)))
       if (next.indicator && next.indicator !== indicatorHost.firstChild) {
         indicatorHost.replaceChildren(next.indicator)
@@ -178,6 +182,6 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
     }
 
     update(props)
-    return { el, update }
+    return { el, update, dispose: () => toggleTip.dispose() }
   }
 })

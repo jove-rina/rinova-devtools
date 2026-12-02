@@ -76,12 +76,12 @@ handle.dispose()
 | `confirmDisabled` | 禁用确认按钮 |
 | `hideCancel` | 隐藏取消，只留确认（适合只读查看）。取消按钮带 `hidden`，样式上也会从布局中去掉 |
 | `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消。无遮罩时点击背景不能关闭 |
-| `mask` | 是否显示遮罩，默认 `true`，与 `modal`、`closeOnBackdrop` 独立。页面级无遮罩仍走 `showModal()`，并用 `is-unmasked` 把 `::backdrop` 做成透明且不可点 |
-| `modal` | `'page'`（默认，`showModal()` 锁整页）或 `'panel'`（遮罩只盖住 DevTools 面板，用非模态 `show()`）。两种模式都可用 Escape 取消 |
+| `mask` | 是否显示遮罩，默认 `true`，与 `modal`、`closeOnBackdrop` 独立。页面级无遮罩时不渲染遮罩，也不能点背景关闭 |
+| `modal` | `'page'`（默认，锚在页面上，不用 `showModal()`，遮罩会为面板标题栏留出点击区域，窗口操作仍可用）或 `'panel'`（遮罩只盖住标题栏以下的内容区，用非模态 `show()`）。两种模式都可用 Escape 取消 |
 | `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
-`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、缩小或展开、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；缩小或锚点矩形暂时为空时保持打开，并由样式随面板隐藏。页面级 Dialog 不会在缩小时进入胶囊，也不会随面板关闭而关闭。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板标题栏不是对话框的背景。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
+`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、缩小或展开、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；缩小或锚点矩形暂时为空时保持打开，并由样式随面板隐藏。页面级 Dialog 不会在缩小时进入胶囊，也不会随面板关闭而关闭。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板级拖拽夹在面板内并随面板移动，页面级夹在视口内。面板标题栏不是对话框的遮罩：打开时仍可拖顶栏、点缩小 / 放大 / 关闭，这些操作只改变面板，不会先把对话框关掉。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
 
 ### 2.2 Table
 
@@ -624,7 +624,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 
 原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
 
-- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开；页面级对话框不进入缩小胶囊，也不随面板关闭。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
+- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开，拖拽夹在面板内并跟随面板；页面级对话框不用 `showModal()` 锁整页，不进入缩小胶囊，也不随面板关闭，打开时仍可操作窗口按钮。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
 - `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
 

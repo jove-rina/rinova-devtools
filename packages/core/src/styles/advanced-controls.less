@@ -30,9 +30,12 @@
 }
 
 .rdt-dialog.is-dragging {
-  position: fixed !important;
   margin: 0 !important;
   transform: none !important;
+}
+
+.rdt-dialog.is-dragging:not(.is-local) {
+  position: fixed !important;
 }
 
 .rdt-dialog__body,
@@ -124,6 +127,28 @@
   inset: 0;
   background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
   z-index: var(--rdt-z-popover);
+  pointer-events: auto;
+}
+
+.rdt-panel:has(.rdt-panel__header) > .rdt-dialog-backdrop {
+  top: var(--rdt-header-h);
+}
+
+.rdt-dialog-backdrop.is-page {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rdt-z-command);
+}
+
+.rdt-dialog.is-page {
+  position: fixed;
+  z-index: calc(var(--rdt-z-command) + 1);
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  transform: none;
+  pointer-events: auto;
 }
 
 .rdt-panel[data-collapsed='true'] .rdt-dialog,
@@ -134,10 +159,11 @@
 .rdt-dialog.is-local {
   position: absolute;
   z-index: calc(var(--rdt-z-popover) + 1);
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  transform: none;
 }
 
 .rdt-date-trigger {

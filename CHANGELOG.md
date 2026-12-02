@@ -36,6 +36,8 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- Panel-level Dialog backdrops now cover only the content area below the title bar, so minimize / maximize / close still act on the panel; page-level dialogs no longer use `showModal()`, so window chrome stays usable while the dialog remains open. Panel-level dragging is clamped inside the panel and follows it. The side-nav expand / collapse button uses the same instant official Tooltip as rail items, not a native `title`.
+
 - Official `Section` no longer clips a document-flow `JsonView` to 0 height; a JsonView inside a plugin-view Section sizes to content. Inside a definite-height Splitter or ScrollArea, `JsonView` still scrolls internally.
 - Dragging the panel title bar no longer dismisses an anchored popup as an outside click. The popup follows `rdt-panel-move` during the drag and stays open after release.
 - Page-level `createPopup` / `Popover` mounts into a fixed, official-styled overlay host (`#rdt-page-overlays`) instead of bare `document.body`, so opening no longer shoves the page or collapses the popup into an unthemed full-width bar.

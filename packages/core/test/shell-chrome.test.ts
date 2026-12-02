@@ -207,6 +207,14 @@ it('Dialog 可用标题栏拖动，mask 为 false 时不能点遮罩关闭', () 
   host.remove()
 })
 
+it('面板级遮罩从顶栏下方开始，不盖住标题栏', async () => {
+  const { promises: fs } = await import('node:fs')
+  const path = await import('node:path')
+  const cssRaw = await fs.readFile(path.join(__dirname, '../src/styles/advanced-controls.less'), 'utf8')
+  expect(cssRaw).toContain(".rdt-panel:has(.rdt-panel__header) > .rdt-dialog-backdrop")
+  expect(cssRaw).toContain("top: var(--rdt-header-h)")
+})
+
 it('四个对角都有缩放手柄，未定位的左下角停靠会藏起贴边的左边、底边和左下角手柄', async () => {
   const { promises: fs } = await import('node:fs')
   const path = await import('node:path')
@@ -220,3 +228,105 @@ it('四个对角都有缩放手柄，未定位的左下角停靠会藏起贴边�
     'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'
   ])
 })
+
+function stubDialog(dialog: HTMLDialogElement): void {
+  Object.defineProperties(dialog, {
+    show: { configurable: true, value: () => { dialog.open = true } },
+    showModal: { configurable: true, value: () => { dialog.open = true } },
+    close: { configurable: true, value: () => { dialog.open = false } }
+  })
+}
+
+it('打开面板级对话框后点缩小，面板收起且对话框保持打开，展开后仍在', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-panel-dialog-min' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '面板级',
+    modal: 'panel',
+    onClose: closed
+  }, panel)
+  const dialog = component.el.querySelector('dialog')!
+  stubDialog(dialog)
+  const trigger = component.el.querySelector('button')!
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const backdrop = q('.rdt-dialog-backdrop')
+    expect(backdrop).not.toBeNull()
+    expect(backdrop.classList.contains('is-page')).toBe(false)
+    click(windowButton('缩小'))
+    expect(panel.dataset.collapsed).toBe('true')
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+    click(windowButton('展开'))
+    expect(panel.dataset.collapsed).toBe('false')
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+  } finally {
+    component.dispose()
+  }
+})
+
+it('页面级对话框不用 showModal，打开时仍可缩小面板且不关闭对话框', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-page-dialog-min' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    onClose: closed
+  }, panel)
+  const dialog = component.el.querySelector('dialog')!
+  const show = vi.fn(() => { dialog.open = true })
+  const showModal = vi.fn(() => { dialog.open = true })
+  Object.defineProperties(dialog, {
+    show: { configurable: true, value: show },
+    showModal: { configurable: true, value: showModal },
+    close: { configurable: true, value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  try {
+    trigger.click()
+    expect(show).toHaveBeenCalled()
+    expect(showModal).not.toHaveBeenCalled()
+    expect(dialog.open).toBe(true)
+    expect(dialog.classList.contains('is-page')).toBe(true)
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    click(windowButton('缩小'))
+    expect(panel.dataset.collapsed).toBe('true')
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+    click(windowButton('展开'))
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+  } finally {
+    component.dispose()
+  }
+})
+
+it('面板级对话框拖拽改为绝对定位，夹在面板内并随面板走', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-panel-dialog-drag' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const component = mount(Dialog, { label: '打开', title: '面板级', modal: 'panel' }, panel)
+  const dialog = component.el.querySelector('dialog')!
+  stubDialog(dialog)
+  const trigger = component.el.querySelector('button')!
+  try {
+    trigger.click()
+    const titlebar = dialog.querySelector('.rdt-dialog__titlebar') as HTMLElement
+    titlebar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 40, clientY: 20, pointerId: 3 }))
+    titlebar.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 80, clientY: 70, pointerId: 3 }))
+    titlebar.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: 80, clientY: 70, pointerId: 3 }))
+    expect(dialog.style.position).toBe('absolute')
+    expect(dialog.style.left).not.toBe('')
+  } finally {
+    component.dispose()
+  }
+})
+
