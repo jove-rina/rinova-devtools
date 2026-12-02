@@ -1,0 +1,313 @@
+{
+  "startedAt": "2026-12-02T04:23:15.260Z",
+  "finishedAt": "2026-12-02T04:23:21.283Z",
+  "tz": "Asia/Shanghai",
+  "origin": "http://localhost:5238",
+  "productBaseline": "7b05d00",
+  "productBaselineFull": "7b05d0027a0abd8b6a9d14a4b6b0d477ac8fd2bb",
+  "boxHeadServed": "e17aa035431ebe06254da99a4aadbdbb6df3fd09",
+  "viewport": "1440x1024",
+  "chrome": "Google Chrome 156.0.8078.47",
+  "verdicts": {
+    "vue": {
+      "u1": {
+        "checks": {
+          "hasBoth": true,
+          "compactShorter": true,
+          "compactMinHeight0": true,
+          "compactSpecifiedAuto": true,
+          "compactPaddingTighter": true,
+          "regularMinHeight130": true,
+          "textsVisible": true,
+          "noBarOverlap": true,
+          "inBody": true
+        },
+        "pass": true
+      },
+      "u2": {
+        "checks": {
+          "scrollContainerIsTable": true,
+          "maxHeight108": true,
+          "overflowsInside": true,
+          "paneNotScrolling": true,
+          "headerSticky": true,
+          "headerPinnedAfterScroll": true,
+          "rowsMoved": true,
+          "tableAboveBar": true,
+          "barZHigher": true
+        },
+        "pass": true
+      },
+      "numbers": {
+        "regularH": 130,
+        "regularMinHeight": "130px",
+        "regularPadding": "24px",
+        "regularSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "auto",
+          "specificity": 10
+        },
+        "regularSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "130px",
+          "specificity": 10
+        },
+        "compactH": 59.59375,
+        "compactMinHeight": "0px",
+        "compactPadding": "6px 8px",
+        "compactSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "auto",
+          "specificity": 20
+        },
+        "compactSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "0px",
+          "specificity": 20
+        },
+        "tableH": 108,
+        "tableMaxHeight": "108px",
+        "tableClientH": 106,
+        "tableScrollH": 139,
+        "tableScrollTopAfter": 33,
+        "thTopBefore": [
+          620,
+          620,
+          620
+        ],
+        "thTopAfter": [
+          620,
+          620,
+          620
+        ],
+        "thPosition": [
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          }
+        ],
+        "barZ": "3",
+        "barTop": 939,
+        "tableBottom": 727
+      }
+    },
+    "native": {
+      "u1": {
+        "checks": {
+          "hasBoth": true,
+          "compactShorter": true,
+          "compactMinHeight0": true,
+          "compactSpecifiedAuto": true,
+          "compactPaddingTighter": true,
+          "regularMinHeight130": true,
+          "textsVisible": true,
+          "noBarOverlap": true,
+          "inBody": true
+        },
+        "pass": true
+      },
+      "u2": {
+        "checks": {
+          "scrollContainerIsTable": true,
+          "maxHeight108": true,
+          "overflowsInside": true,
+          "paneNotScrolling": true,
+          "headerSticky": true,
+          "headerPinnedAfterScroll": true,
+          "rowsMoved": true,
+          "tableAboveBar": true,
+          "barZHigher": true
+        },
+        "pass": true
+      },
+      "numbers": {
+        "regularH": 130,
+        "regularMinHeight": "130px",
+        "regularPadding": "24px",
+        "regularSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "auto",
+          "specificity": 10
+        },
+        "regularSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "130px",
+          "specificity": 10
+        },
+        "compactH": 59.59375,
+        "compactMinHeight": "0px",
+        "compactPadding": "6px 8px",
+        "compactSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "auto",
+          "specificity": 20
+        },
+        "compactSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "0px",
+          "specificity": 20
+        },
+        "tableH": 108,
+        "tableMaxHeight": "108px",
+        "tableClientH": 106,
+        "tableScrollH": 139,
+        "tableScrollTopAfter": 33,
+        "thTopBefore": [
+          626,
+          626,
+          626
+        ],
+        "thTopAfter": [
+          626,
+          626,
+          626
+        ],
+        "thPosition": [
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 626
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 626
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 626
+          }
+        ],
+        "barZ": "3",
+        "barTop": 939,
+        "tableBottom": 733
+      }
+    },
+    "react": {
+      "u1": {
+        "checks": {
+          "hasBoth": true,
+          "compactShorter": true,
+          "compactMinHeight0": true,
+          "compactSpecifiedAuto": true,
+          "compactPaddingTighter": true,
+          "regularMinHeight130": true,
+          "textsVisible": true,
+          "noBarOverlap": true,
+          "inBody": true
+        },
+        "pass": true
+      },
+      "u2": {
+        "checks": {
+          "scrollContainerIsTable": true,
+          "maxHeight108": true,
+          "overflowsInside": true,
+          "paneNotScrolling": true,
+          "headerSticky": true,
+          "headerPinnedAfterScroll": true,
+          "rowsMoved": true,
+          "tableAboveBar": true,
+          "barZHigher": true
+        },
+        "pass": true
+      },
+      "numbers": {
+        "regularH": 130,
+        "regularMinHeight": "130px",
+        "regularPadding": "24px",
+        "regularSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "auto",
+          "specificity": 10
+        },
+        "regularSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty",
+          "value": "130px",
+          "specificity": 10
+        },
+        "compactH": 59.59375,
+        "compactMinHeight": "0px",
+        "compactPadding": "6px 8px",
+        "compactSpecifiedHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "auto",
+          "specificity": 20
+        },
+        "compactSpecifiedMinHeight": {
+          "source": "rule",
+          "selector": ".rdt-empty.rdt-empty--compact",
+          "value": "0px",
+          "specificity": 20
+        },
+        "tableH": 108,
+        "tableMaxHeight": "108px",
+        "tableClientH": 106,
+        "tableScrollH": 139,
+        "tableScrollTopAfter": 33,
+        "thTopBefore": [
+          620,
+          620,
+          620
+        ],
+        "thTopAfter": [
+          620,
+          620,
+          620
+        ],
+        "thPosition": [
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          },
+          {
+            "position": "sticky",
+            "topCss": "0px",
+            "zIndex": "1",
+            "top": 620
+          }
+        ],
+        "barZ": "3",
+        "barTop": 939,
+        "tableBottom": 727
+      }
+    }
+  }
+}
