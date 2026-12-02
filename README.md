@@ -148,7 +148,7 @@ Start from [docs/README.md](./docs/README.md). The documents are written in Chin
 - [Framework integration](./docs/API与使用说明.md)
 - [Built-in panels](./docs/API与使用说明.md)
 - [Decisions and roadmap](./docs/产品需求.md)
-- [Test plan and cases](./docs/测试验收.md)
+- [Test plan and cases](./docs/测试用例.md)
 - [Design Tokens and theme spec](./docs/设计规范.md)
 
 ## Browser support
