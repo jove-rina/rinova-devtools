@@ -1,9 +1,9 @@
 <!-- 现行 API 与使用说明，由开发维护。对外接口变更须与代码、changelog 同一提交更新。由原 16、18、03、04、05、06 迁入。 -->
 
-# 16 内置组件 API 与使用说明
+# API 与使用说明
 
-> 状态：对应当前本地 `master`（已含 P2，功能基准 `b2b019a`）。包版本是 `0.10.1`，这些能力尚未随正式版本发布。
-> 关联：[12-插件组件体系方案](./架构设计.md) 是设计草案；本文记录已落地的 API 与用法。[13-内置组件审核报告](./milestones/1-内置组件/产品需求.md) 记录缺陷与优先级。
+> 状态：对应当前 `feature_bot` 上的实现。包版本是 `0.10.1`，这些能力尚未随正式版本发布。
+> 关联：[架构设计](./架构设计.md) 记录选型与方案；本文记录已落地的 API 与用法。[内置组件产品需求](./milestones/1-内置组件/产品需求.md) 记录本里程碑的需求与优先级。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
 
@@ -225,15 +225,12 @@ const dialog = mount(Dialog, {
 
 ---
 
-# 组件 API 速查
-
-# 组件 API 速查
-
-本文是官方内置组件的属性速查，按类别列出常用 props。完整说明、框架用法和示例见 [16-内置组件API与使用说明](./API与使用说明.md)。
+## 组件 API 速查
+本文是官方内置组件的属性速查，按类别列出常用 props。完整说明见本文上文，框架用法和示例见下文「框架接入」。
 
 两端封装为 `Rdt*`：Vue 组件来自 `@rinova/devtools-vue`，React 组件来自 `@rinova/devtools-react`。内核工厂函数（如 `input()`、`textarea()`、`tag()`、`segmented()`）仍从 `@rinova/devtools` 导出。除非另有说明，`class` / `className` / `style` 写到组件真实根节点。
 
-## 表单
+### 表单
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
@@ -249,7 +246,7 @@ const dialog = mount(Dialog, {
 | `DatePicker` | `value` / `defaultValue`、`range`、`placeholder`、`clearable`、`disabled`、`ariaLabel` | `onChange` |
 | `Field` | `label`、`control`、`hint`、`error`、`layout`（`vertical` / `horizontal`） | 默认插槽为控件。点击标签会聚焦或切换关联的可聚焦控件 |
 
-## 数据与展示
+### 数据与展示
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
@@ -260,7 +257,7 @@ const dialog = mount(Dialog, {
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
 
-## 布局
+### 布局
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
@@ -270,7 +267,7 @@ const dialog = mount(Dialog, {
 | `ScrollArea` | `content`、`ariaLabel`、`maxHeight` | 默认插槽为内容 |
 | `Splitter` | `first` / `second`、`direction`、`height`、`size` / `defaultSize`、`minSize` / `maxSize`、`ariaLabel` | `onResize`。双击手柄回到 `defaultSize`。React 可用 `secondPane` |
 
-## 浮层
+### 浮层
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
@@ -284,13 +281,11 @@ const dialog = mount(Dialog, {
 
 ---
 
-# 配置与状态
-
-# 03 配置与状态
+## 配置与状态
 
 配置面板不是"表单"，而是**接入方用 schema 描述的一组运行时常量**。它解决的是：本地 / 测试 / 灰度 / Mock 之间切换时，不想改 `.env` 再重启。
 
-## 1. 字段 schema
+### 1. 字段 schema
 
 ```ts
 interface DevtoolsOptions {
@@ -300,7 +295,7 @@ interface DevtoolsOptions {
 }
 ```
 
-### 字段类型
+#### 字段类型
 
 | type | 必要属性 | 产出类型 | 说明 |
 | --- | --- | --- | --- |
@@ -346,7 +341,7 @@ createDevtools({
 })
 ```
 
-## 2. 取值优先级
+### 2. 取值优先级
 
 ```text
 localStorage 已保存值（persist !== false）  >  options.values / defaultValue  >  类型零值
@@ -358,7 +353,7 @@ localStorage 已保存值（persist !== false）  >  options.values / defaultVal
 - `persist: false` 的字段永远不读 localStorage；即使旧版本曾把值写进去，启动时也会被清理掉。
 - `persist: false` 字段在配置面板里带「仅本页」标记。
 
-## 3. 业务侧读取
+### 3. 业务侧读取
 
 ```ts
 // 非响应式（事件回调、请求拦截器）
@@ -381,7 +376,7 @@ console.log(values.gateway)
 
 Svelte 等其它框架：监听 `config:change` 后写入自己的 store（见 05）。
 
-## 4. 写入与事件
+### 4. 写入与事件
 
 ```ts
 devtools.setValue('gateway', 'https://gray.example.com') // source = program
@@ -399,7 +394,7 @@ devtools.on('config:change', ({ values, changed, source }) => {
 
 事件同步派发；持久化在派发前完成，监听器里读 `getValues()` 一定拿到新值。
 
-## 5. 持久化键
+### 5. 持久化键
 
 | 键 | 内容 |
 | --- | --- |
@@ -411,13 +406,13 @@ devtools.on('config:change', ({ values, changed, source }) => {
 
 `prefix` 默认 `rinova-devtools`。**不同项目共用同域时务必改 prefix**，否则会串配置。
 
-## 6. 网络 / 日志的保留策略
+### 6. 网络 / 日志的保留策略
 
 - 网络：内存环形缓冲，默认 200 条，`network.maxEntries` 可调；单条响应体上限 200KB，超出截断并标注。
 - 日志：内存环形缓冲，默认 300 条，`maxLogEntries` 可调；同一级别、同一内容在 1.2 秒内重复会合并计数。
 - 两者都不落盘，刷新即清空；这是刻意设计，避免把 token、响应体写进 localStorage。
 
-## 7. 运行时开关
+### 7. 运行时开关
 
 ```ts
 createDevtools({
@@ -431,7 +426,7 @@ createDevtools({
 - `enabled` 支持函数，每次 `mount()` / `open()` 时求值，可用于"当前用户是管理员才显示"。
 - 关闭网络采集用 `captureNetwork: false` 或运行时 `devtools.network.setCapturing(false)`。
 
-## 8. 主题
+### 8. 主题
 
 `theme: 'dark' | 'light' | 'auto'`，默认深色。`auto` 跟随 `prefers-color-scheme` 并监听变化。用户可在设置面板覆盖，覆盖值持久化。
 
@@ -440,13 +435,11 @@ createDevtools({
 
 ---
 
-# 插件开发
-
-# 04 插件开发
+## 插件开发
 
 插件是内核唯一的一等扩展点：**一个 id、一个标题、一个渲染函数**。内置面板与业务插件使用完全相同的 API。
 
-## 1. 最小示例（原生 DOM）
+### 1. 最小示例（原生 DOM）
 
 ```ts
 import { definePlugin, h } from '@rinova/devtools'
@@ -484,7 +477,7 @@ createDevtools({ plugins: [orderPlugin] })
 devtools.registerPlugin(orderPlugin)
 ```
 
-## 2. DevtoolsPlugin
+### 2. DevtoolsPlugin
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -500,7 +493,7 @@ devtools.registerPlugin(orderPlugin)
 
 **生命周期**：`render` 在 `registerPlugin` 时立即执行；切换面板只控制容器显隐。需要清理的资源（定时器、订阅、子应用）用 `ctx.onDispose` 注册。移除插件或 `destroy()` 时统一执行。
 
-## 3. PluginContext
+### 3. PluginContext
 
 | 成员 | 说明 |
 | --- | --- |
@@ -526,7 +519,7 @@ devtools.registerPlugin(orderPlugin)
 
 `addStyle()` 不改写选择器。请给自定义样式加插件作用域，例如 `[data-plugin="orders"] .orders-toolbar { display: flex; }`，避免影响共享 ShadowRoot 内的壳层和其他插件。
 
-### 3.1 使用内置表单控件
+#### 3.1 使用内置表单控件
 
 在插件面板里，内置控件直接使用 DevTools 主题，不需要额外引入样式。简单场景可用 `button()`、`input()`、`switchControl()`、`radio()` 和 `checkbox()`；需要程序化更新时，用 `mount()`。
 
@@ -571,7 +564,7 @@ React 从 `@rinova/devtools-react` 导入对应组件，例如 `<RdtInput ariaLa
 
 单选组和复选组可用 `radioGroup()` / `checkboxGroup()` 创建，或通过 `mount(RadioGroup, ...)` / `mount(CheckboxGroup, ...)` 动态更新。Vue / React 对应 `RdtRadioGroup` / `RdtCheckboxGroup`。设置 `label` 和 `options: [{ value, label, disabled? }]`（每个 `value` 唯一）；`RadioGroup` 的值为字符串或 `null`，`CheckboxGroup` 的值为字符串数组。使用 `defaultValue` 指定初值，或用 `value` 和 `onChange`（Vue `@change`）控制选择。工厂的 `value` 也只作为初值。省略 `name` 时各单选组自动隔离；如需原生表单提交，可显式指定 `name`，不同单选组应使用不同名称。
 
-### 3.2 使用浮层组件
+#### 3.2 使用浮层组件
 
 `Tooltip` 用于悬停或聚焦时显示文字提示；`Popover` 点击打开，`content` 接受文字或原生 DOM 节点；`ContextMenu` 支持点击、右键定位和方向键导航。`ContextMenu` 的 `items` 接受 `{ value, label, icon?, danger?, disabled? }` 与 `{ divider: true }`，选中后回调 `onSelect(value)`。在原生插件中用 `mount()` 并登记 `ctx.onDispose()` 清理。
 
@@ -585,7 +578,7 @@ Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtC
 </template>
 ```
 
-### 3.3 使用数据展示组件
+#### 3.3 使用数据展示组件
 
 原生插件通过 `mount()` 使用 `Table`、`JsonView`、`KeyValue` 和 `Tabs`，并用 `ctx.onDispose()` 清理。Vue / React 从对应适配器包导入 `RdtTable`、`RdtJsonView`、`RdtKeyValue` 和 `RdtTabs`。
 
@@ -598,7 +591,7 @@ Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtC
 
 Playground 的「接入说明」面板可以试用这四个组件。
 
-### 3.4 使用面板布局组件
+#### 3.4 使用面板布局组件
 
 `toolbar()` / `statusBar()` 用于组织面板操作和状态信息，`section()` 支持折叠分组，`scrollArea()` 提供独立滚动区。`field(label, control, hint)` 和 `empty(text, icon)` 的原有写法不变；也可传 `{ hint, error }` 或 `{ icon, action }`。
 
@@ -618,7 +611,7 @@ ctx.onDispose(() => split.dispose())
 
 Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrollArea`、`RdtSplitter`、`RdtStatusBar` 和 `RdtEmpty`。默认插槽 / children 分别填充工具栏内容、分组内容、表单控件、滚动区内容、第一栏、主要状态和空态操作。Vue 还支持工具栏 `#actions`、分栏 `#second`、状态栏 `#detail`；React 分栏可用 `secondPane`。未传插槽时，仍可使用原有 DOM 或文本 props。
 
-### 3.5 使用对话框、日期和代码查看器
+#### 3.5 使用对话框、日期和代码查看器
 
 原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
 
@@ -628,7 +621,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 
 `RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
 
-### 3.6 对照案例：请求诊断
+#### 3.6 对照案例：请求诊断
 
 运行 `pnpm dev` 后，从 Playground 首页的「内置组件示例」导航打开下列页面。每页自动打开 DevTools，从侧栏切换「数据与布局」「表单控件」「浮层与其他」三个独立插件。每版均覆盖 26 个公共组件；`Tabs` 在「数据与布局」内独立演示，不用于承载分类。三版共用本地数据，无需接口或第三方 UI 库。
 
@@ -638,7 +631,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 | `/components-vue.html` | [RequestDiagnostics.vue](../examples/playground/src/request-diagnostics/RequestDiagnostics.vue) | `Rdt*` 组件与 SFC 插槽 |
 | `/components-react.html` | [react.tsx](../examples/playground/src/request-diagnostics/react.tsx) | `Rdt*` 组件与 children |
 
-## 4. 用 Vue 写插件
+### 4. 用 Vue 写插件
 
 插件容器是普通 DOM，直接挂一个 Vue 子应用即可；**别忘记卸载**。
 
@@ -673,14 +666,14 @@ render(container, ctx) {
 }
 ```
 
-## 5. 样式
+### 5. 样式
 
 - 所有内容在 Shadow DOM 内，宿主样式不会影响你，你的样式也不会泄漏。
 - 推荐使用内核 CSS 变量：`var(--rdt-text)`、`var(--rdt-surface)`、`var(--rdt-border)`、`var(--rdt-accent)`、`var(--rdt-mono)`。
 - `h / button / tag / empty / segmented` 是**便利工具**，它们依赖 `rdt-*` class；class 名称不承诺稳定，生产插件建议自带样式，只依赖 CSS 变量。
 - 不要在插件里 `document.body.appendChild` 浮层——它会在 shadow 之外，主题变量失效；用 `ctx.root` 或容器内绝对定位。
 
-## 6. 事件契约
+### 6. 事件契约
 
 | 事件 | 用途 |
 | --- | --- |
@@ -693,7 +686,7 @@ render(container, ctx) {
 
 自定义事件是自由命名空间，例如 `orders:refresh`；注意避免与内核事件重名。
 
-## 7. 快捷操作
+### 7. 快捷操作
 
 动作不是面板，而是"一键执行"，出现在 `快捷操作` 面板中。
 
@@ -723,7 +716,7 @@ actions: [
 
 运行时注册：`devtools.registerAction(action)`，返回注销函数。同 id 覆盖。
 
-## 8. 约定与限制
+### 8. 约定与限制
 
 - `render` 抛错不会影响内核，容器会显示错误信息，控制台有完整堆栈。
 - 插件一旦注册即渲染，**不要在 render 里做昂贵的一次性初始化**；需要懒加载时监听 `plugin:activate`。
@@ -733,13 +726,11 @@ actions: [
 
 ---
 
-# 框架接入
-
-# 05 框架接入
+## 框架接入
 
 内核只要求 DOM。下面每种方式最终都调用同一个 `createDevtools()`。
 
-## 1. 原生 / 任意框架
+### 1. 原生 / 任意框架
 
 ```html
 <script type="module">
@@ -760,7 +751,7 @@ actions: [
 
 完整可运行示例：`examples/playground/vanilla.html`（无框架，纯 DOM）。
 
-## 2. Vue 3
+### 2. Vue 3
 
 ```bash
 pnpm add @rinova/devtools @rinova/devtools-vue
@@ -807,9 +798,9 @@ open('network')                   // 直接打开网络面板
 
 组件挂载时创建实例、卸载时 `destroy()`；但它 `provide` 的是自身子树，**父组件无法 `useDevtools()`**。需要组合式函数时用插件方式。
 
-面板内使用官方组件时，从 `@rinova/devtools-vue` 引入 `Rdt*` 组件：支持布尔属性简写、`v-model`，以及 `class` / `style` 透传到真实根节点。插槽与 API 见 [16-内置组件API与使用说明](./API与使用说明.md)。
+面板内使用官方组件时，从 `@rinova/devtools-vue` 引入 `Rdt*` 组件：支持布尔属性简写、`v-model`，以及 `class` / `style` 透传到真实根节点。插槽与 API 见本文上文。
 
-## 3. React 18+
+### 3. React 18+
 
 ```bash
 pnpm add @rinova/devtools @rinova/devtools-react react react-dom
@@ -846,9 +837,9 @@ function App() {
 
 `options` 只在首次渲染读取，之后改配置请用 `devtools.setValue()` 或设置面板。完整示例：`examples/playground/react.html`。
 
-面板内使用官方组件时，从 `@rinova/devtools-react` 引入 `Rdt*` 组件。`className` / `style` 会写到真实根节点；`Toolbar` / `StatusBar` 等可直接传入 React 节点。用法见 [16-内置组件API与使用说明](./API与使用说明.md)。
+面板内使用官方组件时，从 `@rinova/devtools-react` 引入 `Rdt*` 组件。`className` / `style` 会写到真实根节点；`Toolbar` / `StatusBar` 等可直接传入 React 节点。用法见本文上文。
 
-## 4. Svelte
+### 4. Svelte
 
 ```ts
 import { onMount } from 'svelte'
@@ -868,7 +859,7 @@ onMount(() => {
 })
 ```
 
-## 5. 生产环境隔离
+### 5. 生产环境隔离
 
 推荐按需动态导入，让 devtools 完全不进入生产 chunk：
 
@@ -888,14 +879,14 @@ createDevtools({ enabled: import.meta.env.DEV })
 
 `enabled: false` 时不插入 DOM、不补丁全局函数；只是模块仍会被打包。对体积敏感的项目用动态导入。
 
-## 6. SSR / Nuxt / Next
+### 6. SSR / Nuxt / Next
 
 - `createDevtools()` 本身可在 Node 中执行（只创建对象，不碰 DOM）。
 - `mount()` 在 `typeof document === 'undefined'` 时直接返回。
 - Vue 插件在 `document.readyState === 'loading'` 时延迟到 `DOMContentLoaded`。
 - Nuxt 只在客户端 plugin 中调用：`plugins/devtools.client.ts`。
 
-## 7. 调试与自动化
+### 7. 调试与自动化
 
 - `exposeGlobal: true` 会挂到 `window.__RINOVA_DEVTOOLS__`，可在控制台执行：
   `__RINOVA_DEVTOOLS__.open('network')`、`.setValue('gateway', '...')`。
@@ -908,7 +899,7 @@ await host.locator('.rdt-launcher').click()
 await host.locator('[data-plugin="network"]').click()
 ```
 
-## 8. 多实例？
+### 8. 多实例？
 
 不要。网络与日志通过全局补丁实现，多实例会重复包装、`destroy()` 只还原一层。需要多个入口时共享同一个实例：
 
@@ -916,7 +907,7 @@ await host.locator('[data-plugin="network"]').click()
 export const devtools = createDevtools(options)
 ```
 
-## 9. 严格 CSP（style-src nonce）
+### 9. 严格 CSP（style-src nonce）
 
 面板样式放在 Shadow DOM 的 `<style>` 里；站点若只允许 `style-src 'nonce-xxx'`，需要把同一个 nonce 传给工具：
 
@@ -933,7 +924,7 @@ createDevtools({
 - 所有尺寸、定位都通过 CSSOM（`element.style.setProperty`）设置，不走 `style="..."` 属性，因此不触发 `style-src-attr`。
 - 验证方式：`pnpm test:csp` 会用真实 Chrome 加载两份页面（有 nonce / 无 nonce），断言前者 0 条违规且面板样式生效，后者确实被拦截。本机实测结果：面板 `border-radius: 14px`、悬浮球 `15px`，0 违规。
 
-## 10. 分发方式
+### 10. 分发方式
 
 | 方式 | 适用 | 做法 |
 | --- | --- | --- |
@@ -943,7 +934,7 @@ createDevtools({
 
 仓库根目录的 `prepare` 会在 `pnpm install` 后构建三个包，`file:` 指向包目录时也能拿到 `dist`；发布前 `prepack` 会重新构建。`pnpm test:pack` 会校验三包版本一致、tarball 只含 `dist + README + LICENSE`、`workspace:^` 已改写为真实版本范围、解包后 ESM 可导入。
 
-## 11. 接入检查清单
+### 11. 接入检查清单
 
 - [ ] `storagePrefix` 改成项目专属，避免同域串配置
 - [ ] `enabled` 绑定环境，生产关闭
@@ -956,9 +947,7 @@ createDevtools({
 
 ---
 
-# 内置面板
-
-# 06 内置面板
+## 内置面板
 
 内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个。
 
@@ -967,7 +956,7 @@ createDevtools({ builtinPlugins: ['config', 'network'] }) // 数组 = 白名单
 createDevtools({ builtinPlugins: false })                 // 全部关闭
 ```
 
-## 1. 配置（config）
+### 1. 配置（config）
 
 - 按 `groups` 顺序渲染字段；未声明的分组追加在末尾。
 - 所有修改**即时生效**并写入 localStorage，没有"保存"按钮。
@@ -976,7 +965,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - `select + allowCustom` 渲染为输入框 + 预设菜单，支持任意自定义地址。
 - `text + copyable` 渲染为只读输入 + 复制按钮，适合 token、灰度号。
 
-## 2. 网络（network）
+### 2. 网络（network）
 
 **采集**
 
@@ -1009,7 +998,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 重放走 `fetch`，原请求若依赖 XHR 特有行为（上传进度等）不等价。
 - 不提供请求改写 / Mock / 断点。
 
-## 3. 存储（storage）
+### 3. 存储（storage）
 
 - 三个页签：Local / Session / Cookie，实时统计数量。
 - 搜索 key；点击一行打开编辑器。
@@ -1017,7 +1006,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - Cookie：只读展示与删除（`path=/` 与当前路径各尝试一次）。**HttpOnly Cookie 不可见**，属浏览器限制。
 - 切回本面板时会重新读取一次，能拿到业务刚写入的数据；不会监听同页后续写入（避免频繁重排）。
 
-## 4. 日志（console）
+### 4. 日志（console）
 
 - 补丁 `console.log / info / warn / error / debug`，保留原始输出。
 - 同时捕获 `window.onerror` 与 `unhandledrejection`，计为 error。
@@ -1026,14 +1015,14 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 双击一行复制该条日志；右上角可复制当前筛选结果、清空。
 - 对象按 JSON 预览（处理循环引用、函数、BigInt），单条最长 600 字符。
 
-## 5. 快捷操作（actions）
+### 5. 快捷操作（actions）
 
 - 展示 `actions` 选项与 `registerAction()` 注册的动作。
 - 卡片整体可点击，右侧也有执行按钮；`Enter / Space` 可触发。
 - `tone: 'danger'` 使用红色图标；`confirm` 启用两段式确认（第一次点击变成"确认执行？"，2.6 秒后复原）。
 - 动作异常会被捕获并 toast，不会中断面板。
 
-## 6. 设置（settings）
+### 6. 设置（settings）
 
 | 项 | 行为 |
 | --- | --- |
@@ -1045,7 +1034,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 | 本地数据 | 清除本命名空间下的配置、界面偏好、插件存储；两段式确认 |
 | 关于 | 版本、接入方式、存储命名空间 |
 
-## 7. 交互约定
+### 7. 交互约定
 
 - 悬浮球：单击开关面板；拖拽移动，松手后靠近边缘会吸附；位置持久化。
 - 面板通过悬浮球或实例 API 开关，不监听全局快捷键。
@@ -1054,7 +1043,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 面板打开时悬浮球淡出，避免遮挡关闭按钮。
 - 严格 CSP：`styleNonce` 同时写到 Shadow DOM 的 `<style>` 上；见 05 第 9 节。
 
-## 8. 视觉规范
+### 8. 视觉规范
 
 - 深色为默认（调试工具语境），浅色完整可用。
 - 强调色 `--rdt-accent: #2f6feb`，与 rinova 产品线一致。
@@ -1062,7 +1051,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 动效：面板滑入 260ms，悬浮球 160ms，toast 180ms；`prefers-reduced-motion` 下全部降级。
 - 信息密度优先：列表行 30px，日志行 22–30px，标题 13px，正文 11.5px。
 
-## 9. 截图
+### 9. 截图
 
 深色 · 网络详情：
 
