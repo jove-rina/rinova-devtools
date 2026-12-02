@@ -16,6 +16,13 @@ export interface OverlayProps {
 }
 
 let nextId = 0
+const tooltipHide = new Set<() => void>()
+
+function dismissOtherTooltips(except: () => void): void {
+  for (const hide of [...tooltipHide]) {
+    if (hide !== except) hide()
+  }
+}
 
 function showState(trigger: HTMLElement, id: string, open: boolean): void {
   trigger.setAttribute('aria-expanded', String(open))
@@ -63,11 +70,16 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     let hovering = false
     let overContent = false
     let disposed = false
+    const dismissThis = () => {
+      cancel()
+      if (popup.isOpen()) popup.close()
+    }
     const options = {
       placement: props.placement ?? ('top' as PopupPlacement),
       maxWidth: props.maxWidth ?? 260,
       onClose(reason: PopupCloseReason) {
         overContent = false
+        tooltipHide.delete(dismissThis)
         trigger.removeAttribute('aria-describedby')
         if (disposed) return
         props.onOpenChange?.(false)
@@ -83,7 +95,9 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     }
     function actuallyOpen() {
       if (!props.text || popup.isOpen()) return
+      dismissOtherTooltips(dismissThis)
       if (!popup.open()) return
+      tooltipHide.add(dismissThis)
       trigger.setAttribute('aria-describedby', id)
       props.onOpen?.()
       emit('open', undefined)
@@ -106,6 +120,7 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     }
     function show(wait: number) {
       if (!props.text || popup.isOpen()) return
+      dismissOtherTooltips(dismissThis)
       requestOpen(true, wait)
     }
     function hide() {
@@ -147,6 +162,7 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
       update,
       dispose() {
         disposed = true
+        tooltipHide.delete(dismissThis)
         cancel()
         popup.dispose()
         trigger.removeEventListener('pointerenter', onEnter)

@@ -42,7 +42,11 @@ function prepareDialog(host: HTMLElement) {
 
 function flushQueued(queued: FrameRequestCallback[]) {
   expect(queued.length).toBeGreaterThan(0)
-  queued.shift()!(0)
+  let guard = 0
+  while (queued.length && guard < 20) {
+    guard += 1
+    queued.shift()!(0)
+  }
   expect(queued).toHaveLength(0)
 }
 
@@ -265,4 +269,126 @@ it('reuses official components in the six built-in panels and keeps allowCustom 
   const actionsView = q('.rdt-plugin-view[data-plugin="actions"]')
   expect(actionsView.querySelector('.rdt-scroll.rdt-layout-scroll')).not.toBeNull()
   expect(actionsView.querySelector('.rdt-empty')).not.toBeNull()
+})
+
+
+it('页面级遮罩挖空只包住打开面板的标题栏，关面板后清除挖空', () => {
+  const devtools = mountDevtools({ storagePrefix: 'p3-page-cutout' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const header = q('.rdt-panel__header')
+  vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 80, 200, 36))
+
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  const flushIfQueued = () => {
+    if (queued.length) flushQueued(queued)
+  }
+
+  const pageHost = document.createElement('div')
+  document.body.append(pageHost)
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    onClose: closed
+  }, pageHost)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  sizeTrigger(trigger)
+
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const overlay = document.getElementById('rdt-page-overlays')
+    const backdrop = (overlay?.shadowRoot?.querySelector('.rdt-dialog-backdrop.is-page')
+      ?? document.querySelector('.rdt-dialog-backdrop.is-page')) as HTMLElement | null
+    expect(backdrop).not.toBeNull()
+    vi.spyOn(backdrop!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1024, 768))
+    window.dispatchEvent(new Event('resize'))
+    flushIfQueued()
+    const path = backdrop!.style.clipPath
+    expect(path).toContain('evenodd')
+    expect(path).toContain('0 0, 1024px 0, 1024px 768px, 0 768px, 0 0')
+    expect(path).toContain('40px 80px, 240px 80px, 240px 116px, 40px 116px, 40px 80px')
+    expect(path.endsWith('40px 80px)')).toBe(true)
+
+    panel.classList.remove('is-open')
+    panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    window.dispatchEvent(new Event('resize'))
+    flushIfQueued()
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+    expect(backdrop!.style.clipPath).toBe('')
+  } finally {
+    component.dispose()
+    pageHost.remove()
+    raf.mockRestore()
+  }
+})
+
+it('页面级对话框从面板内打开后，关面板仍保持打开并清除挖空', () => {
+  const devtools = mountDevtools({ storagePrefix: 'p3-page-dialog-in-panel' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const header = q('.rdt-panel__header')
+  vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 80, 200, 36))
+
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  const flushIfQueued = () => {
+    if (queued.length) flushQueued(queued)
+  }
+
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  sizeTrigger(trigger)
+
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const backdrop = (document.querySelector('.rdt-dialog-backdrop.is-page')
+      ?? q('.rdt-dialog-backdrop.is-page')) as HTMLElement
+    expect(backdrop).toBeTruthy()
+    vi.spyOn(backdrop, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1024, 768))
+    window.dispatchEvent(new Event('resize'))
+    flushIfQueued()
+    expect(backdrop.style.clipPath).toContain('evenodd')
+
+    devtools.close()
+    window.dispatchEvent(new Event('resize'))
+    flushIfQueued()
+    expect(dialog.open).toBe(true)
+    expect(closed).not.toHaveBeenCalled()
+    expect(panel.classList.contains('is-open')).toBe(false)
+    expect(backdrop.style.clipPath).toBe('')
+    expect(backdrop.isConnected).toBe(true)
+  } finally {
+    component.dispose()
+    raf.mockRestore()
+  }
 })

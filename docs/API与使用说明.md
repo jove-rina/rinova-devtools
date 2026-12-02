@@ -81,7 +81,7 @@ handle.dispose()
 | `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
-`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、缩小或展开、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；缩小或锚点矩形暂时为空时保持打开，并由样式随面板隐藏。页面级 Dialog 不会在缩小时进入胶囊，也不会随面板关闭而关闭。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板级拖拽夹在面板内并随面板移动，页面级夹在视口内。面板标题栏不是对话框的遮罩：打开时仍可拖顶栏、点缩小 / 放大 / 关闭，这些操作只改变面板，不会先把对话框关掉。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
+`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、缩小或展开、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；缩小或锚点矩形暂时为空时保持打开，并由样式随面板隐藏。页面级 Dialog 不会在缩小时进入胶囊，也不会随面板关闭而关闭。页面级遮罩挖空只紧紧包住真实、可点的标题栏；面板关闭后去掉挖空，恢复完整遮罩。Dialog 有合理最小宽度，短文案时不会收成窄条。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板级拖拽夹在面板内并随面板移动，页面级夹在视口内。面板标题栏不是对话框的遮罩：打开时仍可拖顶栏、点缩小 / 放大 / 关闭，这些操作只改变面板，不会先把对话框关掉。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
 
 ### 2.2 Table
 
@@ -136,9 +136,9 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
-- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名（过长才截断，完整名称用官方 Tooltip），右侧只放窗口操作。双击标题栏只切换放大 / 还原。
-- **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。
-- **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间不够时先收环境微标，再省略应用名。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。缩小态单击胶囊非按钮区域（页名、应用名、空白）视为展开，拖过位移阈值仍只移动胶囊。缩小态单击悬浮球同样恢复展开，不关闭面板、不打开快捷入口。缩小胶囊按稿只保留展开和关闭，不显示放大。
+- **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
 ## 3. Vue 3 使用说明
@@ -624,7 +624,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 
 原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
 
-- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开，拖拽夹在面板内并跟随面板；页面级对话框不用 `showModal()` 锁整页，不进入缩小胶囊，也不随面板关闭，打开时仍可操作窗口按钮。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
+- `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开，拖拽夹在面板内并跟随面板；页面级对话框不用 `showModal()` 锁整页，不进入缩小胶囊，也不随面板关闭，打开时仍可操作窗口按钮；遮罩挖空只紧紧包住真实、可点的标题栏，面板关闭后去掉挖空。Dialog 有合理最小宽度，短文案时不会收成窄条。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
 - `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
 

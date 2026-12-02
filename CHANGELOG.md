@@ -36,6 +36,15 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- Clicking a non-button area of the minimized capsule expands the panel; dragging past a movement threshold still only moves it. Clicking the launcher while minimized restores the previous position, size, and form, without closing the panel or opening the quick-entry pill.
+- At the default width, the current page name stays fully visible first. If space is tight, the subtitle collapses or truncates before the page name; a truncated page name immediately shows its full text in an official Tooltip. The environment chip hides before the app name is ellipsized.
+- The Vanilla-only ghost title bar that appeared at the viewport origin while the panel was expanded is gone; the expanded state keeps a single title bar inside the panel.
+- A page-level Dialog mask cutout tightly wraps the real, clickable title bar, and is cleared when the panel closes so the mask is full again.
+- The minimized capsule keeps only Expand and Close, and no longer shows Maximize.
+- Side-nav Tooltips show only one at a time; leaving the current item immediately dismisses the previous tip.
+- Dialogs have a reasonable minimum width, so short copy no longer shrinks into a narrow strip.
+- The Settings first screen no longer cuts the “hide the launcher when docked” hint mid-sentence.
+- Playground copy now says the launcher is in the lower-left corner, not the lower-right.
 - Panel-level Dialog backdrops now cover only the content area below the title bar, so minimize / maximize / close still act on the panel; page-level dialogs no longer use `showModal()`, so window chrome stays usable while the dialog remains open. Panel-level dragging is clamped inside the panel and follows it. The side-nav expand / collapse button uses the same instant official Tooltip as rail items, not a native `title`.
 
 - Official `Section` no longer clips a document-flow `JsonView` to 0 height; a JsonView inside a plugin-view Section sizes to content. Inside a definite-height Splitter or ScrollArea, `JsonView` still scrolls internally.

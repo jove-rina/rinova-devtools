@@ -198,11 +198,15 @@ it('Dialog 可用标题栏拖动，mask 为 false 时不能点遮罩关闭', () 
 
   const titlebar = dialog.querySelector('.rdt-dialog__titlebar') as HTMLElement
   expect(titlebar).not.toBeNull()
-  const beforeTop = dialog.style.top
-  titlebar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 40, clientY: 20, pointerId: 2 }))
-  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 80, clientY: 70, pointerId: 2 }))
-  window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, clientX: 80, clientY: 70, pointerId: 2 }))
-  expect(dialog.style.top !== beforeTop || dialog.style.left !== '').toBe(true)
+  vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 80, 280, 160))
+  Object.defineProperty(dialog, 'offsetWidth', { configurable: true, value: 280 })
+  Object.defineProperty(dialog, 'offsetHeight', { configurable: true, value: 160 })
+  const opts = { bubbles: true, button: 0, pointerId: 2 }
+  titlebar.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: 120, clientY: 90 }))
+  titlebar.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: 200, clientY: 150 }))
+  titlebar.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 200, clientY: 150 }))
+  expect(dialog.style.left).toBe('180px')
+  expect(dialog.style.top).toBe('140px')
   component.dispose()
   host.remove()
 })
@@ -330,3 +334,59 @@ it('面板级对话框拖拽改为绝对定位，夹在面板内并随面板走'
   }
 })
 
+
+
+it('单击胶囊非按钮区域会展开，拖过位移阈值只移动不展开', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-capsule-click' })
+  devtools.open()
+  click(windowButton('缩小'))
+  const panel = q('.rdt-panel')
+  expect(panel.dataset.collapsed).toBe('true')
+  dragHeader(40, 20, 41, 20)
+  expect(panel.dataset.collapsed).not.toBe('true')
+
+  click(windowButton('缩小'))
+  expect(panel.dataset.collapsed).toBe('true')
+  const beforeX = cssVar('--rdt-collapsed-x')
+  dragHeader(40, 20, 80, 60)
+  expect(panel.dataset.collapsed).toBe('true')
+  expect(cssVar('--rdt-collapsed-x')).not.toBe(beforeX)
+  devtools.close()
+})
+
+it('缩小态点击悬浮球恢复展开，不关闭面板也不打开快捷入口', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-launcher-expand' })
+  devtools.open()
+  click(windowButton('缩小'))
+  expect(q('.rdt-panel').dataset.collapsed).toBe('true')
+  expect(devtools.isOpen()).toBe(true)
+  const launcher = q('.rdt-launcher')
+  launcher.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+  click(launcher)
+  expect(devtools.isOpen()).toBe(true)
+  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
+  expect(q('.rdt-launcher-pill').classList.contains('is-visible')).toBe(false)
+})
+
+it('缩小胶囊隐藏放大按钮，计算样式为 display none', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-capsule-maximize' })
+  devtools.open()
+  click(windowButton('缩小'))
+  const maximize = q<HTMLButtonElement>('.rdt-window-controls__max')
+  expect(maximize.hidden).toBe(true)
+  expect(getComputedStyle(maximize).display).toBe('none')
+})
+
+it('展开态文档里只有一条标题栏，且位于面板顶部而不是视口原点的幽灵条', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-single-titlebar' })
+  devtools.open()
+  const panel = q('.rdt-panel')
+  const headers = qa('.rdt-panel__header')
+  expect(headers).toHaveLength(1)
+  const overlay = document.getElementById('rdt-page-overlays')
+  expect(overlay?.shadowRoot?.querySelector('.rdt-panel__header') ?? null).toBeNull()
+  const panelBox = panel.getBoundingClientRect()
+  const headerBox = headers[0].getBoundingClientRect()
+  expect(Math.abs(headerBox.top - panelBox.top)).toBeLessThan(2)
+  expect(Math.abs(headerBox.left - panelBox.left)).toBeLessThan(2)
+})

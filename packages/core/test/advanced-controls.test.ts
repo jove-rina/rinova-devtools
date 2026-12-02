@@ -360,3 +360,182 @@ it('skips highlighting when the document exceeds the line threshold', () => {
     editor.dispose()
   }
 })
+
+it('页面级遮罩点击可关闭，closeOnBackdrop 为 false 时不关，Escape 与 Tab 在对话内循环', () => {
+  const devtools = mountDevtools({ storagePrefix: 'dialog-page-trap' })
+  devtools.open()
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    content: '正文',
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const cancel = [...dialog.querySelectorAll('footer button')].find((button) => button.textContent === '取消') as HTMLButtonElement
+    const confirm = [...dialog.querySelectorAll('footer button')].find((button) => button.textContent === '确定') as HTMLButtonElement
+    confirm.focus()
+    press('Tab', {}, shadow())
+    expect(shadow().activeElement).toBe(cancel)
+    cancel.focus()
+    press('Tab', { shiftKey: true }, shadow())
+    expect(shadow().activeElement).toBe(confirm)
+
+    const header = q('.rdt-panel__header')
+    header.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }))
+    expect(dialog.open).toBe(true)
+
+    component.dispose()
+  } finally {
+    if (dialog.isConnected) component.dispose()
+  }
+
+  const blocked = vi.fn()
+  const locked = mount(Dialog, {
+    label: '锁定',
+    title: '不可点遮罩',
+    modal: 'page',
+    closeOnBackdrop: false,
+    onClose: blocked
+  }, q<HTMLElement>('.rdt-root'))
+  const lockedDialog = locked.el.querySelector('dialog')!
+  Object.defineProperties(lockedDialog, {
+    show: { value: () => { lockedDialog.open = true } },
+    showModal: { value: () => { lockedDialog.open = true } },
+    close: { value: () => { lockedDialog.open = false } }
+  })
+  try {
+    locked.el.querySelector('button')!.click()
+    expect(lockedDialog.open).toBe(true)
+    q('.rdt-dialog-backdrop.is-page').click()
+    expect(lockedDialog.open).toBe(true)
+    expect(blocked).not.toHaveBeenCalled()
+    press('Escape', {}, shadow())
+    expect(blocked).toHaveBeenCalledWith('cancel')
+  } finally {
+    locked.dispose()
+  }
+
+  const closable = vi.fn()
+  const openable = mount(Dialog, {
+    label: '可关',
+    title: '点遮罩关闭',
+    modal: 'page',
+    onClose: closable
+  }, q<HTMLElement>('.rdt-root'))
+  const openDialog = openable.el.querySelector('dialog')!
+  Object.defineProperties(openDialog, {
+    show: { value: () => { openDialog.open = true } },
+    showModal: { value: () => { openDialog.open = true } },
+    close: { value: () => { openDialog.open = false } }
+  })
+  try {
+    openable.el.querySelector('button')!.click()
+    q('.rdt-dialog-backdrop.is-page').click()
+    expect(closable).toHaveBeenCalledWith('cancel')
+    expect(openDialog.open).toBe(false)
+  } finally {
+    openable.dispose()
+  }
+})
+
+it('async onConfirm 拒绝字符串或空白文案时展示对应错误', async () => {
+  mountDevtools().open()
+  let fail!: (reason?: unknown) => void
+  const pending = new Promise<void>((_, reject) => { fail = reject })
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmLabel: '删除',
+    onConfirm: () => pending
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  try {
+    component.el.querySelector('button')!.click()
+    const confirm = [...dialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    confirm.click()
+    fail('网络超时')
+    await vi.waitFor(() => expect(dialog.querySelector('.rdt-dialog__error')?.textContent).toBe('网络超时'))
+  } finally {
+    component.dispose()
+  }
+
+  let failBlank!: (reason?: unknown) => void
+  const pendingBlank = new Promise<void>((_, reject) => { failBlank = reject })
+  const blank = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmLabel: '删除',
+    onConfirm: () => pendingBlank
+  }, q<HTMLElement>('.rdt-root'))
+  const blankDialog = blank.el.querySelector('dialog')!
+  Object.defineProperties(blankDialog, {
+    show: { value: () => { blankDialog.open = true } },
+    showModal: { value: () => { blankDialog.open = true } },
+    close: { value: () => { blankDialog.open = false } }
+  })
+  try {
+    blank.el.querySelector('button')!.click()
+    const confirm = [...blankDialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    confirm.click()
+    failBlank('   ')
+    await vi.waitFor(() => expect(blankDialog.querySelector('.rdt-dialog__error')?.textContent).toBe('操作失败，请重试'))
+  } finally {
+    blank.dispose()
+  }
+})
+
+it('面板级对话框在锚点从文档卸载后关闭', () => {
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  const flush = () => {
+    const list = queued.splice(0)
+    for (const cb of list) cb(0)
+  }
+  const host = document.createElement('div')
+  document.body.append(host)
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '面板级',
+    modal: 'panel',
+    onClose: closed
+  }, host)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  try {
+    component.el.querySelector('button')!.click()
+    expect(dialog.open).toBe(true)
+    component.el.remove()
+    window.dispatchEvent(new Event('resize'))
+    flush()
+    expect(closed).toHaveBeenCalledWith('cancel')
+    expect(dialog.open).toBe(false)
+  } finally {
+    component.dispose()
+    host.remove()
+    raf.mockRestore()
+  }
+})

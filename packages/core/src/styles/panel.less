@@ -19,8 +19,8 @@
   min-height: 0;
   overflow: hidden;
   container-type: inline-size;
-  background: var(--rdt-bg-translucent);
-  backdrop-filter: blur(var(--rdt-blur-panel));
+  background: transparent;
+  isolation: isolate;
   border: 1px solid var(--rdt-panel-border);
   border-radius: var(--rdt-panel-radius);
   box-shadow: var(--rdt-shadow-lg);
@@ -34,6 +34,20 @@
     height var(--rdt-duration-fast) var(--rdt-ease-enter),
     transform var(--rdt-duration-normal) var(--rdt-ease-exit),
     opacity var(--rdt-duration-fast) var(--rdt-ease-exit);
+}
+
+/* Keep blur on an inner layer so a position:fixed + transform panel is not
+   composited twice (a ghost title bar at the host origin, seen on Vanilla sm). */
+.rdt-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rdt-bg-translucent);
+  backdrop-filter: blur(var(--rdt-blur-panel));
+  -webkit-backdrop-filter: blur(var(--rdt-blur-panel));
+  pointer-events: none;
 }
 
 .rdt-panel[data-corner='bottom-right']:not([data-positioned='true']) {
@@ -67,7 +81,7 @@
 .rdt-panel.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
   transition:
     left var(--rdt-duration-fast) var(--rdt-ease-enter),
     top var(--rdt-duration-fast) var(--rdt-ease-enter),
@@ -299,6 +313,8 @@
 }
 
 .rdt-brand__name {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--rdt-text-sm);
   font-weight: var(--rdt-weight-semibold);
   letter-spacing: var(--rdt-tracking-tight);
@@ -311,7 +327,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-1);
-  flex: none;
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
   height: var(--rdt-tag-h);
   padding: 0 5px;
   border: 1px solid var(--rdt-border);
@@ -348,7 +366,7 @@
 
 .rdt-content__title {
   margin: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   font-size: var(--rdt-text-sm);
   font-weight: var(--rdt-weight-semibold);
@@ -361,6 +379,7 @@
 
 .rdt-content__subtitle {
   margin: 0;
+  flex: 1 1 0;
   min-width: 0;
   color: var(--rdt-text-tertiary);
   font-size: var(--rdt-text-2xs);
@@ -374,6 +393,10 @@
   align-items: center;
   gap: 2px;
   flex: none;
+}
+
+.rdt-iconbtn[hidden] {
+  display: none !important;
 }
 
 .rdt-iconbtn {
@@ -734,7 +757,21 @@
 .rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll__content,
 .rdt-settings .rdt-layout-scroll__content,
 .rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll__content {
-  padding-bottom: var(--rdt-space-8);
+  padding-bottom: var(--rdt-space-4);
+}
+
+/* Default 420×460 first screen: keep the auto-tuck hint fully visible and
+   let the next "本地数据" row peek as a scroll cue, instead of mid-sentence clip. */
+.rdt-plugin-view[data-plugin='settings'] .rdt-settings,
+.rdt-settings {
+  padding: 0 0 var(--rdt-space-3);
+}
+
+.rdt-plugin-view[data-plugin='settings'] .rdt-setting,
+.rdt-settings .rdt-setting,
+.rdt-plugin-view[data-plugin='settings'] .rdt-field--row {
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 /* 极简底部状态栏 */

@@ -210,8 +210,10 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
 
     function syncPageBackdropCutout(): void {
       if (!backdrop || !backdrop.classList.contains('is-page')) return
+      const panel = findPanel()
       const header = findPanelHeader()
-      if (!header) {
+      const panelOpen = Boolean(panel?.isConnected && panel.classList.contains('is-open'))
+      if (!panelOpen || !header) {
         backdrop.style.clipPath = ''
         return
       }
@@ -220,9 +222,14 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         backdrop.style.clipPath = ''
         return
       }
-      const w = ownerDoc().defaultView?.innerWidth ?? 0
-      const h = ownerDoc().defaultView?.innerHeight ?? 0
-      backdrop.style.clipPath = `polygon(evenodd, 0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0, ${rect.left}px ${rect.top}px, ${rect.right}px ${rect.top}px, ${rect.right}px ${rect.bottom}px, ${rect.left}px ${rect.bottom}px)`
+      const origin = backdrop.getBoundingClientRect()
+      const left = rect.left - origin.left
+      const top = rect.top - origin.top
+      const right = rect.right - origin.left
+      const bottom = rect.bottom - origin.top
+      const w = origin.width
+      const h = origin.height
+      backdrop.style.clipPath = `polygon(evenodd, 0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
     }
 
     function focusables(): HTMLElement[] {
@@ -320,6 +327,14 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         openNonModal()
         bindPageTrap()
         syncPageBackdropCutout()
+        const panel = findPanel()
+        panel?.addEventListener('transitionend', syncPageBackdropCutout)
+        const win = ownerDoc().defaultView
+        win?.requestAnimationFrame(() => {
+          win.requestAnimationFrame(() => {
+            if (dialog.open) syncPageBackdropCutout()
+          })
+        })
       }
     }
 
@@ -341,6 +356,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         escapeRoot = undefined
       }
       unbindPageTrap()
+      findPanel()?.removeEventListener('transitionend', syncPageBackdropCutout)
       dialog.classList.remove('is-local', 'is-page')
       if (dialog.parentElement !== el) el.append(dialog)
     }
@@ -378,7 +394,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       showDialog()
       ;(props.hideCancel ? confirm : cancel).focus()
       watch?.stop()
-      watch = watchLayout([trigger, el, dialog, el.closest('.rdt-panel')], checkAnchor)
+      watch = watchLayout([trigger, el, dialog, findPanel()], checkAnchor)
     }
 
     const checkAnchor = () => {

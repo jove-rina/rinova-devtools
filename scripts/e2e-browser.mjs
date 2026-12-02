@@ -733,6 +733,144 @@ await check(
 )
 
 await check(
+  '缩小后单击胶囊非按钮区域展开，拖过阈值只移动',
+  vanilla,
+  `(async () => {
+    const dt = window.__RINOVA_DEVTOOLS__
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    dt.open()
+    s.querySelector('button[aria-label="缩小"]').click()
+    const panel = s.querySelector('.rdt-panel')
+    const header = s.querySelector('.rdt-panel__header')
+    const collapsed = panel.dataset.collapsed === 'true'
+    const box = header.getBoundingClientRect()
+    const x = box.left + 24
+    const y = box.top + box.height / 2
+    const opts = { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0 }
+    header.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: x, clientY: y }))
+    header.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: x + 1, clientY: y }))
+    header.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: x + 1, clientY: y }))
+    const expanded = panel.dataset.collapsed === 'false' && dt.isOpen()
+    s.querySelector('button[aria-label="缩小"]').click()
+    const start = panel.getBoundingClientRect()
+    header.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId: 8, clientX: x, clientY: y }))
+    s.dispatchEvent(new PointerEvent('pointermove', { ...opts, pointerId: 8, clientX: x + 40, clientY: y + 20 }))
+    s.dispatchEvent(new PointerEvent('pointerup', { ...opts, pointerId: 8, clientX: x + 40, clientY: y + 20 }))
+    const moved = panel.dataset.collapsed === 'true' && Math.round(panel.getBoundingClientRect().left) !== Math.round(start.left)
+    s.querySelector('button[aria-label="展开"]').click()
+    return Boolean(collapsed && expanded && moved)
+  })()`,
+  true
+)
+
+await check(
+  '缩小态点击悬浮球恢复展开且不打开快捷入口',
+  vanilla,
+  `(async () => {
+    const dt = window.__RINOVA_DEVTOOLS__
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    dt.open()
+    s.querySelector('button[aria-label="缩小"]').click()
+    const launcher = s.querySelector('.rdt-launcher')
+    launcher.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    launcher.click()
+    return dt.isOpen() && s.querySelector('.rdt-panel').dataset.collapsed === 'false' &&
+      !s.querySelector('.rdt-launcher-pill').classList.contains('is-visible')
+  })()`,
+  true
+)
+
+await check(
+  'Vanilla 展开态只有一条位于面板内的标题栏，没有视口原点的幽灵顶栏',
+  vanilla,
+  `(() => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    window.__RINOVA_DEVTOOLS__.open()
+    const panel = s.querySelector('.rdt-panel')
+    const headers = [...s.querySelectorAll('.rdt-panel__header')]
+    const overlay = document.getElementById('rdt-page-overlays')
+    const extra = overlay?.shadowRoot?.querySelectorAll('.rdt-panel__header').length ?? 0
+    if (headers.length !== 1 || extra) return false
+    const panelBox = panel.getBoundingClientRect()
+    const headerBox = headers[0].getBoundingClientRect()
+    const atOrigin = headerBox.top < 8 && headerBox.left < 8 && Math.abs(headerBox.top - panelBox.top) > 24
+    return Math.abs(headerBox.top - panelBox.top) < 2 && Math.abs(headerBox.left - panelBox.left) < 2 && !atOrigin
+  })()`,
+  true
+)
+
+await check(
+  '页面级遮罩挖空包住真实标题栏，关面板后去掉挖空',
+  vanilla,
+  `(async () => {
+    const dt = window.__RINOVA_DEVTOOLS__
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+    const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    dt.open("vanilla-note")
+    const panel = s.querySelector('.rdt-panel')
+    if (panel.dataset.collapsed === 'true') s.querySelector('button[aria-label="展开"]')?.click()
+    await wait(300)
+    const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
+    ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
+    const trigger = [...view.querySelectorAll(".rdt-dialog-trigger > button")].find((btn) => btn.textContent === "打开确认框")
+    trigger.click()
+    await frames()
+    window.dispatchEvent(new Event('resize'))
+    await frames()
+    const backdrop = s.querySelector('.rdt-dialog-backdrop.is-page')
+    const header = s.querySelector('.rdt-panel__header')
+    const dialog = s.querySelector('.rdt-dialog.is-page')
+    if (!backdrop || !header || !dialog || !dialog.open) return { missing: true, hasBackdrop: Boolean(backdrop), hasHeader: Boolean(header), open: Boolean(dialog && dialog.open) }
+    const headerBox = header.getBoundingClientRect()
+    const backBox = backdrop.getBoundingClientRect()
+    const path = backdrop.style.clipPath || getComputedStyle(backdrop).clipPath
+    const left = headerBox.left - backBox.left
+    const top = headerBox.top - backBox.top
+    const right = headerBox.right - backBox.left
+    const bottom = headerBox.bottom - backBox.top
+    const near = (value, expected) => Math.abs(value - expected) <= 2
+    const nums = [...path.matchAll(/(-?[0-9]+\\.?[0-9]*)px/g)].map((m) => Number(m[1]))
+    const hole = nums.length >= 16 ? { l: nums[10], t: nums[11], r: nums[12], b: nums[15] } : null
+    const looksCut = Boolean(path.includes('evenodd') && hole &&
+      near(hole.l, left) && near(hole.t, top) && near(hole.r, right) && near(hole.b, bottom) &&
+      (right - left) > 80 && (bottom - top) > 16 && (bottom - top) < 64)
+    const openBefore = Boolean(dialog.open)
+    let closedByUA = false
+    dialog.addEventListener('close', () => { closedByUA = true }, { once: true })
+    dt.close()
+    window.dispatchEvent(new Event('resize'))
+    await frames()
+    await wait(50)
+    const clipAfter = backdrop.style.clipPath
+    const stayed = Boolean(dialog.open) && backdrop.isConnected && openBefore && !closedByUA
+    const cleared = (clipAfter === '' || clipAfter === 'none') && stayed
+    const cancel = [...s.querySelectorAll('.rdt-dialog footer button')].find((btn) => btn.textContent === '取消')
+    cancel?.click()
+    if (looksCut && cleared) return true
+    return {
+      path: path,
+      looksCut: looksCut,
+      clipAfter: clipAfter,
+      open: Boolean(dialog.open),
+      openBefore: openBefore,
+      closedByUA: closedByUA,
+      connectedAfter: backdrop.isConnected,
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom,
+      hole: hole,
+      headerBox: headerBox.toJSON(),
+      backBox: backBox.toJSON(),
+      collapsed: panel.dataset.collapsed,
+      isOpen: dt.isOpen()
+    }
+  })()`,
+  true
+)
+
+await check(
   'Vanilla 拖拽面板边缘可分别调整宽高，刷新后保留尺寸',
   vanilla,
   async () => {
@@ -743,7 +881,7 @@ await check(
     const open = async () => {
       await waitFor(vanilla, 'document.querySelector("rinova-devtools") !== null')
       await evaluate(vanilla, `${shadow}.querySelector(".rdt-launcher").click()`)
-      await waitFor(vanilla, `getComputedStyle(${shadow}.querySelector(".rdt-panel")).transform === "matrix(1, 0, 0, 1, 0, 0)"`)
+      await waitFor(vanilla, `(() => { const t = getComputedStyle(${shadow}.querySelector(".rdt-panel")).transform; return t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)" })()`)
     }
     const rect = () => evaluate(vanilla, `${shadow}.querySelector(".rdt-panel").getBoundingClientRect().toJSON()`)
     const drag = async (edge, dx, dy) => {

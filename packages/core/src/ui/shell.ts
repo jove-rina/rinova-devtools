@@ -570,7 +570,7 @@ export class Shell {
       this.root.style.setProperty('--rdt-collapsed-y', `${pos.y}px`)
       this.panel.dataset.hasCollapsedPos = 'true'
       this.panel.dataset.maximized = 'false'
-      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
       return
     }
 
@@ -588,7 +588,7 @@ export class Shell {
       this.root.style.setProperty('--rdt-y', `${insets.top}px`)
       this.panel.dataset.positioned = 'true'
       this.panel.dataset.maximized = 'true'
-      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
       return
     }
 
@@ -597,7 +597,7 @@ export class Shell {
       this.root.style.removeProperty('--rdt-x')
       this.root.style.removeProperty('--rdt-y')
       delete this.panel.dataset.positioned
-      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
       return
     }
     const clamped = this.clampExpandedPos(this.ui.panelPos.x, this.ui.panelPos.y, this.ui.size)
@@ -605,7 +605,7 @@ export class Shell {
     this.root.style.setProperty('--rdt-x', `${clamped.x}px`)
     this.root.style.setProperty('--rdt-y', `${clamped.y}px`)
     this.panel.dataset.positioned = 'true'
-    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
   }
 
   private envLabel(): { label: string; local: boolean } {
@@ -1225,7 +1225,7 @@ export class Shell {
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
     this.launcher.setAttribute('aria-expanded', 'false')
-    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
     this.scheduleTuck()
     this.syncPluginVisibility()
     this.rt.bus.emit('close', undefined)
@@ -1284,6 +1284,7 @@ export class Shell {
   }
 
   private showPill(): void {
+    if (this.openState && this.ui.collapsed) return
     if (this.rt.options.launcher === false || !this.entries.size) return
     this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
     this.wakeLauncher(0)
@@ -1328,6 +1329,10 @@ export class Shell {
     const onEnter = () => {
       this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
       this.wakeLauncher(0)
+      if (this.openState && this.ui.collapsed) {
+        this.hidePill(true)
+        return
+      }
       if (!this.pillVisible && !dragging) {
         this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
         this.pillOpenTimer = this.schedule(() => this.showPill(), 220)
@@ -1428,6 +1433,11 @@ export class Shell {
 
     launcher.addEventListener('click', () => {
       if (this.suppressedClick) return
+      if (this.openState && this.ui.collapsed) {
+        this.hidePill(true)
+        this.rt.ui.setCollapsed(false)
+        return
+      }
       this.toggle()
     })
 
@@ -1652,6 +1662,8 @@ export class Shell {
         this.schedule(() => {
           this.suppressedHeaderDblClick = false
         }, 120)
+      } else if (this.openState && this.ui.collapsed) {
+        this.rt.ui.setCollapsed(false)
       }
     }
 

@@ -358,6 +358,34 @@ it('wraps a non-element trigger and labels it, and keeps hover tooltips on a del
   }
 })
 
+it('侧栏式 Tooltip 同时只保留一条，指针进入下一项时立刻收起上一条', () => {
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const first = document.createElement('button')
+  first.textContent = '网络'
+  const second = document.createElement('button')
+  second.textContent = '日志'
+  root.append(first, second)
+  const tipA = mount(Tooltip, { trigger: first, text: '网络', delay: 0, placement: 'right' }, root)
+  const tipB = mount(Tooltip, { trigger: second, text: '日志', delay: 0, placement: 'right' }, root)
+  sizeAnchor(first)
+  sizeAnchor(second, 140)
+  try {
+    first.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    expect(q('[role="tooltip"]').textContent).toBe('网络')
+    first.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    second.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    const tips = [...shadow().querySelectorAll('[role="tooltip"]')]
+    expect(tips).toHaveLength(1)
+    expect(tips[0].textContent).toBe('日志')
+  } finally {
+    tipA.dispose()
+    tipB.dispose()
+    first.remove()
+    second.remove()
+  }
+})
+
 it('opens a default context menu from click and keyboard, and ignores disabled items', () => {
   const select = vi.fn()
   mountDevtools().open()
