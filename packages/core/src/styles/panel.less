@@ -287,6 +287,10 @@
   user-select: none;
 }
 
+.rdt-title-bar__actions {
+  flex: none;
+}
+
 .rdt-panel.is-moving .rdt-panel__header {
   cursor: grabbing;
 }
@@ -296,8 +300,7 @@
   align-items: center;
   gap: var(--rdt-space-2);
   min-width: 0;
-  flex: none;
-  max-width: 42%;
+  flex: 0 1 auto;
 }
 
 .rdt-brand__mark {
@@ -327,9 +330,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-1);
-  flex: 0 1000 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 0 auto;
+  white-space: nowrap;
   height: var(--rdt-tag-h);
   padding: 0 5px;
   border: 1px solid var(--rdt-border);
@@ -338,6 +340,10 @@
   color: var(--rdt-text-secondary);
   font-family: var(--rdt-font-mono);
   font-size: var(--rdt-text-2xs);
+}
+
+.rdt-brand__env[hidden] {
+  display: none !important;
 }
 
 .rdt-brand__env::before {
@@ -355,7 +361,7 @@
 /* 顶栏内联当前面板标题与副标题摘要 */
 .rdt-header__context {
   flex: 1;
-  min-width: 0;
+  min-width: 3em;
   display: flex;
   align-items: baseline;
   gap: var(--rdt-space-2);

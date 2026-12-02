@@ -37,7 +37,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 ### Fixed
 
 - Clicking a non-button area of the minimized capsule expands the panel; dragging past a movement threshold still only moves it. Clicking the launcher while minimized restores the previous position, size, and form, without closing the panel or opening the quick-entry pill.
-- At the default width, the current page name stays fully visible first. If space is tight, the subtitle collapses or truncates before the page name; a truncated page name immediately shows its full text in an official Tooltip. The environment chip hides before the app name is ellipsized.
+- At the default width, the current page name stays fully visible first. If space is tight, the subtitle collapses or truncates before the page name; a truncated page name immediately shows its full text in an official Tooltip. When the title bar is tight, the environment chip is fully hidden with no residual placeholder (padding, border, or dot), giving that space to the app name; if still tight, the app name ellipsizes and an official Tooltip shows the full name. `.rdt-brand { max-width: 42% }` is removed in favor of `flex: 0 1 auto`.
 - The Vanilla-only ghost title bar that appeared at the viewport origin while the panel was expanded is gone; the expanded state keeps a single title bar inside the panel.
 - A page-level Dialog mask cutout tightly wraps the real, clickable title bar, and is cleared when the panel closes so the mask is full again.
 - The minimized capsule keeps only Expand and Close, and no longer shows Maximize.

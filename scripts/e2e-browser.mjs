@@ -1091,6 +1091,57 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
   })()`, true)
 }
 
+{
+  const page = await openPage(`${origin}/default.html`)
+  await waitFor(page, 'document.querySelector("rinova-devtools") !== null')
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false
+  })
+  await page.send('Page.bringToFront')
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  await check(
+    '出厂 420 宽长应用名完整收起环境微标，截应用名时用官方 Tooltip 出示全名，页名设置保持完整',
+    page,
+    `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const openBtn = document.getElementById("open")
+      if (openBtn) openBtn.click()
+      else s.querySelector(".rdt-launcher").click()
+      await new Promise((r) => setTimeout(r, 400))
+      const panel = s.querySelector(".rdt-panel")
+      const width = Math.round(panel.getBoundingClientRect().width)
+      const factoryWidth = panel.dataset.size === "md" && width >= 410 && width <= 430
+      const name = s.querySelector(".rdt-brand__name")
+      const fullName = (name && name.textContent) ? name.textContent : ""
+      const longName = fullName === document.title.trim() && fullName.indexOf("默认内置插件") !== -1
+      const settingsItem = s.querySelector('.rdt-rail__item[data-plugin="settings"]')
+      if (settingsItem) settingsItem.click()
+      else if (window.__RINOVA_DEVTOOLS__ && window.__RINOVA_DEVTOOLS__.open) window.__RINOVA_DEVTOOLS__.open("settings")
+      await new Promise((r) => setTimeout(r, 240))
+      const title = s.querySelector(".rdt-content__title")
+      const pageComplete = Boolean(title && title.textContent === "设置" && title.scrollWidth <= title.clientWidth + 0.5)
+      const env = s.querySelector(".rdt-brand__env")
+      const cs = env ? getComputedStyle(env) : null
+      const box = env ? env.getBoundingClientRect() : { width: -1 }
+      const envGone = Boolean(env) && (env.hidden || cs.display === "none" || box.width === 0)
+      const leftover = Boolean(env && cs && !envGone && (parseFloat(cs.paddingLeft) > 0 || parseFloat(cs.borderLeftWidth) > 0))
+      const truncated = Boolean(name && name.scrollWidth > name.clientWidth + 0.5)
+      let tipOk = !truncated
+      if (truncated) {
+        name.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true, pointerType: "mouse" }))
+        await new Promise((r) => setTimeout(r, 80))
+        const tip = s.querySelector('[role="tooltip"]')
+        tipOk = Boolean(tip && tip.textContent === fullName)
+      }
+      return factoryWidth && longName && envGone && !leftover && pageComplete && tipOk
+    })()`,
+    true
+  )
+}
+
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
 const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()

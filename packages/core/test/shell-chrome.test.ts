@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { Dialog, mount } from '../src/index'
+import { Dialog, TitleBar, mount } from '../src/index'
 import { click, mountDevtools, q, qa, shadow } from './helpers'
 
 function cssVar(name: string): string {
@@ -389,4 +389,57 @@ it('展开态文档里只有一条标题栏，且位于面板顶部而不是视�
   const headerBox = headers[0].getBoundingClientRect()
   expect(Math.abs(headerBox.top - panelBox.top)).toBeLessThan(2)
   expect(Math.abs(headerBox.left - panelBox.left)).toBeLessThan(2)
+})
+
+
+function mockBox(el: Element, clientWidth: number, scrollWidth: number): void {
+  Object.defineProperty(el, 'clientWidth', { configurable: true, value: clientWidth })
+  Object.defineProperty(el, 'scrollWidth', { configurable: true, value: scrollWidth })
+}
+
+function sizeName(el: HTMLElement): void {
+  const rect = new DOMRect(20, 8, 100, 20)
+  vi.spyOn(el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(rect)
+}
+
+function flushFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()))
+}
+
+it('TitleBar 空间不够时完整收起环境微标，仍不够再截应用名并用官方 Tooltip 出示全名', async () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-brand-overflow' })
+  devtools.open()
+  const fullName = '默认内置插件 · Rinova'
+  const bar = mount(TitleBar, {
+    appName: fullName,
+    envLabel: 'local',
+    envLocal: true,
+    pageTitle: '设置'
+  }, q<HTMLElement>('.rdt-root'))
+  const brand = bar.el.querySelector('.rdt-brand') as HTMLElement
+  const name = bar.el.querySelector('.rdt-brand__name') as HTMLElement
+  const env = bar.el.querySelector('.rdt-brand__env') as HTMLElement
+
+  try {
+    mockBox(brand, 120, 240)
+    mockBox(name, 80, 180)
+    bar.setProps({ appName: fullName, envLabel: 'local', envLocal: true, pageTitle: '设置' })
+    await flushFrame()
+    expect(env.hidden).toBe(true)
+
+    sizeName(name)
+    name.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    const tip = q('[role="tooltip"]')
+    expect(tip.textContent).toBe(fullName)
+
+    mockBox(brand, 360, 200)
+    mockBox(name, 220, 180)
+    bar.setProps({ appName: fullName, envLabel: 'local', envLocal: true, pageTitle: '设置' })
+    await flushFrame()
+    expect(env.hidden).toBe(false)
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    bar.dispose()
+  }
 })

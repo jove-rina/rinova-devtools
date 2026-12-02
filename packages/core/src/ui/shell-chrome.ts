@@ -85,6 +85,11 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
     const titleEl = h('h2', { class: 'rdt-content__title' })
     const subtitleEl = h('p', { class: 'rdt-content__subtitle' })
     const actions = h('div', { class: 'rdt-title-bar__actions' })
+    const brand = h('div', { class: 'rdt-brand' }, [
+      h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
+      appName,
+      env
+    ])
     const el = h(
       'header',
       {
@@ -92,11 +97,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
         title: '按住可任意拖拽位置 · 双击放大/还原'
       },
       [
-        h('div', { class: 'rdt-brand' }, [
-          h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
-          appName,
-          env
-        ]),
+        brand,
         h('div', { class: 'rdt-header__context' }, [titleEl, subtitleEl]),
         actions
       ]
@@ -106,6 +107,50 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       if ((event.target as Element | null)?.closest('button')) return
       current.onDblClick?.(event)
     })
+
+    const nameTip = mount(Tooltip, { trigger: appName, text: '', delay: 0, placement: 'bottom' })
+    const mark = brand.querySelector('.rdt-brand__mark') as HTMLElement | null
+
+    const syncBrandOverflow = () => {
+      if (!el.isConnected) return
+      const panel = el.closest('.rdt-panel') as HTMLElement | null
+      const scrollHosts = [brand, el, panel].filter((node): node is HTMLElement => Boolean(node))
+      const scrolls = scrollHosts.map((node) => ({ node, left: node.scrollLeft, top: node.scrollTop }))
+      const cssHidesEnv = !env.hidden && getComputedStyle(env).display === 'none'
+      if (!cssHidesEnv) {
+        env.hidden = false
+        const gap = parseFloat(getComputedStyle(brand).gap) || 0
+        const envWidth = env.offsetWidth
+        const markWidth = mark?.offsetWidth ?? 0
+        const pieces = (markWidth > 0 ? 1 : 0) + 1 + (envWidth > 0 ? 1 : 0)
+        const needed = markWidth + appName.scrollWidth + envWidth + gap * Math.max(0, pieces - 1)
+        env.hidden = needed > brand.clientWidth + 0.5
+      }
+      const nameOverflows = appName.scrollWidth > appName.clientWidth + 0.5
+      nameTip.setProps({
+        trigger: appName,
+        text: nameOverflows ? current.appName : '',
+        delay: 0,
+        placement: 'bottom'
+      })
+      for (const { node, left, top } of scrolls) {
+        if (node.scrollLeft !== left) node.scrollLeft = left
+        if (node.scrollTop !== top) node.scrollTop = top
+      }
+    }
+
+    let overflowRaf = 0
+    const scheduleBrandOverflow = () => {
+      if (typeof requestAnimationFrame !== 'function') {
+        syncBrandOverflow()
+        return
+      }
+      if (overflowRaf) return
+      overflowRaf = requestAnimationFrame(() => {
+        overflowRaf = 0
+        syncBrandOverflow()
+      })
+    }
 
     const update = (next: TitleBarProps) => {
       current = next
@@ -122,10 +167,23 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       } else if (!next.actions) {
         actions.replaceChildren()
       }
+      scheduleBrandOverflow()
     }
 
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => scheduleBrandOverflow()) : undefined
+    resizeObserver?.observe(el)
+
     update(props)
-    return { el, update }
+    return {
+      el,
+      update,
+      dispose: () => {
+        if (overflowRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(overflowRaf)
+        overflowRaf = 0
+        resizeObserver?.disconnect()
+        nameTip.dispose()
+      }
+    }
   }
 })
 
