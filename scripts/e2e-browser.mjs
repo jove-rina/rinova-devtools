@@ -1401,6 +1401,30 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
         && getComputedStyle(item).cursor === 'not-allowed' && getComputedStyle(item).opacity === '1')
   })()`, true)
 
+  await check(`${name} S5 CodeEditor 降级提示可同行、整句换行和句内折行`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+    const editor = s.querySelector('[aria-label="长代码"]').closest('.rdt-code-editor')
+    const toolbar = editor.querySelector('.rdt-code-editor__toolbar')
+    const notice = toolbar.querySelector('.rdt-code-editor__notice')
+    const copy = toolbar.querySelector('button[aria-label="复制代码"]')
+    const box = (node) => node.getBoundingClientRect()
+    const center = (node) => (box(node).top + box(node).bottom) / 2
+    const width = (px) => toolbar.style.width = px + 'px'
+    try {
+      width(850)
+      const singleLineHeight = box(notice).height
+      const fits = Math.abs(center(notice) - center(copy)) < 1 && Math.abs(box(toolbar).right - box(notice).right) < 1
+      width(305)
+      const wraps = box(notice).top >= box(copy).bottom && Math.abs(box(notice).height - singleLineHeight) < 1
+      width(90)
+      const breaks = box(notice).width <= box(toolbar).width && box(notice).height > singleLineHeight
+      return fits && wraps && breaks ? true : JSON.stringify({ fits, wraps, breaks })
+    } finally {
+      toolbar.style.removeProperty('width')
+    }
+  })()`, true)
+
   // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。
   const statePrelude = `const s = document.querySelector("rinova-devtools").shadowRoot
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

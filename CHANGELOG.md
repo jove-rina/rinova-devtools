@@ -31,7 +31,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - Added the component API cheatsheet `docs/API与使用说明.md`.
 - `createPopup` and `Dialog` now track anchors with `scroll` (capture), `resize`, `visualViewport`, `ResizeObserver`, and the `rdt-panel-move` panel event (`PANEL_MOVE_EVENT`), coalescing with a one-shot rAF instead of a resident per-frame loop. Light-DOM mounts fall back to an open `dialog.rdt-dialog[open]`, the nearest `.rdt-root`, a ShadowRoot, or a style-bearing page overlay host (`#rdt-page-overlays`), not a bare `document.body`. `watchLayout()` is also exported.
 - `JsonView` paginates arrays longer than `JSON_VIEW_PAGE_SIZE` (100) with previous/next controls and restores the current page when the value refreshes. Plain objects are not paged.
-- `CodeEditor` skips syntax highlighting when the document exceeds `CODE_EDITOR_HIGHLIGHT_MAX_LINES` (500), rendering plain text and line numbers with an `is-plain` class on the root. It remains a read-only viewer: search and copy still work after the downgrade.
+- `CodeEditor` skips syntax highlighting when the document exceeds `CODE_EDITOR_HIGHLIGHT_MAX_LINES` (500), rendering plain text and line numbers with an `is-plain` class on the root. The notice sits at the end of the toolbar and moves to the next line when it does not fit. It remains a read-only viewer: search and copy still work after the downgrade.
 - Built-in panels (config, actions, network, console, storage, settings) now compose official L2 components (`Field`, `Input`, `Textarea`, `Switch`, `Select`, `Segmented`, `Tag`, `Toolbar`, `ScrollArea`, `Section`, `Empty`). Config `select + allowCustom` still uses the existing combo field, because official `Select` has no free-text entry.
 
 ### Changed
