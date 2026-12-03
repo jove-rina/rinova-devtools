@@ -219,7 +219,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           render: (_value, row) => h('span', { class: 'rdt-store-size', text: formatBytes(row.size) })
         },
         {
-          key: 'actions', title: '操作', width: '64px', align: 'center', resizable: false, hideable: false,
+          key: 'actions', title: '操作', width: '82px', align: 'center', resizable: false, hideable: false,
           render: (_value, row) => renderActions(row)
         }
       ]

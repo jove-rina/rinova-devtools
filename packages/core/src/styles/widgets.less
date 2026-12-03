@@ -882,14 +882,24 @@
   white-space: nowrap;
 }
 
+/* 操作列外宽固定 82px（列定义，border-box），含单元格左右各 10px 内边距；
+   lg 预算 30 + 2 + 30 + 10 + 10 = 82px，各档一致（设计规范 5.4） */
+.rdt-store-table th[data-key='actions'],
+.rdt-store-table td:has(> .rdt-store-actions) {
+  padding-inline: var(--rdt-space-5);
+}
+
 .rdt-store-actions {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--rdt-space-1);
-  box-sizing: border-box;
-  min-width: calc(var(--rdt-iconbtn-size) * 2 + var(--rdt-space-1) + var(--rdt-space-5) * 2);
-  padding-inline: var(--rdt-space-5);
+  vertical-align: middle;
   opacity: 0;
+
+  > .rdt-btn {
+    flex: none;
+  }
   transition: opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
