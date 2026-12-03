@@ -12,49 +12,37 @@
   width: 100%;
 }
 
-// The button overlays the header without becoming a column or sizing the table.
-.rdt-table__settings-slot {
-  position: sticky;
-  top: 0;
-  left: 0;
-  z-index: 2;
+// Virtual scrolling: the table needs a definite height so the scroller can scroll.
+.rdt-table.is-virtual {
   display: flex;
-  justify-content: flex-end;
-  height: 0;
-  pointer-events: none;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.rdt-table__settings {
-  position: sticky;
-  top: 0;
-  right: 0;
-  pointer-events: auto;
-  display: grid;
-  place-items: center;
-  width: var(--rdt-iconbtn-size);
-  height: var(--rdt-iconbtn-size);
+.rdt-table.is-virtual .rdt-table__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rdt-table tbody tr.rdt-table__spacer,
+.rdt-table tbody tr.rdt-table__spacer:hover {
+  background: transparent;
+}
+
+.rdt-table tbody tr.rdt-table__spacer > td {
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--rdt-border);
-  color: var(--rdt-icon);
-  background: var(--rdt-surface-2);
-  cursor: pointer;
 }
 
-.rdt-table__settings:hover { color: var(--rdt-icon-hover); }
-.rdt-table__settings[aria-expanded='true'] { color: var(--rdt-accent); }
-.rdt-table__settings:focus-visible {
-  box-shadow: var(--rdt-focus-ring);
+// Header cells and clickable rows are keyboard targets; outline stays inside the cell.
+.rdt-table th[data-key]:focus-visible,
+.rdt-table tbody tr.is-clickable:focus-visible {
+  outline: 2px solid var(--rdt-accent-border);
   outline-offset: -2px;
 }
 
-.rdt-table.has-column-settings .rdt-table__last-data-header {
-  padding-right: calc(var(--rdt-space-3) + var(--rdt-iconbtn-size));
-  height: var(--rdt-iconbtn-size);
-}
-
-.rdt-table.has-column-settings .rdt-table__last-data-header > .rdt-table__resizer {
-  right: calc(var(--rdt-iconbtn-size) - 5px);
+.rdt-table th[data-key] button:focus-visible {
+  outline: none;
 }
 
 .rdt-table table {
@@ -166,30 +154,48 @@
   touch-action: none;
 }
 
+.rdt-table__last-data-header > .rdt-table__resizer {
+  right: 0;
+}
+
+// Double-line grip: two 1px solid lines 2px apart, centred on the column edge.
 .rdt-table__resizer::after {
   content: '';
   position: absolute;
   top: 25%;
   bottom: 25%;
   left: 50%;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--rdt-text-muted, var(--rdt-border));
-  opacity: 0.55;
-  transform: translateX(-50%);
-  transition: opacity 0.12s, background 0.12s, top 0.12s, bottom 0.12s;
-}
-
-.rdt-table th:hover .rdt-table__resizer::after {
-  opacity: 0.9;
-}
-
-.rdt-table__resizer:hover::after,
-.rdt-table.is-resizing .rdt-table__resizer::after {
-  top: 10%;
-  bottom: 10%;
-  background: var(--rdt-accent);
+  box-sizing: border-box;
+  width: 4px;
+  border-left: 1px solid var(--rdt-table-grip);
+  border-right: 1px solid var(--rdt-table-grip);
   opacity: 1;
+  transform: translateX(-50%);
+  transition:
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    top var(--rdt-duration-fast) var(--rdt-ease-standard),
+    bottom var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-table__last-data-header > .rdt-table__resizer::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.rdt-table th:hover > .rdt-table__resizer::after {
+  border-color: var(--rdt-table-grip-hover);
+}
+
+.rdt-table th > .rdt-table__resizer:hover::after,
+.rdt-table.is-resizing .rdt-table__resizer::after {
+  top: 0;
+  bottom: 0;
+  border-color: var(--rdt-table-grip-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-table__resizer::after { transition: none; }
 }
 
 .rdt-table.is-resizing,
@@ -204,7 +210,7 @@
   bottom: 0;
   z-index: 3;
   width: 1px;
-  background: var(--rdt-accent);
+  background: var(--rdt-table-grip-active);
   pointer-events: none;
 }
 

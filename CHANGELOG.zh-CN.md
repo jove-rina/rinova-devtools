@@ -40,7 +40,9 @@
 - 浅色主题下，禁用且关闭的 Switch 使用更清晰的描边和滑块，整体透明度仍为 0.55。
 - DatePicker 触发器禁用时透明度为 0.55，同时只读时也相同。普通按钮与图标按钮禁用时仍为 0.45。
 - `DatePicker` 默认单日点选即关闭，并支持年 / 月快选；新增 `min` / `max` 与 `readonly`。
-- `Table` 提供表头右端常驻粘性「列设置」按钮，保留表头右键，支持在可聚焦表头按 Shift+F10 或菜单键打开同一浮层。Escape 关闭并还原焦点。`columnSettings: false` 关闭全部入口。入口不占数据列，显隐操作至少保留一列。列边界常驻可见的拖拽手柄用于调整列宽；新增 `hiddenKeys` / `columnWidths` 等受控接口。标题 / 路径等关键列默认至少 160px，保证默认宽度下可读。
+- `Table` 列设置没有可见按钮：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头可聚焦，左 / 右 / Home / End 移动；可排序列上 Enter / Space 仍切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。至少保留一列；`columnSettings: false` 关闭全部入口。本未发布周期内曾加入的表头齿轮按钮已去掉，连同其粘性占位与最后一列表头的预留右内边距。需要可见按钮的消费端可自行放按钮并受控 `hiddenKeys`。
+- `Table` 列边界常驻双竖线把柄（两条 1px 竖线、间隔 2px、不透明），颜色走新增 Token `--rdt-table-grip`、`--rdt-table-grip-hover`、`--rdt-table-grip-active`；热区 11px，把柄不可聚焦，最后一列把柄收在表格内。列宽通过 `hiddenKeys` / `columnWidths` 等接口受控；最小 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限。标题 / 路径等关键列默认至少 160px。
+- `Table` 新增 `virtual`（`true` 或 `{ rowHeight, overscan }`）固定行高虚拟滚动：只渲染可视行 ± 缓冲行，追加数据时复用已渲染行；列选项 `fill`、`minWidth`、`resizable: false`、`hideable: false`；`rowClass` 回调；可点行支持 Enter / Space 键盘激活。单元格内交互控件的点击与按键不再触发行点击。Vue `RdtTable` 支持 `virtual` 简写。Native、Vue、React 行为一致。
 - JsonView 复制后就地显示并播报结果。反馈期间复制按钮保持可见且等宽，1200ms 后还原，再次点击同一按钮会重启计时。
 - `JsonView` 的「复制值」与「复制路径」改为可区分的文字按钮；分页态默认定高 20rem，翻页时分页条位置保持不变，树区滚回顶部；`Error` / `Map` / `Set` 使用弱徽章，`Date` 展示可读的 UTC 时间；长文本默认折叠并可展开。
 - 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`），按较宽文案预留宽度，两态切换时宽度不变。

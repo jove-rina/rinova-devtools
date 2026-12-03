@@ -109,7 +109,7 @@ it('covers official React wrappers with props, slots and events', () => {
   expect(switchEvents).toContain(false)
 })
 
-it('Table 列设置第二入口随 React 包装透传，columnSettings=false 关闭全部入口', () => {
+it('Table 无齿轮按钮，右键与表头 Shift+F10 随 React 包装透传，columnSettings=false 关闭全部入口', () => {
   const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   const rows = [{ id: 1, a: 1, b: 2 }]
   const node = render(
@@ -121,43 +121,75 @@ it('Table 列设置第二入口随 React 包装透传，columnSettings=false 关
   const tables = [...node.querySelectorAll<HTMLElement>('.rdt-table')]
   expect(tables).toHaveLength(2)
   const [enabled, off] = tables
+  ;(enabled as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 200, 60)] as unknown as DOMRectList
   const menu = () => node.querySelector<HTMLElement>('.rdt-table__column-menu')
   const escape = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
-  const settings = enabled.querySelector<HTMLButtonElement>('.rdt-table__settings')!
-  expect(settings).not.toBeNull()
-  expect(settings.getAttribute('aria-label')).toBe('列设置')
-  expect(settings.getAttribute('aria-haspopup')).toBe('dialog')
-  expect(settings.getAttribute('aria-expanded')).toBe('false')
-  ;(settings as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 28, 28)] as unknown as DOMRectList
-  // 可见按钮入口
-  act(() => { settings.click() })
+  expect(node.querySelector('.rdt-table__settings, button[aria-label="列设置"]')).toBeNull()
+  // 右键入口
+  const contextOpen = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })
+  act(() => { enabled.querySelector('th[data-key="b"]')!.dispatchEvent(contextOpen) })
+  expect(contextOpen.defaultPrevented).toBe(true)
   expect(menu()).not.toBeNull()
-  expect(settings.getAttribute('aria-expanded')).toBe('true')
+  act(() => { escape(document.activeElement!) })
+  // 表头整行一个停靠点；方向键到不可排序列后 Shift+F10
+  // 右键关闭后焦点回到 b，停靠点随焦点移动，整行仍只有一个停靠点
+  expect([...enabled.querySelectorAll('thead th[tabindex="0"]')]).toEqual([enabled.querySelector('th[data-key="b"]')])
+  const first = enabled.querySelector<HTMLElement>('th[data-key="a"]')!
+  expect(first.getAttribute('aria-description')).toBe('右键或 Shift+F10 打开列设置')
+  act(() => {
+    first.focus()
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+  })
+  const second = enabled.querySelector<HTMLElement>('th[data-key="b"]')!
+  expect(document.activeElement).toBe(second)
+  act(() => { second.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', code: 'F10', shiftKey: true, bubbles: true, cancelable: true })) })
+  expect(menu()).not.toBeNull()
   expect(document.activeElement).toBe(menu()!.querySelector('input'))
   act(() => { escape(document.activeElement!) })
   expect(menu()).toBeNull()
-  expect(document.activeElement).toBe(settings)
-  // 表头键盘入口：Shift+F10
-  const header = enabled.querySelector<HTMLButtonElement>('thead button')!
-  act(() => {
-    header.focus()
-    header.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', code: 'F10', shiftKey: true, bubbles: true, cancelable: true }))
-  })
-  expect(menu()).not.toBeNull()
-  expect(document.activeElement).toBe(menu()!.querySelector('input'))
-  act(() => { escape(document.activeElement!) })
-  // columnSettings=false：常驻按钮、右键、快捷键一并关闭
-  expect(off.querySelector('.rdt-table__settings')).toBeNull()
+  expect(document.activeElement).toBe(enabled.querySelector('th[data-key="b"]'))
+  // columnSettings=false：右键、快捷键一并关闭
   const contextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
   off.querySelector('th')!.dispatchEvent(contextMenu)
   expect(contextMenu.defaultPrevented).toBe(false)
   expect(menu()).toBeNull()
-  const offHeader = off.querySelector<HTMLButtonElement>('thead button')!
+  const offHeader = off.querySelector<HTMLElement>('thead th')!
   act(() => {
     offHeader.focus()
     offHeader.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', code: 'F10', shiftKey: true, bubbles: true, cancelable: true }))
   })
   expect(menu()).toBeNull()
+})
+
+it('Table 虚拟滚动、填充列、不可拖/不可隐藏、行键盘激活与 rowClass 随 React 包装透传', () => {
+  const clicks: unknown[] = []
+  const rows = Array.from({ length: 300 }, (_, id) => ({ id, url: `/r/${id}`, ok: id % 2 === 0 }))
+  const node = render(
+    <div className="rdt-root">
+      <RdtTable
+        ariaLabel="虚拟"
+        rows={rows}
+        columns={[
+          { key: 'id', title: 'ID', width: '56px' },
+          { key: 'url', title: '路径', fill: true, minWidth: 120 },
+          { key: 'ok', title: '操作', width: '64px', resizable: false, hideable: false }
+        ]}
+        virtual={{ rowHeight: 24, overscan: 2 }}
+        maxHeight={240}
+        rowClass={(row) => (row.ok ? undefined : 'is-failed')}
+        onRowClick={(key) => clicks.push(key)}
+      />
+    </div>
+  )
+  const table = node.querySelector<HTMLElement>('.rdt-table')!
+  expect(table.classList.contains('is-virtual')).toBe(true)
+  expect(table.querySelectorAll('tbody tr[data-row-key]').length).toBeLessThan(40)
+  expect([...table.querySelectorAll<HTMLElement>('.rdt-table__resizer')].map((item) => item.dataset.key)).toEqual(['id', 'url'])
+  const row = table.querySelector<HTMLElement>('tbody tr[data-row-key="1"]')!
+  expect(row.classList.contains('is-failed')).toBe(true)
+  expect(row.getAttribute('tabindex')).toBe('0')
+  act(() => { row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })) })
+  expect(clicks).toEqual([1])
 })
 
 it('N-B JsonView 复制反馈与 N-A 禁用 Switch 状态随 React 包装透传', async () => {

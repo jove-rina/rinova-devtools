@@ -502,8 +502,8 @@ it('hides table columns from settings and reports width changes', () => {
     const titleCol = table.el.querySelector('col[data-key="title"]') as HTMLElement
     expect(Number.parseFloat(titleCol.style.width)).toBeGreaterThanOrEqual(160)
     const head = table.el.querySelector('thead') as HTMLElement
-    const settings = table.el.querySelector<HTMLButtonElement>('.rdt-table__settings')!
-    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 400, height: 32 }] as unknown as DOMRectList)
+    expect(table.el.querySelector('.rdt-table__settings')).toBeNull()
+    vi.spyOn(table.el, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 400, height: 32 }] as unknown as DOMRectList)
     const menuEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 20 })
     head.querySelector('th')!.dispatchEvent(menuEvent)
     expect(menuEvent.defaultPrevented).toBe(true)
@@ -539,9 +539,8 @@ it('closes all table settings entry points when disabled and preserves focus acr
     columns: [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   }, root)
   try {
-    const settings = table.el.querySelector<HTMLButtonElement>('.rdt-table__settings')!
-    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 28, height: 28 }] as unknown as DOMRectList)
-    const header = () => table.el.querySelector<HTMLButtonElement>('thead button')!
+    vi.spyOn(table.el, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 200, height: 60 }] as unknown as DOMRectList)
+    const header = () => table.el.querySelector<HTMLElement>('thead th[data-key="a"]')!
     const menu = () => root.querySelector('.rdt-table__column-menu')
     header().focus()
     press('F10', { shiftKey: true }, header())
@@ -555,11 +554,11 @@ it('closes all table settings entry points when disabled and preserves focus acr
     expect(document.activeElement).toBe(header())
     expect(menu()).toBeNull()
     const width = table.el.querySelector('table')!.style.width
-    settings.click()
+    header().dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }))
     expect(menu()).not.toBeNull()
     table.patchProps({ columnSettings: false })
     expect(menu()).toBeNull()
-    expect(settings.isConnected).toBe(false)
+    expect(table.el.querySelector('.rdt-table__settings')).toBeNull()
     expect(table.el.querySelector('table')!.style.width).toBe(width)
     press('ContextMenu', {}, header())
     const contextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })

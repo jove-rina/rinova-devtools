@@ -87,15 +87,19 @@ handle.dispose()
 
 | 属性 | 说明 |
 | --- | --- |
-| `columns` / `rows` | 列与数据。列可带 `width`、`align`、`sortable`、`compare`、`render` |
+| `columns` / `rows` | 列与数据。列可带 `width`、`minWidth`、`fill`、`resizable`、`hideable`、`align`、`sortable`、`compare`、`render` |
+| 列 `fill` | 填充列：各列宽之和小于容器时吃掉剩余宽度（不低于 `minWidth`）；用户拖过该列，或 `columnWidths` 给了该列宽度后，按该宽度不再填充 |
+| 列 `resizable: false` / `hideable: false` | 不渲染该列的列宽把柄 / 列设置里该项禁用且列始终显示（`hiddenKeys` 里的该键被忽略） |
+| `virtual` | `true` 或 `{ rowHeight, overscan }`（默认 32px、6 行）。固定行高，只渲染可视行 ± 缓冲行，滚动时只换窗、复用窗口内已有行；数据追加不重建已渲染行。需要确定高度（`maxHeight` 或父容器高度）。`activeRowKey` 变到窗口外时自动滚到可见 |
+| `rowClass` | `(row, key) => string \| undefined`，行级附加类（如失败行竖条） |
 | `rowKey` | 字段名或 `(row) => key`，默认 `'id'` |
 | `sort` / `defaultSort` / `onSortChange` | 受控或非受控排序；可清空为 `null`（三态） |
 | `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
-| `activeRowKey` / `onRowClick` | 当前行与点击 |
+| `activeRowKey` / `onRowClick` | 当前行与点击。可点行（有 `onRowClick` 或受控 `activeRowKey`）带 `tabindex="0"`，Enter / Space 同样触发；单元格内的按钮、输入框等交互控件点击或按键不触发行点击 |
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
-| `columnSettings` | 默认开启。点表头右端的「列设置」按钮（Tab 聚焦后可按 Enter / Space）、在可聚焦表头按 Shift+F10 / 菜单键，或右键表头，均可显隐列，至少保留一列。Escape 关闭并还原焦点。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为 |
+| `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
-| `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。可拖拽表头分隔条，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
+| `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。列边界常驻双竖线把柄（颜色 `--rdt-table-grip`，悬停所在表头 `--rdt-table-grip-hover`，悬停把柄或拖动中 `--rdt-table-grip-active`），热区 11px，把柄不可聚焦、不进 Tab 顺序，不提供键盘调列宽。最小宽度默认 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 
 ### 2.3 Select 与 DatePicker
 
@@ -142,7 +146,7 @@ handle.dispose()
 - **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下探针、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。缩小态单击胶囊非按钮区域（页名、应用名、空白）视为展开，拖过位移阈值仍只移动胶囊。缩小态单击悬浮球同样恢复展开，不关闭面板、不打开快捷入口。缩小胶囊按稿只保留展开和关闭，不显示放大。
 - **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
-- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置，并可拖拽列宽；标题列默认不截断。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
+- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
 ## 3. Vue 3 使用说明
 
@@ -259,7 +263,7 @@ const dialog = mount(Dialog, {
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
-| `Table` | `columns`、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths` | `onSortChange`、`onRowClick`、选择变更、`onColumnVisibilityChange`、`onColumnWidthChange`。默认开启列设置并可拖拽列宽；关键列默认至少 160px |
+| `Table` | `columns`（列 `fill` / `minWidth` / `resizable` / `hideable`）、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths`、`virtual`、`rowClass` | `onSortChange`、`onRowClick`（含行上 Enter / Space）、选择变更、`onColumnVisibilityChange`、`onColumnWidthChange`。列设置经右键或表头 Shift+F10 打开；关键列默认至少 160px |
 | `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；`Error` / `Map` / `Set` 用弱徽章，`Date` 为可读 UTC 时间；「复制值」与「复制路径」可区分；数组超过 `JSON_VIEW_PAGE_SIZE`（100）项时上树下分页，默认高度首屏可见；长文本默认折叠 |
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
 | `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行时降级为纯文本，工具栏提示「内容较大，已用纯文本展示」，仍可阅读、搜索和复制 |

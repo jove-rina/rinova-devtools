@@ -74,6 +74,8 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
   options?: {
     booleans?: ReadonlyArray<BooleanPropKey<P>>
     model?: { prop: keyof P & string; event: 'onInput' | 'onChange' | 'onResize' | 'onSelectionChange' }
+    /** 非纯布尔、但允许模板简写（如 `virtual`）的属性声明 */
+    propTypes?: Partial<Record<keyof P & string, object>>
     project?: (props: P, target: (name: string) => HTMLElement | undefined, slots: Slots) => P
   }) {
   const project = options?.project
@@ -165,6 +167,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
     inheritAttrs: false,
     props: {
       ...declareProps<P>(keys, options?.booleans),
+      ...(options?.propTypes ?? {}),
       ...(model ? { modelValue: {} } : {})
     },
     emits: model ? ['update:modelValue'] : []
@@ -233,9 +236,11 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
   'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
-  'columnSettings', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onColumnVisibilityChange', 'onColumnWidthChange'
+  'columnSettings', 'virtual', 'rowClass', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onColumnVisibilityChange', 'onColumnWidthChange'
 ], {
   booleans: ['selectable', 'dense', 'columnSettings'],
+  // `<RdtTable virtual>` 简写为 true，也可传 { rowHeight, overscan }
+  propTypes: { virtual: { type: [Boolean, Object], default: undefined } },
   project: (props, target, slots) => ({
     ...props,
     columns: props.columns.map((column) => slots[`cell-${column.key}`]
