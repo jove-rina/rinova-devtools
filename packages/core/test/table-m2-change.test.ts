@@ -345,3 +345,20 @@ it('Table 把柄样式：删除齿轮样式与 0.55 透明度，双竖线使用 
   }
   expect(tokens).toMatch(/--rdt-table-grip:\s*#64748b/)
 })
+
+it('Table 把柄 11px 热区整段可拖：单元格不建层叠上下文，把柄 z 高于表头层，右侧表头压不住把柄', () => {
+  // jsdom 没有布局与命中测试，这里断言决定命中顺序的样式：thead 是唯一的表头层，th 不得自带 z-index
+  const css = read('data-components.less')
+  const rule = (selector: string) => {
+    const start = css.indexOf(`${selector} {`)
+    expect(start).toBeGreaterThanOrEqual(0)
+    return css.slice(start, css.indexOf('}', start))
+  }
+  expect(rule('.rdt-table thead')).toMatch(/position:\s*relative/)
+  expect(rule('.rdt-table thead')).toMatch(/z-index:\s*1/)
+  expect(rule('.rdt-table th')).not.toMatch(/z-index/)
+  const resizer = rule('.rdt-table__resizer')
+  expect(resizer).toMatch(/width:\s*11px/)
+  expect(resizer).toMatch(/right:\s*-5px/)
+  expect(Number(resizer.match(/z-index:\s*(\d+)/)?.[1])).toBeGreaterThan(0)
+})

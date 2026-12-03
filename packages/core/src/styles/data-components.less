@@ -79,8 +79,14 @@
 .rdt-table th {
   position: sticky;
   top: 0;
-  z-index: 1;
   background: var(--rdt-surface-2);
+}
+
+// 层叠交给 thead：表头单元格不建层叠上下文，列把柄（z 2）才能盖过右侧相邻表头，11px 热区整段可拖。
+// thead 作为一层仍压住表体。
+.rdt-table thead {
+  position: relative;
+  z-index: 1;
 }
 
 .rdt-table tbody tr:last-child :is(th, td) {
