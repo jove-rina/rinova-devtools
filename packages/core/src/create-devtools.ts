@@ -278,10 +278,10 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       const builtins = createBuiltinPlugins(runtime)
       if (allowedBuiltins) {
         const byId = new Map(builtins.map((plugin) => [plugin.id, plugin]))
-        for (const id of allowedBuiltins) {
+        allowedBuiltins.forEach((id, index) => {
           const plugin = byId.get(id)
-          if (plugin) map.set(plugin.id, plugin)
-        }
+          if (plugin) map.set(plugin.id, id === 'settings' ? plugin : { ...plugin, order: index + 1 })
+        })
       } else {
         for (const plugin of builtins) map.set(plugin.id, plugin)
       }

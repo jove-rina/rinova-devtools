@@ -141,7 +141,7 @@ function isDomNode(value: unknown): value is Node | string | number {
   return typeof value === 'string' || typeof value === 'number' || (typeof Node !== 'undefined' && value instanceof Node)
 }
 
-export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object } }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
+export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object }; columnVisibility: string[]; columnWidth: Record<string, number> }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
   ...props,
   columns: props.columns.map((column) => {
     const render = column.render as RdtTableColumn['render']

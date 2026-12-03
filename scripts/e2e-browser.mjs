@@ -1087,14 +1087,15 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     await until(() => ![...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "状态码"))
     const hiddenOk = ![...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "状态码")
       && [...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "请求路径")
-    const resizer = pathHeader.querySelector(".rdt-table__resizer")
-    const startWidth = pathHeader.getBoundingClientRect().width
+    const livePath = [...view.querySelectorAll("th")].find((header) => header.textContent.includes("请求路径"))
+    const resizer = livePath.querySelector(".rdt-table__resizer")
+    const startWidth = livePath.getBoundingClientRect().width
     const startX = resizer.getBoundingClientRect().x
     resizer.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: startX, clientY: 0 }))
     window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     await frame()
-    const resized = pathHeader.getBoundingClientRect().width >= startWidth + 40
+    const resized = livePath.getBoundingClientRect().width >= startWidth + 40
     settings.click()
 
     rail("form").click()

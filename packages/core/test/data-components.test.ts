@@ -361,8 +361,9 @@ it('hides table columns from settings and reports width changes', () => {
     const titleCol = table.el.querySelector('col[data-key="title"]') as HTMLElement
     expect(Number.parseFloat(titleCol.style.width)).toBeGreaterThanOrEqual(160)
     const settings = [...table.el.querySelectorAll('button')].find((button) => button.textContent === '列设置')!
+    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 80, height: 24 }] as unknown as DOMRectList)
     settings.click()
-    const menu = document.querySelector('.rdt-table__column-menu') as HTMLElement
+    const menu = document.getElementById('rdt-page-overlays')?.shadowRoot?.querySelector('.rdt-table__column-menu') as HTMLElement
     expect(menu).not.toBeNull()
     const boxes = [...menu.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
     expect(boxes).toHaveLength(3)
@@ -379,7 +380,7 @@ it('hides table columns from settings and reports width changes', () => {
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: start.x + 80, clientY: start.y }))
     expect(widths).toHaveBeenCalled()
     const next = widths.mock.calls.at(-1)?.[0] as Record<string, number>
-    expect(next.title).toBeGreaterThan(160)
+    expect(next.path).toBeGreaterThan(160)
   } finally {
     table.dispose()
   }
