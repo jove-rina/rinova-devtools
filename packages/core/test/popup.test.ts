@@ -379,6 +379,31 @@ it('侧栏图标 Tooltip（dismiss: immediate）离开指针即刻收起，默�
   }
 })
 
+it('侧栏图标 Tooltip（immediate）指针穿过图标与提示层之间的连接区时保持显示，完全离开才收起', () => {
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const icon = document.createElement('button')
+  icon.textContent = '网络'
+  root.append(icon)
+  sizeAnchor(icon)
+  const rail = mount(Tooltip, { trigger: icon, text: '网络', delay: 0, placement: 'right', dismiss: 'immediate' } as any, root)
+  try {
+    icon.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    const tip = q('[role="tooltip"]')
+    // 图标右缘 x=120，提示层左缘 x=124：中间 4px 为连接区
+    vi.spyOn(tip, 'getBoundingClientRect').mockReturnValue(new DOMRect(124, 100, 80, 24))
+    icon.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, clientX: 122, clientY: 112 }))
+    expect(shadow().querySelector('[role="tooltip"]')).not.toBeNull()
+    document.dispatchEvent(new PointerEvent('pointermove', { clientX: 150, clientY: 112 }))
+    expect(shadow().querySelector('[role="tooltip"]')).not.toBeNull()
+    document.dispatchEvent(new PointerEvent('pointermove', { clientX: 300, clientY: 300 }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    rail.dispose()
+    icon.remove()
+  }
+})
+
 it('侧栏式 Tooltip 同时只保留一条，指针进入下一项时立刻收起上一条', () => {
   mountDevtools().open()
   const root = q<HTMLElement>('.rdt-root')
