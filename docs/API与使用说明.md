@@ -442,7 +442,7 @@ createDevtools({
 
 `theme: 'dark' | 'light' | 'auto'`，默认深色。`auto` 跟随 `prefers-color-scheme` 并监听变化。用户可在设置面板覆盖，覆盖值持久化。
 
-颜色全部收敛在 `packages/core/src/styles/tokens.less` 的 CSS 变量里；业务不需要、也不应该覆盖内部 class。需要品牌化时优先换 `--rdt-accent`。
+Table、JsonView、CodeEditor 等组件内滚动条与 ScrollArea 共用主题 Token（`--rdt-scrollbar-*`），原生控件也按主题声明 `color-scheme`。颜色全部收敛在 `packages/core/src/styles/tokens.less` 的 CSS 变量里；业务不需要、也不应该覆盖内部 class。需要品牌化时优先换 `--rdt-accent`。
 
 
 ---

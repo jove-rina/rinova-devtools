@@ -128,7 +128,7 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     const next = button('↓', { ariaLabel: '下一个结果', size: 'md' })
     const copy = button('复制代码', { icon: 'copy', size: 'md' })
     const notice = h('span', { class: 'rdt-code-editor__notice', text: '内容较大，已用纯文本展示', hidden: true })
-    const view = h('pre', { class: 'rdt-code-editor__view rdt-scroll', tabIndex: 0 })
+    const view = h('pre', { class: 'rdt-code-editor__view', tabIndex: 0 })
     const code = h('code')
     view.append(code)
     const toolbar = h('div', { class: 'rdt-code-editor__toolbar' }, [searchField.el, previous, next, status, copy, notice])

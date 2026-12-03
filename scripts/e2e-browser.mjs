@@ -1425,6 +1425,36 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     }
   })()`, true)
 
+  await check(`${name} N1 Table、JsonView、CodeEditor 滚动条跟随深浅主题`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const root = s.querySelector('.rdt-root')
+    const reference = s.querySelector('.rdt-layout-scroll')
+    const selectors = ['.rdt-table__scroller', '.rdt-json-view', '.rdt-json-view__tree', '.rdt-code-editor__view']
+    const initial = root.getAttribute('data-theme')
+    const colors = []
+    try {
+      for (const theme of ['dark', 'light']) {
+        root.dataset.theme = theme
+        const expectedColor = getComputedStyle(reference).scrollbarColor
+        for (const selector of selectors) {
+          const el = s.querySelector(selector)
+          const style = getComputedStyle(el)
+          const webkit = getComputedStyle(el, '::-webkit-scrollbar')
+          if (style.scrollbarWidth !== 'thin' || style.scrollbarColor !== expectedColor
+            || expectedColor === 'auto' || webkit.width !== '7px' || webkit.height !== '7px') {
+            return theme + ' / ' + selector + ' 未接入主题滚动条'
+          }
+        }
+        if (getComputedStyle(root).colorScheme !== theme) return theme + ' 未声明 color-scheme'
+        colors.push(expectedColor)
+      }
+      return colors[0] !== colors[1]
+    } finally {
+      if (initial === null) root.removeAttribute('data-theme')
+      else root.dataset.theme = initial
+    }
+  })()`, true)
+
   // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。
   const statePrelude = `const s = document.querySelector("rinova-devtools").shadowRoot
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
