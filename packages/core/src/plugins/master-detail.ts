@@ -181,10 +181,15 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
   let escapeScope: HTMLElement = el
   escapeScope.addEventListener('keydown', onKeydown)
 
+  let observeFrame = 0
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-    if (!opened) return
-    if (wide() !== split) layout(false)
-    else if (split) syncRange()
+    if (observeFrame) return
+    observeFrame = requestAnimationFrame(() => {
+      observeFrame = 0
+      if (!opened) return
+      if (wide() !== split) layout(false)
+      else if (split) syncRange()
+    })
   })
   observer?.observe(el)
   const offReset = rt.bus.on('ui:reset', () => splitter?.patchProps({ size: SPLIT_DEFAULT }))
@@ -211,6 +216,7 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     },
     dispose() {
       observer?.disconnect()
+      cancelAnimationFrame(observeFrame)
       offReset()
       escapeScope.removeEventListener('keydown', onKeydown)
       splitter?.dispose()

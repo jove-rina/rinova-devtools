@@ -88,19 +88,6 @@
   animation: rdt-pop-in var(--rdt-duration-fast) var(--rdt-ease-spring);
 }
 
-.rdt-btn__confirm-labels {
-  display: grid;
-  justify-items: center;
-}
-
-.rdt-btn__confirm-labels > .rdt-btn__label {
-  grid-area: 1 / 1;
-}
-
-.rdt-btn__confirm-labels > [aria-hidden='true'] {
-  visibility: hidden;
-}
-
 /* 二次确认按钮底部倒计时收缩条 */
 .rdt-btn[data-armed='true'] {
   border-color: var(--rdt-error-border);
@@ -551,6 +538,14 @@
   color: var(--rdt-text-tertiary);
 }
 
+.rdt-detail__section > .rdt-kv,
+.rdt-detail > .rdt-kv {
+  padding: var(--rdt-space-3) var(--rdt-space-5);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  background: var(--rdt-surface-2);
+}
+
 .rdt-kv__value {
   color: var(--rdt-text);
 }
@@ -605,8 +600,8 @@
 .rdt-field {
   display: flex;
   flex-direction: column;
-  gap: var(--rdt-space-2);
-  padding: var(--rdt-space-2) 0 var(--rdt-space-3);
+  gap: var(--rdt-space-1);
+  padding: var(--rdt-space-1) 0;
 }
 
 .rdt-field__label {
@@ -637,7 +632,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--rdt-space-5);
-  padding: 5px 0;
+  padding: 3px 0;
 }
 
 .rdt-field--row .rdt-field__text {
@@ -1005,12 +1000,20 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--rdt-space-3);
-  margin: 0 0 var(--rdt-space-2);
+  margin: 0 0 var(--rdt-space-3);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-xs);
+  font-weight: var(--rdt-weight-semibold);
+}
+
+.rdt-detail__hint {
+  padding: 1px var(--rdt-space-3);
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-surface-3);
   color: var(--rdt-text-tertiary);
   font-size: var(--rdt-text-2xs);
-  font-weight: var(--rdt-weight-semibold);
-  letter-spacing: var(--rdt-tracking-wide);
-  text-transform: uppercase;
+  font-weight: var(--rdt-weight-regular);
+  cursor: default;
 }
 
 .rdt-spinner {

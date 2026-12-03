@@ -73,6 +73,8 @@ export class NetworkCapture {
   private originalXhrOpen?: XMLHttpRequest['open']
   private originalXhrSend?: XMLHttpRequest['send']
   private originalXhrSetRequestHeader?: XMLHttpRequest['setRequestHeader']
+  private originalWebSocket?: typeof WebSocket
+  private resourceObserver?: PerformanceObserver
   private enabled = true
   private changeScheduled = false
 
@@ -87,12 +89,17 @@ export class NetworkCapture {
     this.started = true
     this.patchFetch()
     this.patchXhr()
+    this.patchWebSocket()
+    this.observeImages()
   }
 
   stop(): void {
     if (!this.started) return
     this.started = false
     if (this.originalFetch) window.fetch = this.originalFetch
+    if (this.originalWebSocket) window.WebSocket = this.originalWebSocket
+    this.resourceObserver?.disconnect()
+    this.resourceObserver = undefined
     if (this.originalXhrOpen) XMLHttpRequest.prototype.open = this.originalXhrOpen
     if (this.originalXhrSend) XMLHttpRequest.prototype.send = this.originalXhrSend
     if (this.originalXhrSetRequestHeader) {
@@ -370,6 +377,89 @@ export class NetworkCapture {
         this.removeEventListener('loadend', finish)
         throw error
       }
+    }
+  }
+
+  private patchWebSocket(): void {
+    if (typeof WebSocket === 'undefined') return
+    const self = this
+    const Original = WebSocket
+    this.originalWebSocket = Original
+    window.WebSocket = new Proxy(Original, {
+      construct(target, args: [string | URL, (string | string[])?], newTarget) {
+        const socket = Reflect.construct(target, args, newTarget) as WebSocket
+        const url = String(args[0])
+        if (!self.enabled || self.shouldIgnore(url)) return socket
+        const started = performance.now()
+        const entry: NetworkEntry = {
+          id: id('net'),
+          kind: 'socket',
+          method: 'WS',
+          url,
+          status: 0,
+          statusText: '',
+          ok: false,
+          pending: true,
+          startAt: Date.now(),
+          duration: 0,
+          requestHeaders: {},
+          responseHeaders: {},
+          responseSize: 0
+        }
+        self.push(entry)
+        const settle = (patch: () => void) => {
+          if (!entry.pending) return
+          entry.pending = false
+          entry.duration = performance.now() - started
+          patch()
+          self.update(entry)
+        }
+        socket.addEventListener('open', () => settle(() => {
+          entry.status = 101
+          entry.statusText = 'Switching Protocols'
+          entry.ok = true
+        }), { once: true })
+        socket.addEventListener('error', () => settle(() => {
+          entry.error = 'WebSocket error'
+        }), { once: true })
+        socket.addEventListener('close', (event) => settle(() => {
+          entry.error = event.reason || `WebSocket closed (${event.code})`
+        }), { once: true })
+        return socket
+      }
+    })
+  }
+
+  private observeImages(): void {
+    if (typeof PerformanceObserver === 'undefined') return
+    try {
+      const observer = new PerformanceObserver((list) => {
+        if (!this.enabled) return
+        for (const item of list.getEntries() as PerformanceResourceTiming[]) {
+          if (item.initiatorType !== 'img' || this.shouldIgnore(item.name)) continue
+          const status = (item as PerformanceResourceTiming & { responseStatus?: number }).responseStatus ?? 0
+          const failed = status >= 400
+          this.push({
+            id: id('net'),
+            kind: 'img',
+            method: 'GET',
+            url: item.name,
+            status,
+            statusText: '',
+            ok: !failed,
+            pending: false,
+            startAt: Date.now() - (performance.now() - item.startTime),
+            duration: item.duration,
+            requestHeaders: {},
+            responseHeaders: {},
+            responseSize: item.transferSize || item.encodedBodySize || 0
+          })
+        }
+      })
+      observer.observe({ type: 'resource' })
+      this.resourceObserver = observer
+    } catch {
+      // 不支持 resource 观察的环境直接跳过 IMG 采集
     }
   }
 

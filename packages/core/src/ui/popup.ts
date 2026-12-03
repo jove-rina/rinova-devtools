@@ -11,6 +11,8 @@ export interface PopupOptions {
   maxWidth?: number
   matchAnchorWidth?: boolean
   closeOnOutside?: boolean
+  /** 锚点是点位弹出的大容器（如整个表格）时，锚点内弹层外的按下也算外部 */
+  closeOnAnchorPress?: boolean
   closeOnEscape?: boolean
   onClose?: (reason: PopupCloseReason) => void
 }
@@ -59,7 +61,7 @@ function push(doc: Document, entry: StackEntry): () => void {
       const path = event.composedPath()
       const top = active(path)
       if (!top || top.options.closeOnOutside === false) return
-      if (path.includes(top.anchor) || path.includes(top.content)) return
+      if (path.includes(top.content) || (path.includes(top.anchor) && !top.options.closeOnAnchorPress)) return
       // Title-bar drag starts with pointerdown on `.rdt-panel__header`, which is
       // neither the anchor nor the popup. Treat it as chrome, not an outside click,
       // so the popup can follow `rdt-panel-move` and stay open after release.

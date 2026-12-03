@@ -137,7 +137,10 @@ export interface ConfigGroup {
 export type IconName =
   | 'activity'
   | 'alert-circle'
+  | 'arrow-down'
   | 'arrow-left'
+  | 'arrow-up'
+  | 'arrow-up-down'
   | 'arrow-up-right'
   | 'box'
   | 'bug'
@@ -189,12 +192,12 @@ export type IconName =
 
 export interface NetworkEntry {
   id: string
-  kind: 'fetch' | 'xhr'
+  kind: 'fetch' | 'xhr' | 'img' | 'socket'
   method: string
   url: string
   status: number
   statusText: string
-  /** 状态码为 2xx / 3xx 时为 true（Fetch 与 XHR 同口径）；网络错误或其它状态为 false */
+  /** 状态码为 2xx / 3xx 时为 true（Fetch、XHR 与 IMG 同口径；Socket 握手成功为 true）；网络错误或其它状态为 false */
   ok: boolean
   pending: boolean
   startAt: number

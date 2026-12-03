@@ -9,8 +9,9 @@ import { Toolbar } from '../ui/layout'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
 import { defineTable, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
+import { persistTableState } from './table-state'
 
-type Filter = 'all' | 'fetch' | 'xhr' | 'error'
+type Filter = 'all' | 'fetchxhr' | 'error' | 'img' | 'socket'
 
 /** 网络列表的一行（按条目内容签名缓存，内容不变时复用同一对象，表格据此复用 DOM 行） */
 interface NetRow {
@@ -71,12 +72,13 @@ const statusRank = (row: NetRow) => (row.entry.pending ? 1e6 : row.entry.error ?
 
 /** 交互设计 6.4「网络列表」 */
 const COLUMNS: TableColumn<NetRow>[] = [
+  { key: 'url', title: '路径', fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
   {
-    key: 'method', title: '方法', width: '56px',
+    key: 'method', title: '方法', width: '72px',
     render: (_value, row) => h('span', { class: 'rdt-net-method', text: row.method, dataset: { method: row.method } })
   },
   {
-    key: 'status', title: '状态', width: '56px', sortable: true,
+    key: 'status', title: '状态', width: '72px', sortable: true,
     compare: (a, b) => statusRank(a) - statusRank(b),
     render: (_value, row) => h('span', {
       class: 'rdt-net-status',
@@ -84,19 +86,18 @@ const COLUMNS: TableColumn<NetRow>[] = [
       dataset: { error: String(isFailed(row.entry)), pending: String(row.entry.pending) }
     })
   },
-  { key: 'url', title: '路径', fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
   {
-    key: 'duration', title: '耗时', width: '64px', align: 'right', sortable: true,
+    key: 'duration', title: '耗时', width: '76px', align: 'right', sortable: true,
     compare: (a, b) => (a.entry.pending ? Infinity : a.duration) - (b.entry.pending ? Infinity : b.duration),
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.entry.pending ? '…' : formatDuration(row.duration) })
   },
   {
-    key: 'size', title: '大小', width: '64px', align: 'right', sortable: true,
+    key: 'size', title: '大小', width: '76px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.size ? formatBytes(row.size) : '—' })
   },
-  { key: 'kind', title: '类型', width: '56px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
+  { key: 'kind', title: '类型', width: '72px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
   {
-    key: 'startAt', title: '开始时间', width: '88px', align: 'right', sortable: true,
+    key: 'startAt', title: '开始时间', width: '96px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatClock(row.startAt) })
   }
 ]
@@ -174,12 +175,14 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       toolbar.el.classList.add('rdt-toolbar')
 
       const rowHeight = () => PANEL_SIZE_SPECS[rt.ui.getSize()].rowHeight
+      const persisted = persistTableState(ctx.storage)
       const tableProps = (rows: NetRow[]): TableProps<NetRow> => ({
         ariaLabel: '网络请求列表',
         columns: COLUMNS,
         rows,
         rowKey: 'id',
         dense: true,
+        ...persisted,
         virtual: { rowHeight: rowHeight(), overscan: 6 },
         defaultHiddenKeys: ['size', 'kind', 'startAt'],
         activeRowKey: selectedId ?? lastViewedId,
@@ -233,8 +236,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const matches = (entry: NetworkEntry): boolean => {
         if (filter === 'error' && !isFailed(entry)) return false
-        if (filter === 'fetch' && entry.kind !== 'fetch') return false
-        if (filter === 'xhr' && entry.kind !== 'xhr') return false
+        if (filter === 'fetchxhr' && entry.kind !== 'fetch' && entry.kind !== 'xhr') return false
+        if (filter === 'img' && entry.kind !== 'img') return false
+        if (filter === 'socket' && entry.kind !== 'socket') return false
         if (!query) return true
         return (
           entry.url.toLowerCase().includes(query) ||
@@ -246,9 +250,10 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const renderFilterbar = (entries: NetworkEntry[]) => {
         const items: Array<{ id: Filter; label: string; count: number }> = [
           { id: 'all', label: '全部', count: entries.length },
+          { id: 'fetchxhr', label: 'Fetch/XHR', count: entries.filter((entry) => entry.kind === 'fetch' || entry.kind === 'xhr').length },
           { id: 'error', label: '异常', count: entries.filter(isFailed).length },
-          { id: 'fetch', label: 'Fetch', count: entries.filter((entry) => entry.kind === 'fetch').length },
-          { id: 'xhr', label: 'XHR', count: entries.filter((entry) => entry.kind === 'xhr').length }
+          { id: 'img', label: 'IMG', count: entries.filter((entry) => entry.kind === 'img').length },
+          { id: 'socket', label: 'Socket', count: entries.filter((entry) => entry.kind === 'socket').length }
         ]
         clear(filterbar)
         for (const item of items) {
@@ -330,6 +335,12 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         return h('div', { class: 'rdt-detail__title' }, [h('span', { text: title }), copyBtn])
       }
 
+      const headTitle = (title: string, hint: string, tip: string) =>
+        h('div', { class: 'rdt-detail__title' }, [
+          h('span', { text: title }),
+          h('span', { class: 'rdt-detail__hint', text: hint, dataset: { tip } })
+        ])
+
       const kv = (data: Record<string, string>) =>
         h(
           'div',
@@ -375,11 +386,6 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailSignature = signature
         const detailEl = master.content
         clear(detailEl)
-        master.title.replaceChildren(
-          h('span', { class: 'rdt-tag', text: entry.method }),
-          h('span', { class: 'rdt-detail-bar__text rdt-detail__url', text: entry.url, dataset: { tip: entry.url } })
-        )
-
         const curlBtn = button('复制 cURL', {
           icon: 'copy',
           onClick: () => {
@@ -388,23 +394,26 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           }
         })
 
-        const actions = h('div', { class: 'rdt-detail__head' }, [
-          curlBtn,
-          button('重放', {
-            icon: 'refresh-cw',
-            onClick: async () => {
-              const replayed = await ctx.network.replay(entry.id)
-              if (replayed) {
-                selectedId = replayed.id
-                lastViewedId = replayed.id
-                renderAll()
-                ctx.toast('已重放请求', 'success')
-              } else {
-                ctx.toast('重放失败', 'error')
-              }
+        const replayable = entry.kind === 'fetch' || entry.kind === 'xhr'
+        const replay = button('重放', {
+          icon: 'refresh-cw',
+          onClick: async () => {
+            const replayed = await ctx.network.replay(entry.id)
+            if (replayed) {
+              selectedId = replayed.id
+              lastViewedId = replayed.id
+              renderAll()
+              ctx.toast('已重放请求', 'success')
+            } else {
+              ctx.toast('重放失败', 'error')
             }
-          })
-        ])
+          }
+        })
+        master.title.replaceChildren(
+          h('span', { class: 'rdt-tag', text: entry.method }),
+          h('span', { class: 'rdt-detail-bar__text rdt-detail__url', text: entry.url, dataset: { tip: entry.url } }),
+          ...(replayable ? [curlBtn, replay] : [])
+        )
 
         const meta = h('div', { class: 'rdt-kv' }, [
           h('span', { class: 'rdt-kv__key', text: '状态' }),
@@ -422,7 +431,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('span', { class: 'rdt-kv__value', text: `${entry.kind} · ${formatClock(entry.startAt)}` })
         ])
 
-        detailEl.append(actions, meta)
+        detailEl.append(meta)
 
         if (entry.error) {
           detailEl.appendChild(
@@ -434,11 +443,10 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
 
         const reqSection = h('div', { class: 'rdt-detail__section' }, [
-          h('div', { class: 'rdt-detail__title', text: '请求头' }),
+          headTitle('请求头', '仅页面可见', 'cURL 不含浏览器自动添加的头'),
           Object.keys(entry.requestHeaders).length
             ? kv(entry.requestHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无可见请求头' }),
-          h('div', { class: 'rdt-muted', text: '仅显示页面可采集的请求头；cURL 不包含浏览器自动添加且未公开的头。' })
+            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
         ])
         if (entry.requestBody) {
           const pretty = isProbablyJSON(entry.requestBody)
@@ -450,11 +458,10 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailEl.appendChild(reqSection)
 
         const resSection = h('div', { class: 'rdt-detail__section' }, [
-          h('div', { class: 'rdt-detail__title', text: '响应头' }),
+          headTitle('响应头', '仅 CORS 公开', 'Set-Cookie 不对页面公开'),
           Object.keys(entry.responseHeaders).length
             ? kv(entry.responseHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无可见响应头' }),
-          h('div', { class: 'rdt-muted', text: '跨域响应只显示 CORS 公开的头；Set-Cookie 不对页面脚本公开。' })
+            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
         ])
         if (entry.pending) {
           resSection.appendChild(

@@ -42,20 +42,11 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
         el.dataset.armed = String(confirming)
         return
       }
+      // 宽度随当前可见文案自适应，不按两段文案中较宽者预留
       paintButton(el, confirming ? confirmation : props.label, {
         ...props,
         tone: confirming ? 'danger' : props.tone
       })
-      if (confirmation !== undefined) {
-        const content = h('span', { class: 'rdt-btn__confirm-labels' }, [
-          h('span', { class: 'rdt-btn__label', text: props.label, 'aria-hidden': confirming ? 'true' : undefined }),
-          h('span', { class: 'rdt-btn__label', text: confirmation, 'aria-hidden': confirming ? undefined : 'true' })
-        ])
-        const original = el.querySelector('.rdt-btn__label')
-        if (original) original.replaceWith(content)
-        else el.append(content)
-        el.classList.remove('rdt-btn--icon-only')
-      }
       el.dataset.armed = String(confirming)
     }
     const click = (event: MouseEvent) => {

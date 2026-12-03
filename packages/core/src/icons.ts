@@ -1,7 +1,10 @@
 import {
   Activity,
   AlertCircle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
+  ArrowUpDown,
   ArrowUpRight,
   Box,
   Bug,
@@ -58,7 +61,10 @@ import type { IconName } from './types'
 const ICONS: Record<IconName, IconNode> = {
   activity: Activity,
   'alert-circle': AlertCircle,
+  'arrow-down': ArrowDown,
   'arrow-left': ArrowLeft,
+  'arrow-up': ArrowUp,
+  'arrow-up-down': ArrowUpDown,
   'arrow-up-right': ArrowUpRight,
   box: Box,
   bug: Bug,

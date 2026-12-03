@@ -1,5 +1,5 @@
 import { defineComponent, mount, type ComponentHandle } from './component'
-import { h } from './dom'
+import { h, icon } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
 import { createPopup, type PopupPoint } from './popup'
 import { previewValue } from '../utils/format'
@@ -20,6 +20,7 @@ export interface TableColumn<Row extends object = object> {
   /** 为 `false` 时列设置里该项禁用，列始终显示 */
   hideable?: boolean
   align?: 'left' | 'center' | 'right'
+  /** 默认可排序；为 `false` 时该列表头不提供排序（如操作列） */
   sortable?: boolean
   compare?: (a: Row, b: Row) => number
   render?: (value: unknown, row: Row) => Node | string | number
@@ -153,6 +154,7 @@ export function defineTable<Row extends object = object>() {
       // 没有可见入口：弹出层以表格为锚，打开位置由指针或表头单元格给出
       const popup = createPopup(el, settingsPanel, {
         placement: 'bottom',
+        closeOnAnchorPress: true,
         onClose(reason) {
           if (reason === 'escape') returnFocus?.()?.focus({ preventScroll: true })
           returnFocus = undefined
@@ -446,6 +448,8 @@ export function defineTable<Row extends object = object>() {
       window.addEventListener('pointermove', onPointerMove)
       window.addEventListener('pointerup', onPointerUp)
 
+      const isSortable = (column: TableColumn<Row>) => column.sortable !== false
+
       function toggleSort(column: TableColumn<Row>, direction: TableSort['direction'] | undefined) {
         const next: TableSort | null = direction === 'asc'
           ? { key: column.key, direction: 'desc' }
@@ -491,7 +495,7 @@ export function defineTable<Row extends object = object>() {
         if (!selectFocus && !columns.some((column) => column.key === headerFocus)) headerFocus = columns[0]?.key
         const settingsEnabled = showSettings()
         const headers = columns.map((item, index) => {
-          const sortable = Boolean(item.sortable || item.compare)
+          const sortable = isSortable(item)
           const direction = item === sortColumn ? sort?.direction : undefined
           const title = h('span', { class: 'rdt-table__title', text: item.title })
           return h('th', {
@@ -510,7 +514,9 @@ export function defineTable<Row extends object = object>() {
               onClick: () => toggleSort(item, direction)
             }, [
               title,
-              h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } })
+              h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } }, [
+                icon(direction === 'asc' ? 'arrow-up' : direction === 'desc' ? 'arrow-down' : 'arrow-up-down', 12, 2)
+              ])
             ]) : title
           ])
         })
@@ -696,7 +702,7 @@ export function defineTable<Row extends object = object>() {
       function render() {
         const sort = props.sort === undefined ? localSort : props.sort ?? undefined
         columns = visibleColumns()
-        const sortColumn = columns.find((item) => item.key === sort?.key && (item.sortable || item.compare))
+        const sortColumn = columns.find((item) => item.key === sort?.key && isSortable(item))
         const sortSig = sortColumn && sort ? `${sort.key}|${sort.direction}` : ''
         // 只改 activeRowKey 等时不必重新建键与排序
         if (props.rows !== lastRows || sortSig !== lastSortSig || props.rowKey !== lastRowKey || props.columns !== lastOrderColumns) {
@@ -796,10 +802,16 @@ export function defineTable<Row extends object = object>() {
       scroller.addEventListener('scroll', () => {
         if (virtualOf()) renderBody(false)
       })
+      // 回调内会改布局；放到下一帧，避免 "ResizeObserver loop completed with undelivered notifications"
+      let observeFrame = 0
       const observer = hasObserver ? new ResizeObserver(() => {
-        measure()
-        applyWidths()
-        if (virtualOf()) renderBody(false)
+        if (observeFrame) return
+        observeFrame = requestAnimationFrame(() => {
+          observeFrame = 0
+          measure()
+          applyWidths()
+          if (virtualOf()) renderBody(false)
+        })
       }) : null
       observer?.observe(scroller)
       // 档位或字号变化时表头高度会变，单独观察
@@ -916,6 +928,7 @@ export function defineTable<Row extends object = object>() {
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('pointerup', onPointerUp)
         observer?.disconnect()
+        cancelAnimationFrame(observeFrame)
         popup.dispose()
         for (const handle of optionHandles.values()) handle.dispose()
         optionHandles.clear()

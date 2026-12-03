@@ -109,6 +109,38 @@ const createQuote = () =>
     body: JSON.stringify({ customer: '新客户 · 演示', amount: 88000 })
   })
 
+function loadImage(label: string, src: string) {
+  pushLog(`→ IMG ${src}`)
+  const image = new Image()
+  image.onload = () => {
+    lastResult.value = `${label} · 完成`
+    pushLog(`← ${label}`, 'ok')
+  }
+  image.onerror = () => {
+    lastResult.value = `${label} · 失败`
+    pushLog(`✕ ${label}`, 'error')
+  }
+  image.src = `${src}?t=${Date.now()}`
+}
+const imageOk = () => loadImage('加载图片', '/api/image')
+const imageMissing = () => loadImage('图片 404', '/api/image-missing')
+
+function openSocket(label: string, path: string) {
+  pushLog(`→ WS ${path}`)
+  const socket = new WebSocket(`ws://${location.host}${path}`)
+  socket.onopen = () => {
+    lastResult.value = `${label} · 已连接`
+    pushLog(`← 101 ${label}`, 'ok')
+    setTimeout(() => socket.close(), 1500)
+  }
+  socket.onerror = () => {
+    lastResult.value = `${label} · 失败`
+    pushLog(`✕ ${label}`, 'error')
+  }
+}
+const socketOk = () => openSocket('Socket 连接', '/api/ws')
+const socketFail = () => openSocket('Socket 失败', '/api/ws-refused')
+
 function writeStorage() {
   const value = `draft-${Date.now()}`
   localStorage.setItem('pm-demo-draft', value)
@@ -333,6 +365,22 @@ onMounted(() => {
               <button class="dbg" @click="createQuote">
                 <FileText :size="15" />
                 <span>提交报价</span>
+              </button>
+              <button class="dbg" @click="imageOk">
+                <Package :size="15" />
+                <span>加载图片</span>
+              </button>
+              <button class="dbg dbg--danger" @click="imageMissing">
+                <Package :size="15" />
+                <span>图片 404</span>
+              </button>
+              <button class="dbg" @click="socketOk">
+                <Activity :size="15" />
+                <span>Socket 连接</span>
+              </button>
+              <button class="dbg dbg--danger" @click="socketFail">
+                <Activity :size="15" />
+                <span>Socket 失败</span>
               </button>
               <button class="dbg" @click="writeStorage">
                 <Database :size="15" />

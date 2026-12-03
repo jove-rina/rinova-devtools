@@ -6,6 +6,7 @@ import { Button, Input, Textarea, type ButtonProps } from '../ui/form-controls'
 import { Field, Toolbar } from '../ui/layout'
 import { defineTable, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
+import { persistTableState } from './table-state'
 
 type StoreKind = 'local' | 'session' | 'cookie'
 
@@ -215,21 +216,23 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           render: (_value, row) => h('span', { class: 'rdt-store-value', text: row.value || '—', dataset: { tip: row.value } })
         },
         {
-          key: 'size', title: '大小', width: '56px', align: 'right', sortable: true,
+          key: 'size', title: '大小', width: '72px', align: 'right', sortable: true,
           render: (_value, row) => h('span', { class: 'rdt-store-size', text: formatBytes(row.size) })
         },
         {
-          key: 'actions', title: '操作', width: '82px', align: 'center', resizable: false, hideable: false,
+          key: 'actions', title: '操作', width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
           render: (_value, row) => renderActions(row)
         }
       ]
 
+      const persisted = persistTableState(ctx.storage)
       const tableProps = (rows: StoreItem[]): TableProps<StoreItem> => ({
         ariaLabel: `${KIND_NAME[kind]} 列表`,
         columns,
         rows,
         rowKey: 'key',
         dense: true,
+        ...persisted,
         // 新增时列表没有高亮行（交互设计 6.4）
         activeRowKey: creating ? undefined : editing ? editing.key : lastViewedKey,
         onRowClick: (_key, row) => openItem(row)
@@ -422,6 +425,17 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         })
         editorHandles.push(valueView)
         const valueArea = valueView.el
+        const copyValue = button('', {
+          icon: 'copy',
+          tone: 'ghost',
+          title: '复制值',
+          ariaLabel: '复制值',
+          onClick: () => {
+            flashCopied(copyValue)
+            void ctx.copy(valueArea.value)
+          }
+        })
+        master.title.append(copyValue)
 
         const actions = h('div', { class: 'rdt-store-edit__actions' })
         actions.appendChild(h('div', { class: 'rdt-toolbar__spacer' }))
@@ -432,7 +446,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               label: '删除',
               icon: 'trash',
               tone: 'danger',
-              confirm: '确认删除？',
+              confirm: '确认删除',
               onClick: () => deleteAndFocus(current.key, `已删除 ${current.key}`)
             })
             editorHandles.push(remove)
@@ -466,10 +480,10 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         } else {
           const remove = mount(Button, {
-            label: '删除 Cookie',
+            label: '删除',
             icon: 'trash',
             tone: 'danger',
-            confirm: '确认删除？',
+            confirm: '确认删除',
             onClick: () => deleteAndFocus(current.key, `已删除 Cookie ${current.key}`)
           })
           editorHandles.push(remove)

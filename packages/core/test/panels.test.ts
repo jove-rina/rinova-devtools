@@ -209,7 +209,7 @@ describe('网络面板', () => {
     expect(q('.rdt-detail').textContent).toContain('500')
     expect(q('.rdt-detail').textContent).toContain('bad')
 
-    const curl = [...q('.rdt-detail').querySelectorAll('button')].find((button) =>
+    const curl = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
       button.textContent?.includes('复制 cURL')
     ) as HTMLButtonElement
     click(curl)
@@ -233,7 +233,7 @@ describe('网络面板', () => {
     expect(netRows()).toHaveLength(1)
 
     click(netRows()[0])
-    const replay = [...q('.rdt-detail').querySelectorAll('button')].find((button) =>
+    const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
       button.textContent?.includes('重放')
     ) as HTMLButtonElement
     await click(replay)
@@ -353,7 +353,7 @@ describe('存储面板', () => {
     expect(row).toBeTruthy()
     click(row!)
     const remove = [...qa<HTMLButtonElement>('.rdt-store-edit .rdt-btn')].find((button) =>
-      button.textContent?.includes('删除 Cookie')
+      button.textContent?.includes('删除')
     ) as HTMLButtonElement
     click(remove)
     // 二次确认：第一次只进入确认态
