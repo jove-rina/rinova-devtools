@@ -358,6 +358,27 @@ it('wraps a non-element trigger and labels it, and keeps hover tooltips on a del
   }
 })
 
+it('侧栏图标 Tooltip（dismiss: immediate）离开指针即刻收起，默认 Tooltip 仍保留 120ms', () => {
+  vi.useFakeTimers()
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const icon = document.createElement('button')
+  icon.textContent = '网络'
+  root.append(icon)
+  sizeAnchor(icon)
+  const rail = mount(Tooltip, { trigger: icon, text: '网络', delay: 0, placement: 'right', dismiss: 'immediate' } as any, root)
+  try {
+    icon.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    expect(q('[role="tooltip"]').textContent).toBe('网络')
+    icon.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    rail.dispose()
+    icon.remove()
+    vi.useRealTimers()
+  }
+})
+
 it('侧栏式 Tooltip 同时只保留一条，指针进入下一项时立刻收起上一条', () => {
   mountDevtools().open()
   const root = q<HTMLElement>('.rdt-root')

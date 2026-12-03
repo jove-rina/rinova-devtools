@@ -57,6 +57,8 @@ export interface TooltipProps extends OverlayProps {
   text: string
   delay?: number
   maxWidth?: number
+  /** 仅侧栏图标使用：指针或焦点离开即刻收起，不保留 120ms 尾巴。默认 'delayed'。 */
+  dismiss?: 'delayed' | 'immediate'
 }
 
 export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
@@ -125,7 +127,9 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     }
     function hide() {
       cancel()
-      if (!focused && !hovering && !overContent) timer = setTimeout(() => requestOpen(false), 120)
+      if (focused || hovering || overContent) return
+      if (props.dismiss === 'immediate') requestOpen(false)
+      else timer = setTimeout(() => requestOpen(false), 120)
     }
     trigger.addEventListener('pointerenter', onEnter)
     trigger.addEventListener('pointerleave', onLeave)
