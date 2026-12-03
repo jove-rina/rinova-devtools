@@ -639,13 +639,22 @@ export class Shell {
     clear(this.themeButton)
     this.themeButton.appendChild(icon(base === 'dark' ? 'sun' : 'moon', 13, 1.9))
     this.themeButton.removeAttribute('title')
-    this.themeButton.setAttribute('aria-label', base === 'dark' ? '切换到浅色主题' : '切换到深色主题')
+    // 无障碍名称与 Tooltip 写当前模式（交互设计 6.3），点击切换
+    this.themeButton.setAttribute('aria-label', this.themeLabel(base))
     this.syncThemeTip()
 
     if (!this.mediaQuery && typeof window !== 'undefined' && window.matchMedia) {
       this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
       this.mediaQuery.addEventListener('change', this.onMediaChange)
     }
+  }
+
+  private themeLabel(base: 'dark' | 'light'): string {
+    const name = base === 'dark' ? '深色' : '浅色'
+    const custom = this.rt.themes.get(this.ui.theme)
+    if (custom) return `主题：${custom.label || custom.id}`
+    if (this.ui.theme === 'auto') return `主题：跟随系统（${name}）`
+    return `主题：${name}`
   }
 
   private toggleTheme(): void {

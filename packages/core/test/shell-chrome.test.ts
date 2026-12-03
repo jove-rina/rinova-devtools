@@ -33,7 +33,21 @@ it('WindowControls 只有放大 / 还原与关闭两枚，没有缩小 / 展开�
   expect(shadow().querySelector('.rdt-window-controls .rdt-rail__theme, .rdt-window-controls .rdt-header__theme-btn')).toBeNull()
   expect(q('.rdt-rail__theme')).not.toBeNull()
   expect(q('.rdt-rail__theme').getAttribute('title')).toBeNull()
-  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toMatch(/切换到/)
+  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toMatch(/^主题：/)
+})
+
+it('主题按钮的无障碍名称与 Tooltip 写当前模式，不写切换目标（交互设计 6.3）', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-theme-label', theme: 'dark' })
+  devtools.open()
+  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toBe('主题：深色')
+  click(q('.rdt-rail__theme'))
+  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toBe('主题：浅色')
+})
+
+it('跟随系统时主题名称写出跟随系统与当前生效模式', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-theme-auto', theme: 'auto' })
+  devtools.open()
+  expect(q('.rdt-rail__theme').getAttribute('aria-label')).toMatch(/^主题：跟随系统（(深色|浅色)）$/)
 })
 
 it('双击标题栏只切换放大 / 还原，原位放大：左下角不动，向上、向右长到安全边距', () => {
