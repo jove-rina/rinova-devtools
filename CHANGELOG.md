@@ -90,6 +90,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - In `DatePicker`, pressing an arrow key past the `min` / `max` boundary keeps focus on the current day instead of dropping it to `body` because the target button is `disabled`; arrow keys and Escape keep working afterwards.
 - `Input` / `Textarea` now look clearly disabled when `disabled`: opacity matches `Select` / `Switch` (0.55) and the cursor is `not-allowed`; `readonly` keeps its readable look and is no longer dimmer than disabled.
 - A paged `JsonView` placed in an auto-height container such as `ScrollArea` (`.rdt-layout-scroll`) no longer loses its 20rem cap to `max-height: 100%` (which grew it to thousands of pixels and pushed the pager out of view); definite-height containers such as Splitter panes still use 100%. Official e2e now asserts this.
+- Unified readonly / disabled looks: a read-only `Input` is no longer dimmer than `Textarea` (both keep the normal text color), and disabled `Select`, `DatePicker`, `Switch`, `Checkbox`, `Radio` and `Segmented` now use the `not-allowed` cursor (previously pointer for `Switch`, default for `Select` / `Checkbox` / `Radio`). Official e2e asserts each control separately on all three entries.
 
 ### Verification
 

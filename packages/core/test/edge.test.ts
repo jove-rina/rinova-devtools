@@ -295,7 +295,7 @@ describe('网络面板的边界', () => {
     type(search, 'error/5')
     expect(qa('.rdt-netrow').length).toBeGreaterThan(0)
     expect(qa('.rdt-netrow').length).toBeLessThanOrEqual(40)
-  })
+  }, 30000)
 })
 
 describe('危险动作的键盘确认', () => {

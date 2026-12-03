@@ -28,6 +28,15 @@
   opacity: 0.55;
 }
 
+/* 禁用光标统一为 not-allowed */
+.rdt-choice:has(.rdt-choice__control:disabled),
+.rdt-choice__control:disabled,
+.rdt-switch:disabled,
+.rdt-date-trigger:disabled,
+.rdt-segmented__item:disabled {
+  cursor: not-allowed;
+}
+
 .rdt-choice-group {
   min-inline-size: 0;
   margin: 0;

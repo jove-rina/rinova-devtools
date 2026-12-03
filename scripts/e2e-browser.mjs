@@ -1240,6 +1240,46 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && editorReady
   })()`, true)
 
+  // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。
+  const statePrelude = `const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    s.querySelector('.rdt-rail__item[data-plugin="components-form"]').click()
+    const host = s.querySelector('.rdt-plugin-view[data-plugin="components-form"]')
+    for (let i = 0; i < 40 && !host.classList.contains("is-active"); i++) await frame()
+    const make = (tag, cls, setup) => { const el = document.createElement(tag); el.className = cls; if (setup) setup(el); host.append(el); return el }`
+  for (const [label, tag, cls, type] of [
+    ['Input', 'input', 'rdt-input'],
+    ['Textarea', 'textarea', 'rdt-textarea'],
+    ['Select', 'button', 'rdt-select-trigger'],
+    ['DatePicker', 'button', 'rdt-date-trigger'],
+    ['Switch', 'button', 'rdt-switch'],
+    ['Checkbox', 'input', 'rdt-choice__control', 'checkbox'],
+    ['Radio', 'input', 'rdt-choice__control', 'radio']
+  ]) {
+    await check(`${name} 禁用光标统一为 not-allowed：${label}`, page, `(async () => {
+      ${statePrelude}
+      const el = make(${JSON.stringify(tag)}, ${JSON.stringify(cls)}, (e) => { ${type ? `e.type = ${JSON.stringify(type)};` : ''} e.disabled = true })
+      await frame()
+      const cursor = getComputedStyle(el).cursor
+      el.remove()
+      return cursor === "not-allowed"
+    })()`, true)
+  }
+  for (const [label, tag, cls] of [['Input', 'input', 'rdt-input'], ['Textarea', 'textarea', 'rdt-textarea']]) {
+    await check(`${name} 只读${label}文字不变淡，与普通态一致`, page, `(async () => {
+      ${statePrelude}
+      const plain = make(${JSON.stringify(tag)}, ${JSON.stringify(cls)})
+      const ro = make(${JSON.stringify(tag)}, ${JSON.stringify(cls)}, (e) => { e.readOnly = true })
+      await frame()
+      const a = getComputedStyle(plain)
+      const b = getComputedStyle(ro)
+      const same = a.color === b.color && b.opacity === "1"
+      plain.remove()
+      ro.remove()
+      return same
+    })()`, true)
+  }
+
   await check(`${name} DevTools 组件页：DatePicker 范围模式与键盘操作`, page, `(async () => {
     const s = document.querySelector("rinova-devtools").shadowRoot
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

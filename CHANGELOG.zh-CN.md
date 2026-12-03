@@ -88,6 +88,7 @@
 - `DatePicker` 用方向键走到 `min` / `max` 边界后再按越界方向，焦点保持在当前日期，不再因目标按钮 `disabled` 而掉到页面 `body`，之后方向键和 Escape 仍可用。
 - `Input` / `Textarea` 的 `disabled` 现在有明显的停用观感：透明度与 `Select` / `Switch` 同档（0.55），光标为 `not-allowed`；`readonly` 保持原有可读观感，不再比禁用更“灰”。
 - 分页 `JsonView` 放进 `ScrollArea`（`.rdt-layout-scroll`）这类自适应高度容器时，不再被 `max-height: 100%` 盖掉 20rem 上限而撑到数千像素、把分页条推出可视区；分栏窗格等定高容器仍取 100%。官方 e2e 增加了对应断言。
+- 统一只读与禁用的观感：只读 `Input` 不再比 `Textarea` 更淡，两者都保持正常文字色；禁用的 `Select`、`DatePicker`、`Switch`、`Checkbox`、`Radio`、`Segmented` 光标统一为 `not-allowed`（`Switch` 原为 pointer，`Select` / `Checkbox` / `Radio` 原为 default）。官方 e2e 按控件拆成独立断言，三端覆盖。
 
 ### 验证
 

@@ -36,6 +36,11 @@
   cursor: default;
 }
 
+/* 禁用光标统一为 not-allowed（选项行保持 default） */
+.rdt-select-trigger:disabled {
+  cursor: not-allowed;
+}
+
 .rdt-select-trigger__label {
   overflow: hidden;
   text-overflow: ellipsis;
