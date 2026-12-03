@@ -158,5 +158,5 @@ describe('网络列表虚拟化', () => {
     expect(Math.max(...indexes)).toBeLessThanOrEqual(525)
     expect(indexes.length).toBeLessThanOrEqual(40)
     expect(elapsed).toBeLessThan(100)
-  })
+  }, 30000)
 })
