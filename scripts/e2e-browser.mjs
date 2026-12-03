@@ -1502,6 +1502,30 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     }
   })()`, true)
 
+  await check(`${name} DatePicker 禁用触发器透明度为 0.55，内部不重复淡化`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const problems = []
+    for (const label of ['禁用日期', '禁用且只读日期']) {
+      const trigger = s.querySelector('button[aria-label^="' + label + '"]')
+      const style = getComputedStyle(trigger)
+      if (!trigger.disabled || style.opacity !== '0.55' || style.borderTopStyle === 'dashed'
+        || [...trigger.querySelectorAll('.rdt-date-trigger__label, .rdt-icon')].some((child) => getComputedStyle(child).opacity !== '1')) {
+        problems.push(label + ': ' + style.opacity)
+      }
+    }
+    const form = s.querySelector('.rdt-plugin-view[data-plugin="components-form"]')
+    for (const className of ['rdt-btn', 'rdt-btn rdt-btn--icon-only']) {
+      const button = document.createElement('button')
+      button.className = className
+      button.disabled = true
+      form.append(button)
+      const opacity = getComputedStyle(button).opacity
+      button.remove()
+      if (opacity !== '0.45') problems.push(className + ': ' + opacity)
+    }
+    return problems.length ? problems.join(', ') : true
+  })()`, true)
+
   await check(`${name} N-C 禁用 Segmented 整组淡化到 0.55 且不重复淡化选项`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     const group = s.querySelector('[aria-label="禁用分段"]')

@@ -105,7 +105,7 @@ handle.dispose()
 - 多选 `value` 为 `string[]`。选中超过 1 项时触发器展示「已选 N 项」。
 - 非连续的同名 `group` 会归并到一起。
 
-**DatePicker**：`ariaLabel`（必填）、`range`（不传则为单日：点选即关闭）、`value` / `defaultValue`（单日为 `YYYY-MM-DD`，区间为 `[start, end]`，可空）、`min` / `max`、`disabled`、`readonly`、`placeholder`（缺省时单日为「选择日期」，区间为「开始日期 – 结束日期」）、`clearable`、`onChange`。已有日历图标和起止 / 区间高亮。点击月标题可切到月列表，再点年份切到年列表；上 / 下一个按当前层级移动；选定年或月后回到日网格。`min` / `max` 之外的日、月、年不可选；方向键走到边界后再越界时焦点保持在当前日期。只读时可打开查看，但不能改选或清除。
+**DatePicker**：`ariaLabel`（必填）、`range`（不传则为单日：点选即关闭）、`value` / `defaultValue`（单日为 `YYYY-MM-DD`，区间为 `[start, end]`，可空）、`min` / `max`、`disabled`、`readonly`、`placeholder`（缺省时单日为「选择日期」，区间为「开始日期 – 结束日期」）、`clearable`、`onChange`。已有日历图标和起止 / 区间高亮。点击月标题可切到月列表，再点年份切到年列表；上 / 下一个按当前层级移动；选定年或月后回到日网格。`min` / `max` 之外的日、月、年不可选；方向键走到边界后再越界时焦点保持在当前日期。只读时可打开查看，但不能改选或清除。触发器禁用时透明度为 0.55，同时设置 `disabled` 和 `readonly` 时也使用此禁用外观。
 
 ### 2.4 Field 与表单控件
 

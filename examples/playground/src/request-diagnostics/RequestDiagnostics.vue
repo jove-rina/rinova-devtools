@@ -71,6 +71,8 @@ function reset() {
           <RdtTextarea ariaLabel="只读备注" defaultValue="示例备注" readonly />
           <RdtMultiSelect ariaLabel="只读多选" :options="galleryOptions" :defaultValue="['dev']" readonly />
           <RdtDatePicker ariaLabel="只读日期" defaultValue="2020-01-10" readonly />
+          <RdtDatePicker ariaLabel="禁用日期" disabled />
+          <RdtDatePicker ariaLabel="禁用且只读日期" defaultValue="2020-01-10" disabled readonly />
           <RdtCheckbox label="只读复选" :defaultChecked="true" readonly />
           <RdtRadio label="只读单选" name="gallery-vue-readonly" :defaultChecked="true" readonly />
           <RdtSegmented ariaLabel="只读分段" :items="viewOptions" defaultValue="json" readonly />

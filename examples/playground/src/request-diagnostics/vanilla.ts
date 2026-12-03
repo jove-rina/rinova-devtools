@@ -92,6 +92,8 @@ startGallery('Native', (category, container, ctx) => {
       control(Textarea, { ariaLabel: '只读备注', defaultValue: '示例备注', readonly: true }).el,
       control(MultiSelect, { ariaLabel: '只读多选', options: galleryOptions, defaultValue: ['dev'], readonly: true }).el,
       control(DatePicker, { ariaLabel: '只读日期', defaultValue: '2020-01-10', readonly: true }).el,
+      control(DatePicker, { ariaLabel: '禁用日期', disabled: true }).el,
+      control(DatePicker, { ariaLabel: '禁用且只读日期', defaultValue: '2020-01-10', disabled: true, readonly: true }).el,
       control(Checkbox, { label: '只读复选', defaultChecked: true, readonly: true }).el,
       control(Radio, { label: '只读单选', name: 'gallery-native-readonly', defaultChecked: true, readonly: true }).el,
       control(Segmented, { ariaLabel: '只读分段', items: viewOptions, defaultValue: 'json', readonly: true }).el,
