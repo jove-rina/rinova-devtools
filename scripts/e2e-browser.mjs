@@ -437,7 +437,8 @@ await check(
     const s = document.querySelector("rinova-devtools").shadowRoot
     s.querySelector('.rdt-rail__item[data-plugin="network"]').click()
     await new Promise((r) => setTimeout(r, 300))
-    return s.querySelectorAll(".rdt-netrow").length <= 40 && s.querySelectorAll(".rdt-netrow").length > 0
+    const rows = s.querySelectorAll(".rdt-net__list tbody tr[data-row-key]").length
+    return rows <= 40 && rows > 0
   })()`,
   true
 )
@@ -460,13 +461,20 @@ await check(
     })
     await Promise.all(Array.from({ length: 24 }, (_, i) => fetch("/api/users?rdt-scroll=" + i)))
     const s = document.querySelector("rinova-devtools").shadowRoot
-    const list = s.querySelector(".rdt-netlist")
-    list.scrollTop = 700
+    const list = s.querySelector(".rdt-net__list .rdt-table__scroller")
+    const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const findRow = () => [...list.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === url)?.closest("tr[data-row-key]")
+    // 虚拟滚动：向下找到目标行所在的窗口（滚动位置必须大于 0）
+    for (let step = 1; step <= 80 && !(list.scrollTop > 0 && findRow()); step++) {
+      list.scrollTop = step * 120
+      list.dispatchEvent(new Event("scroll"))
+      await frames()
+    }
     // Capture another request before the browser can dispatch the scroll event.
     await fetch("/api/users?rdt-scroll=overlap")
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    await frames()
     const scrollTop = list.scrollTop
-    const row = list.querySelector('[title="' + url + '"]')?.closest(".rdt-netrow")
+    const row = findRow()
     if (!row || scrollTop <= 0) return { scrollTop, rowFound: !!row, scrollHeight: list.scrollHeight }
     row.click()
     const detail = s.querySelector(".rdt-detail")
@@ -479,7 +487,7 @@ await check(
     } finally {
       navigator.clipboard.writeText = originalCopy
     }
-    detail.querySelector('button[title="返回列表"]').click()
+    s.querySelector(".rdt-detail-bar__back").click()
     return list.scrollTop === scrollTop &&
       values.includes("Bearer test-only") &&
       values.filter((value) => value === "first, second").length === 2 &&
@@ -515,7 +523,7 @@ await check(
   JSON.stringify({ size: 'lg', w: '640px', theme: 'light' })
 )
 await check(
-  'Vue 三档字体与视图结构实机生效（仅在设置面板切换：大=16px 双栏 36px 行 / 默认=14px 32px 行 / 小=12px 顶部横栏 26px 行）',
+  'Vue 三档字体与视图结构实机生效（仅在设置面板切换：大=16px 分栏 36px 行 / 中=14px 32px 行 / 小=12px 顶部横栏 26px 行）',
   vue,
   `(async () => {
     const s = document.querySelector("rinova-devtools").shadowRoot
@@ -528,17 +536,20 @@ await check(
     await new Promise((r) => setTimeout(r, 150))
     window.__RINOVA_DEVTOOLS__.open("network")
     await new Promise((r) => setTimeout(r, 260))
-    s.querySelector(".rdt-netrow").click()
+    const netRow = () => s.querySelector(".rdt-net__list tbody tr[data-row-key]")
+    netRow().click()
+    await new Promise((r) => setTimeout(r, 120))
     const lgFont = getComputedStyle(root).fontSize
-    const lgBothVisible = getComputedStyle(s.querySelector(".rdt-netlist")).display !== "none" && getComputedStyle(s.querySelector(".rdt-detail")).display !== "none"
-    const lgRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+    // 大档默认内容区 ≥ 480px：选中后 Splitter 分栏，列表与详情同时可见
+    const lgBothVisible = s.querySelector(".rdt-net .rdt-master-detail").dataset.layout === "split" && Boolean(s.querySelector(".rdt-net__list")) && Boolean(s.querySelector(".rdt-detail"))
+    const lgRow = Math.round(netRow().getBoundingClientRect().height)
 
-    pickSize("默认")
+    pickSize("中")
     window.__RINOVA_DEVTOOLS__.open("network")
     await new Promise((r) => setTimeout(r, 260))
-    s.querySelector('.rdt-detail .rdt-btn').click()
+    s.querySelector(".rdt-detail-bar__back")?.click()
     const mdFont = getComputedStyle(root).fontSize
-    const mdRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+    const mdRow = Math.round(netRow().getBoundingClientRect().height)
 
     pickSize("小")
     window.__RINOVA_DEVTOOLS__.open("network")
@@ -546,7 +557,7 @@ await check(
     const smFont = getComputedStyle(root).fontSize
     const smPanel = Math.round(s.querySelector(".rdt-panel").getBoundingClientRect().width)
     const smRailH = Math.round(s.querySelector(".rdt-rail").getBoundingClientRect().height)
-    const smRow = Math.round(s.querySelector(".rdt-netrow").getBoundingClientRect().height)
+    const smRow = Math.round(netRow().getBoundingClientRect().height)
     return JSON.stringify({ noHeaderSize: s.querySelector(".rdt-size-switch") === null, lgFont, lgBothVisible, lgRow, mdFont, mdRow, smFont, smPanel, smRailH, smRow })
   })()`,
   JSON.stringify({ noHeaderSize: true, lgFont: '16px', lgBothVisible: true, lgRow: 36, mdFont: '14px', mdRow: 32, smFont: '12px', smPanel: 320, smRailH: 28, smRow: 26 })
@@ -1063,71 +1074,48 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(popover?.textContent.includes("本地示例数据"))
   })()`, true)
 
-  await check(`${name} S3 Table 列设置按钮贴边且支持键盘和焦点还原`, page, async () => {
+  // 交互设计 6.8 第 1 条：没有齿轮按钮；右键与表头键盘（Shift+F10 / 菜单键）是列设置入口
+  await check(`${name} Table 列设置入口：无按钮，右键与表头键盘打开，焦点还原`, page, async () => {
     const query = (code) => evaluate(page, `(() => {
       const s = document.querySelector("rinova-devtools").shadowRoot
       const view = s.querySelector('[data-plugin="components-diagnostics"].rdt-plugin-view')
-      const button = () => view.querySelector('button[aria-label="列设置"]')
-      const sort = () => view.querySelector('thead button[data-sort-key]')
+      const heads = () => [...view.querySelector('.rdt-table').querySelectorAll('thead th[data-key]')]
+      const plain = () => heads().find((th) => th.dataset.sortable !== 'true')
       const menu = () => s.querySelector('.rdt-table__column-menu')
       const option = () => menu()?.querySelector('input[type="checkbox"]')
       ${code}
     })()`)
     const key = async (value, code = value, modifiers = 0) => {
-      const windowsVirtualKeyCode = { Tab: 9, Enter: 13, Space: 32, Escape: 27, F10: 121, ContextMenu: 93 }[code]
+      const windowsVirtualKeyCode = { Escape: 27, F10: 121, ContextMenu: 93, ArrowRight: 39, Home: 36 }[code]
       for (const type of ['keyDown', 'keyUp']) {
-        const text = type === 'keyDown' ? { Enter: '\r', Space: ' ' }[code] : undefined
-        await page.send('Input.dispatchKeyEvent', { type, key: value, code, modifiers, windowsVirtualKeyCode, text })
+        await page.send('Input.dispatchKeyEvent', { type, key: value, code, modifiers, windowsVirtualKeyCode })
       }
     }
     assert.equal(await query(`
       s.querySelector('.rdt-rail__item[data-plugin="components-diagnostics"]').click()
-      return Boolean(button())
-    `), true, '表头有常驻的列设置按钮')
-    const geometry = JSON.parse(await query(`
-      const table = button().closest('.rdt-table')
-      const scroller = table.querySelector('.rdt-table__scroller')
-      scroller.style.width = '160px'
-      const offset = () => Math.round(button().getBoundingClientRect().right - (scroller.getBoundingClientRect().left + scroller.clientWidth))
-      const before = offset()
-      scroller.scrollLeft = scroller.scrollWidth
-      const after = offset()
-      const scroll = scroller.scrollLeft
-      const details = { before, after, scroll, position: getComputedStyle(button()).position,
-        popup: button().getAttribute('aria-haspopup'), expanded: button().getAttribute('aria-expanded'),
-        columns: table.querySelectorAll('col').length, headers: table.querySelectorAll('thead th').length }
-      scroller.scrollLeft = 0
-      scroller.style.removeProperty('width')
-      button().focus()
-      return JSON.stringify(details)
-    `))
-    assert.ok(Math.abs(geometry.before) < 2 && Math.abs(geometry.after) < 2 && geometry.scroll > 0,
-      `横滚时保持贴边：${JSON.stringify(geometry)}`)
-    assert.equal(geometry.position, 'sticky')
-    assert.equal(geometry.popup, 'dialog')
-    assert.equal(geometry.expanded, 'false')
-    assert.equal(geometry.columns, geometry.headers)
-    // Shift+Tab / Tab 真实移动焦点，避免合成 keydown 跳过浏览器默认行为。
-    await key('Tab', 'Tab', 8)
-    await key('Tab')
-    assert.equal(await query('return s.activeElement === button()'), true, 'Tab 可到达列设置按钮')
-    for (const [value, code] of [['Enter', 'Enter'], [' ', 'Space']]) {
-      await key(value, code)
-      assert.equal(await query('return s.activeElement === option() && button().getAttribute("aria-expanded") === "true"'), true, value)
-      await key('Escape')
-      assert.equal(await query('return !menu() && s.activeElement === button() && button().getAttribute("aria-expanded") === "false"'), true, 'Escape 还原按钮焦点')
-    }
+      return !view.querySelector('button[aria-label="列设置"]') && heads().length > 1
+        && heads().every((th) => th.getAttribute('aria-description') === '右键或 Shift+F10 打开列设置')
+        && Boolean(plain())
+    `), true, '无列设置按钮，表头带 aria-description，且存在不可排序列')
+    assert.equal(await query(`
+      const th = heads()[0]
+      const box = th.getBoundingClientRect()
+      th.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true, clientX: box.left + 8, clientY: box.top + 8 }))
+      return Boolean(menu()) && s.activeElement === option()
+    `), true, '右键表头打开列设置')
+    await key('Escape')
+    assert.equal(await query('return !menu()'), true, 'Escape 关闭右键打开的列设置')
+    const steps = await query('heads()[0].focus(); return heads().indexOf(plain())')
+    await key('Home')
+    for (let i = 0; i < steps; i++) await key('ArrowRight')
+    assert.equal(await query('return s.activeElement === plain()'), true, '方向键可到达不可排序列')
     for (const [value, modifiers] of [['F10', 8], ['ContextMenu', 0]]) {
-      await query('sort().focus()')
       await key(value, value, modifiers)
       assert.equal(await query('return s.activeElement === option()'), true, value)
       await key('Escape')
-      assert.equal(await query('return !menu() && s.activeElement === sort()'), true, 'Escape 还原表头焦点')
+      assert.equal(await query('return !menu() && s.activeElement === plain()'), true, `${value} 后 Escape 还原表头焦点`)
     }
-    await query('button().click()')
-    assert.equal(await query('return s.activeElement === option()'), true, '点击打开同一浮层')
-    await query('button().click()')
-    return await query('return !menu() && button().getAttribute("aria-expanded") === "false"')
+    return true
   }, true)
 
   await check(`${name} DevTools 组件页：第二批组件能力`, page, `(async () => {
