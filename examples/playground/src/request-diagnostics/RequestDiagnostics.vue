@@ -94,6 +94,11 @@ function reset() {
           <RdtJsonView :value="{ error: stackError }" :depth="2" />
           <RdtCodeEditor :code="galleryCode" language="json" />
           <RdtCodeEditor :code="longSource" language="js" ariaLabel="长代码" />
+          <RdtScrollArea ariaLabel="定高 JSON 滚动区" style="height: 420px"><RdtJsonView :value="pagedDemo" /></RdtScrollArea>
+          <RdtSplitter class="gallery-json-split" :height="155">
+            <RdtJsonView :value="pagedDemo" />
+            <template #second><RdtKeyValue :items="galleryMetadata" /></template>
+          </RdtSplitter>
           <RdtEmpty text="没有待处理任务" icon="check" />
           <RdtEmpty text="紧凑空状态" icon="search" :compact="true" />
         </RdtSection>

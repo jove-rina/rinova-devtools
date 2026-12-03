@@ -87,6 +87,10 @@ function Overlays() {
           <RdtJsonView value={{ error: stackError }} depth={2} />
           <RdtCodeEditor code={galleryCode} language="json" />
           <RdtCodeEditor code={longSource} language="js" ariaLabel="长代码" />
+          <RdtScrollArea ariaLabel="定高 JSON 滚动区" style={{ height: '420px' }}><RdtJsonView value={pagedDemo} /></RdtScrollArea>
+          <RdtSplitter className="gallery-json-split" height={155} second={<RdtKeyValue items={galleryMetadata} />}>
+            <RdtJsonView value={pagedDemo} />
+          </RdtSplitter>
           <RdtEmpty text="没有待处理任务" icon="check" />
           <RdtEmpty text="紧凑空状态" icon="search" compact />
         </RdtSection>

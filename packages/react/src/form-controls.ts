@@ -76,6 +76,7 @@ function wrap<P, E, Extra = {}>(def: ComponentDef<P, E>,
         const updated = new Map<string, HTMLElement>()
         for (const key of children.keys()) {
           const target = targets.get(key) ?? doc.createElement('span')
+          target.className = 'rdt-layout-contents'
           target.style.display = 'contents'
           updated.set(key, target)
         }
@@ -87,7 +88,7 @@ function wrap<P, E, Extra = {}>(def: ComponentDef<P, E>,
       applyAppearance(handle.current?.el, className ?? classAttr, style)
     })
 
-    return createElement(Fragment, null, createElement('span', { ref: host, style: { display: 'contents' } }),
+    return createElement(Fragment, null, createElement('span', { ref: host, className: 'rdt-layout-contents', style: { display: 'contents' } }),
       ...[...children].flatMap(([key, node]) => {
         const target = targets.get(key)
         return target ? [createPortal(node, target, key)] : []

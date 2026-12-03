@@ -112,11 +112,20 @@ startGallery('Native', (category, container, ctx) => {
       control(DatePicker, { ariaLabel: '选择日期范围', range: true }).el,
       control(Button, { label: '危险操作', confirm: true, onClick: () => action.setProps({ status: '已确认执行' }) }).el
     )
+    const jsonScroll = control(ScrollArea, { ariaLabel: '定高 JSON 滚动区', content: control(JsonView, { value: pagedDemo }).el }).el
+    jsonScroll.style.height = '420px'
+    const jsonSplit = control(Splitter, {
+      height: 155,
+      first: control(JsonView, { value: pagedDemo }).el,
+      second: control(KeyValue, { items: galleryMetadata }).el
+    }).el
+    jsonSplit.classList.add('gallery-json-split')
     overlays.append(floating, action.el,
       control(JsonView, { value: pagedDemo, depth: 1 }).el,
       control(JsonView, { value: { error: stackError }, depth: 2 }).el,
       control(CodeEditor, { code: galleryCode, language: 'json' }).el,
       control(CodeEditor, { code: longSource, language: 'js', ariaLabel: '长代码' }).el,
+      jsonScroll, jsonSplit,
       control(Empty, { text: '没有待处理任务', icon: 'check' }).el,
       control(Empty, { text: '紧凑空状态', icon: 'search', compact: true }).el)
 

@@ -52,16 +52,24 @@ summary.rdt-layout-section__title {
   flex-direction: column;
 }
 
-/* In definite-height panes a lone paged tree fills the pane. In normal flow
-   the flex basis supplies the same 20rem fallback as the component itself. */
-.rdt-layout-scroll:has(> .rdt-json-view.is-paged:only-child) {
+/* In definite-height panes a lone paged tree fills the pane. Vue and React
+   insert two display: contents wrappers for a slotted component. */
+@rdt-paged-json: ~'.rdt-json-view.is-paged:only-child';
+@rdt-projected-json: ~'.rdt-layout-contents:only-child > .rdt-layout-contents:only-child > @{rdt-paged-json}';
+
+.rdt-layout-scroll:has(> @{rdt-paged-json}, > @{rdt-projected-json}) {
   display: flex;
   flex-direction: column;
 }
 
-:is(.rdt-splitter__pane, .rdt-layout-scroll) > .rdt-json-view.is-paged:only-child {
-  flex: 1 1 20rem;
-  max-height: 100%;
+:is(.rdt-splitter__pane, .rdt-layout-scroll) {
+  > @{rdt-paged-json},
+  > @{rdt-projected-json} {
+    height: 100%;
+    // Keep the default height when the pane is content-sized.
+    flex: 1 1 20rem;
+    max-height: 100%;
+  }
 }
 
 .rdt-splitter__pane > .rdt-table {

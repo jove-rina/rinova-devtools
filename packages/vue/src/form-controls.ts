@@ -118,6 +118,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
         const updated = new Map<string, HTMLElement>()
         for (const key of children.keys()) {
           const target = existing.get(key) ?? host.value.ownerDocument.createElement('span')
+          target.className = 'rdt-layout-contents'
           target.style.display = 'contents'
           updated.set(key, target)
         }
@@ -132,6 +133,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
       const updated = new Map<string, HTMLElement>()
       for (const key of children.keys()) {
         const target = host.value.ownerDocument.createElement('span')
+        target.className = 'rdt-layout-contents'
         target.style.display = 'contents'
         updated.set(key, target)
       }
@@ -152,7 +154,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
         return children.has(key) || slots[key] ? targets.value.get(key) : undefined
       }, slots) ?? { ...props } as P
       collectCells(next)
-      return h('span', { ref: host, style: { display: 'contents' } },
+      return h('span', { ref: host, class: 'rdt-layout-contents', style: { display: 'contents' } },
         [...children].flatMap(([key, slot]) => {
           const target = targets.value.get(key)
           return target ? [h(Teleport, { to: target, key }, slot())] : []

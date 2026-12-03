@@ -1326,6 +1326,22 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     return reset && tree.scrollTop === 0 && Math.abs(before.bottom - footer.getBoundingClientRect().bottom) <= 1
   })()`, true)
 
+  await check(`${name} S6 JsonView 分页填满定高的 ScrollArea 和 Splitter`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const scroll = s.querySelector('[aria-label="定高 JSON 滚动区"]')
+    const split = s.querySelector('.gallery-json-split .rdt-splitter__pane')
+    for (const [host, height] of [[scroll, 420], [split, 155]]) {
+      const json = host.querySelector('.rdt-json-view.is-paged')
+      const footer = json.querySelector('.rdt-json-view__footer').getBoundingClientRect()
+      const box = host.getBoundingClientRect()
+      if (Math.abs(box.height - height) > 1 || Math.abs(json.getBoundingClientRect().height - box.height) > 1
+        || Math.abs(footer.bottom - box.bottom) > 1 || host.scrollHeight > host.clientHeight + 1) {
+        return JSON.stringify({ host: host.className, height: box.height, json: json.getBoundingClientRect().height })
+      }
+    }
+    return true
+  })()`, true)
+
   await check(`${name} S2 Button 待确认和恢复时保持宽度`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     const button = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"] button[aria-label="危险操作"]')
@@ -1429,7 +1445,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const s = document.querySelector('rinova-devtools').shadowRoot
     const root = s.querySelector('.rdt-root')
     const reference = s.querySelector('.rdt-layout-scroll')
-    const selectors = ['.rdt-table__scroller', '.rdt-json-view', '.rdt-json-view__tree', '.rdt-code-editor__view']
+    const selectors = ['.rdt-table__scroller', '.rdt-json-view', '.rdt-json-view.is-paged .rdt-json-view__tree', '.rdt-code-editor__view']
     const initial = root.getAttribute('data-theme')
     const colors = []
     try {

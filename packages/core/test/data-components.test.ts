@@ -302,7 +302,7 @@ it('reserves table sort indicators without putting arrows in the title', () => {
   table.dispose()
 })
 
-it('paginates large arrays at 100 items and restores the current page', () => {
+it('paginates large arrays at 100 items, resets scroll, and restores the current page', () => {
   const value = Array.from({ length: JSON_VIEW_PAGE_SIZE + 1 }, (_, index) => index)
   const view = mount(JsonView, { value })
   try {
@@ -317,7 +317,10 @@ it('paginates large arrays at 100 items and restores the current page', () => {
     const next = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '下一页')!
     expect(prev.disabled).toBe(true)
     expect(next.disabled).toBe(false)
+    const tree = view.el.querySelector<HTMLElement>('.rdt-json-view__tree')!
+    tree.scrollTop = 50
     next.click()
+    expect(tree.scrollTop).toBe(0)
     expect(view.el.querySelector('.rdt-json-view__pager-status')?.textContent).toBe(`${JSON_VIEW_PAGE_SIZE + 1}–${value.length} / ${value.length}`)
     expect([...view.el.querySelectorAll('.rdt-json-view__leaf .rdt-json-view__key')].map((item) => item.textContent)).toContain(String(JSON_VIEW_PAGE_SIZE))
     const prevPage = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '上一页')!
