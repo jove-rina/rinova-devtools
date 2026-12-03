@@ -93,14 +93,14 @@ describe('配置 persist:false 的边界', () => {
 })
 
 describe('视图档位与坐标夹取的边界', () => {
-  it('损坏 / 越界的持久化坐标自动夹取进可视区域，非法档位回退默认 md', () => {
+  it('损坏 / 越界的持久化坐标自动夹取进可视区域，非法档位回退出厂默认 lg', () => {
     localStorage.setItem(
       'edge-pos-bad:ui',
       JSON.stringify({ theme: 'dark', size: 'xl', panelPos: { x: 99999, y: 99999 }, activePlugin: '' })
     )
     const first = mountDevtools({ storagePrefix: 'edge-pos-bad' })
     first.open('settings')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     const style = q('.rdt-root').getAttribute('style') ?? ''
     const xMatch = Number(style.match(/--rdt-x:\s*(\d+)px/)?.[1] ?? 0)
     const yMatch = Number(style.match(/--rdt-y:\s*(\d+)px/)?.[1] ?? 0)
@@ -384,9 +384,9 @@ describe('生命周期与配置边界', () => {
     ) as HTMLButtonElement
     click(reset)
     click(reset)
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     const saved = JSON.parse(localStorage.getItem('edge-reset-all:ui') ?? '{}')
-    expect(saved.size).toBe('md')
+    expect(saved.size).toBe('lg')
   })
 })
 

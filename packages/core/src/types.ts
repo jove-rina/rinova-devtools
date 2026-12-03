@@ -326,7 +326,7 @@ export interface DevtoolsOptions {
   theme?: DevtoolsTheme
   /** 自定义主题列表，也可在运行时通过 registerTheme 动态添加 */
   themes?: DevtoolsThemeDefinition[]
-  /** 面板视图大小档位：'sm'（小）| 'md'（默认）| 'lg'（大），默认 'md' */
+  /** 面板视图大小档位：'sm'（小）| 'md'（中）| 'lg'（大），出厂默认 'lg' */
   size?: PanelSize
   /**
    * 面板与悬浮球的出厂默认角，默认 `'bottom-left'`。

@@ -67,12 +67,12 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const sizeField = setting(
           'size',
           '视图大小',
-          '小（12px 极简）· 默认（14px 标准）· 大（16px 双栏排障）',
+          '小 12px · 中 14px · 大 16px',
           track(
             mount(Segmented, {
               items: [
                 { value: 'sm', label: '小' },
-                { value: 'md', label: '默认' },
+                { value: 'md', label: '中' },
                 { value: 'lg', label: '大' }
               ],
               value: size,
@@ -179,8 +179,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         rows.push(setting('data', '本地数据', '清除配置值、界面偏好与插件存储；不影响业务自身的存储', resetButton))
         rows.push(
           h('div', { class: 'rdt-about' }, [
-            h('div', { text: `Rinova Devtools v${rt.options.version}` }),
-            h('div', { text: '框架无关内核 · 任意技术栈通过 DOM 挂载' }),
+            h('div', { text: `Rinova DevTools v${rt.options.version}` }),
             h('div', { text: `存储命名空间：${rt.options.storagePrefix}` })
           ])
         )

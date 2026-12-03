@@ -147,14 +147,14 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     expect(shadow().querySelector('.rdt-resizer')).toBeNull()
     expect(shadow().querySelector('.rdt-size-switch')).toBeNull()
     expect(shadow().querySelector('button[aria-label="幽灵透视模式"]')).toBeNull()
-    expect(q('.rdt-panel').dataset.size).toBe('md')
-    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 420px')
-    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-h: 460px')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
+    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 640px')
+    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-h: 560px')
 
     for (let i = 0; i < 10; i++) await window.fetch(`/api/s/${i}`)
     await tick(30)
-    // 默认档 (14px) 虚拟列表行高 32px -> 320px
-    expect(q('.rdt-netlist__spacer').style.height).toBe('320px')
+    // 出厂默认大档 (16px) 虚拟列表行高 36px -> 360px
+    expect(q('.rdt-netlist__spacer').style.height).toBe('360px')
 
     // 在设置面板切换为小视图 (12px · 320×360)，联动虚拟列表行高 26px -> 260px
     devtools.open('settings')

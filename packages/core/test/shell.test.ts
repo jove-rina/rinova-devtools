@@ -14,7 +14,7 @@ describe('createDevtools / 生命周期', () => {
     expect(shadow().querySelector('.rdt-panel')).toBeTruthy()
     expect(shadow().querySelector('.rdt-launcher')).toBeTruthy()
     expect(q('.rdt-panel').classList.contains('is-open')).toBe(false)
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     expect(q('.rdt-statusbar').textContent).toContain('请求')
     expect(q('.rdt-statusbar').textContent).toContain('日志')
     expect(devtools.mounted).toBe(true)
@@ -495,7 +495,7 @@ describe('配置与设置持久化', () => {
       config: [{ key: 'x', type: 'text', label: 'X', defaultValue: 'ok' }]
     })
     expect(devtools.getValue('x')).toBe('ok')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
   })
 
   it('非法的界面偏好被忽略', () => {
@@ -505,7 +505,7 @@ describe('配置与设置持久化', () => {
     )
     mountDevtools({ storagePrefix: 'bad-ui' })
     expect(shadow().querySelector('.rdt-root')?.getAttribute('data-theme')).toBe('dark')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
   })
 })
 

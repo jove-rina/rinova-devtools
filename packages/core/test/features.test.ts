@@ -132,6 +132,7 @@ describe('网络列表虚拟化', () => {
     window.fetch = vi.fn(async () => fakeResponse()) as never
     const devtools = mountDevtools({
       storagePrefix: 'virtual-net',
+      size: 'md',
       network: { maxEntries: 1200, responseBody: false }
     })
     for (let index = 0; index < 1000; index++) {

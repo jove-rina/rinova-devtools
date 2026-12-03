@@ -96,7 +96,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     appName,
     version: options.version ?? VERSION,
     theme: isValidTheme(options.theme) ? options.theme : 'dark',
-    size: isPanelSize(options.size) ? options.size : 'md',
+    size: isPanelSize(options.size) ? options.size : 'lg',
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
 

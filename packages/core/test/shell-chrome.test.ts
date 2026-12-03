@@ -74,7 +74,7 @@ it('关闭面板后面板收起，悬浮球仍在', () => {
 })
 
 it('默认角为左下，缩小落在默认角并与悬浮球错开；拖动胶囊不改展开目标', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-corner' })
+  const devtools = mountDevtools({ storagePrefix: 'chrome-corner', size: 'md' })
   devtools.open()
   const panel = q('.rdt-panel')
   expect(panel.dataset.corner).toBe('bottom-left')
@@ -104,7 +104,7 @@ it('默认角为左下，缩小落在默认角并与悬浮球错开；拖动胶�
 })
 
 it('接入方可改 defaultCorner，复位也回到该角', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-top-right', defaultCorner: 'top-right' })
+  const devtools = mountDevtools({ storagePrefix: 'chrome-top-right', defaultCorner: 'top-right', size: 'md' })
   devtools.open()
   const panel = q('.rdt-panel')
   expect(panel.dataset.corner).toBe('top-right')
