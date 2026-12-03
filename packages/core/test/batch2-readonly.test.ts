@@ -4,7 +4,7 @@
  * CheckboxGroup、RadioGroup、Textarea、MultiSelect，以及 disabled 的对照。
  */
 import { describe, expect, it, vi } from 'vitest'
-import { Checkbox, CheckboxGroup, Input, MultiSelect, Radio, RadioGroup, Segmented, Select, Switch, Textarea, mount } from '../src/index'
+import { Checkbox, CheckboxGroup, DatePicker, Input, MultiSelect, Radio, RadioGroup, Segmented, Select, Switch, Textarea, mount } from '../src/index'
 import { mountDevtools, press, q, shadow, type } from './helpers'
 
 const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C', disabled: true }]
@@ -215,16 +215,64 @@ describe('readonly：可读、可聚焦、不改值、不触发 onChange', () =>
     }
   })
 
-  it('disabled 与 readonly 同时给出时，disabled 优先：不显示只读样式', () => {
-    const toggle = mount(Switch, { ariaLabel: '开关', defaultValue: true, disabled: true, readonly: true })
-    const select = mount(Select, { ariaLabel: '选择', options, defaultValue: 'a', disabled: true, readonly: true }, document.body)
+  it('disabled 与 readonly 同时给出时，各控件只按禁用显示：不带 is-readonly，aria-readonly 仍在', () => {
+    mountDevtools().open()
+    const root = q<HTMLElement>('.rdt-root')
+    const input = mount(Input, { defaultValue: 'x', disabled: true, readonly: true }, root)
+    const textarea = mount(Textarea, { defaultValue: 'x', disabled: true, readonly: true }, root)
+    const select = mount(Select, { ariaLabel: '选择', options, defaultValue: 'a', disabled: true, readonly: true }, root)
+    const multi = mount(MultiSelect, { ariaLabel: '多选', options, defaultValue: ['a'], disabled: true, readonly: true }, root)
+    const date = mount(DatePicker, { ariaLabel: '日期', defaultValue: '2020-01-10', disabled: true, readonly: true }, root)
+    const segmented = mount(Segmented, { ariaLabel: '分段', items: [{ value: 'a', label: 'A' }], defaultValue: 'a', disabled: true, readonly: true }, root)
+    const toggle = mount(Switch, { ariaLabel: '开关', defaultValue: true, disabled: true, readonly: true }, root)
+    const checkbox = mount(Checkbox, { label: '复选', checked: true, disabled: true, readonly: true }, root)
+    const radio = mount(Radio, { label: '单选', name: 'ro-disabled', value: 'a', checked: true, disabled: true, readonly: true }, root)
+    const checkGroup = mount(CheckboxGroup, { label: '复选组', options, defaultValue: ['a'], disabled: true, readonly: true }, root)
+    const radioGroup = mount(RadioGroup, { label: '单选组', options, defaultValue: 'a', disabled: true, readonly: true }, root)
     try {
-      expect(toggle.el.disabled).toBe(true)
-      expect(toggle.el.classList.contains('is-readonly')).toBe(false)
-      expect(select.el.classList.contains('is-readonly')).toBe(false)
+      // 原生输入类：两个属性并存，样式由 :not(:disabled) 兜住虚线，禁用档负责外淡
+      const inputField = input.el.querySelector('input')!
+      expect(inputField.disabled).toBe(true)
+      expect(inputField.readOnly).toBe(true)
+      expect(textarea.el.disabled).toBe(true)
+      expect(textarea.el.readOnly).toBe(true)
+      // 类标记式：禁用时组件不挂 is-readonly，aria-readonly 仍如实声明
+      for (const [name, el] of [
+        ['Select', select.el], ['MultiSelect', multi.el], ['DatePicker', date.el], ['Switch', toggle.el]
+      ] as const) {
+        expect(el.classList.contains('is-readonly'), name).toBe(false)
+        expect(el.getAttribute('aria-readonly'), name).toBe('true')
+        expect((el as HTMLButtonElement).disabled, name).toBe(true)
+      }
+      expect(segmented.el.classList.contains('is-readonly')).toBe(false)
+      expect(segmented.el.getAttribute('aria-readonly')).toBe('true')
+      expect(segmented.el.getAttribute('aria-disabled')).toBe('true')
+      expect([...segmented.el.querySelectorAll('button')].every((button) => button.disabled)).toBe(true)
+      expect(checkbox.el.classList.contains('is-readonly')).toBe(false)
+      expect(checkbox.el.querySelector('input')!.disabled).toBe(true)
+      expect(checkbox.el.querySelector('input')!.getAttribute('aria-readonly')).toBe('true')
+      expect(radio.el.classList.contains('is-readonly')).toBe(false)
+      expect(radio.el.querySelector('input')!.disabled).toBe(true)
+      expect(radio.el.querySelector('input')!.getAttribute('aria-readonly')).toBe('true')
+      expect(checkGroup.el.disabled).toBe(true)
+      expect(checkGroup.el.classList.contains('is-readonly')).toBe(false)
+      expect(checkGroup.el.getAttribute('aria-readonly')).toBe('true')
+      expect([...checkGroup.el.querySelectorAll('input')].every((item) => item.disabled)).toBe(true)
+      expect(radioGroup.el.disabled).toBe(true)
+      expect(radioGroup.el.classList.contains('is-readonly')).toBe(false)
+      expect([...radioGroup.el.querySelectorAll('input')].every((item) => item.disabled)).toBe(true)
     } finally {
-      toggle.dispose()
+      input.dispose()
+      textarea.dispose()
       select.dispose()
+      multi.dispose()
+      date.dispose()
+      segmented.dispose()
+      toggle.dispose()
+      checkbox.dispose()
+      radio.dispose()
+      checkGroup.dispose()
+      radioGroup.dispose()
     }
   })
 })

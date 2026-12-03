@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
@@ -101,4 +101,54 @@ it('covers official Vue wrappers with props, slots and events', async () => {
 
   container.querySelector<HTMLElement>('[role="switch"]')!.click()
   expect(switchEvents).toContain(false)
+})
+
+it('Table 列设置第二入口随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
+  const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
+  const rows = [{ id: 1, a: 1, b: 2 }]
+  const container = mount(() => h('div', { class: 'rdt-root' }, [
+    h(RdtTable, { ariaLabel: '表一', columns, rows }),
+    h(RdtTable, { ariaLabel: '表二', columns, rows, columnSettings: false })
+  ]))
+  await nextTick()
+  const tables = [...container.querySelectorAll<HTMLElement>('.rdt-table')]
+  expect(tables).toHaveLength(2)
+  const [enabled, off] = tables
+  const menu = () => container.querySelector<HTMLElement>('.rdt-table__column-menu')
+  const escape = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
+  const settings = enabled.querySelector<HTMLButtonElement>('.rdt-table__settings')!
+  expect(settings).not.toBeNull()
+  expect(settings.getAttribute('aria-label')).toBe('列设置')
+  expect(settings.getAttribute('aria-haspopup')).toBe('dialog')
+  expect(settings.getAttribute('aria-expanded')).toBe('false')
+  ;(settings as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 28, 28)] as unknown as DOMRectList
+  // 可见按钮入口
+  settings.click()
+  await nextTick()
+  expect(menu()).not.toBeNull()
+  expect(settings.getAttribute('aria-expanded')).toBe('true')
+  expect(document.activeElement).toBe(menu()!.querySelector('input'))
+  escape(document.activeElement!)
+  await nextTick()
+  expect(menu()).toBeNull()
+  expect(document.activeElement).toBe(settings)
+  // 表头键盘入口：Shift+F10
+  const header = enabled.querySelector<HTMLButtonElement>('thead button')!
+  header.focus()
+  header.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', code: 'F10', shiftKey: true, bubbles: true, cancelable: true }))
+  await nextTick()
+  expect(menu()).not.toBeNull()
+  expect(document.activeElement).toBe(menu()!.querySelector('input'))
+  escape(document.activeElement!)
+  await nextTick()
+  // columnSettings=false：常驻按钮、右键、快捷键一并关闭
+  expect(off.querySelector('.rdt-table__settings')).toBeNull()
+  const contextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+  off.querySelector('th')!.dispatchEvent(contextMenu)
+  expect(contextMenu.defaultPrevented).toBe(false)
+  expect(menu()).toBeNull()
+  const offHeader = off.querySelector<HTMLButtonElement>('thead button')!
+  offHeader.focus()
+  offHeader.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', code: 'F10', shiftKey: true, bubbles: true, cancelable: true }))
+  expect(menu()).toBeNull()
 })

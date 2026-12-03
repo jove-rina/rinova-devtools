@@ -1342,6 +1342,56 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     return true
   })()`, true)
 
+  // 补充缺口：翻页后重查 M2 的 20rem 上限、分页条可视与页码前进，并确认 U1 的文档流
+  // JsonView 高度规则没有被分页规则覆盖成 0（单独成项，失败时能定位到分页 / M2 / U1）。
+  await check(`${name} JsonView 翻页回归：M2 20rem 上限与 U1 文档流高度不回退`, page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (condition) => {
+      for (let i = 0; i < 40 && !condition(); i++) await frame()
+      if (!condition()) throw new Error("JsonView 分页回归夹具未就绪")
+    }
+    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+    const view = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"]')
+    await until(() => view.classList.contains("is-active") && view.querySelector(".rdt-json-view.is-paged"))
+    const json = view.querySelector(".rdt-json-view.is-paged")
+    const tree = json.querySelector(".rdt-json-view__tree")
+    const footer = json.querySelector(".rdt-json-view__footer")
+    const scrollHost = json.closest(".rdt-layout-scroll")
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const box = () => ({
+      json: json.getBoundingClientRect(),
+      footer: footer.getBoundingClientRect(),
+      scroll: scrollHost ? scrollHost.getBoundingClientRect() : null
+    })
+    const status = () => footer.textContent
+    const before = box()
+    const beforeStatus = status()
+    const beforeFirst = tree.querySelector(".rdt-json-view__leaf")?.textContent
+    footer.querySelector("button:last-child").click()
+    await frame()
+    const after = box()
+    const advanced = status() !== beforeStatus
+      && tree.querySelector(".rdt-json-view__leaf")?.textContent !== beforeFirst
+    // M2：滚动区内分页 JsonView 翻页后仍不超过 20rem，高度不跳
+    const capped = after.json.height > 0 && after.json.height <= 20 * remPx + 2
+      && Math.abs(after.json.height - before.json.height) <= 1
+    const footerInJson = after.footer.top >= after.json.top - 1 && after.footer.bottom <= after.json.bottom + 1
+    const footerInScroll = !after.scroll
+      || (after.footer.top >= after.scroll.top - 1 && after.footer.bottom <= after.scroll.bottom + 1)
+    // U1：同一面板里的文档流（非分页）JsonView 仍有内容高度，没有被分页定高规则压成 0
+    const plain = [...view.querySelectorAll(".rdt-json-view:not(.is-paged)")]
+      .find((el) => el.getBoundingClientRect().height > 0)
+    const u1 = Boolean(plain) && plain.getBoundingClientRect().height > 20
+    footer.querySelector("button:nth-last-child(2)").click()
+    await frame()
+    const restored = status() === beforeStatus && Math.abs(box().json.height - before.json.height) <= 1
+    return advanced && capped && footerInJson && footerInScroll && u1 && restored
+      ? true
+      : JSON.stringify({ advanced, capped, footerInJson, footerInScroll, u1, restored,
+        before: before.json.height, after: after.json.height, plain: plain?.getBoundingClientRect().height })
+  })()`, true)
+
   await check(`${name} S2 Button 待确认和恢复时保持宽度`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     const button = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"] button[aria-label="危险操作"]')
@@ -1406,6 +1456,50 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       trigger.click()
     }
     return true
+  })()`, true)
+
+  // 补充缺口：只读与禁用同时设置时只按禁用显示，不画虚线（交互设计 2.7 / 设计规范 3.8）。
+  await check(`${name} S1 只读与禁用同时设置只按禁用显示`, page, `(() => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    s.querySelector('.rdt-rail__item[data-plugin="components-form"]').click()
+    const form = s.querySelector('.rdt-plugin-view[data-plugin="components-form"]')
+    const make = (tag, cls, setup) => {
+      const el = document.createElement(tag)
+      el.className = cls
+      if (setup) setup(el)
+      form.append(el)
+      made.push(el)
+      return el
+    }
+    const made = []
+    try {
+      // 原生输入类：同时设置 readonly 与 disabled 时的真实 DOM 组合
+      const input = make("input", "rdt-input", (el) => { el.readOnly = true; el.disabled = true })
+      const textarea = make("textarea", "rdt-textarea", (el) => { el.readOnly = true; el.disabled = true })
+      const inputStyle = getComputedStyle(input)
+      const textareaStyle = getComputedStyle(textarea)
+      const nativeCombined = inputStyle.borderTopStyle !== "dashed" && textareaStyle.borderTopStyle !== "dashed"
+        && inputStyle.cursor === "not-allowed" && textareaStyle.cursor === "not-allowed"
+        && parseFloat(inputStyle.opacity) === 0.55 && parseFloat(textareaStyle.opacity) === 0.55
+      // 日期触发器：禁用时只走禁用外观，不画只读虚线；透明度用禁用档
+      const date = make("button", "rdt-btn rdt-date-trigger", (el) => { el.disabled = true; el.textContent = "请选择日期" })
+      const dateStyle = getComputedStyle(date)
+      const dateDisabled = dateStyle.borderTopStyle !== "dashed" && dateStyle.cursor === "not-allowed"
+        && parseFloat(dateStyle.opacity) < 0.9
+      // 真实组件「禁用分段」同时 disabled + readonly：组与项都只按禁用显示
+      const group = s.querySelector('[aria-label="禁用分段"]')
+      const segmented = Boolean(group) && getComputedStyle(group).borderTopStyle !== "dashed"
+        && getComputedStyle(group).opacity === "0.55"
+        && [...group.querySelectorAll("button")].every((item) => item.disabled && getComputedStyle(item).opacity === "1")
+      return nativeCombined && dateDisabled && segmented
+        ? true
+        : JSON.stringify({ nativeCombined, dateDisabled, segmented,
+          input: [inputStyle.borderTopStyle, inputStyle.cursor, inputStyle.opacity],
+          textarea: [textareaStyle.borderTopStyle, textareaStyle.cursor, textareaStyle.opacity],
+          date: [dateStyle.borderTopStyle, dateStyle.cursor, dateStyle.opacity] })
+    } finally {
+      made.forEach((el) => el.remove())
+    }
   })()`, true)
 
   await check(`${name} N-C 禁用 Segmented 整组淡化到 0.55 且不重复淡化选项`, page, `(() => {
