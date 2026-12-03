@@ -245,7 +245,7 @@ await check(
   true
 )
 await check(
-  'Vue 缩小落到默认左下角并与悬浮球错开，展开恢复原几何，拖动胶囊不改展开目标',
+  'Vue 默认左下停靠不压悬浮球，原位放大左下角不动，还原逐像素，没有缩小按钮',
   vue,
   `(async () => {
     const settle = () => new Promise((r) => setTimeout(r, 260))
@@ -256,38 +256,26 @@ await check(
     const panel = s.querySelector(".rdt-panel")
     const header = s.querySelector(".rdt-panel__header")
     const launcher = () => s.querySelector(".rdt-launcher").getBoundingClientRect()
-    const minimize = () => s.querySelector('button[aria-label="缩小"]').click()
-    const expand = () => s.querySelector('button[aria-label="展开"]').click()
+    void header
+    if (s.querySelector('button[aria-label="缩小"], button[aria-label="展开"]')) return { reason: "minimize-button" }
     const docked = panel.getBoundingClientRect()
     if (docked.left > window.innerWidth / 2 || docked.bottom < window.innerHeight / 2 || overlap(docked, launcher())) {
       return { reason: "default-dock", docked: docked.toJSON(), launcher: launcher().toJSON() }
     }
-    minimize()
-    await settle()
-    const capsule = panel.getBoundingClientRect()
-    if (panel.dataset.collapsed !== "true" || capsule.left > window.innerWidth / 2 || overlap(capsule, launcher()) || capsule.bottom > launcher().top + 1) {
-      return { reason: "minimize-corner", capsule: capsule.toJSON(), launcher: launcher().toJSON() }
-    }
-    header.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: capsule.left + 20, clientY: capsule.top + 10, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: window.innerWidth - 24, clientY: 24, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, clientX: window.innerWidth - 24, clientY: 24, pointerId: 1 }))
-    await settle()
-    const dragged = panel.getBoundingClientRect()
-    expand()
-    await settle()
-    const restored = panel.getBoundingClientRect()
-    if (!nearly(restored, docked) || dragged.left < window.innerWidth / 2) {
-      return { reason: "restore", docked: docked.toJSON(), dragged: dragged.toJSON(), restored: restored.toJSON() }
-    }
+    // 原位放大（交互设计 6.8 第 4 条）：左下角坐标不变，面板与悬浮球不相交
     s.querySelector('button[aria-label="放大"]').click()
     await settle()
     const maxRect = panel.getBoundingClientRect()
-    if (panel.dataset.maximized !== "true" || overlap(maxRect, launcher()) || !s.querySelector('button[aria-label="还原"]')) {
-      return { reason: "maximize", maxRect: maxRect.toJSON(), launcher: launcher().toJSON() }
+    const anchored = Math.abs(maxRect.left - docked.left) <= 0.5 && Math.abs(maxRect.bottom - docked.bottom) <= 0.5
+    if (panel.dataset.maximized !== "true" || !anchored || overlap(maxRect, launcher()) || !s.querySelector('button[aria-label="还原"]')) {
+      return { reason: "maximize", docked: docked.toJSON(), maxRect: maxRect.toJSON(), launcher: launcher().toJSON() }
     }
     s.querySelector('button[aria-label="还原"]').click()
     await settle()
-    if (s.querySelector('button[aria-label="放大"]') === null) return { reason: "restore-max" }
+    const restored = panel.getBoundingClientRect()
+    if (s.querySelector('button[aria-label="放大"]') === null || !nearly(restored, docked)) {
+      return { reason: "restore", docked: docked.toJSON(), restored: restored.toJSON() }
+    }
     s.querySelector('button[aria-label="关闭"]').click()
     await settle()
     const launcherVisible = s.querySelector(".rdt-launcher") && getComputedStyle(s.querySelector(".rdt-launcher")).display !== "none"
@@ -300,7 +288,7 @@ await check(
 )
 
 await check(
-  'Vue 侧栏默认为收起，主题在侧栏而不在窗口按钮组',
+  'Vue 侧栏只有图标，没有展开按钮与名称，主题在侧栏而不在窗口按钮组',
   vue,
   `(() => {
     const s = document.querySelector("rinova-devtools").shadowRoot
@@ -312,10 +300,8 @@ await check(
     const theme = s.querySelector(".rdt-rail__theme")
     const itemsOk = [...s.querySelectorAll(".rdt-rail__item")].every((item) => item.getAttribute("aria-label") && !item.getAttribute("title"))
     const themeOk = Boolean(theme) && !theme.getAttribute("title") && Boolean(theme.getAttribute("aria-label"))
-    s.querySelector('button[aria-label="展开导航"]').click()
-    const expanded = rail.classList.contains("is-expanded") && Boolean(s.querySelector(".rdt-rail__label"))
-    s.querySelector('button[aria-label="收起导航"]').click()
-    return !rail.classList.contains("is-expanded") && !themeInControls && themeOk && itemsOk && expanded
+    const iconOnly = !s.querySelector('.rdt-rail__toggle, button[aria-label="展开导航"], .rdt-rail__label, .rdt-rail__theme-label')
+    return !rail.classList.contains("is-expanded") && !themeInControls && themeOk && itemsOk && iconOnly
   })()`,
   true
 )
@@ -678,7 +664,7 @@ await check(
 )
 
 await check(
-  'Vanilla 打开面板级对话框后点缩小，面板收起且对话框保持打开，展开后仍在',
+  'Vanilla 打开面板级对话框后点放大 / 还原，对话框保持打开',
   vanilla,
   async () => {
     const result = await evaluate(vanilla, `(() => {
@@ -691,19 +677,19 @@ await check(
       trigger.click()
       const dialog = s.querySelector(".rdt-dialog.is-local")
       const opened = Boolean(dialog?.open)
-      const min = s.querySelector('button[aria-label="缩小"]')
-      const minBox = min.getBoundingClientRect()
-      const hit = s.elementFromPoint(minBox.x + minBox.width / 2, minBox.y + minBox.height / 2)
-      const headerFree = Boolean(hit && (hit === min || min.contains(hit) || hit.closest?.('.rdt-panel__header')))
-      min.click()
+      const max = s.querySelector('button[aria-label="放大"]')
+      const maxBox = max.getBoundingClientRect()
+      const hit = s.elementFromPoint(maxBox.x + maxBox.width / 2, maxBox.y + maxBox.height / 2)
+      const headerFree = Boolean(hit && (hit === max || max.contains(hit) || hit.closest?.('.rdt-panel__header')))
+      max.click()
       const panel = s.querySelector('.rdt-panel')
-      const stayedCollapsed = panel.dataset.collapsed === 'true' && dialog.open
-      s.querySelector('button[aria-label="展开"]').click()
-      const stayedExpanded = panel.dataset.collapsed === 'false' && dialog.open
+      const stayedMax = panel.dataset.maximized === 'true' && dialog.open
+      s.querySelector('button[aria-label="还原"]').click()
+      const stayedRestored = panel.dataset.maximized === 'false' && dialog.open
       const cancel = [...dialog.querySelectorAll('footer button')].find((btn) => btn.textContent === '取消')
       cancel?.click()
       dt.close()
-      return Boolean(opened && headerFree && stayedCollapsed && stayedExpanded)
+      return Boolean(opened && headerFree && stayedMax && stayedRestored)
     })()`)
     return result
   },
@@ -711,7 +697,7 @@ await check(
 )
 
 await check(
-  'Vanilla 页面级对话框打开时仍可点缩小，对话框保持打开且不进胶囊',
+  'Vanilla 页面级对话框打开时仍可点放大，对话框保持打开且可见',
   vanilla,
   async () => {
     const result = await evaluate(vanilla, `(() => {
@@ -724,15 +710,15 @@ await check(
       trigger.click()
       const dialog = s.querySelector(".rdt-dialog.is-page")
       const opened = Boolean(dialog?.open) && dialog.getAttribute("aria-modal") === "true"
-      const min = s.querySelector('button[aria-label="缩小"]')
-      const minBox = min.getBoundingClientRect()
-      const hit = s.elementFromPoint(minBox.x + minBox.width / 2, minBox.y + minBox.height / 2)
-      const headerFree = Boolean(hit && (hit === min || min.contains(hit) || hit.closest?.('.rdt-panel__header')))
-      min.click()
+      const max = s.querySelector('button[aria-label="放大"]')
+      const maxBox = max.getBoundingClientRect()
+      const hit = s.elementFromPoint(maxBox.x + maxBox.width / 2, maxBox.y + maxBox.height / 2)
+      const headerFree = Boolean(hit && (hit === max || max.contains(hit) || hit.closest?.('.rdt-panel__header')))
+      max.click()
       const panel = s.querySelector('.rdt-panel')
-      const stayed = panel.dataset.collapsed === 'true' && dialog.open
+      const stayed = panel.dataset.maximized === 'true' && dialog.open
       const stillVisible = window.getComputedStyle(dialog).display !== 'none'
-      s.querySelector('button[aria-label="展开"]').click()
+      s.querySelector('button[aria-label="还原"]').click()
       const cancel = [...dialog.querySelectorAll('footer button')].find((btn) => btn.textContent === '取消')
       cancel?.click()
       dt.close()
@@ -740,54 +726,6 @@ await check(
     })()`)
     return result
   },
-  true
-)
-
-await check(
-  '缩小后单击胶囊非按钮区域展开，拖过阈值只移动',
-  vanilla,
-  `(async () => {
-    const dt = window.__RINOVA_DEVTOOLS__
-    const s = document.querySelector("rinova-devtools").shadowRoot
-    dt.open()
-    s.querySelector('button[aria-label="缩小"]').click()
-    const panel = s.querySelector('.rdt-panel')
-    const header = s.querySelector('.rdt-panel__header')
-    const collapsed = panel.dataset.collapsed === 'true'
-    const box = header.getBoundingClientRect()
-    const x = box.left + 24
-    const y = box.top + box.height / 2
-    const opts = { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0 }
-    header.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: x, clientY: y }))
-    header.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: x + 1, clientY: y }))
-    header.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: x + 1, clientY: y }))
-    const expanded = panel.dataset.collapsed === 'false' && dt.isOpen()
-    s.querySelector('button[aria-label="缩小"]').click()
-    const start = panel.getBoundingClientRect()
-    header.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerId: 8, clientX: x, clientY: y }))
-    s.dispatchEvent(new PointerEvent('pointermove', { ...opts, pointerId: 8, clientX: x + 40, clientY: y + 20 }))
-    s.dispatchEvent(new PointerEvent('pointerup', { ...opts, pointerId: 8, clientX: x + 40, clientY: y + 20 }))
-    const moved = panel.dataset.collapsed === 'true' && Math.round(panel.getBoundingClientRect().left) !== Math.round(start.left)
-    s.querySelector('button[aria-label="展开"]').click()
-    return Boolean(collapsed && expanded && moved)
-  })()`,
-  true
-)
-
-await check(
-  '缩小态点击悬浮球恢复展开且不打开快捷入口',
-  vanilla,
-  `(async () => {
-    const dt = window.__RINOVA_DEVTOOLS__
-    const s = document.querySelector("rinova-devtools").shadowRoot
-    dt.open()
-    s.querySelector('button[aria-label="缩小"]').click()
-    const launcher = s.querySelector('.rdt-launcher')
-    launcher.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
-    launcher.click()
-    return dt.isOpen() && s.querySelector('.rdt-panel').dataset.collapsed === 'false' &&
-      !s.querySelector('.rdt-launcher-pill').classList.contains('is-visible')
-  })()`,
   true
 )
 
@@ -820,7 +758,6 @@ await check(
     const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     dt.open("vanilla-note")
     const panel = s.querySelector('.rdt-panel')
-    if (panel.dataset.collapsed === 'true') s.querySelector('button[aria-label="展开"]')?.click()
     await wait(300)
     const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
     ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
@@ -874,7 +811,7 @@ await check(
       hole: hole,
       headerBox: headerBox.toJSON(),
       backBox: backBox.toJSON(),
-      collapsed: panel.dataset.collapsed,
+      maximized: panel.dataset.maximized,
       isOpen: dt.isOpen()
     }
   })()`,

@@ -303,18 +303,17 @@ export const RdtDatePicker = wrap(DatePicker, [
 })
 export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })
 export const RdtTitleBar = wrap(TitleBar, [
-  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'collapsed', 'maximized', 'onDblClick'
+  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'maximized', 'onDblClick'
 ], {
-  booleans: ['envLocal', 'collapsed', 'maximized'],
+  booleans: ['envLocal', 'maximized'],
   project: (props, target) => ({ ...props, actions: target('actions') ?? props.actions })
 })
 export const RdtWindowControls = wrap(WindowControls, [
-  'collapsed', 'maximized', 'onMinimize', 'onExpand', 'onToggleMaximize', 'onClose'
-], { booleans: ['collapsed', 'maximized'] })
+  'maximized', 'onToggleMaximize', 'onClose'
+], { booleans: ['maximized'] })
 export const RdtSideNav = wrap(SideNav, [
-  'ariaLabel', 'expanded', 'expandable', 'items', 'footer', 'indicator', 'onToggleExpand'
+  'ariaLabel', 'items', 'footer', 'indicator'
 ], {
-  booleans: ['expanded', 'expandable'],
   project: (props, target) => ({
     ...props,
     items: asNodeList(target('default') ?? props.items),

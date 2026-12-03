@@ -61,7 +61,9 @@ it('covers official React wrappers with props, slots and events', () => {
       <RdtSplitter height={80} second="右">左</RdtSplitter>
       <RdtStatusBar status="就绪" />
       <RdtTitleBar appName="App" envLabel="本地" />
-      <RdtWindowControls collapsed={false} maximized={false} />
+      <RdtWindowControls maximized={false} />
+      {/* @ts-expect-error 缩小已移除（交互设计 6.2），传入 collapsed 应报类型错误 */}
+      <RdtWindowControls collapsed={false} />
       <RdtSideNav ariaLabel="导航" />
       <RdtEmpty text="暂无" compact />
       <RdtDialog label="打开" title="标题">正文</RdtDialog>

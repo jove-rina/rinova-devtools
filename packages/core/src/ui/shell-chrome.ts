@@ -4,11 +4,9 @@ import { Tooltip } from './overlays'
 
 type NoEvents = Record<never, never>
 
+/** 窗口按钮只有放大 / 还原与关闭（交互设计 6.2：缩小与胶囊已移除） */
 export interface WindowControlsProps {
-  collapsed?: boolean
   maximized?: boolean
-  onMinimize?(): void
-  onExpand?(): void
   onToggleMaximize?(): void
   onClose?(): void
 }
@@ -16,7 +14,6 @@ export interface WindowControlsProps {
 export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
   name: 'WindowControls',
   create(props) {
-    const minimize = h('button', { class: 'rdt-iconbtn rdt-window-controls__min', type: 'button' })
     const maximize = h('button', { class: 'rdt-iconbtn rdt-window-controls__max', type: 'button' })
     const close = h('button', {
       class: 'rdt-iconbtn rdt-window-controls__close',
@@ -24,40 +21,19 @@ export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
       title: '关闭 (Esc)',
       'aria-label': '关闭'
     }, icon('x', 13, 2))
-    const el = h('div', { class: 'rdt-header__actions rdt-window-controls' }, [minimize, maximize, close])
+    const el = h('div', { class: 'rdt-header__actions rdt-window-controls' }, [maximize, close])
     let current = props
 
-    minimize.addEventListener('click', () => {
-      if (current.collapsed) current.onExpand?.()
-      else current.onMinimize?.()
-    })
     maximize.addEventListener('click', () => current.onToggleMaximize?.())
     close.addEventListener('click', () => current.onClose?.())
 
     const update = (next: WindowControlsProps) => {
       current = next
-      clear(minimize)
-      if (next.collapsed) {
-        minimize.appendChild(icon('chevron-up', 13, 2))
-        minimize.title = '展开面板'
-        minimize.setAttribute('aria-label', '展开')
-        maximize.hidden = true
-      } else {
-        minimize.appendChild(icon('minus', 13, 2))
-        minimize.title = '缩小'
-        minimize.setAttribute('aria-label', '缩小')
-        maximize.hidden = false
-        clear(maximize)
-        if (next.maximized) {
-          maximize.appendChild(icon('minimize-2', 13, 2))
-          maximize.title = '还原'
-          maximize.setAttribute('aria-label', '还原')
-        } else {
-          maximize.appendChild(icon('maximize-2', 13, 2))
-          maximize.title = '放大'
-          maximize.setAttribute('aria-label', '放大')
-        }
-      }
+      clear(maximize)
+      const label = next.maximized ? '还原' : '放大'
+      maximize.appendChild(icon(next.maximized ? 'minimize-2' : 'maximize-2', 13, 2))
+      maximize.title = label
+      maximize.setAttribute('aria-label', label)
     }
 
     update(props)
@@ -72,7 +48,6 @@ export interface TitleBarProps {
   pageTitle?: string
   pageSubtitle?: string
   actions?: Node
-  collapsed?: boolean
   maximized?: boolean
   onDblClick?: (event: MouseEvent) => void
 }
@@ -187,7 +162,6 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       titleEl.textContent = next.pageTitle ?? ''
       subtitleEl.textContent = next.pageSubtitle ?? ''
       subtitleEl.style.display = next.pageSubtitle ? '' : 'none'
-      el.dataset.collapsed = String(Boolean(next.collapsed))
       el.dataset.maximized = String(Boolean(next.maximized))
       if (next.actions && next.actions !== actions.firstChild) {
         actions.replaceChildren(next.actions)
@@ -214,14 +188,12 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
   }
 })
 
+/** 侧栏只有图标一种形态（交互设计 6.3：展开 / 收起已移除） */
 export interface SideNavProps {
   ariaLabel?: string
-  expanded?: boolean
-  expandable?: boolean
   items?: Node[]
   footer?: Node[]
   indicator?: Node
-  onToggleExpand?: () => void
 }
 
 export const SideNav = defineComponent<SideNavProps, NoEvents>({
@@ -230,33 +202,14 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
     const indicatorHost = h('div', { class: 'rdt-rail__indicator-host' })
     const items = h('div', { class: 'rdt-rail__items' })
     const footer = h('div', { class: 'rdt-rail__footer' })
-    const toggle = h('button', {
-      class: 'rdt-iconbtn rdt-rail__toggle',
-      type: 'button'
-    })
     const el = h(
       'nav',
       { class: 'rdt-rail', role: 'tablist', 'aria-label': props.ariaLabel ?? '调试工具面板' },
-      [indicatorHost, items, h('div', { class: 'rdt-rail__spacer' }), footer, toggle]
+      [indicatorHost, items, h('div', { class: 'rdt-rail__spacer' }), footer]
     )
-    let current = props
-    const toggleTip = mount(Tooltip, { trigger: toggle, text: '展开导航', delay: 0, placement: 'right' })
-    toggle.addEventListener('click', () => current.onToggleExpand?.())
 
     const update = (next: SideNavProps) => {
-      current = next
-      el.classList.toggle('is-expanded', Boolean(next.expanded))
-      el.dataset.expanded = String(Boolean(next.expanded))
       if (next.ariaLabel) el.setAttribute('aria-label', next.ariaLabel)
-      const expandable = next.expandable !== false
-      toggle.hidden = !expandable
-      clear(toggle)
-      toggle.appendChild(icon(next.expanded ? 'panel-left' : 'panel-right', 13, 2))
-      toggle.removeAttribute('title')
-      const tipText = next.expanded ? '收起导航' : '展开导航'
-      toggle.setAttribute('aria-label', tipText)
-      toggleTip.setProps({ trigger: toggle, text: expandable ? tipText : '', delay: 0, placement: 'right' })
-      toggle.setAttribute('aria-pressed', String(Boolean(next.expanded)))
       if (next.indicator && next.indicator !== indicatorHost.firstChild) {
         indicatorHost.replaceChildren(next.indicator)
       } else if (!next.indicator) {
@@ -267,6 +220,6 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
     }
 
     update(props)
-    return { el, update, dispose: () => toggleTip.dispose() }
+    return { el, update }
   }
 })

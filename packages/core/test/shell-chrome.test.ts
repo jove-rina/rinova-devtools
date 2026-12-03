@@ -21,27 +21,19 @@ function windowButton(label: string): HTMLButtonElement {
   return q<HTMLButtonElement>(`button[aria-label="${label}"]`)
 }
 
-it('WindowControls 使用缩小 / 展开 / 放大 / 还原 / 关闭，主题不在窗口按钮组里', () => {
+it('WindowControls 只有放大 / 还原与关闭两枚，没有缩小 / 展开，主题不在窗口按钮组里', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-controls' })
   devtools.open()
   const controls = q('.rdt-window-controls')
-  expect(controls.querySelector('[aria-label="缩小"]')).not.toBeNull()
+  expect(controls.querySelectorAll('button')).toHaveLength(2)
   expect(controls.querySelector('[aria-label="放大"]')).not.toBeNull()
   expect(controls.querySelector('[aria-label="关闭"]')).not.toBeNull()
-  expect(controls.querySelector('[aria-label="折叠面板"]')).toBeNull()
+  expect(controls.querySelector('[aria-label="缩小"], [aria-label="展开"]')).toBeNull()
+  expect(q('.rdt-panel').hasAttribute('data-collapsed')).toBe(false)
   expect(shadow().querySelector('.rdt-window-controls .rdt-rail__theme, .rdt-window-controls .rdt-header__theme-btn')).toBeNull()
   expect(q('.rdt-rail__theme')).not.toBeNull()
   expect(q('.rdt-rail__theme').getAttribute('title')).toBeNull()
   expect(q('.rdt-rail__theme').getAttribute('aria-label')).toMatch(/切换到/)
-
-  click(windowButton('缩小'))
-  expect(q('.rdt-panel').dataset.collapsed).toBe('true')
-  const expand = windowButton('展开')
-  expect(expand.title).toBe('展开面板')
-  expect(q<HTMLButtonElement>('.rdt-window-controls [aria-label="放大"]').hidden).toBe(true)
-  click(expand)
-  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
-  expect(windowButton('放大')).toBeTruthy()
 })
 
 it('双击标题栏只切换放大 / 还原，原位放大：左下角不动，向上、向右长到安全边距', () => {
@@ -73,34 +65,22 @@ it('关闭面板后面板收起，悬浮球仍在', () => {
   expect(q('.rdt-launcher').style.display).not.toBe('none')
 })
 
-it('默认角为左下，缩小落在默认角并与悬浮球错开；拖动胶囊不改展开目标', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-corner', size: 'md' })
+it('默认角为左下；旧本地记忆 collapsed / collapsedPos 加载后为展开态、位置不变，下次写入时丢弃', () => {
+  localStorage.setItem('chrome-corner:ui', JSON.stringify({ size: 'md', collapsed: true, collapsedPos: { x: 300, y: 300 } }))
+  const devtools = mountDevtools({ storagePrefix: 'chrome-corner' })
   devtools.open()
   const panel = q('.rdt-panel')
   expect(panel.dataset.corner).toBe('bottom-left')
   expect(q('.rdt-launcher').dataset.edge).toBe('left')
   expect(panel.dataset.positioned).toBeFalsy()
-
-  const uiBefore = stored('chrome-corner')
-  click(windowButton('缩小'))
-  expect(panel.dataset.collapsed).toBe('true')
-  const collapsed = stored('chrome-corner').collapsedPos as { x: number; y: number }
-  // md 胶囊 264×38；悬浮球在左下，胶囊叠在其上方并留 8px 间隙
-  expect(collapsed.x).toBe(12)
-  expect(collapsed.y).toBe(window.innerHeight - 36 - 12 - 38 - 8)
-  expect(cssVar('--rdt-collapsed-x')).toBe('12px')
-  expect(cssVar('--rdt-collapsed-y')).toBe(`${collapsed.y}px`)
-
-  dragHeader(20, 20, window.innerWidth - 20, 20)
-  const uiDragged = stored('chrome-corner')
-  expect((uiDragged.collapsedPos as { x: number }).x).toBeGreaterThan(window.innerWidth / 2)
-  expect(uiDragged.panelPos ?? null).toEqual(uiBefore.panelPos ?? null)
-
-  click(windowButton('展开'))
-  expect(panel.dataset.collapsed).not.toBe('true')
-  expect(panel.dataset.positioned).toBeFalsy()
-  expect(stored('chrome-corner').panelPos ?? null).toEqual(uiBefore.panelPos ?? null)
+  expect(panel.hasAttribute('data-collapsed')).toBe(false)
   expect(cssVar('--rdt-collapsed-x')).toBe('')
+
+  dragHeader(20, 20, 200, 120)
+  const saved = stored('chrome-corner')
+  expect(saved.panelPos).toBeTruthy()
+  expect('collapsed' in saved).toBe(false)
+  expect('collapsedPos' in saved).toBe(false)
 })
 
 it('接入方可改 defaultCorner，复位也回到该角', () => {
@@ -112,42 +92,34 @@ it('接入方可改 defaultCorner，复位也回到该角', () => {
   expect(q('.rdt-launcher').dataset.edge).toBe('right')
   expect(panel.dataset.positioned).toBeFalsy()
 
-  click(windowButton('缩小'))
-  const collapsed = stored('chrome-top-right').collapsedPos as { x: number; y: number }
-  const launcherX = window.innerWidth - 36 - 12
-  expect(collapsed.x).toBe(launcherX + 36 - 264)
-  expect(collapsed.y).toBe(12 + 36 + 8)
-  expect(collapsed.x).toBeGreaterThan(window.innerWidth / 2)
-  expect(collapsed.y).toBeLessThan(window.innerHeight / 2)
-
-  click(windowButton('展开'))
   click(windowButton('放大'))
+  expect(panel.dataset.anchor).toBe('top-right')
   expect(panel.dataset.maximized).toBe('true')
   devtools.open('settings')
   const resetBtn = qa<HTMLButtonElement>('.rdt-btn').find((button) => button.textContent?.trim() === '复位位置')!
   click(resetBtn)
   expect(panel.dataset.maximized).not.toBe('true')
-  expect(panel.dataset.collapsed).not.toBe('true')
   expect(panel.dataset.corner).toBe('top-right')
   expect(panel.dataset.positioned).toBeFalsy()
   expect(stored('chrome-top-right').panelPos ?? null).toBeNull()
 })
 
-it('侧栏默认为收起，用 aria-label 而不是原生 title，可显式展开', () => {
+it('侧栏只有图标：没有展开按钮与名称标签，用 aria-label 而不是原生 title；旧记忆 railExpanded 被忽略', () => {
+  localStorage.setItem('chrome-rail:ui', JSON.stringify({ railExpanded: true }))
   const devtools = mountDevtools({ storagePrefix: 'chrome-rail' })
   devtools.open()
   const rail = q('.rdt-rail')
   expect(rail.classList.contains('is-expanded')).toBe(false)
+  expect(rail.hasAttribute('data-expanded')).toBe(false)
+  expect(shadow().querySelector('.rdt-rail__toggle, button[aria-label="展开导航"], button[aria-label="收起导航"]')).toBeNull()
+  expect(shadow().querySelector('.rdt-rail__label, .rdt-rail__theme-label')).toBeNull()
   for (const item of qa('.rdt-rail__item')) {
     expect(item.getAttribute('aria-label')).toBeTruthy()
     expect(item.getAttribute('title')).toBeFalsy()
   }
-  click(q('button[aria-label="展开导航"]'))
-  expect(q('.rdt-rail').classList.contains('is-expanded')).toBe(true)
-  expect(q('.rdt-rail__label')).not.toBeNull()
 })
 
-it('设置里「悬浮球贴边隐匿」与「复位位置」分开，复位会清掉最大化和缩小', () => {
+it('设置里「悬浮球贴边隐匿」与「复位位置」分开，复位会清掉放大态', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-settings' })
   devtools.open('settings')
   const body = q('.rdt-plugin-view[data-plugin="settings"], .rdt-plugin-view.is-active')
@@ -167,7 +139,6 @@ it('设置里「悬浮球贴边隐匿」与「复位位置」分开，复位会�
   expect(q('.rdt-panel').dataset.maximized).toBe('true')
   click(reset!)
   expect(q('.rdt-panel').dataset.maximized).not.toBe('true')
-  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
 })
 
 it('Dialog 可用标题栏拖动，mask 为 false 时不能点遮罩关闭', () => {
@@ -241,7 +212,7 @@ function stubDialog(dialog: HTMLDialogElement): void {
   })
 }
 
-it('打开面板级对话框后点缩小，面板收起且对话框保持打开，展开后仍在', () => {
+it('打开面板级对话框后放大 / 还原，对话框保持打开', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-panel-dialog-min' })
   devtools.open()
   const panel = q('.rdt-panel')
@@ -261,12 +232,12 @@ it('打开面板级对话框后点缩小，面板收起且对话框保持打开�
     const backdrop = q('.rdt-dialog-backdrop')
     expect(backdrop).not.toBeNull()
     expect(backdrop.classList.contains('is-page')).toBe(false)
-    click(windowButton('缩小'))
-    expect(panel.dataset.collapsed).toBe('true')
+    click(windowButton('放大'))
+    expect(panel.dataset.maximized).toBe('true')
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
-    click(windowButton('展开'))
-    expect(panel.dataset.collapsed).toBe('false')
+    click(windowButton('还原'))
+    expect(panel.dataset.maximized).toBe('false')
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
   } finally {
@@ -274,7 +245,7 @@ it('打开面板级对话框后点缩小，面板收起且对话框保持打开�
   }
 })
 
-it('页面级对话框不用 showModal，打开时仍可缩小面板且不关闭对话框', () => {
+it('页面级对话框不用 showModal，打开时仍可放大 / 还原面板且不关闭对话框', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-page-dialog-min' })
   devtools.open()
   const panel = q('.rdt-panel')
@@ -301,11 +272,11 @@ it('页面级对话框不用 showModal，打开时仍可缩小面板且不关闭
     expect(dialog.open).toBe(true)
     expect(dialog.classList.contains('is-page')).toBe(true)
     expect(dialog.getAttribute('aria-modal')).toBe('true')
-    click(windowButton('缩小'))
-    expect(panel.dataset.collapsed).toBe('true')
+    click(windowButton('放大'))
+    expect(panel.dataset.maximized).toBe('true')
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
-    click(windowButton('展开'))
+    click(windowButton('还原'))
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
   } finally {
@@ -336,45 +307,13 @@ it('面板级对话框拖拽改为绝对定位，夹在面板内并随面板走'
 
 
 
-it('单击胶囊非按钮区域会展开，拖过位移阈值只移动不展开', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-capsule-click' })
-  devtools.open()
-  click(windowButton('缩小'))
-  const panel = q('.rdt-panel')
-  expect(panel.dataset.collapsed).toBe('true')
-  dragHeader(40, 20, 41, 20)
-  expect(panel.dataset.collapsed).not.toBe('true')
-
-  click(windowButton('缩小'))
-  expect(panel.dataset.collapsed).toBe('true')
-  const beforeX = cssVar('--rdt-collapsed-x')
-  dragHeader(40, 20, 80, 60)
-  expect(panel.dataset.collapsed).toBe('true')
-  expect(cssVar('--rdt-collapsed-x')).not.toBe(beforeX)
-  devtools.close()
-})
-
-it('缩小态点击悬浮球恢复展开，不关闭面板也不打开快捷入口', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-launcher-expand' })
-  devtools.open()
-  click(windowButton('缩小'))
-  expect(q('.rdt-panel').dataset.collapsed).toBe('true')
-  expect(devtools.isOpen()).toBe(true)
+it('悬浮球单击只开关面板', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-launcher-toggle' })
   const launcher = q('.rdt-launcher')
-  launcher.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
   click(launcher)
   expect(devtools.isOpen()).toBe(true)
-  expect(q('.rdt-panel').dataset.collapsed).not.toBe('true')
-  expect(q('.rdt-launcher-pill').classList.contains('is-visible')).toBe(false)
-})
-
-it('缩小胶囊隐藏放大按钮，计算样式为 display none', () => {
-  const devtools = mountDevtools({ storagePrefix: 'chrome-capsule-maximize' })
-  devtools.open()
-  click(windowButton('缩小'))
-  const maximize = q<HTMLButtonElement>('.rdt-window-controls__max')
-  expect(maximize.hidden).toBe(true)
-  expect(getComputedStyle(maximize).display).toBe('none')
+  click(launcher)
+  expect(devtools.isOpen()).toBe(false)
 })
 
 it('展开态文档里只有一条标题栏，且位于面板顶部而不是视口原点的幽灵条', () => {

@@ -50,7 +50,7 @@ function flushQueued(queued: FrameRequestCallback[]) {
   expect(queued).toHaveLength(0)
 }
 
-it('keeps a panel dialog open when collapsed or the anchor rect is empty, and closes it when the panel closes', () => {
+it('keeps a panel dialog open when the anchor rect is empty or the panel moves, and closes it when the panel closes', () => {
   const devtools = mountDevtools({ storagePrefix: 'p3-dialog' })
   devtools.open()
   const panel = q('.rdt-panel')
@@ -78,13 +78,11 @@ it('keeps a panel dialog open when collapsed or the anchor rect is empty, and cl
 
     sizeTrigger(trigger)
     closed.mockClear()
-    panel.setAttribute('data-collapsed', 'true')
     panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
     flushIfQueued()
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()
 
-    panel.removeAttribute('data-collapsed')
     closed.mockClear()
     panel.classList.remove('is-open')
     window.dispatchEvent(new Event('resize'))
@@ -97,7 +95,7 @@ it('keeps a panel dialog open when collapsed or the anchor rect is empty, and cl
   }
 })
 
-it('keeps a page-level dialog open when the panel is minimized or closed', () => {
+it('keeps a page-level dialog open when the panel moves or closes', () => {
   const devtools = mountDevtools({ storagePrefix: 'p3-page-dialog' })
   devtools.open()
   const panel = q('.rdt-panel')
@@ -122,7 +120,6 @@ it('keeps a page-level dialog open when the panel is minimized or closed', () =>
   try {
     trigger.click()
     expect(dialog.open).toBe(true)
-    panel.setAttribute('data-collapsed', 'true')
     panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
     expect(dialog.open).toBe(true)
     expect(closed).not.toHaveBeenCalled()

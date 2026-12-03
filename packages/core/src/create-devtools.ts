@@ -28,10 +28,7 @@ interface PersistedUi {
   theme?: DevtoolsTheme
   size?: PanelSize
   panelDimensions?: ShellUiState['panelDimensions']
-  collapsed?: boolean
   maximized?: boolean
-  railExpanded?: boolean
-  collapsedPos?: PanelPosition | null
   panelPos?: PanelPosition | null
   autoTuck?: boolean
   activePlugin?: string
@@ -136,10 +133,8 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     theme: isValidTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
     size: isPanelSize(persistedUi.size) ? persistedUi.size : resolved.size,
     panelDimensions: isPanelDimensions(persistedUi.panelDimensions) ? persistedUi.panelDimensions : null,
-    collapsed: typeof persistedUi.collapsed === 'boolean' ? persistedUi.collapsed : false,
+    // 旧版本地记忆里的 collapsed / collapsedPos / railExpanded 不再读取（交互设计 6.2、6.3），下次写入时自然丢弃
     maximized: typeof persistedUi.maximized === 'boolean' ? persistedUi.maximized : false,
-    railExpanded: typeof persistedUi.railExpanded === 'boolean' ? persistedUi.railExpanded : false,
-    collapsedPos: isPosition(persistedUi.collapsedPos) ? persistedUi.collapsedPos : null,
     panelPos: isPosition(persistedUi.panelPos) ? persistedUi.panelPos : null,
     autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
@@ -185,9 +180,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       getTheme: () => ui.theme,
       getThemes: () => [...themes.values()],
       getSize: () => ui.size,
-      getCollapsed: () => ui.collapsed,
       getMaximized: () => ui.maximized,
-      getRailExpanded: () => ui.railExpanded,
       getAutoTuck: () => ui.autoTuck,
       getPanelPos: () => ui.panelPos,
       setTheme: (theme) => {
@@ -205,23 +198,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ size })
         bus.emit('ui:size', { size, prev })
       },
-      setCollapsed: (collapsed) => {
-        if (ui.collapsed === collapsed) return
-        ui.collapsed = collapsed
-        saveUi({ collapsed })
-        bus.emit('ui:collapsed', { collapsed })
-      },
       setMaximized: (maximized) => {
         if (ui.maximized === maximized) return
         ui.maximized = maximized
         saveUi({ maximized })
         bus.emit('ui:maximized', { maximized })
-      },
-      setRailExpanded: (expanded) => {
-        if (ui.railExpanded === expanded) return
-        ui.railExpanded = expanded
-        saveUi({ railExpanded: expanded })
-        bus.emit('ui:rail', { expanded })
       },
       setAutoTuck: (autoTuck) => {
         if (ui.autoTuck === autoTuck) return
@@ -250,10 +231,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.theme = resolved.theme
         ui.size = resolved.size
         ui.panelDimensions = null
-        ui.collapsed = false
         ui.maximized = false
-        ui.railExpanded = false
-        ui.collapsedPos = null
         ui.panelPos = null
         ui.autoTuck = defaultAutoTuck
         ui.activePlugin = ''
@@ -263,9 +241,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
         bus.emit('ui:size', { size: ui.size, prev: ui.size })
-        bus.emit('ui:collapsed', { collapsed: false })
         bus.emit('ui:maximized', { maximized: false })
-        bus.emit('ui:rail', { expanded: false })
         bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
         bus.emit('ui:pos', { pos: null })
         bus.emit('ui:reset', undefined)

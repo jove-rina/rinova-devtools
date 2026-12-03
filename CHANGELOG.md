@@ -9,8 +9,18 @@ All notable changes to this project are documented here. The three packages
 
 Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later docs and coverage patches). Package versions are `0.10.1`. Component APIs and usage are documented in `docs/API与使用说明.md`.
 
-### Added
+### Breaking changes
 
+- Panel minimize (capsule) and side-nav expand / collapse are removed on Native, Vue, and React at the same time; passing a removed prop is a type error:
+  - `WindowControls` / `RdtWindowControls`: `collapsed`, `onMinimize`, `onExpand`, and the minimize / expand button are removed; only maximize / restore and close remain.
+  - `TitleBar` / `RdtTitleBar`: `collapsed` and `data-collapsed` are removed.
+  - `SideNav` / `RdtSideNav`: `expanded`, `expandable`, `onToggleExpand`, the expand button, and the name labels (`.rdt-rail__toggle`, `.rdt-rail__label`, `.rdt-rail__theme-label`, `.is-expanded`) are removed.
+  - Runtime `rt.ui` drops `getCollapsed`, `setCollapsed`, `getRailExpanded`, and `setRailExpanded`; the bus no longer emits `ui:collapsed` or `ui:rail`.
+  - Tokens `--rdt-panel-collapsed-w` and `--rdt-rail-w-expanded` are removed; `PANEL_SIZE_SPECS` drops `collapsedWidth` / `collapsedHeight`.
+  - The `collapsed`, `collapsedPos`, and `railExpanded` fields in `{storagePrefix}:ui` are no longer read: old data is ignored without errors, the panel shows expanded in place with an icon-width rail, and the fields are dropped on the next write.
+- Migration: remove these props, events, and method calls; consumers that need minimize-like behavior implement it themselves (for example with `devtools.close()`). Remove selectors that rely on `aria-label="缩小"`, `"展开"`, or `"展开导航"`; the stable `data-rdt-*` selectors are unchanged.
+
+### Added
 - Official shell wrappers `TitleBar`, `WindowControls`, and `SideNav` (Vue / React: `RdtTitleBar`, `RdtWindowControls`, `RdtSideNav`). The title bar shows the probe, app name, and env chip on the left, the current page name in the middle, and only minimize / maximize (restore) / close on the right. Theme stays out of the window-control group.
 - `createDevtools({ defaultCorner })` defaults to `'bottom-left'` and also controls the initial expanded dock, launcher position, minimize landing, and “复位位置”. Minimize lands at that corner, offset from the launcher; expand restores the previous geometry; dragging the capsule does not change the restore target. Maximize fills the viewport safe area and leaves launcher clearance (not browser fullscreen).
 - `Dialog` adds `mask` (default `true`, independent of `modal` and `closeOnBackdrop`) and can be dragged by its own title bar. Panel-level dialogs close when the panel closes and stay open while minimized; page-level dialogs do not move into the capsule or close with the panel.

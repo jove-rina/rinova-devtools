@@ -8,8 +8,18 @@
 
 `0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`，以及其后的文档与覆盖率补丁）。包版本是 `0.10.1`。组件 API 与用法见 `docs/API与使用说明.md`。
 
-### 新增
+### 破坏性变更
 
+- 移除面板缩小（胶囊）与侧栏展开 / 收起，内核、Vue、React 三端同时移除，传入已移除的属性会报类型错误：
+  - `WindowControls` / `RdtWindowControls`：删除 `collapsed`、`onMinimize`、`onExpand` 与「缩小 / 展开」按钮，只剩放大 / 还原与关闭。
+  - `TitleBar` / `RdtTitleBar`：删除 `collapsed` 与 `data-collapsed`。
+  - `SideNav` / `RdtSideNav`：删除 `expanded`、`expandable`、`onToggleExpand`、展开按钮与名称标签（`.rdt-rail__toggle`、`.rdt-rail__label`、`.rdt-rail__theme-label`、`.is-expanded`）。
+  - 运行时 `rt.ui` 删除 `getCollapsed`、`setCollapsed`、`getRailExpanded`、`setRailExpanded`；事件总线不再发出 `ui:collapsed`、`ui:rail`。
+  - 样式 Token 删除 `--rdt-panel-collapsed-w`、`--rdt-rail-w-expanded`；`PANEL_SIZE_SPECS` 删除 `collapsedWidth` / `collapsedHeight`。
+  - 本地存储 `{storagePrefix}:ui` 的 `collapsed`、`collapsedPos`、`railExpanded` 不再读取：旧数据加载时忽略、不报错，面板按展开态显示在原位置、侧栏按图标宽显示，下次写入时丢弃这些字段。
+- 迁移方式：不再需要缩小或侧栏展开时直接删除上述属性、事件与方法调用；需要缩小类行为的消费端自行实现（例如用 `devtools.close()` 收起面板）。依赖 `aria-label="缩小"`、`"展开"`、`"展开导航"` 的选择器需删除；`data-rdt-*` 稳定选择器不变。
+
+### 新增
 - 壳层开放官方封装 `TitleBar`、`WindowControls`、`SideNav`（Vue / React 为 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`）。标题栏左侧是探针、应用名和环境标签，中间是当前页名，右侧只放缩小 / 放大（还原）/ 关闭；主题不进窗口按钮组。
 - `createDevtools({ defaultCorner })` 出厂默认角为 `'bottom-left'`，同时约束首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。缩小落到该角并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态；拖动缩小胶囊不会改写展开目标。放大铺满视口安全区并避开悬浮球，不是浏览器全屏。
 - `Dialog` 增加 `mask`（默认 `true`，与 `modal`、`closeOnBackdrop` 独立），并可用自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后保持打开；页面级对话框不进入缩小胶囊，也不随面板关闭。

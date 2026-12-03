@@ -232,45 +232,11 @@
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'],
-.rdt-panel[data-collapsed='true'] .rdt-panel__resize,
 .rdt-panel[data-maximized='true'] .rdt-panel__resize {
   display: none;
 }
 
-/* 收起态迷你胶囊：可拖拽至屏幕任意角落，展开时自动收敛进可视区域 */
-.rdt-panel[data-collapsed='true'] {
-  width: min(var(--rdt-panel-collapsed-w), var(--rdt-w, var(--rdt-panel-w))) !important;
-  max-width: calc(100vw - 16px) !important;
-  height: var(--rdt-header-h) !important;
-  min-height: 0;
-  border-radius: var(--rdt-radius-pill);
-  transition:
-    width var(--rdt-duration-fast) var(--rdt-ease-enter),
-    transform var(--rdt-duration-fast) var(--rdt-ease-enter),
-    opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
-}
-
-.rdt-panel[data-collapsed='true'][data-has-collapsed-pos='true'] {
-  left: var(--rdt-collapsed-x) !important;
-  top: var(--rdt-collapsed-y) !important;
-  right: auto !important;
-  bottom: auto !important;
-}
-
-.rdt-panel[data-collapsed='true'] .rdt-main,
-.rdt-panel[data-collapsed='true'] .rdt-statusbar,
-.rdt-panel[data-collapsed='true'] .rdt-brand__env,
-.rdt-panel[data-collapsed='true'] .rdt-content__subtitle,
-.rdt-panel[data-collapsed='true'] .rdt-header__theme-btn {
-  display: none !important;
-}
-
-.rdt-panel[data-collapsed='true'] .rdt-panel__header {
-  border-bottom-color: transparent;
-  padding: 0 var(--rdt-space-3);
-}
-
-/* 单行紧凑合并顶栏 —— 展开态与收起态均可按住任意拖拽 */
+/* 单行紧凑合并顶栏，可按住任意拖拽（放大态除外） */
 .rdt-panel__header {
   grid-row: 1;
   grid-column: 1;
@@ -552,11 +518,7 @@
   letter-spacing: var(--rdt-tracking-normal);
 }
 
-/* 侧栏展开：图标 + 名称；收起仅图标，Tooltip 立即出现 */
-.rdt-rail.is-expanded {
-  width: var(--rdt-rail-w-expanded);
-}
-
+/* 侧栏只有图标一种形态，名称靠即时 Tooltip（交互设计 6.3） */
 .rdt-rail__items,
 .rdt-rail__footer {
   display: flex;
@@ -566,51 +528,10 @@
   width: 100%;
 }
 
-.rdt-rail.is-expanded .rdt-rail__items,
-.rdt-rail.is-expanded .rdt-rail__footer {
-  align-items: stretch;
-}
-
-.rdt-rail__label {
-  display: none;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--rdt-text-2xs);
-}
-
-.rdt-rail.is-expanded .rdt-rail__item,
-.rdt-rail.is-expanded .rdt-rail__theme {
-  width: auto;
-  justify-content: flex-start;
-  gap: var(--rdt-space-2);
-  padding-inline: var(--rdt-space-2);
-}
-
-.rdt-rail.is-expanded .rdt-rail__label,
-.rdt-rail.is-expanded .rdt-rail__theme-label {
-  display: inline-block;
-}
-
 .rdt-rail__theme {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.rdt-rail__theme-label {
-  display: none;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--rdt-text-2xs);
-}
-
-.rdt-rail__toggle {
-  margin: var(--rdt-space-1) 0;
-  flex: none;
 }
 
 .rdt-rail__indicator-host {
@@ -642,10 +563,7 @@
 .rdt-root[data-size='sm'] .rdt-rail__indicator,
 .rdt-root[data-size='sm'] .rdt-rail__indicator-host,
 .rdt-root[data-size='sm'] .rdt-rail__version,
-.rdt-root[data-size='sm'] .rdt-rail__toggle,
 .rdt-root[data-size='sm'] .rdt-rail__spacer,
-.rdt-root[data-size='sm'] .rdt-rail__label,
-.rdt-root[data-size='sm'] .rdt-rail__theme-label,
 .rdt-root[data-size='sm'] .rdt-brand__env,
 .rdt-root[data-size='sm'] .rdt-content__subtitle,
 .rdt-root[data-size='sm'] .rdt-header__theme-btn {

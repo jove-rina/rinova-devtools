@@ -56,7 +56,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
     h(RdtSplitter, { first: '左', second: '右', height: 80 }),
     h(RdtStatusBar, { status: '就绪' }),
     h(RdtTitleBar, { appName: 'App', envLabel: '本地' }),
-    h(RdtWindowControls, { collapsed: false, maximized: false }),
+    h(RdtWindowControls, { maximized: false }),
     h(RdtSideNav, { ariaLabel: '导航' }),
     h(RdtEmpty, { text: '暂无', compact: true }),
     h(RdtDialog, { label: '打开', title: '标题', content: '正文' }),

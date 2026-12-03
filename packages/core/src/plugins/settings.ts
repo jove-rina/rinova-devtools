@@ -133,7 +133,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               icon: 'rotate-ccw',
               onClick: () => {
                 rt.ui.setMaximized(false)
-                rt.ui.setCollapsed(false)
                 rt.ui.setPanelPos(null)
                 rt.ui.resetLauncher()
                 ctx.toast('面板与悬浮球已复位', 'success')

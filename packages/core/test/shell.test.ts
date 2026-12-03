@@ -151,11 +151,11 @@ describe('插件注册', () => {
     devtools.open('a')
     expect(a.isActive()).toBe(true)
     expect(activations).toEqual(['a'])
-    click(q('button[aria-label="缩小"]'))
+    // 缩小已移除（交互设计 6.2）：改用关闭面板让插件内容隐藏，再打开另一插件
+    devtools.close()
     expect(a.isActive()).toBe(false)
     devtools.open('b')
-    expect(b.isActive()).toBe(false)
-    click(q('button[aria-label="展开"]'))
+    expect(b.isActive()).toBe(true)
     expect(activations).toEqual(['a', 'b'])
 
     devtools.close()

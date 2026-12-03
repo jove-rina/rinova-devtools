@@ -153,7 +153,7 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
     const dialog = anchor.closest('dialog')
     return anchor.isConnected && anchor.getClientRects().length > 0 &&
       (!dialog || dialog.open) &&
-      (!panel || (panel.classList.contains('is-open') && panel.getAttribute('data-collapsed') !== 'true')) &&
+      (!panel || panel.classList.contains('is-open')) &&
       (!view || view.classList.contains('is-active'))
   }
 

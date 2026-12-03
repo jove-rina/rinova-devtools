@@ -23,14 +23,8 @@ export interface ShellUiState {
   theme: DevtoolsTheme
   size: PanelSize
   panelDimensions: { width: number; height: number } | null
-  /** 是否收起为迷你胶囊 */
-  collapsed: boolean
-  /** 是否放大至视口安全区 */
+  /** 是否原位放大（交互设计 6.2） */
   maximized: boolean
-  /** 侧栏是否展开为图标+名称；默认收起。会话内记忆。 */
-  railExpanded: boolean
-  /** 收起胶囊的自由停放坐标 */
-  collapsedPos?: PanelPosition | null
   /** 展开面板的自由拖拽坐标；null 表示停靠在默认角（出厂为左下角）并与悬浮球错开 */
   panelPos: PanelPosition | null
   /** 悬浮球空闲 4s 自动向吸附边轻度半隐 */
@@ -47,15 +41,13 @@ export interface SizeSpec {
   fontSize: number
   width: number
   height: number
-  collapsedWidth: number
-  collapsedHeight: number
   rowHeight: number
 }
 
 export const PANEL_SIZE_SPECS: Record<PanelSize, SizeSpec> = {
-  sm: { fontSize: 12, width: 320, height: 360, collapsedWidth: 228, collapsedHeight: 32, rowHeight: 26 },
-  md: { fontSize: 14, width: 420, height: 460, collapsedWidth: 264, collapsedHeight: 38, rowHeight: 32 },
-  lg: { fontSize: 16, width: 640, height: 560, collapsedWidth: 304, collapsedHeight: 44, rowHeight: 36 }
+  sm: { fontSize: 12, width: 320, height: 360, rowHeight: 26 },
+  md: { fontSize: 14, width: 420, height: 460, rowHeight: 32 },
+  lg: { fontSize: 16, width: 640, height: 560, rowHeight: 36 }
 }
 
 interface PluginEntry {
@@ -181,10 +173,7 @@ export class Shell {
       onClick: () => this.toggleTheme()
     })
     this.windowControls = mount(WindowControls, {
-      collapsed: ui.collapsed,
       maximized: ui.maximized,
-      onMinimize: () => this.rt.ui.setCollapsed(true),
-      onExpand: () => this.rt.ui.setCollapsed(false),
       onToggleMaximize: () => this.rt.ui.setMaximized(!this.ui.maximized),
       onClose: () => this.close()
     })
@@ -238,12 +227,7 @@ export class Shell {
     )
 
     this.railIndicator = h('span', { class: 'rdt-rail__indicator', 'aria-hidden': 'true' })
-    this.sideNav = mount(SideNav, {
-      expanded: ui.railExpanded,
-      expandable: ui.size !== 'sm',
-      indicator: this.railIndicator,
-      onToggleExpand: () => this.rt.ui.setRailExpanded(!this.ui.railExpanded)
-    })
+    this.sideNav = mount(SideNav, { indicator: this.railIndicator })
     this.rail = this.sideNav.el
     this.titleEl = h('h2', { class: 'rdt-content__title', text: '' })
     this.subtitleEl = h('p', { class: 'rdt-content__subtitle', text: '' })
@@ -268,10 +252,9 @@ export class Shell {
       pageTitle: '',
       pageSubtitle: '',
       actions: this.windowControls.el,
-      collapsed: ui.collapsed,
       maximized: ui.maximized,
       onDblClick: () => {
-        if (this.suppressedHeaderDblClick || this.ui.collapsed) return
+        if (this.suppressedHeaderDblClick) return
         this.rt.ui.setMaximized(!this.ui.maximized)
       }
     })
@@ -288,7 +271,6 @@ export class Shell {
         class: 'rdt-panel',
         role: 'region',
         'data-size': ui.size,
-        'data-collapsed': String(ui.collapsed),
         'data-corner': resolveDefaultCorner(this.rt.options.defaultCorner),
         'data-maximized': String(ui.maximized),
         'aria-label': 'Rinova 开发者工具'
@@ -343,14 +325,8 @@ export class Shell {
       rt.bus.on('ui:size', ({ size, prev }: { size: PanelSize; prev: PanelSize }) => {
         this.onSizeTransition(size, prev)
       }),
-      rt.bus.on('ui:collapsed', ({ collapsed }: { collapsed: boolean }) => {
-        this.onCollapsedTransition(collapsed)
-      }),
       rt.bus.on('ui:maximized', ({ maximized }: { maximized: boolean }) => {
         this.onMaximizedTransition(maximized)
-      }),
-      rt.bus.on('ui:rail', ({ expanded }: { expanded: boolean }) => {
-        this.onRailExpandedTransition(expanded)
       }),
       rt.bus.on('ui:autotuck', ({ autoTuck }: { autoTuck: boolean }) => {
         this.ui.autoTuck = autoTuck
@@ -359,10 +335,6 @@ export class Shell {
       }),
       rt.bus.on('ui:pos', () => {
         this.finishPanelResize?.()
-        if (!this.ui.panelPos) {
-          this.ui.collapsedPos = null
-          this.saveUi({ collapsedPos: null })
-        }
         this.applyPanelGeometry()
       }),
       rt.bus.on('ui:reset', () => this.applyReset()),
@@ -394,19 +366,10 @@ export class Shell {
   private resolveDimensions(size: PanelSize = this.ui.size, positioned = Boolean(this.ui.panelPos)): {
     width: number
     height: number
-    collapsedWidth: number
-    collapsedHeight: number
   } {
     const spec = PANEL_SIZE_SPECS[size]
     const preferred = this.ui.panelDimensions ?? spec
-    if (typeof window === 'undefined') {
-      return {
-        width: preferred.width,
-        height: preferred.height,
-        collapsedWidth: Math.min(spec.collapsedWidth, preferred.width),
-        collapsedHeight: spec.collapsedHeight
-      }
-    }
+    if (typeof window === 'undefined') return { width: preferred.width, height: preferred.height }
     const corner = this.defaultCorner()
     const edgeGap = positioned ? SAFE_GAP : DEFAULT_RIGHT_GAP
     const leftReserve = corner.endsWith('left') ? edgeGap : SAFE_GAP
@@ -414,23 +377,9 @@ export class Shell {
     const maxW = Math.max(0, window.innerWidth - leftReserve - rightReserve)
     const vertReserve = positioned ? SAFE_GAP : this.launcherClearance()
     const maxH = Math.max(0, window.innerHeight - vertReserve - SAFE_GAP)
-    const width = Math.min(Math.max(preferred.width, MIN_PANEL_WIDTH), maxW)
     return {
-      width,
-      height: Math.min(Math.max(preferred.height, MIN_PANEL_HEIGHT), maxH),
-      collapsedWidth: Math.min(spec.collapsedWidth, width),
-      collapsedHeight: spec.collapsedHeight
-    }
-  }
-
-  private clampCollapsedPos(x: number, y: number): PanelPosition {
-    if (typeof window === 'undefined') return { x: Math.round(x), y: Math.round(y) }
-    const { collapsedWidth, collapsedHeight } = this.resolveDimensions(this.ui.size, true)
-    const maxX = Math.max(SAFE_GAP, window.innerWidth - collapsedWidth - SAFE_GAP)
-    const maxY = Math.max(SAFE_GAP, window.innerHeight - collapsedHeight - SAFE_GAP)
-    return {
-      x: Math.max(SAFE_GAP, Math.min(maxX, Math.round(x))),
-      y: Math.max(SAFE_GAP, Math.min(maxY, Math.round(y)))
+      width: Math.min(Math.max(preferred.width, MIN_PANEL_WIDTH), maxW),
+      height: Math.min(Math.max(preferred.height, MIN_PANEL_HEIGHT), maxH)
     }
   }
 
@@ -464,11 +413,7 @@ export class Shell {
     this.root.dataset.size = size
     this.panel.dataset.size = size
     this.applyPanelGeometry()
-    this.sideNav.setProps({
-      ...this.sideNavProps(),
-      expandable: size !== 'sm',
-      expanded: size !== 'sm' && this.ui.railExpanded
-    })
+    this.sideNav.setProps(this.sideNavProps())
     this.renderRail()
     this.schedule(() => this.syncRailIndicator(), 20)
   }
@@ -492,23 +437,6 @@ export class Shell {
 
   private launcherPoint(): PanelPosition {
     return this.ui.launcher ?? this.defaultLauncherPos()
-  }
-
-  private defaultCollapsedPos(): PanelPosition {
-    const corner = this.defaultCorner()
-    const { collapsedWidth, collapsedHeight } = this.resolveDimensions(this.ui.size, true)
-    if (typeof window === 'undefined') return { x: SAFE_GAP, y: SAFE_GAP }
-    if (this.rt.options.launcher === false) {
-      const x = corner.endsWith('left') ? SAFE_GAP : window.innerWidth - collapsedWidth - SAFE_GAP
-      const y = corner.startsWith('top') ? SAFE_GAP : window.innerHeight - collapsedHeight - SAFE_GAP
-      return this.clampCollapsedPos(x, y)
-    }
-    const launcher = this.launcherPoint()
-    const x = corner.endsWith('left') ? launcher.x : launcher.x + LAUNCHER_SIZE - collapsedWidth
-    const y = corner.startsWith('bottom')
-      ? launcher.y - collapsedHeight - SAFE_GAP
-      : launcher.y + LAUNCHER_SIZE + SAFE_GAP
-    return this.clampCollapsedPos(x, y)
   }
 
   /** 非放大态的面板矩形：自由定位取 panelPos；停靠时与 panel.less 默认角规则一致（左右 12px、上下 56px） */
@@ -538,23 +466,6 @@ export class Shell {
     return { x: point.x, y: point.y, width: LAUNCHER_SIZE, height: LAUNCHER_SIZE }
   }
 
-  private onCollapsedTransition(collapsed: boolean): void {
-    this.finishPanelResize?.()
-    if (collapsed) {
-      this.ui.collapsedPos = this.defaultCollapsedPos()
-      this.saveUi({ collapsedPos: this.ui.collapsedPos })
-    } else {
-      this.ui.collapsedPos = null
-      this.saveUi({ collapsedPos: null })
-    }
-    this.ui.collapsed = collapsed
-    this.panel.dataset.collapsed = String(collapsed)
-    this.syncWindowControls()
-    this.applyPanelGeometry()
-    if (!collapsed) this.schedule(() => this.syncRailIndicator(), 20)
-    this.syncPluginVisibility()
-  }
-
   private onMaximizedTransition(maximized: boolean): void {
     this.finishPanelResize?.()
     this.ui.maximized = maximized
@@ -563,36 +474,14 @@ export class Shell {
     this.applyPanelGeometry()
   }
 
-  private onRailExpandedTransition(expanded: boolean): void {
-    this.ui.railExpanded = expanded
-    this.renderRail()
-    this.schedule(() => this.syncRailIndicator(), 20)
-  }
-
   private applyPanelGeometry(): void {
     const corner = this.defaultCorner()
     this.panel.dataset.corner = corner
     this.root.dataset.corner = corner
-    const positioned = Boolean(this.ui.panelPos) || (this.ui.maximized && !this.ui.collapsed)
+    const positioned = Boolean(this.ui.panelPos) || this.ui.maximized
     const dim = this.resolveDimensions(this.ui.size, positioned)
     this.root.style.setProperty('--rdt-w', `${dim.width}px`)
     this.root.style.setProperty('--rdt-h', `${dim.height}px`)
-
-    if (this.ui.collapsed) {
-      const raw = this.ui.collapsedPos ?? this.defaultCollapsedPos()
-      const pos = this.clampCollapsedPos(raw.x, raw.y)
-      this.ui.collapsedPos = pos
-      this.root.style.setProperty('--rdt-collapsed-x', `${pos.x}px`)
-      this.root.style.setProperty('--rdt-collapsed-y', `${pos.y}px`)
-      this.panel.dataset.hasCollapsedPos = 'true'
-      this.panel.dataset.maximized = 'false'
-      this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
-      return
-    }
-
-    this.root.style.removeProperty('--rdt-collapsed-x')
-    this.root.style.removeProperty('--rdt-collapsed-y')
-    delete this.panel.dataset.hasCollapsedPos
 
     if (this.ui.maximized && typeof window !== 'undefined') {
       // 原位放大（交互设计 6.2、设计规范 5.2）：锚定角像素不动，向另外两边长到安全边距；不改放大前的位置记忆
@@ -645,10 +534,7 @@ export class Shell {
 
   private syncWindowControls(): void {
     this.windowControls.setProps({
-      collapsed: this.ui.collapsed,
       maximized: this.ui.maximized,
-      onMinimize: () => this.rt.ui.setCollapsed(true),
-      onExpand: () => this.rt.ui.setCollapsed(false),
       onToggleMaximize: () => this.rt.ui.setMaximized(!this.ui.maximized),
       onClose: () => this.close()
     })
@@ -659,22 +545,16 @@ export class Shell {
       pageTitle: this.titleEl.textContent ?? '',
       pageSubtitle: this.subtitleEl.style.display === 'none' ? '' : (this.subtitleEl.textContent ?? ''),
       actions: this.windowControls.el,
-      collapsed: this.ui.collapsed,
       maximized: this.ui.maximized,
       onDblClick: () => {
-        if (this.suppressedHeaderDblClick || this.ui.collapsed) return
+        if (this.suppressedHeaderDblClick) return
         this.rt.ui.setMaximized(!this.ui.maximized)
       }
     })
   }
 
   private sideNavProps(): SideNavProps {
-    return {
-      expanded: this.ui.size !== 'sm' && this.ui.railExpanded,
-      expandable: this.ui.size !== 'sm',
-      indicator: this.railIndicator,
-      onToggleExpand: () => this.rt.ui.setRailExpanded(!this.ui.railExpanded)
-    }
+    return { indicator: this.railIndicator }
   }
 
   private syncTitleTooltip(): void {
@@ -724,10 +604,6 @@ export class Shell {
     }
     clear(this.themeButton)
     this.themeButton.appendChild(icon(base === 'dark' ? 'sun' : 'moon', 13, 1.9))
-    this.themeButton.appendChild(h('span', {
-      class: 'rdt-rail__theme-label',
-      text: base === 'dark' ? '深色' : '浅色'
-    }))
     this.themeButton.removeAttribute('title')
     this.themeButton.setAttribute('aria-label', base === 'dark' ? '切换到浅色主题' : '切换到深色主题')
     this.syncThemeTip()
@@ -795,17 +671,9 @@ export class Shell {
         'aria-selected': 'false',
         'aria-label': plugin.title,
         dataset: { plugin: plugin.id },
-        onClick: () => {
-          if (this.ui.collapsed) {
-            this.activate(plugin.id)
-            this.rt.ui.setCollapsed(false)
-            this.open()
-            return
-          }
-          this.open(plugin.id)
-        }
+        onClick: () => this.open(plugin.id)
       },
-      [icon(plugin.icon ?? 'circle', 15, 1.85), h('span', { class: 'rdt-rail__label', text: plugin.title }), badgeEl]
+      [icon(plugin.icon ?? 'circle', 15, 1.85), badgeEl]
     )
 
     const entry: PluginEntry = {
@@ -908,9 +776,7 @@ export class Shell {
   private syncRailTips(): void {
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
-    const showTips = this.ui.size === 'sm' || !this.ui.railExpanded
     this.syncThemeTip()
-    if (!showTips) return
     for (const btn of this.rail.querySelectorAll<HTMLButtonElement>('.rdt-rail__item')) {
       const text = btn.getAttribute('aria-label') ?? ''
       if (!text) continue
@@ -927,9 +793,7 @@ export class Shell {
     this.themeTip?.dispose()
     this.themeTip = undefined
     this.themeButton.removeAttribute('title')
-    const showTips = this.ui.size === 'sm' || !this.ui.railExpanded
     const text = this.themeButton.getAttribute('aria-label') || '切换主题'
-    if (!showTips) return
     this.themeTip = mount(Tooltip, {
       trigger: this.themeButton,
       text,
@@ -976,7 +840,6 @@ export class Shell {
             dataset: { quickPlugin: entry.plugin.id },
             onClick: () => {
               this.hidePill(true)
-              if (this.ui.collapsed) this.rt.ui.setCollapsed(false)
               this.open(entry.plugin.id)
             }
           },
@@ -1116,7 +979,7 @@ export class Shell {
 
   private syncPluginVisibility(): void {
     const selected = this.entries.get(this.activeId)
-    const visible = this.openState && !this.ui.collapsed && selected?.mounted ? selected : undefined
+    const visible = this.openState && selected?.mounted ? selected : undefined
     if (visible === this.visibleEntry) return
     this.visibleEntry = visible
     if (!visible) return
@@ -1303,7 +1166,6 @@ export class Shell {
   }
 
   private showPill(): void {
-    if (this.openState && this.ui.collapsed) return
     if (this.rt.options.launcher === false || !this.entries.size) return
     this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
     this.wakeLauncher(0)
@@ -1348,10 +1210,6 @@ export class Shell {
     const onEnter = () => {
       this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
       this.wakeLauncher(0)
-      if (this.openState && this.ui.collapsed) {
-        this.hidePill(true)
-        return
-      }
       if (!this.pillVisible && !dragging) {
         this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
         this.pillOpenTimer = this.schedule(() => this.showPill(), 220)
@@ -1452,11 +1310,7 @@ export class Shell {
 
     launcher.addEventListener('click', () => {
       if (this.suppressedClick) return
-      if (this.openState && this.ui.collapsed) {
-        this.hidePill(true)
-        this.rt.ui.setCollapsed(false)
-        return
-      }
+      // 悬浮球单击只开关面板（交互设计 6.2）
       this.toggle()
     })
 
@@ -1533,7 +1387,7 @@ export class Shell {
     horizontal: number,
     vertical: number
   ): void {
-    if (event.button !== 0 || !this.openState || this.ui.collapsed || this.ui.maximized || this.finishPanelResize ||
+    if (event.button !== 0 || !this.openState || this.ui.maximized || this.finishPanelResize ||
       this.panel.classList.contains('is-moving')) return
     event.preventDefault()
     this.panel.classList.add('is-resizing')
@@ -1620,7 +1474,7 @@ export class Shell {
     let originY = 0
 
     const captureCurrentOrigin = () => {
-      const pos = (this.ui.collapsed ? this.ui.collapsedPos : null) ?? this.ui.panelPos
+      const pos = this.ui.panelPos
       if (pos) {
         originX = pos.x
         originY = pos.y
@@ -1648,12 +1502,7 @@ export class Shell {
       }
       if (!moving) return
 
-      if (this.ui.collapsed) {
-        this.ui.collapsedPos = this.clampCollapsedPos(originX + dx, originY + dy)
-      } else {
-        this.ui.collapsedPos = null
-        this.ui.panelPos = this.clampExpandedPos(originX + dx, originY + dy, this.ui.size)
-      }
+      this.ui.panelPos = this.clampExpandedPos(originX + dx, originY + dy, this.ui.size)
       this.applyPanelGeometry()
     }
 
@@ -1673,16 +1522,11 @@ export class Shell {
       if (moving) {
         moving = false
         this.panel.classList.remove('is-moving')
-        this.saveUi({
-          panelPos: this.ui.panelPos,
-          collapsedPos: this.ui.collapsedPos ?? null
-        })
+        this.saveUi({ panelPos: this.ui.panelPos })
         this.suppressedHeaderDblClick = true
         this.schedule(() => {
           this.suppressedHeaderDblClick = false
         }, 120)
-      } else if (this.openState && this.ui.collapsed) {
-        this.rt.ui.setCollapsed(false)
       }
     }
 
@@ -1738,13 +1582,8 @@ export class Shell {
     style.right = 'auto'
     style.transform = 'translateX(-50%)'
     style.alignItems = 'center'
-    if (this.ui.collapsed) {
-      style.top = `${Math.round(rect.bottom + 8)}px`
-      style.bottom = 'auto'
-    } else {
-      style.top = 'auto'
-      style.bottom = `${Math.round(window.innerHeight - rect.bottom + 40)}px`
-    }
+    style.top = 'auto'
+    style.bottom = `${Math.round(window.innerHeight - rect.bottom + 40)}px`
   }
 
   addToast(text: string, tone: ToastTone = 'info'): void {
@@ -1765,13 +1604,10 @@ export class Shell {
   private applyReset(): void {
     this.ui.launcher = null
     this.ui.size = this.rt.options.size
-    this.ui.collapsed = false
     this.ui.maximized = false
-    this.ui.collapsedPos = null
     this.ui.panelPos = null
     this.root.dataset.size = this.ui.size
     this.panel.dataset.size = this.ui.size
-    this.panel.dataset.collapsed = 'false'
     this.panel.dataset.maximized = 'false'
     this.applyPanelGeometry()
     this.syncWindowControls()
