@@ -10,8 +10,9 @@
   z-index: var(--rdt-z-panel);
   width: var(--rdt-w, var(--rdt-panel-w));
   height: var(--rdt-h, var(--rdt-panel-h));
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
+  /* 不得低于最小尺寸 MIN_PANEL_WIDTH × MIN_PANEL_HEIGHT（交互设计 6.2：视口过小时超出部分落在对边之外） */
+  max-width: ~"max(280px, calc(100vw - 16px))";
+  max-height: ~"max(220px, calc(100vh - 16px))";
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);

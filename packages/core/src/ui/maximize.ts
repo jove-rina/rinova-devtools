@@ -36,8 +36,10 @@ export function pickMaximizeAnchor(
 
 /**
  * 原位放大矩形（设计规范 5.2）：锚定角不动，另外两边长到视口安全边距。
+ * - 放大前尺寸先按视口可用区域（视口减两侧安全边距）收窄，再不低于最小尺寸；与壳层 resolveDimensions 同一口径；
  * - 锚点越界先夹回安全区（唯一允许移动锚点的情况）；
- * - 只增不减：每个方向取 max(放大前尺寸, 可长到的尺寸, 最小尺寸)，可用区域不足时取最小尺寸并贴住锚点一侧；
+ * - 只增不减：每个方向取 max(收窄后的放大前尺寸, 可长到的尺寸)；
+ * - 可用区域小于最小尺寸时取最小尺寸，锚定角所在一侧贴安全边距，超出部分落在对边之外；
  * - 长大区域与悬浮球相交时，该方向止于悬浮球外 SAFE_GAP。
  */
 export function maximizedRect(
@@ -49,22 +51,27 @@ export function maximizedRect(
   const g = SAFE_GAP
   const left = anchor.endsWith('left')
   const top = anchor.startsWith('top')
-  const clampAxis = (value: number, size: number) => Math.min(Math.max(value, g), Math.max(g, size - g))
-  const ax = clampAxis(left ? base.x : base.x + base.width, viewport.width)
-  const ay = clampAxis(top ? base.y : base.y + base.height, viewport.height)
-  let width = Math.max(MIN_PANEL_WIDTH, base.width, left ? viewport.width - g - ax : ax - g)
-  let height = Math.max(MIN_PANEL_HEIGHT, base.height, top ? viewport.height - g - ay : ay - g)
+  const availW = viewport.width - 2 * g
+  const availH = viewport.height - 2 * g
+  const baseW = Math.max(MIN_PANEL_WIDTH, Math.min(base.width, availW))
+  const baseH = Math.max(MIN_PANEL_HEIGHT, Math.min(base.height, availH))
+  const clampAxis = (value: number, size: number, low: boolean, tiny: boolean) =>
+    tiny ? (low ? g : size - g) : Math.min(Math.max(value, g), size - g)
+  const ax = clampAxis(left ? base.x : base.x + base.width, viewport.width, left, availW < MIN_PANEL_WIDTH)
+  const ay = clampAxis(top ? base.y : base.y + base.height, viewport.height, top, availH < MIN_PANEL_HEIGHT)
+  let width = Math.max(baseW, left ? viewport.width - g - ax : ax - g)
+  let height = Math.max(baseH, top ? viewport.height - g - ay : ay - g)
   const rect = (): PanelRect => ({ x: left ? ax : ax - width, y: top ? ay : ay - height, width, height })
   if (launcher) {
     const hit = (r: PanelRect) => r.x < launcher.x + launcher.width && launcher.x < r.x + r.width &&
       r.y < launcher.y + launcher.height && launcher.y < r.y + r.height
     if (hit(rect())) {
-      if (left && launcher.x >= ax + base.width) width = Math.max(base.width, launcher.x - g - ax)
-      else if (!left && launcher.x + launcher.width <= ax - base.width) width = Math.max(base.width, ax - launcher.x - launcher.width - g)
+      if (left && launcher.x >= ax + baseW) width = Math.max(baseW, launcher.x - g - ax)
+      else if (!left && launcher.x + launcher.width <= ax - baseW) width = Math.max(baseW, ax - launcher.x - launcher.width - g)
     }
     if (hit(rect())) {
-      if (top && launcher.y >= ay + base.height) height = Math.max(base.height, launcher.y - g - ay)
-      else if (!top && launcher.y + launcher.height <= ay - base.height) height = Math.max(base.height, ay - launcher.y - launcher.height - g)
+      if (top && launcher.y >= ay + baseH) height = Math.max(baseH, launcher.y - g - ay)
+      else if (!top && launcher.y + launcher.height <= ay - baseH) height = Math.max(baseH, ay - launcher.y - launcher.height - g)
     }
   }
   return rect()

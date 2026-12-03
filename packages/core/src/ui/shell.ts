@@ -142,6 +142,10 @@ export class Shell {
   private suppressedClick = false
   private suppressedHeaderDblClick = false
   private finishPanelResize?: () => void
+  /** 进入放大态时锁定的基础矩形、锚定角与档位（交互设计 6.2）；视口变化只按快照重算放大矩形 */
+  private maxSnapshot: { base: PanelRect; anchor: DefaultCorner; size: PanelSize } | null = null
+  /** 还原时把档位恢复为放大前的值，此时不重算位置、不清尺寸记忆 */
+  private restoringSize = false
 
   constructor(
     private shadow: ShadowRoot,
@@ -377,9 +381,10 @@ export class Shell {
     const maxW = Math.max(0, window.innerWidth - leftReserve - rightReserve)
     const vertReserve = positioned ? SAFE_GAP : this.launcherClearance()
     const maxH = Math.max(0, window.innerHeight - vertReserve - SAFE_GAP)
+    // 视口不足时取最小尺寸（交互设计 6.2 第 3 条），超出部分落在对边之外
     return {
-      width: Math.min(Math.max(preferred.width, MIN_PANEL_WIDTH), maxW),
-      height: Math.min(Math.max(preferred.height, MIN_PANEL_HEIGHT), maxH)
+      width: Math.max(MIN_PANEL_WIDTH, Math.min(preferred.width, maxW)),
+      height: Math.max(MIN_PANEL_HEIGHT, Math.min(preferred.height, maxH))
     }
   }
 
@@ -397,17 +402,21 @@ export class Shell {
   /** 在设置面板切换 小 / 默认 / 大 档位：若已自定义拖拽坐标，按屏幕左/右半区锚定并严格防越界 */
   private onSizeTransition(size: PanelSize, prev: PanelSize): void {
     this.finishPanelResize?.()
-    const oldDim = this.resolveDimensions(prev, true)
-    const hadCustomDimensions = Boolean(this.ui.panelDimensions)
-    this.ui.panelDimensions = null
-    if (this.ui.panelPos && typeof window !== 'undefined') {
-      const newDim = this.resolveDimensions(size, true)
-      const onRightHalf = this.ui.panelPos.x + oldDim.width / 2 >= window.innerWidth / 2
-      const rawX = onRightHalf ? this.ui.panelPos.x + oldDim.width - newDim.width : this.ui.panelPos.x
-      this.ui.panelPos = this.clampExpandedPos(rawX, this.ui.panelPos.y, size)
-    }
-    if (hadCustomDimensions || this.ui.panelPos) {
-      this.saveUi({ panelDimensions: null, panelPos: this.ui.panelPos })
+    // 放大态下切档只改密度，保留放大前的位置、尺寸记忆与快照；还原时回到放大前档位同理
+    const keepGeometry = this.ui.maximized || this.restoringSize
+    if (!keepGeometry) {
+      const oldDim = this.resolveDimensions(prev, true)
+      const hadCustomDimensions = Boolean(this.ui.panelDimensions)
+      this.ui.panelDimensions = null
+      if (this.ui.panelPos && typeof window !== 'undefined') {
+        const newDim = this.resolveDimensions(size, true)
+        const onRightHalf = this.ui.panelPos.x + oldDim.width / 2 >= window.innerWidth / 2
+        const rawX = onRightHalf ? this.ui.panelPos.x + oldDim.width - newDim.width : this.ui.panelPos.x
+        this.ui.panelPos = this.clampExpandedPos(rawX, this.ui.panelPos.y, size)
+      }
+      if (hadCustomDimensions || this.ui.panelPos) {
+        this.saveUi({ panelDimensions: null, panelPos: this.ui.panelPos })
+      }
     }
     this.ui.size = size
     this.root.dataset.size = size
@@ -466,12 +475,36 @@ export class Shell {
     return { x: point.x, y: point.y, width: LAUNCHER_SIZE, height: LAUNCHER_SIZE }
   }
 
+  private captureMaxSnapshot(): { base: PanelRect; anchor: DefaultCorner; size: PanelSize } {
+    const base = this.restoredRect()
+    return { base, anchor: this.maximizeAnchor(base), size: this.ui.size }
+  }
+
   private onMaximizedTransition(maximized: boolean): void {
     this.finishPanelResize?.()
+    if (maximized && typeof window !== 'undefined') this.maxSnapshot = this.captureMaxSnapshot()
     this.ui.maximized = maximized
     this.panel.dataset.maximized = String(maximized)
     this.syncWindowControls()
+    if (maximized) {
+      this.applyPanelGeometry()
+      return
+    }
+    const snapshot = this.maxSnapshot
+    this.maxSnapshot = null
+    if (snapshot && snapshot.size !== this.ui.size) {
+      this.restoringSize = true
+      try {
+        this.rt.ui.setSize(snapshot.size)
+      } finally {
+        this.restoringSize = false
+      }
+    }
+    const before = this.ui.panelPos
     this.applyPanelGeometry()
+    // 还原时的防越界夹取写回位置记忆（交互设计 6.2「还原」）
+    const after = this.ui.panelPos
+    if (before && after && (before.x !== after.x || before.y !== after.y)) this.saveUi({ panelPos: after })
   }
 
   private applyPanelGeometry(): void {
@@ -484,10 +517,11 @@ export class Shell {
     this.root.style.setProperty('--rdt-h', `${dim.height}px`)
 
     if (this.ui.maximized && typeof window !== 'undefined') {
-      // 原位放大（交互设计 6.2、设计规范 5.2）：锚定角像素不动，向另外两边长到安全边距；不改放大前的位置记忆
-      const base = this.restoredRect()
-      const anchor = this.maximizeAnchor(base)
-      const rect = maximizedRect(base, anchor, { width: window.innerWidth, height: window.innerHeight }, this.launcherRect())
+      // 原位放大（交互设计 6.2、设计规范 5.2）：锚定角像素不动，向另外两边长到安全边距；不改放大前的位置记忆。
+      // 基础矩形与锚定角在进入放大态时锁定，视口变化只按快照重算（加载时即为放大态则首次计算时锁定）
+      const snapshot = (this.maxSnapshot ??= this.captureMaxSnapshot())
+      const anchor = snapshot.anchor
+      const rect = maximizedRect(snapshot.base, anchor, { width: window.innerWidth, height: window.innerHeight }, this.launcherRect())
       this.root.style.setProperty('--rdt-w', `${rect.width}px`)
       this.root.style.setProperty('--rdt-h', `${rect.height}px`)
       this.root.style.setProperty('--rdt-x', `${rect.x}px`)
@@ -1607,6 +1641,7 @@ export class Shell {
     this.ui.launcher = null
     this.ui.size = this.rt.options.size
     this.ui.maximized = false
+    this.maxSnapshot = null
     this.ui.panelPos = null
     this.root.dataset.size = this.ui.size
     this.panel.dataset.size = this.ui.size
