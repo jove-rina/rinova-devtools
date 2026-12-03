@@ -484,12 +484,16 @@ await check(
   true
 )
 await check(
-  'Vue 设置三档视图大小（大 -> 小）+ 浅色主题',
+  'Vue 设置三档视图大小（出厂大 -> 小 -> 大）+ 浅色主题',
   vue,
   `(() => {
     const s = document.querySelector("rinova-devtools").shadowRoot
     s.querySelector('.rdt-rail__item[data-plugin="settings"]').click()
-    Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.trim() === "大").click()
+    const pick = (label) => Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.trim() === label).click()
+    pick("小")
+    if (s.querySelector(".rdt-panel").dataset.size !== "sm") return JSON.stringify({ step: "sm", size: s.querySelector(".rdt-panel").dataset.size })
+    s.querySelector('.rdt-rail__item[data-plugin="settings"]').click()
+    pick("大")
     Array.from(s.querySelectorAll(".rdt-segmented__item")).find((b) => b.textContent.includes("浅色")).click()
     return JSON.stringify({ size: s.querySelector(".rdt-panel").dataset.size, saved: JSON.parse(localStorage.getItem("polemoment-devtools:ui")).size, theme: s.querySelector(".rdt-root").dataset.theme })
   })()`,

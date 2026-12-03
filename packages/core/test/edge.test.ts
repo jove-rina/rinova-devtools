@@ -374,12 +374,12 @@ describe('生命周期与配置边界', () => {
 
   it('交互元素都有可访问名称', () => {
     mountDevtools({ storagePrefix: 'edge-a11y' })
-    expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova 开发者工具')
+    expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova DevTools')
     for (const button of qa('.rdt-rail__item')) {
       expect(button.getAttribute('aria-label')).toBeTruthy()
       expect(button.getAttribute('title')).toBeFalsy()
     }
-    expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova 开发者工具')
+    expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova DevTools')
     expect(q('.rdt-toasts').getAttribute('aria-live')).toBe('polite')
   })
 

@@ -192,8 +192,8 @@ export class Shell {
       {
         class: 'rdt-launcher',
         type: 'button',
-        title: `${this.rt.options.appName} · 开发者工具`,
-        'aria-label': '打开 Rinova 开发者工具',
+        title: `${this.rt.options.appName} · Rinova DevTools`,
+        'aria-label': '打开 Rinova DevTools',
         'aria-expanded': 'false',
         'data-open': 'false',
         'data-tucked': 'false'
@@ -273,7 +273,7 @@ export class Shell {
         'data-size': ui.size,
         'data-corner': resolveDefaultCorner(this.rt.options.defaultCorner),
         'data-maximized': String(ui.maximized),
-        'aria-label': 'Rinova 开发者工具'
+        'aria-label': 'Rinova DevTools'
       },
       [
         this.headerEl,
