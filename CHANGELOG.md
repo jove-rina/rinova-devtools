@@ -46,6 +46,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Changed
 
+- The side-nav selected state is now a neutral bar: a 2px primary-text bar on the left edge, a primary-text icon, and no background; hover only adds a neutral tint. The accent background, spring motion, and press scale are gone, and focus uses an inset outline. New tokens "--rdt-nav-indicator", "--rdt-nav-icon", "--rdt-nav-icon-hover", "--rdt-nav-icon-selected", "--rdt-nav-bg-hover", "--rdt-nav-bg-selected", and "--rdt-nav-radius". "--rdt-rail-indicator" becomes a deprecated alias of "--rdt-nav-indicator" for one release.
 - Component scrollbars share the ScrollArea theme tokens. Native controls and fallback scrollbars also follow the panel color scheme.
 - Readonly form controls use a dashed outline with unchanged text color. Selection and date popups show a readonly notice. Disabled Segmented groups use 0.55 opacity without dimming their options twice.
 - In light themes, disabled switches in the off position have a more visible outline and thumb. Overall opacity stays at 0.55.

@@ -45,6 +45,7 @@
 
 ### 变更
 
+- 侧栏选中态改为中性竖条：左缘 2px 主文字色竖条、图标主文字色、无底色；悬停只有中性浅底；去掉强调色底块、弹簧回弹与按下缩放，焦点用内收 outline。新增 Token "--rdt-nav-indicator"、"--rdt-nav-icon"、"--rdt-nav-icon-hover"、"--rdt-nav-icon-selected"、"--rdt-nav-bg-hover"、"--rdt-nav-bg-selected"、"--rdt-nav-radius"。"--rdt-rail-indicator" 改为 "--rdt-nav-indicator" 的别名，保留一个版本，已弃用。
 - 组件内滚动条沿用 ScrollArea 的主题 Token。原生控件和默认滚动条跟随面板的浅色或深色主题。
 - 只读表单控件使用虚线标识，保留原文字色和透明度，选择与日期浮层增加「只读」提示。禁用的分段控件整组透明度为 0.55。
 - 浅色主题下，禁用且关闭的 Switch 使用更清晰的描边和滑块，整体透明度仍为 0.55。

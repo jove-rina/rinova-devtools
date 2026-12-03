@@ -812,7 +812,9 @@ export class Shell {
     const height = btn.offsetHeight
     if (height > 0) {
       const railTop = this.rail.getBoundingClientRect().top
-      const y = Math.round(btn.getBoundingClientRect().top - railTop + (height - 14) / 2)
+      // 竖条高为项高 50%（设计规范 5.3），与选中项垂直居中
+      const barHeight = this.railIndicator.offsetHeight || height * 0.5
+      const y = Math.round(btn.getBoundingClientRect().top - railTop + (height - barHeight) / 2)
       this.railIndicator.style.transform = `translate3d(0, ${y}px, 0)`
       this.railIndicator.classList.add('is-ready')
     } else {

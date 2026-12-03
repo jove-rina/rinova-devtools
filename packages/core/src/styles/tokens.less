@@ -249,7 +249,16 @@
   --rdt-panel-radius: var(--rdt-radius-lg);
 
   --rdt-rail-bg: var(--rdt-surface);
-  --rdt-rail-indicator: var(--rdt-accent);
+  /* 侧栏选中态：中性竖条（里程碑 2 设计规范 5.3） */
+  --rdt-nav-indicator: var(--rdt-text);
+  --rdt-nav-icon: var(--rdt-icon);
+  --rdt-nav-icon-hover: var(--rdt-icon-hover);
+  --rdt-nav-icon-selected: var(--rdt-text);
+  --rdt-nav-bg-hover: var(--rdt-hover);
+  --rdt-nav-bg-selected: transparent;
+  --rdt-nav-radius: var(--rdt-radius-xs);
+  /* 已弃用：保留一个版本作为 --rdt-nav-indicator 的别名 */
+  --rdt-rail-indicator: var(--rdt-nav-indicator);
   --rdt-rail-badge-bg: var(--rdt-error);
   --rdt-rail-badge-fg: var(--rdt-on-error);
 

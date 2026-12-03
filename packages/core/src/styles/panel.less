@@ -429,19 +429,19 @@
   background: var(--rdt-rail-bg);
 }
 
-/* 平滑滑动激活指示条 */
+/* 选中指示：左缘 2px 中性竖条，直角，短促平移（设计规范 5.3） */
 .rdt-rail__indicator {
   position: absolute;
   left: 0;
   top: 0;
   width: 2px;
-  height: 14px;
-  border-radius: 0 var(--rdt-radius-xs) var(--rdt-radius-xs) 0;
-  background: var(--rdt-rail-indicator);
+  height: calc(var(--rdt-rail-item-size) * 0.5);
+  border-radius: 0;
+  background: var(--rdt-nav-indicator);
   pointer-events: none;
   opacity: 0;
   transition:
-    transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
+    transform var(--rdt-duration-fast) var(--rdt-ease-standard),
     opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
@@ -458,13 +458,12 @@
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: var(--rdt-radius-sm);
+  border-radius: var(--rdt-nav-radius);
   background: transparent;
-  color: var(--rdt-icon);
+  color: var(--rdt-nav-icon);
   transition:
     background var(--rdt-duration-fast) var(--rdt-ease-standard),
-    color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    color var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-rail__item .rdt-icon {
@@ -472,18 +471,24 @@
   height: var(--rdt-icon-md);
 }
 
+/* 悬停只有中性浅底，不出竖条；不做按下缩放 */
 .rdt-rail__item:hover {
-  background: var(--rdt-hover);
-  color: var(--rdt-icon-hover);
+  background: var(--rdt-nav-bg-hover);
+  color: var(--rdt-nav-icon-hover);
 }
 
-.rdt-rail__item:active {
-  transform: scale(var(--rdt-scale-press));
+/* 选中：图标主文字色、无底色；选中再悬停与选中相同 */
+.rdt-rail__item.is-active,
+.rdt-rail__item.is-active:hover {
+  background: var(--rdt-nav-bg-selected);
+  color: var(--rdt-nav-icon-selected);
 }
 
-.rdt-rail__item.is-active {
-  background: var(--rdt-accent-soft);
-  color: var(--rdt-icon-active);
+/* 键盘焦点：内收 outline，叠在选中项上仍完整可见，不用 box-shadow */
+.rdt-rail__item:focus-visible {
+  outline: 2px solid var(--rdt-accent-border);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .rdt-rail__badge {
@@ -594,8 +599,8 @@
   right: 4px;
   bottom: -3px;
   height: 2px;
-  border-radius: var(--rdt-radius-xs);
-  background: var(--rdt-rail-indicator);
+  border-radius: 0;
+  background: var(--rdt-nav-indicator);
 }
 
 @container (max-width: 340px) {
