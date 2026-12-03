@@ -174,12 +174,18 @@ export function defineTable<Row extends object = object>() {
           cols[index]?.style.setProperty('width', '2.5rem')
           index += 1
         }
+        let total = props.selectable ? 40 : 0
         for (const column of columns) {
-          const width = `${widthOf(column)}px`
-          cols[index]?.style.setProperty('width', width)
+          const width = widthOf(column)
+          cols[index]?.style.setProperty('width', `${width}px`)
+          total += width
           index += 1
         }
-        if (showSettings()) cols[index]?.style.setProperty('width', '6.5rem')
+        if (showSettings()) {
+          cols[index]?.style.setProperty('width', '6.5rem')
+          total += 104
+        }
+        table.style.width = `${total}px`
       }
 
       function paintSettings() {

@@ -1095,7 +1095,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     await frame()
-    const resized = livePath.getBoundingClientRect().width >= startWidth + 40
+    const resized = livePath.getBoundingClientRect().width >= startWidth + 70
     settings.click()
 
     rail("form").click()
