@@ -5,7 +5,7 @@ import {
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
   RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSegmented, RdtSplitter, RdtSwitch, RdtTabs, RdtTag, RdtTextarea, RdtTooltip
 } from '@rinova/devtools-vue'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions, viewOptions } from './data'
 import type { GalleryCategory } from './page'
 
 defineProps<{ category: GalleryCategory }>()
@@ -63,7 +63,22 @@ function reset() {
           <RdtInput :clearable="true" prefixIcon="search" size="sm" placeholder="可清除筛选" ariaLabel="可清除筛选" defaultValue="demo" />
           <RdtTag text="稳定" tone="ok" />
           <RdtTag text="滞后" tone="warn" />
-          <RdtSegmented ariaLabel="视图" :items="[{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]" defaultValue="json" />
+          <RdtSegmented ariaLabel="视图" :items="viewOptions" defaultValue="json" />
+          <RdtInput ariaLabel="只读标题" defaultValue="只读内容" readonly />
+          <RdtInput ariaLabel="禁用输入" defaultValue="不可编辑" disabled />
+          <RdtSelect ariaLabel="只读状态" :options="statusOptions" defaultValue="all" readonly />
+          <RdtSwitch ariaLabel="只读开关" :defaultValue="true" readonly />
+          <RdtField label="禁用开关（关）"><RdtSwitch ariaLabel="禁用开关（关）" disabled /></RdtField>
+          <RdtField label="禁用开关（开）"><RdtSwitch ariaLabel="禁用开关（开）" :defaultValue="true" disabled /></RdtField>
+          <RdtTextarea ariaLabel="只读备注" defaultValue="示例备注" readonly />
+          <RdtMultiSelect ariaLabel="只读多选" :options="galleryOptions" :defaultValue="['dev']" readonly />
+          <RdtDatePicker ariaLabel="只读日期" defaultValue="2020-01-10" readonly />
+          <RdtDatePicker ariaLabel="禁用日期" disabled />
+          <RdtDatePicker ariaLabel="禁用且只读日期" defaultValue="2020-01-10" disabled readonly />
+          <RdtCheckbox label="只读复选" :defaultChecked="true" readonly />
+          <RdtRadio label="只读单选" name="gallery-vue-readonly" :defaultChecked="true" readonly />
+          <RdtSegmented ariaLabel="只读分段" :items="viewOptions" defaultValue="json" readonly />
+          <RdtSegmented ariaLabel="禁用分段" :items="viewOptions" defaultValue="json" disabled readonly />
         </RdtSection>
       </RdtScrollArea>
     </template>
@@ -74,10 +89,20 @@ function reset() {
             <RdtTooltip label="查看提示" text="悬停或聚焦显示提示" />
             <RdtPopover label="查看属性"><RdtKeyValue :items="galleryMetadata" :compact="true" /></RdtPopover>
             <RdtContextMenu label="操作菜单" :items="galleryMenu" @select="action = $event" />
+            <RdtDatePicker ariaLabel="选择日期" defaultValue="2020-01-10" min="2020-01-05" max="2020-01-20" />
             <RdtDatePicker ariaLabel="选择日期范围" :range="true" />
+            <RdtButton label="危险操作" :confirm="true" @click="action = '已确认执行'" />
           </RdtToolbar>
           <RdtStatusBar :status="action" />
+          <RdtJsonView :value="pagedDemo" :depth="1" />
+          <RdtJsonView :value="{ error: stackError }" :depth="2" />
           <RdtCodeEditor :code="galleryCode" language="json" />
+          <RdtCodeEditor :code="longSource" language="js" ariaLabel="长代码" />
+          <RdtScrollArea ariaLabel="定高 JSON 滚动区" style="height: 420px"><RdtJsonView :value="pagedDemo" /></RdtScrollArea>
+          <RdtSplitter class="gallery-json-split" :height="155">
+            <RdtJsonView :value="pagedDemo" />
+            <template #second><RdtKeyValue :items="galleryMetadata" /></template>
+          </RdtSplitter>
           <RdtEmpty text="没有待处理任务" icon="check" />
           <RdtEmpty text="紧凑空状态" icon="search" :compact="true" />
         </RdtSection>

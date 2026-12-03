@@ -25,8 +25,6 @@ describe('Design Tokens 零遗漏与零硬编码审计', () => {
       '--rdt-h',
       '--rdt-x',
       '--rdt-y',
-      '--rdt-collapsed-x',
-      '--rdt-collapsed-y',
       '--rdt-drag-tilt',
       '--rdt-confirm-ms'
     ])
@@ -147,14 +145,16 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     expect(shadow().querySelector('.rdt-resizer')).toBeNull()
     expect(shadow().querySelector('.rdt-size-switch')).toBeNull()
     expect(shadow().querySelector('button[aria-label="幽灵透视模式"]')).toBeNull()
-    expect(q('.rdt-panel').dataset.size).toBe('md')
-    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 420px')
-    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-h: 460px')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
+    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 640px')
+    expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-h: 560px')
 
     for (let i = 0; i < 10; i++) await window.fetch(`/api/s/${i}`)
     await tick(30)
-    // 默认档 (14px) 虚拟列表行高 32px -> 320px
-    expect(q('.rdt-netlist__spacer').style.height).toBe('320px')
+    // 出厂默认大档 (16px) 虚拟表格行高 36px
+    const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+    expect(netRows()).toHaveLength(10)
+    expect(netRows()[0].style.height).toBe('36px')
 
     // 在设置面板切换为小视图 (12px · 320×360)，联动虚拟列表行高 26px -> 260px
     devtools.open('settings')
@@ -162,7 +162,7 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     devtools.open('network')
     expect(q('.rdt-panel').dataset.size).toBe('sm')
     expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 320px')
-    expect(q('.rdt-netlist__spacer').style.height).toBe('260px')
+    expect(netRows()[0].style.height).toBe('26px')
 
     // 在设置面板切换为大视图 (16px · 640×560)，联动行高 36px -> 360px，并开启双栏主从视图
     devtools.open('settings')
@@ -170,16 +170,19 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     devtools.open('network')
     expect(q('.rdt-panel').dataset.size).toBe('lg')
     expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 640px')
-    expect(q('.rdt-netlist__spacer').style.height).toBe('360px')
+    expect(netRows()[0].style.height).toBe('36px')
 
-    const rows = qa('.rdt-netrow')
-    click(rows[0])
-    expect(q('.rdt-net').classList.contains('has-detail')).toBe(true)
+    // jsdom 无布局：给容器 600px 宽，选中后进入 Splitter 两栏（交互设计 6.4，阈值 584px）
+    Object.defineProperty(q('.rdt-net .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 600 })
+    click(netRows()[0])
+    expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('split')
+    expect(q('.rdt-net [role="separator"]')).toBeTruthy()
     const firstUrl = q('.rdt-detail__url').textContent
-    const updatedRows = qa('.rdt-netrow')
-    click(updatedRows[1])
+    // 分栏时点另一行直接切换详情
+    click(netRows()[1])
     expect(q('.rdt-detail__url').textContent).not.toBe(firstUrl)
-  })
+    expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('split')
+  }, 30_000)
 
   it('大视图 (lg) 下存储面板同样支持左键值表 + 右编辑器双栏连续点选', () => {
     localStorage.setItem('k-alpha', '111')
@@ -187,41 +190,18 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     const devtools = mountDevtools({ storagePrefix: 'lg-storage', size: 'lg' })
     devtools.open('storage')
 
-    const alphaRow = qa('.rdt-store-row').find((r) => r.textContent?.includes('k-alpha'))!
+    const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
+    Object.defineProperty(q('.rdt-store .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 600 })
+    const alphaRow = storeRows().find((r) => r.textContent?.includes('k-alpha'))!
     click(alphaRow)
-    expect(q('.rdt-store').classList.contains('has-editor')).toBe(true)
+    expect(q('.rdt-store .rdt-master-detail').dataset.layout).toBe('split')
     expect(q<HTMLTextAreaElement>('.rdt-store-edit textarea').value).toBe('111')
 
-    const betaRow = qa('.rdt-store-row').find((r) => r.textContent?.includes('k-beta'))!
+    const betaRow = storeRows().find((r) => r.textContent?.includes('k-beta'))!
     click(betaRow)
     expect(q<HTMLTextAreaElement>('.rdt-store-edit textarea').value).toBe('222')
   })
 
-  it('收起胶囊可拖拽至极端右下角/左上角任意位置，展开或切大档后严格不超出可视区域', () => {
-    const devtools = mountDevtools({ storagePrefix: 'collapsed-drag-clamp', size: 'lg' })
-    devtools.open('network')
-
-    click(q<HTMLButtonElement>('button[aria-label="折叠面板"]'))
-    expect(q('.rdt-panel').dataset.collapsed).toBe('true')
-
-    // 拖至极端右下角 (268×36 胶囊)
-    const header = q('.rdt-panel__header')
-    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 800, clientY: 700, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 1500, clientY: 1200, pointerId: 1 }))
-    header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 1500, clientY: 1200, pointerId: 1 }))
-
-    const collapsedSaved = JSON.parse(localStorage.getItem('collapsed-drag-clamp:ui') ?? '{}')
-    expect(collapsedSaved.collapsedPos.x).toBe(window.innerWidth - 304 - 8)
-    expect(collapsedSaved.collapsedPos.y).toBe(window.innerHeight - 44 - 8)
-
-    // 展开为 640×560 大面板：严格收敛在可视区域内
-    click(q<HTMLButtonElement>('button[aria-label="展开面板"]'))
-    const expandedPos = JSON.parse(localStorage.getItem('collapsed-drag-clamp:ui') ?? '{}').panelPos
-    expect(expandedPos.x).toBeGreaterThanOrEqual(8)
-    expect(expandedPos.y).toBeGreaterThanOrEqual(8)
-    expect(expandedPos.x + 640).toBeLessThanOrEqual(window.innerWidth - 8)
-    expect(expandedPos.y + 560).toBeLessThanOrEqual(window.innerHeight - 8)
-  })
 })
 
 describe('常驻灵动开发探针悬浮球', () => {

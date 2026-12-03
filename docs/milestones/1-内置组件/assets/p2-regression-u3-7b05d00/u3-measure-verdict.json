@@ -1,0 +1,121 @@
+{
+  "origin": "http://localhost:5228",
+  "url": "http://localhost:5228/flow-clip.html",
+  "measuredAt": "2026-12-02T04:01:33.139Z",
+  "viewport": {
+    "w": 1440,
+    "h": 1024,
+    "dpr": 1
+  },
+  "panelSizeBefore": {
+    "w": 420,
+    "h": 460
+  },
+  "u3": {
+    "jsonHeightBefore": 1338.5,
+    "jsonHeightAfter": 1415,
+    "jsonNoLongerZero": true,
+    "jsonHeightGt40Before": true,
+    "jsonHeightGt40After": true,
+    "buttonHeightBefore": 30,
+    "buttonHeightAfter": 30,
+    "buttonClickableGte24": true,
+    "viewScrollsBefore": true,
+    "viewScrollsAfter": true,
+    "scrolledAfterClick": true,
+    "extraAfterClick": true,
+    "pathsAfter": [
+      "$",
+      "$.user",
+      "$.error",
+      "$.map",
+      "$.extra"
+    ]
+  },
+  "u2": {
+    "clipBodyBefore": {
+      "elBottom": 943,
+      "barTop": 943,
+      "elBottomRounded": 943,
+      "barTopRounded": 943,
+      "delta": 0,
+      "deltaRounded": 0,
+      "pass": true
+    },
+    "clipViewBefore": {
+      "elBottom": 943,
+      "barTop": 943,
+      "elBottomRounded": 943,
+      "barTopRounded": 943,
+      "delta": 0,
+      "deltaRounded": 0,
+      "pass": true
+    },
+    "clipBodyAfter": {
+      "elBottom": 943,
+      "barTop": 943,
+      "elBottomRounded": 943,
+      "barTopRounded": 943,
+      "delta": 0,
+      "deltaRounded": 0,
+      "pass": true
+    },
+    "clipViewAfter": {
+      "elBottom": 943,
+      "barTop": 943,
+      "elBottomRounded": 943,
+      "barTopRounded": 943,
+      "delta": 0,
+      "deltaRounded": 0,
+      "pass": true
+    },
+    "passBefore": true,
+    "passAfter": true
+  },
+  "s5": {
+    "tag": "DIV",
+    "class": "rdt-panel__resize",
+    "text": "",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0,
+    "left": 0,
+    "overflow": "visible",
+    "overflowY": "visible",
+    "overflowX": "visible",
+    "position": "absolute",
+    "zIndex": "4",
+    "display": "none",
+    "height": "8px",
+    "minHeight": "0px",
+    "flex": "0 1 auto",
+    "flexGrow": "0",
+    "flexShrink": "1",
+    "flexBasis": "auto",
+    "clientH": 0,
+    "scrollH": 0,
+    "scrollTop": 0,
+    "clientW": 0,
+    "scrollW": 0
+  },
+  "clickResult": {
+    "clicked": true,
+    "buttonRect": {
+      "w": 363,
+      "h": 30,
+      "top": 1942.8125,
+      "bottom": 1972.8125
+    }
+  },
+  "scroll": {
+    "beforeTop": 0,
+    "afterTop": 1465,
+    "clientH": 396,
+    "scrollH": 1861,
+    "scrolled": true
+  }
+}

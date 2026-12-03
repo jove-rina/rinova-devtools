@@ -1,4 +1,4 @@
-# Rinova Devtools
+# Rinova DevTools
 
 English | [简体中文](./README.zh-CN.md)
 
@@ -107,7 +107,7 @@ createDevtools({
 ```
 
 Themes can also be added at runtime with `registerTheme()`. The full token list is in
-[docs/11-Design-Tokens与主题规范.md](./docs/11-Design-Tokens与主题规范.md) (Chinese).
+[docs/设计规范.md](./docs/设计规范.md) (Chinese).
 
 ## Packages
 
@@ -141,15 +141,15 @@ Requires Node ≥ 22.12 and pnpm 12. See [CHANGELOG.md](./CHANGELOG.md) for rele
 
 Start from [docs/README.md](./docs/README.md). The documents are written in Chinese:
 
-- [Product definition](./docs/01-产品定义.md)
-- [Architecture](./docs/02-架构设计.md)
-- [Config and state](./docs/03-配置与状态.md)
-- [Plugin development](./docs/04-插件开发.md)
-- [Framework integration](./docs/05-框架接入.md)
-- [Built-in panels](./docs/06-内置面板.md)
-- [Decisions and roadmap](./docs/07-决策与路线图.md)
-- [Test plan and cases](./docs/08-测试计划与用例.md)
-- [Design Tokens and theme spec](./docs/11-Design-Tokens与主题规范.md)
+- [Product definition](./docs/产品需求.md)
+- [Architecture](./docs/架构设计.md)
+- [Config and state](./docs/API与使用说明.md)
+- [Plugin development](./docs/API与使用说明.md)
+- [Framework integration](./docs/API与使用说明.md)
+- [Built-in panels](./docs/API与使用说明.md)
+- [Decisions and roadmap](./docs/产品需求.md)
+- [Test plan and cases](./docs/测试用例.md)
+- [Design Tokens and theme spec](./docs/设计规范.md)
 
 ## Browser support
 

@@ -11,7 +11,7 @@ interface Summary {
 
 const { devtools, Provider } = createReactDevtools({
   appName: 'React 报价台',
-  version: '0.10.1-demo',
+  version: '0.11.0-demo',
   theme: 'auto',
   size: 'md',
   storagePrefix: 'react-demo',
@@ -79,7 +79,7 @@ function App() {
   return (
     <main>
       <span className="badge">React 19 · Provider + useDevtools</span>
-      <h1>Rinova Devtools React 示例</h1>
+      <h1>Rinova DevTools React 示例</h1>
       <p>
         这个页面只用 <code>createReactDevtools()</code> 与 <code>useDevtools()</code>，
         面板能力与 Vue / 纯 DOM 示例完全一致。当前网关：
@@ -115,7 +115,7 @@ function App() {
           打一条 warn 日志
         </button>
       </div>
-      <p className="hint">点击右下角悬浮球打开面板。配置改动会即时同步到上面的文案。</p>
+      <p className="hint">点击左下角悬浮球打开面板。配置改动会即时同步到上面的文案。</p>
     </main>
   )
 }

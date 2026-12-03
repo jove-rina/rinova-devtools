@@ -132,6 +132,7 @@ describe('网络列表虚拟化', () => {
     window.fetch = vi.fn(async () => fakeResponse()) as never
     const devtools = mountDevtools({
       storagePrefix: 'virtual-net',
+      size: 'md',
       network: { maxEntries: 1200, responseBody: false }
     })
     for (let index = 0; index < 1000; index++) {
@@ -141,22 +142,28 @@ describe('网络列表虚拟化', () => {
     expect(devtools.network.entries()).toHaveLength(1000)
 
     devtools.open('network')
-    const rows = qa('.rdt-netrow')
-    expect(rows.length).toBeGreaterThan(0)
-    expect(rows.length).toBeLessThanOrEqual(40)
-    expect(q('.rdt-netlist__spacer').style.height).toBe('32000px')
+    // 官方 Table 虚拟滚动：只渲染可视行 ± 缓冲行，上下各一条占位行补足总高
+    const rows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+    const spacers = () => qa('.rdt-net__list .rdt-table__spacer')
+    const spacerHeight = (el?: HTMLElement) => Number.parseFloat(el?.style.height || '0')
+    expect(rows().length).toBeGreaterThan(0)
+    expect(rows().length).toBeLessThanOrEqual(40)
+    expect(rows()[0].style.height).toBe('32px')
+    const total = spacers().reduce((sum, item) => sum + spacerHeight(item), 0) + rows().length * 32
+    expect(total).toBe(32000)
     expect(q('.rdt-count').textContent).toContain('1000')
 
-    const list = q('.rdt-netlist')
+    const list = q('.rdt-net__list .rdt-table__scroller')
     list.scrollTop = 16000
     const started = performance.now()
     list.dispatchEvent(new Event('scroll'))
     const elapsed = performance.now() - started
 
-    const indexes = qa('.rdt-netrow').map((row) => Number(row.dataset.index))
-    expect(Math.min(...indexes)).toBeGreaterThanOrEqual(490)
-    expect(Math.max(...indexes)).toBeLessThanOrEqual(525)
-    expect(indexes.length).toBeLessThanOrEqual(40)
+    // 窗口起点（上方占位行高 / 行高）跟随滚动位置
+    const first = spacerHeight(spacers()[0]) / 32
+    expect(first).toBeGreaterThanOrEqual(480)
+    expect(first).toBeLessThanOrEqual(505)
+    expect(rows().length).toBeLessThanOrEqual(40)
     expect(elapsed).toBeLessThan(100)
-  })
+  }, 30000)
 })

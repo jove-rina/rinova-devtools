@@ -1,0 +1,6707 @@
+{
+  "schema": 1,
+  "scope": "UX-C2 / Native 大档 / 请求路径（path）与状态码（status）",
+  "branch": "feature_jove",
+  "revision": "a980f2fe2cb6c4e36ffc249c1b9e41d9db0e5507",
+  "environment": {
+    "os": "Windows 11 24H2 (10.0.26100)",
+    "node": "v24.16.0",
+    "build": "pnpm --filter @rinova/devtools-playground build --outDir <独立临时目录>",
+    "viewportCssPx": {
+      "width": 1280,
+      "height": 800
+    },
+    "deviceScaleFactor": 1,
+    "input": "Chromium DevTools Protocol Input.dispatchMouseEvent / Input.dispatchKeyEvent，记录事件 isTrusted；不在页面脚本派发输入事件",
+    "hitTest": "在产品开放 Shadow DOM 内使用 ShadowRoot.elementFromPoint；x 从把柄左边界 +0.5px 逐 1px 取到 +10.5px；表头高度 1/4、1/2、3/4 各取一行；左右紧邻带外各取一对照点",
+    "startedAt": "2026-12-03T09:46:38.135Z",
+    "staticUrl": "http://127.0.0.1:62592/components-native.html",
+    "buildNativeHtmlSha256": "8e34993dbd37e7822c2942cfcd19637e569faa2a8f951f109d21f14ac3772b9c",
+    "browser": {
+      "name": "Chrome",
+      "build": "Chrome/158.0.8127.38",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cdp": "1.3",
+      "pid": 31128,
+      "priorAttempts": []
+    },
+    "browserCleanup": {
+      "pid": 31128,
+      "exitCode": 0,
+      "profileRemoved": true
+    },
+    "staticServerClosed": true,
+    "finishedAt": "2026-12-03T09:46:49.861Z"
+  },
+  "themes": {
+    "dark": {
+      "themeSetup": {
+        "requested": "dark",
+        "before": "dark",
+        "click": null,
+        "actual": "dark"
+      },
+      "initial": {
+        "geometry": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(110, 125, 143)",
+            "top": "9.82812px",
+            "bottom": "9.82812px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "rows": [
+          {
+            "f": 0.25,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          },
+          {
+            "f": 0.5,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          },
+          {
+            "f": 0.75,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "dragRight": {
+        "pointerStart": {
+          "x": 221.5,
+          "y": 421.6796875
+        },
+        "pointerEnd": {
+          "x": 271.5,
+          "y": 421.6796875
+        },
+        "delta": 50,
+        "before": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(110, 125, 143)",
+            "top": "9.82812px",
+            "bottom": "9.82812px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "hovered": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "pressed": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "161.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "moving": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        }
+      },
+      "dragLeft": {
+        "pointerStart": {
+          "x": 271.5,
+          "y": 422.5
+        },
+        "pointerEnd": {
+          "x": 241.5,
+          "y": 422.5
+        },
+        "delta": -30,
+        "before": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "hovered": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "pressed": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "moving": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "181.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "181.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(59, 130, 246)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        }
+      },
+      "keyboard": {
+        "steps": [
+          {
+            "active": {
+              "hit": "th[path]",
+              "tag": "th",
+              "key": "path",
+              "className": null,
+              "column": "path",
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": "请求路径"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          }
+        ],
+        "entry": {
+          "active": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "path"
+          ]
+        },
+        "arrowRight": {
+          "active": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "status"
+          ]
+        },
+        "arrowLeft": {
+          "active": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "path"
+          ]
+        },
+        "arrowRightAgain": {
+          "active": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "status"
+          ]
+        },
+        "tabOut": {
+          "active": {
+            "hit": null,
+            "tag": "tr",
+            "key": null,
+            "className": "is-active is-clickable",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": "users",
+            "label": null,
+            "text": "/api/users20065"
+          },
+          "insideBody": true,
+          "headerTabStops": [
+            "status"
+          ]
+        }
+      },
+      "sorting": {
+        "before": {
+          "ariaSort": null,
+          "rows": [
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/quotes",
+              "status": 503
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            }
+          ]
+        },
+        "firstPoint": {
+          "x": 275,
+          "y": 422,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        "ascending": {
+          "ariaSort": "ascending",
+          "rows": [
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            },
+            {
+              "path": "/api/quotes",
+              "status": 503
+            }
+          ]
+        },
+        "secondPoint": {
+          "x": 275,
+          "y": 422,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        "descending": {
+          "ariaSort": "descending",
+          "rows": [
+            {
+              "path": "/api/quotes",
+              "status": 503
+            },
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            }
+          ]
+        }
+      },
+      "horizontalScroll": {
+        "wheel": {
+          "type": "mouseWheel",
+          "x": 205.5,
+          "y": 468,
+          "deltaX": 43,
+          "deltaY": 0
+        },
+        "before": {
+          "theme": "dark",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "181.5px"
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(110, 125, 143)",
+            "top": "10.25px",
+            "bottom": "10.25px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "geometry": {
+            "theme": "dark",
+            "panel": {
+              "left": 12,
+              "top": 184,
+              "right": 652,
+              "bottom": 744,
+              "width": 640,
+              "height": 560
+            },
+            "grip": {
+              "left": 193,
+              "top": 402,
+              "right": 204,
+              "bottom": 443,
+              "width": 11,
+              "height": 41
+            },
+            "center": {
+              "x": 198.5,
+              "y": 422.5
+            },
+            "header": {
+              "left": 18,
+              "top": 402,
+              "right": 418,
+              "bottom": 443,
+              "width": 400,
+              "height": 41
+            },
+            "path": {
+              "left": 18,
+              "top": 402,
+              "right": 198,
+              "bottom": 443,
+              "width": 180,
+              "height": 41
+            },
+            "status": {
+              "left": 198,
+              "top": 402,
+              "right": 280,
+              "bottom": 443,
+              "width": 82,
+              "height": 41
+            },
+            "pathColStyleWidth": "180px",
+            "scroll": {
+              "left": 43,
+              "top": 0,
+              "clientWidth": 279,
+              "scrollWidth": 400,
+              "rect": {
+                "left": 61,
+                "top": 402,
+                "right": 350,
+                "bottom": 510,
+                "width": 289,
+                "height": 108
+              }
+            },
+            "align": {
+              "gripCenterMinusPathRight": 0.5,
+              "gripCenterMinusStatusLeft": 0.5,
+              "pathRightMinusStatusLeft": 0
+            },
+            "resizing": false,
+            "guide": {
+              "hidden": true,
+              "left": "181.5px"
+            },
+            "hover": false,
+            "cursor": "col-resize",
+            "gripVisual": {
+              "color": "rgb(110, 125, 143)",
+              "top": "10.25px",
+              "bottom": "10.25px"
+            },
+            "centerHit": {
+              "hit": "resizer",
+              "tag": "span",
+              "key": "path",
+              "className": "rdt-table__resizer",
+              "column": null,
+              "gripKey": "path",
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": ""
+            }
+          },
+          "rows": [
+            {
+              "f": 0.25,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            },
+            {
+              "f": 0.5,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            },
+            {
+              "f": 0.75,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "deltaScrollLeft": 43,
+        "deltaGripCenterX": -43,
+        "deltaPathRight": -43
+      },
+      "inputEvents": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 221.5,
+          "y": 421.6796875,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271.5,
+          "y": 421.6796875,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271,
+          "y": 421,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271.5,
+          "y": 422.5,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 241.5,
+          "y": 422.5,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 241,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowRight",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowLeft",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowRight",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "wheel",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": 0,
+          "x": 205,
+          "y": 468,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": 43,
+          "target": {
+            "hit": null,
+            "tag": "td",
+            "key": null,
+            "className": null,
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": "quotes",
+            "label": null,
+            "text": "503"
+          }
+        }
+      ],
+      "checks": {
+        "themeAndLargePanel": true,
+        "fullHitWidth": true,
+        "dragRight": true,
+        "dragLeft": true,
+        "twoTrustedPointerStarts": true,
+        "pointerSorting": true,
+        "keyboard": true,
+        "scrolledGripAlignment": true
+      }
+    },
+    "light": {
+      "themeSetup": {
+        "requested": "light",
+        "before": "dark",
+        "click": {
+          "x": 35.5,
+          "y": 682,
+          "label": "主题：深色"
+        },
+        "actual": "light"
+      },
+      "initial": {
+        "geometry": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(100, 116, 139)",
+            "top": "9.82812px",
+            "bottom": "9.82812px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "rows": [
+          {
+            "f": 0.25,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 411.83984375,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          },
+          {
+            "f": 0.5,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 421.6796875,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          },
+          {
+            "f": 0.75,
+            "points": [
+              {
+                "x": 216.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 217.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 218.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 219.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 220.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 221.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 222.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 223.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 224.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 225.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              },
+              {
+                "x": 226.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "resizer",
+                  "tag": "span",
+                  "key": "path",
+                  "className": "rdt-table__resizer",
+                  "column": null,
+                  "gripKey": "path",
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": ""
+                }
+              }
+            ],
+            "outside": [
+              {
+                "x": 214.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "th[path]",
+                  "tag": "th",
+                  "key": "path",
+                  "className": null,
+                  "column": "path",
+                  "gripKey": null,
+                  "sortKey": null,
+                  "rowKey": null,
+                  "label": null,
+                  "text": "请求路径"
+                }
+              },
+              {
+                "x": 228.5,
+                "y": 431.51953125,
+                "target": {
+                  "hit": "button",
+                  "tag": "button",
+                  "key": null,
+                  "className": null,
+                  "column": "status",
+                  "gripKey": null,
+                  "sortKey": "status",
+                  "rowKey": null,
+                  "label": null,
+                  "text": "状态码"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "dragRight": {
+        "pointerStart": {
+          "x": 221.5,
+          "y": 421.6796875
+        },
+        "pointerEnd": {
+          "x": 271.5,
+          "y": 421.6796875
+        },
+        "delta": 50,
+        "before": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(100, 116, 139)",
+            "top": "9.82812px",
+            "bottom": "9.82812px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "hovered": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": ""
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "pressed": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 216,
+            "top": 402,
+            "right": 227,
+            "bottom": 441.359375,
+            "width": 11,
+            "height": 39.359375
+          },
+          "center": {
+            "x": 221.5,
+            "y": 421.6796875
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "width": 380,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "width": 160,
+            "height": 41
+          },
+          "status": {
+            "left": 221,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "160px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 380,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "161.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "moving": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        }
+      },
+      "dragLeft": {
+        "pointerStart": {
+          "x": 271.5,
+          "y": 422.5
+        },
+        "pointerEnd": {
+          "x": 241.5,
+          "y": 422.5
+        },
+        "delta": -30,
+        "before": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "hovered": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "pressed": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 266,
+            "top": 402,
+            "right": 277,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 271.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "width": 430,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 271,
+            "bottom": 443,
+            "width": 210,
+            "height": 41
+          },
+          "status": {
+            "left": 271,
+            "top": 402,
+            "right": 353,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "210px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 430,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "211.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "moving": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": true,
+          "guide": {
+            "hidden": false,
+            "left": "181.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "181.5px"
+          },
+          "hover": true,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(37, 99, 235)",
+            "top": "0px",
+            "bottom": "0px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        }
+      },
+      "keyboard": {
+        "steps": [
+          {
+            "active": {
+              "hit": null,
+              "tag": "input",
+              "key": null,
+              "className": "rdt-input",
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": "筛选请求路径",
+              "text": ""
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": null,
+              "tag": "button",
+              "key": null,
+              "className": "rdt-select-trigger",
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": "请求状态",
+              "text": "全部"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": null,
+              "tag": "button",
+              "key": null,
+              "className": "rdt-btn rdt-btn--default",
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": "重置筛选",
+              "text": "重置筛选"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": null,
+              "tag": "button",
+              "key": null,
+              "className": "rdt-btn rdt-btn--default",
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": "查看 JSON",
+              "text": "查看 JSON"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": null,
+              "tag": "button",
+              "key": null,
+              "className": null,
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": "请求列表"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": null,
+              "tag": "div",
+              "key": null,
+              "className": null,
+              "column": null,
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": "请求路径状态码耗时 (ms)/api/users20065/api/quotes50"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          },
+          {
+            "active": {
+              "hit": "th[path]",
+              "tag": "th",
+              "key": "path",
+              "className": null,
+              "column": "path",
+              "gripKey": null,
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": "请求路径"
+            },
+            "insideBody": false,
+            "headerTabStops": [
+              "path"
+            ]
+          }
+        ],
+        "entry": {
+          "active": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "path"
+          ]
+        },
+        "arrowRight": {
+          "active": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "status"
+          ]
+        },
+        "arrowLeft": {
+          "active": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "path"
+          ]
+        },
+        "arrowRightAgain": {
+          "active": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          },
+          "insideBody": false,
+          "headerTabStops": [
+            "status"
+          ]
+        },
+        "tabOut": {
+          "active": {
+            "hit": null,
+            "tag": "tr",
+            "key": null,
+            "className": "is-active is-clickable",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": "users",
+            "label": null,
+            "text": "/api/users20065"
+          },
+          "insideBody": true,
+          "headerTabStops": [
+            "status"
+          ]
+        }
+      },
+      "sorting": {
+        "before": {
+          "ariaSort": null,
+          "rows": [
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/quotes",
+              "status": 503
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            }
+          ]
+        },
+        "firstPoint": {
+          "x": 275,
+          "y": 422,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        "ascending": {
+          "ariaSort": "ascending",
+          "rows": [
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            },
+            {
+              "path": "/api/quotes",
+              "status": 503
+            }
+          ]
+        },
+        "secondPoint": {
+          "x": 275,
+          "y": 422,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        "descending": {
+          "ariaSort": "descending",
+          "rows": [
+            {
+              "path": "/api/quotes",
+              "status": 503
+            },
+            {
+              "path": "/api/users",
+              "status": 200
+            },
+            {
+              "path": "/api/summary",
+              "status": 200
+            }
+          ]
+        }
+      },
+      "horizontalScroll": {
+        "wheel": {
+          "type": "mouseWheel",
+          "x": 205.5,
+          "y": 468,
+          "deltaX": 43,
+          "deltaY": 0
+        },
+        "before": {
+          "theme": "light",
+          "panel": {
+            "left": 12,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "width": 640,
+            "height": 560
+          },
+          "grip": {
+            "left": 236,
+            "top": 402,
+            "right": 247,
+            "bottom": 443,
+            "width": 11,
+            "height": 41
+          },
+          "center": {
+            "x": 241.5,
+            "y": 422.5
+          },
+          "header": {
+            "left": 61,
+            "top": 402,
+            "right": 461,
+            "bottom": 443,
+            "width": 400,
+            "height": 41
+          },
+          "path": {
+            "left": 61,
+            "top": 402,
+            "right": 241,
+            "bottom": 443,
+            "width": 180,
+            "height": 41
+          },
+          "status": {
+            "left": 241,
+            "top": 402,
+            "right": 323,
+            "bottom": 443,
+            "width": 82,
+            "height": 41
+          },
+          "pathColStyleWidth": "180px",
+          "scroll": {
+            "left": 0,
+            "top": 0,
+            "clientWidth": 279,
+            "scrollWidth": 400,
+            "rect": {
+              "left": 61,
+              "top": 402,
+              "right": 350,
+              "bottom": 510,
+              "width": 289,
+              "height": 108
+            }
+          },
+          "align": {
+            "gripCenterMinusPathRight": 0.5,
+            "gripCenterMinusStatusLeft": 0.5,
+            "pathRightMinusStatusLeft": 0
+          },
+          "resizing": false,
+          "guide": {
+            "hidden": true,
+            "left": "181.5px"
+          },
+          "hover": false,
+          "cursor": "col-resize",
+          "gripVisual": {
+            "color": "rgb(100, 116, 139)",
+            "top": "10.25px",
+            "bottom": "10.25px"
+          },
+          "centerHit": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        "after": {
+          "geometry": {
+            "theme": "light",
+            "panel": {
+              "left": 12,
+              "top": 184,
+              "right": 652,
+              "bottom": 744,
+              "width": 640,
+              "height": 560
+            },
+            "grip": {
+              "left": 193,
+              "top": 402,
+              "right": 204,
+              "bottom": 443,
+              "width": 11,
+              "height": 41
+            },
+            "center": {
+              "x": 198.5,
+              "y": 422.5
+            },
+            "header": {
+              "left": 18,
+              "top": 402,
+              "right": 418,
+              "bottom": 443,
+              "width": 400,
+              "height": 41
+            },
+            "path": {
+              "left": 18,
+              "top": 402,
+              "right": 198,
+              "bottom": 443,
+              "width": 180,
+              "height": 41
+            },
+            "status": {
+              "left": 198,
+              "top": 402,
+              "right": 280,
+              "bottom": 443,
+              "width": 82,
+              "height": 41
+            },
+            "pathColStyleWidth": "180px",
+            "scroll": {
+              "left": 43,
+              "top": 0,
+              "clientWidth": 279,
+              "scrollWidth": 400,
+              "rect": {
+                "left": 61,
+                "top": 402,
+                "right": 350,
+                "bottom": 510,
+                "width": 289,
+                "height": 108
+              }
+            },
+            "align": {
+              "gripCenterMinusPathRight": 0.5,
+              "gripCenterMinusStatusLeft": 0.5,
+              "pathRightMinusStatusLeft": 0
+            },
+            "resizing": false,
+            "guide": {
+              "hidden": true,
+              "left": "181.5px"
+            },
+            "hover": false,
+            "cursor": "col-resize",
+            "gripVisual": {
+              "color": "rgb(100, 116, 139)",
+              "top": "10.25px",
+              "bottom": "10.25px"
+            },
+            "centerHit": {
+              "hit": "resizer",
+              "tag": "span",
+              "key": "path",
+              "className": "rdt-table__resizer",
+              "column": null,
+              "gripKey": "path",
+              "sortKey": null,
+              "rowKey": null,
+              "label": null,
+              "text": ""
+            }
+          },
+          "rows": [
+            {
+              "f": 0.25,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 412.25,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            },
+            {
+              "f": 0.5,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 422.5,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            },
+            {
+              "f": 0.75,
+              "points": [
+                {
+                  "x": 193.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 194.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 195.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 196.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 197.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 198.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 199.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 200.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 201.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 202.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                },
+                {
+                  "x": 203.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "resizer",
+                    "tag": "span",
+                    "key": "path",
+                    "className": "rdt-table__resizer",
+                    "column": null,
+                    "gripKey": "path",
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": ""
+                  }
+                }
+              ],
+              "outside": [
+                {
+                  "x": 191.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "th[path]",
+                    "tag": "th",
+                    "key": "path",
+                    "className": null,
+                    "column": "path",
+                    "gripKey": null,
+                    "sortKey": null,
+                    "rowKey": null,
+                    "label": null,
+                    "text": "请求路径"
+                  }
+                },
+                {
+                  "x": 205.5,
+                  "y": 432.75,
+                  "target": {
+                    "hit": "button",
+                    "tag": "button",
+                    "key": null,
+                    "className": null,
+                    "column": "status",
+                    "gripKey": null,
+                    "sortKey": "status",
+                    "rowKey": null,
+                    "label": null,
+                    "text": "状态码"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "deltaScrollLeft": 43,
+        "deltaGripCenterX": -43,
+        "deltaPathRight": -43
+      },
+      "inputEvents": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 35.5,
+          "y": 682,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "svg",
+            "key": null,
+            "className": "rdt-icon",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 35.5,
+          "y": 682,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "svg",
+            "key": null,
+            "className": "rdt-icon",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 35,
+          "y": 682,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "svg",
+            "key": null,
+            "className": "rdt-icon",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 221.5,
+          "y": 421.6796875,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271.5,
+          "y": 421.6796875,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271,
+          "y": 421,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 271.5,
+          "y": 422.5,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 241.5,
+          "y": 422.5,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 241,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "resizer",
+            "tag": "span",
+            "key": "path",
+            "className": "rdt-table__resizer",
+            "column": null,
+            "gripKey": "path",
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": ""
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "button",
+            "key": null,
+            "className": "rdt-iconbtn rdt-rail__theme",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": "主题：浅色",
+            "text": ""
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "input",
+            "key": null,
+            "className": "rdt-input",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": "筛选请求路径",
+            "text": ""
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "button",
+            "key": null,
+            "className": "rdt-select-trigger",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": "请求状态",
+            "text": "全部"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "button",
+            "key": null,
+            "className": "rdt-btn rdt-btn--default",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": "重置筛选",
+            "text": "重置筛选"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "button",
+            "key": null,
+            "className": "rdt-btn rdt-btn--default",
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": "查看 JSON",
+            "text": "查看 JSON"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "button",
+            "key": null,
+            "className": null,
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求列表"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": null,
+            "tag": "div",
+            "key": null,
+            "className": null,
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径状态码耗时 (ms)/api/users20065/api/quotes50"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowRight",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowLeft",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "ArrowRight",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[path]",
+            "tag": "th",
+            "key": "path",
+            "className": null,
+            "column": "path",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "请求路径"
+          }
+        },
+        {
+          "type": "keydown",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": null,
+          "x": null,
+          "y": null,
+          "key": "Tab",
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "th[status]",
+            "tag": "th",
+            "key": "status",
+            "className": null,
+            "column": "status",
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "button": 0,
+          "x": 275,
+          "y": 422,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": null,
+          "target": {
+            "hit": "button",
+            "tag": "span",
+            "key": null,
+            "className": "rdt-table__title",
+            "column": "status",
+            "gripKey": null,
+            "sortKey": "status",
+            "rowKey": null,
+            "label": null,
+            "text": "状态码"
+          }
+        },
+        {
+          "type": "wheel",
+          "isTrusted": true,
+          "pointerType": null,
+          "button": 0,
+          "x": 205,
+          "y": 468,
+          "key": null,
+          "shiftKey": false,
+          "deltaX": 43,
+          "target": {
+            "hit": null,
+            "tag": "td",
+            "key": null,
+            "className": null,
+            "column": null,
+            "gripKey": null,
+            "sortKey": null,
+            "rowKey": "quotes",
+            "label": null,
+            "text": "503"
+          }
+        }
+      ],
+      "checks": {
+        "themeAndLargePanel": true,
+        "fullHitWidth": true,
+        "dragRight": true,
+        "dragLeft": true,
+        "twoTrustedPointerStarts": true,
+        "pointerSorting": true,
+        "keyboard": true,
+        "scrolledGripAlignment": true
+      }
+    }
+  },
+  "files": [
+    {
+      "name": "native-dark-table-dragging-right.png",
+      "theme": "dark",
+      "state": "dragging-right",
+      "width": 656,
+      "height": 576,
+      "sha256": "81b5a472c71dec0b4c02cf48cce16bd4ff54965db1fcad6fa367a127ea145f9b",
+      "bytes": 37191,
+      "pathWidth": 210,
+      "scrollLeft": 0,
+      "gripHovered": true,
+      "guideHidden": false
+    },
+    {
+      "name": "native-dark-table-after-both-drags.png",
+      "theme": "dark",
+      "state": "after-both-drags",
+      "width": 656,
+      "height": 576,
+      "sha256": "041230c0a2387b7199e8954c3f3a213f3585d9757fab79ee57ff37f4e579eda6",
+      "bytes": 37438,
+      "pathWidth": 180,
+      "scrollLeft": 0,
+      "gripHovered": false,
+      "guideHidden": true
+    },
+    {
+      "name": "native-dark-table-scrolled-hover.png",
+      "theme": "dark",
+      "state": "scrolled-hover",
+      "width": 656,
+      "height": 576,
+      "sha256": "eff76013dddcb233cfdc08fa713349dbdc75eaaad553e4c82b0dbdde689e9325",
+      "bytes": 37002,
+      "pathWidth": 180,
+      "scrollLeft": 43,
+      "gripHovered": true,
+      "guideHidden": true
+    },
+    {
+      "name": "native-light-table-dragging-right.png",
+      "theme": "light",
+      "state": "dragging-right",
+      "width": 656,
+      "height": 576,
+      "sha256": "fa724734d93a263ee277c10d54b424ec9f71cd3266a919eb452f6d967d89d7de",
+      "bytes": 36984,
+      "pathWidth": 210,
+      "scrollLeft": 0,
+      "gripHovered": true,
+      "guideHidden": false
+    },
+    {
+      "name": "native-light-table-after-both-drags.png",
+      "theme": "light",
+      "state": "after-both-drags",
+      "width": 656,
+      "height": 576,
+      "sha256": "43abfac816e2dd46cec29371a21e8996343cd2147b05c691d717564f166872f1",
+      "bytes": 37288,
+      "pathWidth": 180,
+      "scrollLeft": 0,
+      "gripHovered": false,
+      "guideHidden": true
+    },
+    {
+      "name": "native-light-table-scrolled-hover.png",
+      "theme": "light",
+      "state": "scrolled-hover",
+      "width": 656,
+      "height": 576,
+      "sha256": "d48ab5c3fee9bf2ac01c1e6830760948c14f21865abef6a10c1e0271ea801b16",
+      "bytes": 36923,
+      "pathWidth": 180,
+      "scrollLeft": 43,
+      "gripHovered": true,
+      "guideHidden": true
+    }
+  ],
+  "uniqueScreenshotSha256": true
+}

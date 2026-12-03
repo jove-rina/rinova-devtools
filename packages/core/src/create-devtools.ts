@@ -1,5 +1,4 @@
 import type {
-  BuiltinPluginId,
   ConfigField,
   ConfigValue,
   DevtoolsAction,
@@ -29,12 +28,17 @@ interface PersistedUi {
   theme?: DevtoolsTheme
   size?: PanelSize
   panelDimensions?: ShellUiState['panelDimensions']
-  collapsed?: boolean
-  collapsedPos?: PanelPosition | null
+  maximized?: boolean
   panelPos?: PanelPosition | null
   autoTuck?: boolean
   activePlugin?: string
   launcher?: PanelPosition | null
+  splitNetwork?: number | null
+  splitStorage?: number | null
+}
+
+function isSplit(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 100
 }
 
 function isBuiltinTheme(value: unknown): value is 'dark' | 'light' | 'auto' {
@@ -95,7 +99,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     appName,
     version: options.version ?? VERSION,
     theme: isValidTheme(options.theme) ? options.theme : 'dark',
-    size: isPanelSize(options.size) ? options.size : 'md',
+    size: isPanelSize(options.size) ? options.size : 'lg',
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
 
@@ -129,12 +133,14 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     theme: isValidTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
     size: isPanelSize(persistedUi.size) ? persistedUi.size : resolved.size,
     panelDimensions: isPanelDimensions(persistedUi.panelDimensions) ? persistedUi.panelDimensions : null,
-    collapsed: typeof persistedUi.collapsed === 'boolean' ? persistedUi.collapsed : false,
-    collapsedPos: isPosition(persistedUi.collapsedPos) ? persistedUi.collapsedPos : null,
+    // 旧版本地记忆里的 collapsed / collapsedPos / railExpanded 不再读取（交互设计 6.2、6.3），下次写入时自然丢弃
+    maximized: typeof persistedUi.maximized === 'boolean' ? persistedUi.maximized : false,
     panelPos: isPosition(persistedUi.panelPos) ? persistedUi.panelPos : null,
     autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
-    launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null
+    launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null,
+    splitNetwork: isSplit(persistedUi.splitNetwork) ? persistedUi.splitNetwork : null,
+    splitStorage: isSplit(persistedUi.splitStorage) ? persistedUi.splitStorage : null
   }
 
   const saveUi = (patch: Partial<ShellUiState>): void => {
@@ -174,7 +180,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       getTheme: () => ui.theme,
       getThemes: () => [...themes.values()],
       getSize: () => ui.size,
-      getCollapsed: () => ui.collapsed,
+      getMaximized: () => ui.maximized,
       getAutoTuck: () => ui.autoTuck,
       getPanelPos: () => ui.panelPos,
       setTheme: (theme) => {
@@ -192,11 +198,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ size })
         bus.emit('ui:size', { size, prev })
       },
-      setCollapsed: (collapsed) => {
-        if (ui.collapsed === collapsed) return
-        ui.collapsed = collapsed
-        saveUi({ collapsed })
-        bus.emit('ui:collapsed', { collapsed })
+      setMaximized: (maximized) => {
+        if (ui.maximized === maximized) return
+        ui.maximized = maximized
+        saveUi({ maximized })
+        bus.emit('ui:maximized', { maximized })
       },
       setAutoTuck: (autoTuck) => {
         if (ui.autoTuck === autoTuck) return
@@ -209,6 +215,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ panelPos: pos })
         bus.emit('ui:pos', { pos })
       },
+      getSplit: (plugin) => (plugin === 'network' ? ui.splitNetwork : ui.splitStorage) ?? null,
+      setSplit: (plugin, size) => {
+        const value = isSplit(size) ? Math.round(size) : null
+        saveUi(plugin === 'network' ? { splitNetwork: value } : { splitStorage: value })
+      },
       resetLauncher: () => {
         ui.launcher = null
         saveUi({ launcher: null })
@@ -220,16 +231,17 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.theme = resolved.theme
         ui.size = resolved.size
         ui.panelDimensions = null
-        ui.collapsed = false
-        ui.collapsedPos = null
+        ui.maximized = false
         ui.panelPos = null
         ui.autoTuck = defaultAutoTuck
         ui.activePlugin = ''
         ui.launcher = null
+        ui.splitNetwork = null
+        ui.splitStorage = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
         bus.emit('ui:size', { size: ui.size, prev: ui.size })
-        bus.emit('ui:collapsed', { collapsed: false })
+        bus.emit('ui:maximized', { maximized: false })
         bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
         bus.emit('ui:pos', { pos: null })
         bus.emit('ui:reset', undefined)
@@ -255,10 +267,14 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     const map = new Map<string, DevtoolsPlugin>()
     if (allowedBuiltins !== false) {
       const builtins = createBuiltinPlugins(runtime)
-      for (const plugin of builtins) {
-        if (!allowedBuiltins || allowedBuiltins.includes(plugin.id as BuiltinPluginId)) {
-          map.set(plugin.id, plugin)
-        }
+      if (allowedBuiltins) {
+        const byId = new Map(builtins.map((plugin) => [plugin.id, plugin]))
+        allowedBuiltins.forEach((id, index) => {
+          const plugin = byId.get(id)
+          if (plugin) map.set(plugin.id, id === 'settings' ? plugin : { ...plugin, order: index + 1 })
+        })
+      } else {
+        for (const plugin of builtins) map.set(plugin.id, plugin)
       }
     }
     for (const plugin of options.plugins ?? []) map.set(plugin.id, plugin)

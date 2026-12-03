@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest'
-import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, Popover, Select, Tooltip } from '../src/index'
-import { click, mountDevtools, press, q, shadow } from './helpers'
+import { ContextMenu, createPopup, definePlugin, mount, MultiSelect, PANEL_MOVE_EVENT, Popover, Select, Tooltip } from '../src/index'
+import { PAGE_OVERLAY_HOST_ID } from '../src/ui/page-layer'
+import officialStyles from '../src/styles/index.less?inline'
+import { click, mountDevtools, press, q, shadow, tick } from './helpers'
 
 function sizeAnchor(anchor: HTMLElement, y = 100) {
   const rect = new DOMRect(20, y, 100, 24)
@@ -356,6 +358,80 @@ it('wraps a non-element trigger and labels it, and keeps hover tooltips on a del
   }
 })
 
+it('侧栏图标 Tooltip（dismiss: immediate）离开指针即刻收起，默认 Tooltip 仍保留 120ms', () => {
+  vi.useFakeTimers()
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const icon = document.createElement('button')
+  icon.textContent = '网络'
+  root.append(icon)
+  sizeAnchor(icon)
+  const rail = mount(Tooltip, { trigger: icon, text: '网络', delay: 0, placement: 'right', dismiss: 'immediate' } as any, root)
+  try {
+    icon.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    expect(q('[role="tooltip"]').textContent).toBe('网络')
+    icon.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    rail.dispose()
+    icon.remove()
+    vi.useRealTimers()
+  }
+})
+
+it('侧栏图标 Tooltip（immediate）指针穿过图标与提示层之间的连接区时保持显示，完全离开才收起', () => {
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const icon = document.createElement('button')
+  icon.textContent = '网络'
+  root.append(icon)
+  sizeAnchor(icon)
+  const rail = mount(Tooltip, { trigger: icon, text: '网络', delay: 0, placement: 'right', dismiss: 'immediate' } as any, root)
+  try {
+    icon.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    const tip = q('[role="tooltip"]')
+    // 图标右缘 x=120，提示层左缘 x=124：中间 4px 为连接区
+    vi.spyOn(tip, 'getBoundingClientRect').mockReturnValue(new DOMRect(124, 100, 80, 24))
+    icon.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, clientX: 122, clientY: 112 }))
+    expect(shadow().querySelector('[role="tooltip"]')).not.toBeNull()
+    document.dispatchEvent(new PointerEvent('pointermove', { clientX: 150, clientY: 112 }))
+    expect(shadow().querySelector('[role="tooltip"]')).not.toBeNull()
+    document.dispatchEvent(new PointerEvent('pointermove', { clientX: 300, clientY: 300 }))
+    expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+  } finally {
+    rail.dispose()
+    icon.remove()
+  }
+})
+
+it('侧栏式 Tooltip 同时只保留一条，指针进入下一项时立刻收起上一条', () => {
+  mountDevtools().open()
+  const root = q<HTMLElement>('.rdt-root')
+  const first = document.createElement('button')
+  first.textContent = '网络'
+  const second = document.createElement('button')
+  second.textContent = '日志'
+  root.append(first, second)
+  const tipA = mount(Tooltip, { trigger: first, text: '网络', delay: 0, placement: 'right' }, root)
+  const tipB = mount(Tooltip, { trigger: second, text: '日志', delay: 0, placement: 'right' }, root)
+  sizeAnchor(first)
+  sizeAnchor(second, 140)
+  try {
+    first.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    expect(q('[role="tooltip"]').textContent).toBe('网络')
+    first.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+    second.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+    const tips = [...shadow().querySelectorAll('[role="tooltip"]')]
+    expect(tips).toHaveLength(1)
+    expect(tips[0].textContent).toBe('日志')
+  } finally {
+    tipA.dispose()
+    tipB.dispose()
+    first.remove()
+    second.remove()
+  }
+})
+
 it('opens a default context menu from click and keyboard, and ignores disabled items', () => {
   const select = vi.fn()
   mountDevtools().open()
@@ -395,5 +471,145 @@ it('opens a default context menu from click and keyboard, and ignores disabled i
     expect(q('[role="menu"]')).toBeTruthy()
   } finally {
     menu.dispose()
+  }
+})
+
+it('mounts a popup on a light-DOM root or the official page overlay, and tracks layout without a resident rAF loop', async () => {
+  const root = document.createElement('div')
+  root.className = 'rdt-root'
+  const panel = document.createElement('div')
+  panel.className = 'rdt-panel is-open'
+  const anchor = document.createElement('button')
+  panel.append(anchor)
+  root.append(panel)
+  document.body.append(root)
+  sizeAnchor(anchor)
+  const content = document.createElement('div')
+  const popup = createPopup(anchor, content)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    expect(popup.open()).toBe(true)
+    expect(content.parentElement).toBe(root)
+    expect(queued).toHaveLength(0)
+    await tick(16)
+    expect(queued).toHaveLength(0)
+
+    document.dispatchEvent(new Event('scroll'))
+    expect(queued).toHaveLength(1)
+    queued.shift()!(0)
+    expect(popup.isOpen()).toBe(true)
+    expect(queued).toHaveLength(0)
+
+    panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    expect(queued).toHaveLength(1)
+    queued.shift()!(0)
+    expect(queued).toHaveLength(0)
+
+    popup.close()
+    const loose = document.createElement('button')
+    document.body.append(loose)
+    sizeAnchor(loose)
+    const bodyContent = document.createElement('div')
+    const bodyPopup = createPopup(loose, bodyContent)
+    expect(bodyPopup.open()).toBe(true)
+    const pageHost = document.getElementById(PAGE_OVERLAY_HOST_ID)
+    expect(pageHost?.shadowRoot).toBeTruthy()
+    expect(bodyContent.parentElement).toBe(pageHost!.shadowRoot!.querySelector('.rdt-root'))
+    expect(bodyContent.classList.contains('rdt-popup')).toBe(true)
+    expect(pageHost!.shadowRoot!.querySelector('style')?.textContent).toBe(officialStyles)
+    expect(getComputedStyle(pageHost!).position).toBe('fixed')
+    expect(getComputedStyle(pageHost!).pointerEvents).toBe('none')
+    bodyPopup.dispose()
+    loose.remove()
+
+    const dialog = document.createElement('dialog')
+    dialog.className = 'rdt-dialog'
+    dialog.open = true
+    const dialogAnchor = document.createElement('button')
+    dialog.append(dialogAnchor)
+    document.body.append(dialog)
+    sizeAnchor(dialogAnchor)
+    const dialogContent = document.createElement('div')
+    const dialogPopup = createPopup(dialogAnchor, dialogContent)
+    expect(dialogPopup.open()).toBe(true)
+    expect(dialogContent.parentElement).toBe(dialog)
+    dialogPopup.dispose()
+    dialog.remove()
+  } finally {
+    popup.dispose()
+    raf.mockRestore()
+    root.remove()
+  }
+})
+
+
+it('closes an open popup when the DevTools panel closes', () => {
+  const devtools = mountDevtools({ storagePrefix: 'popup-close-with-panel' })
+  devtools.open()
+  const select = mount(Select, {
+    ariaLabel: '演示环境',
+    defaultValue: 'local',
+    options: [
+      { value: 'local', label: '本地' },
+      { value: 'preview', label: '预览' }
+    ]
+  }, q<HTMLElement>('.rdt-panel'))
+  sizeAnchor(select.el)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    select.el.click()
+    expect(q('[role="listbox"]')).toBeTruthy()
+    devtools.close()
+    expect(devtools.isOpen()).toBe(false)
+    expect(queued.length).toBeGreaterThan(0)
+    while (queued.length) queued.shift()!(0)
+    expect(shadow().querySelector('[role="listbox"]')).toBeNull()
+  } finally {
+    raf.mockRestore()
+    select.dispose()
+  }
+})
+
+it('keeps an anchored popup open and tracking while the panel header is dragged', () => {
+  const devtools = mountDevtools({ storagePrefix: 'popup-follow-header-drag' })
+  devtools.open()
+  const select = mount(Select, {
+    ariaLabel: '演示环境',
+    defaultValue: 'local',
+    options: [
+      { value: 'local', label: '本地' },
+      { value: 'preview', label: '预览' }
+    ]
+  }, q<HTMLElement>('.rdt-panel'))
+  sizeAnchor(select.el)
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  try {
+    select.el.click()
+    expect(q('[role="listbox"]')).toBeTruthy()
+    const header = q<HTMLElement>('.rdt-panel__header')
+    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, clientX: 24, clientY: 12 }))
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+    q<HTMLElement>('.rdt-panel').dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true }))
+    expect(queued.length).toBeGreaterThan(0)
+    while (queued.length) queued.shift()!(0)
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+    header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0, clientX: 80, clientY: 16 }))
+    expect(shadow().querySelector('[role="listbox"]')).not.toBeNull()
+  } finally {
+    raf.mockRestore()
+    select.dispose()
+    devtools.destroy()
   }
 })

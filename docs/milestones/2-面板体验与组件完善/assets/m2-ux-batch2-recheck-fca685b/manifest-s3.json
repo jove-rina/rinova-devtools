@@ -1,0 +1,620 @@
+[
+  {
+    "name": "native-dark-s3-nofocus.png",
+    "sha256": "04c661e63ed4cf8567d7384d2ffb863258c9205e29089eb91e484b1eccb59c00",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s3-focus-ring.png",
+    "sha256": "fb14cd0d3bd8b16a3258b341476f515d758bb2621984ba89a8c5615e405532cb",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(59, 130, 246, 0.48)",
+        "boxShadow": "rgba(59, 130, 246, 0.14) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "solid rgba(59, 130, 246, 0.48)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s3-nofocus.png",
+    "sha256": "0e8a8ed6ee8176874ecd2e9ea6345bc948a532ea2c214d7de227216935e6adb9",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s3-focus-ring.png",
+    "sha256": "0ee2c84301b14b1c44fd48913afa6ca76fc1a096b773adaf072d1e941fc5bc85",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(37, 99, 235, 0.36)",
+        "boxShadow": "rgba(37, 99, 235, 0.1) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "solid rgba(37, 99, 235, 0.36)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s3-nofocus.png",
+    "sha256": "e5df3a1d900ebe35c13a83e253cd8db7213ac9d9d6ab7801cf0e26e6a7ddf1c3",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s3-focus-ring.png",
+    "sha256": "2a776d481a8084e86c8ae9627ee7459d0717e9109555b83ec27e60b3c5782b15",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(59, 130, 246, 0.48)",
+        "boxShadow": "rgba(59, 130, 246, 0.14) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "solid rgba(59, 130, 246, 0.48)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s3-nofocus.png",
+    "sha256": "3cffdfcc3df854f4b64a523a507e247572de592ee1e476ffbe9aa1dba6d07a58",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s3-focus-ring.png",
+    "sha256": "bc9fafa16c9fbfe3083192e4fe77f1db770d6cfc66250ff946613dbb628241c1",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(37, 99, 235, 0.36)",
+        "boxShadow": "rgba(37, 99, 235, 0.1) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "solid rgba(37, 99, 235, 0.36)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s3-nofocus.png",
+    "sha256": "e5df3a1d900ebe35c13a83e253cd8db7213ac9d9d6ab7801cf0e26e6a7ddf1c3",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s3-focus-ring.png",
+    "sha256": "2a776d481a8084e86c8ae9627ee7459d0717e9109555b83ec27e60b3c5782b15",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(59, 130, 246, 0.48)",
+        "boxShadow": "rgba(59, 130, 246, 0.14) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "solid rgba(59, 130, 246, 0.48)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s3-nofocus.png",
+    "sha256": "3cffdfcc3df854f4b64a523a507e247572de592ee1e476ffbe9aa1dba6d07a58",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3 对照：无焦点",
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s3-focus-ring.png",
+    "sha256": "26b1b1a5631160043a56b0d32d63d5b4c7a4300cf3eff8a6a7d847af8d86a6d0",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：键盘 Tab 1 次后焦点在列设置（reached=true）",
+    "extra": {
+      "reached": true,
+      "tabs": 1,
+      "startInfo": {
+        "idx": 41,
+        "n": 48,
+        "prev": "DIV"
+      },
+      "before": null,
+      "after": {
+        "label": "列设置",
+        "tag": "BUTTON",
+        "fv": true,
+        "outline": "solid 2px rgba(37, 99, 235, 0.36)",
+        "boxShadow": "rgba(37, 99, 235, 0.1) 0px 0px 0px 2px"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "solid rgba(37, 99, 235, 0.36)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  }
+]

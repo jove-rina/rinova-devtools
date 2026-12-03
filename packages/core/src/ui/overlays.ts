@@ -16,6 +16,26 @@ export interface OverlayProps {
 }
 
 let nextId = 0
+const tooltipHide = new Set<() => void>()
+
+function dismissOtherTooltips(except: () => void): void {
+  for (const hide of [...tooltipHide]) {
+    if (hide !== except) hide()
+  }
+}
+
+interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+/** 零尺寸矩形（未布局）不参与命中，避免把原点误判为提示层 */
+function within(box: Box, x: number, y: number): boolean {
+  if (box.right <= box.left || box.bottom <= box.top) return false
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+}
 
 function showState(trigger: HTMLElement, id: string, open: boolean): void {
   trigger.setAttribute('aria-expanded', String(open))
@@ -50,6 +70,8 @@ export interface TooltipProps extends OverlayProps {
   text: string
   delay?: number
   maxWidth?: number
+  /** 仅侧栏图标使用：指针或焦点离开即刻收起，不保留 120ms 尾巴。默认 'delayed'。 */
+  dismiss?: 'delayed' | 'immediate'
 }
 
 export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
@@ -63,11 +85,18 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     let hovering = false
     let overContent = false
     let disposed = false
+    let tracking: ((event: PointerEvent) => void) | undefined
+    const dismissThis = () => {
+      cancel()
+      if (popup.isOpen()) popup.close()
+    }
     const options = {
       placement: props.placement ?? ('top' as PopupPlacement),
       maxWidth: props.maxWidth ?? 260,
       onClose(reason: PopupCloseReason) {
         overContent = false
+        untrack()
+        tooltipHide.delete(dismissThis)
         trigger.removeAttribute('aria-describedby')
         if (disposed) return
         props.onOpenChange?.(false)
@@ -83,7 +112,9 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     }
     function actuallyOpen() {
       if (!props.text || popup.isOpen()) return
+      dismissOtherTooltips(dismissThis)
       if (!popup.open()) return
+      tooltipHide.add(dismissThis)
       trigger.setAttribute('aria-describedby', id)
       props.onOpen?.()
       emit('open', undefined)
@@ -106,11 +137,52 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
     }
     function show(wait: number) {
       if (!props.text || popup.isOpen()) return
+      dismissOtherTooltips(dismissThis)
       requestOpen(true, wait)
     }
-    function hide() {
+    /** 指针仍落在图标、与提示层之间的连接区或提示层内 */
+    function inside(x: number, y: number): boolean {
+      if (!popup.isOpen()) return false
+      const t = trigger.getBoundingClientRect()
+      const c = content.getBoundingClientRect()
+      if (within(t, x, y) || within(c, x, y)) return true
+      const top = Math.max(t.top, c.top)
+      const bottom = Math.min(t.bottom, c.bottom)
+      const left = Math.max(t.left, c.left)
+      const right = Math.min(t.right, c.right)
+      const gap = content.dataset.placement === 'right' ? { left: t.right, right: c.left, top, bottom }
+        : content.dataset.placement === 'left' ? { left: c.right, right: t.left, top, bottom }
+          : content.dataset.placement === 'bottom' ? { left, right, top: t.bottom, bottom: c.top }
+            : content.dataset.placement === 'top' ? { left, right, top: c.bottom, bottom: t.top } : null
+      return gap !== null && within(gap, x, y)
+    }
+    // 立即收起模式下，指针离开图标后进入连接区：持续跟踪，完全离开图标、连接区与提示层才收起
+    function track() {
+      if (tracking) return
+      tracking = (event: PointerEvent) => {
+        if (focused || inside(event.clientX, event.clientY)) return
+        untrack()
+        requestOpen(false)
+      }
+      trigger.ownerDocument.addEventListener('pointermove', tracking)
+    }
+    function untrack() {
+      if (!tracking) return
+      trigger.ownerDocument.removeEventListener('pointermove', tracking)
+      tracking = undefined
+    }
+    function hide(event?: PointerEvent) {
       cancel()
-      if (!focused && !hovering && !overContent) timer = setTimeout(() => requestOpen(false), 120)
+      if (focused || hovering || overContent) return
+      if (props.dismiss === 'immediate') {
+        if (event && inside(event.clientX, event.clientY)) track()
+        else {
+          untrack()
+          requestOpen(false)
+        }
+        return
+      }
+      timer = setTimeout(() => requestOpen(false), 120)
     }
     trigger.addEventListener('pointerenter', onEnter)
     trigger.addEventListener('pointerleave', onLeave)
@@ -121,15 +193,15 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
       hovering = true
       show(props.delay ?? 300)
     }
-    function onLeave() { hovering = false; hide() }
+    function onLeave(event: PointerEvent) { hovering = false; hide(event) }
     function onFocus() { focused = true; show(0) }
     function onBlur() { focused = false; hide() }
     content.onpointerenter = () => { overContent = true; cancel() }
-    content.onpointerleave = () => { overContent = false; hide() }
+    content.onpointerleave = (event) => { overContent = false; hide(event) }
     const update = (next: TooltipProps) => {
       props = next
       paintTrigger(trigger, defaultTrigger, props.label)
-      trigger.title = defaultTrigger ? '' : trigger.title
+      if (defaultTrigger) trigger.removeAttribute('title')
       content.textContent = props.text
       options.placement = props.placement ?? 'top'
       options.maxWidth = props.maxWidth ?? 260
@@ -147,6 +219,8 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
       update,
       dispose() {
         disposed = true
+        tooltipHide.delete(dismissThis)
+        untrack()
         cancel()
         popup.dispose()
         trigger.removeEventListener('pointerenter', onEnter)
@@ -194,7 +268,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
       if (popup.isOpen()) return
       if (!popup.open()) return
       showState(trigger, id, true)
-      content.focus()
+      content.focus({ preventScroll: true })
       props.onOpen?.()
       emit('open', undefined)
     }

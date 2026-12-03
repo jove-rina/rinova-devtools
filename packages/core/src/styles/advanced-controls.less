@@ -1,5 +1,7 @@
 .rdt-dialog {
+  .rdt-scrollbars();
   padding: 0;
+  min-width: min(280px, calc(100vw - 32px));
   max-width: min(440px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   border: 1px solid var(--rdt-border);
@@ -11,6 +13,31 @@
 
 .rdt-dialog::backdrop {
   background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
+}
+
+.rdt-dialog.is-unmasked::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.rdt-dialog__titlebar {
+  cursor: move;
+  user-select: none;
+  margin: calc(var(--rdt-space-3) * -1) calc(var(--rdt-space-3) * -1) var(--rdt-space-2);
+  padding: var(--rdt-space-3) var(--rdt-space-3) var(--rdt-space-2);
+}
+
+.rdt-dialog__titlebar h3 {
+  margin: 0;
+}
+
+.rdt-dialog.is-dragging {
+  margin: 0 !important;
+  transform: none !important;
+}
+
+.rdt-dialog.is-dragging:not(.is-local) {
+  position: fixed !important;
 }
 
 .rdt-dialog__body,
@@ -51,10 +78,38 @@
   margin-bottom: var(--rdt-space-2);
 }
 
+.rdt-calendar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--rdt-space-1) var(--rdt-space-2);
+  border: 0;
+  border-radius: var(--rdt-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rdt-calendar__title:hover:not(:disabled) {
+  background: var(--rdt-hover);
+}
+
+.rdt-calendar__title:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
 .rdt-calendar__grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   text-align: center;
+}
+
+.rdt-calendar__grid.is-months,
+.rdt-calendar__grid.is-years {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rdt-space-1);
 }
 
 .rdt-calendar__grid button {
@@ -64,8 +119,13 @@
   border-radius: var(--rdt-radius-xs);
 }
 
-.rdt-calendar__grid button:hover {
+.rdt-calendar:not(.is-readonly) .rdt-calendar__grid button:hover:not(:disabled) {
   background: var(--rdt-hover);
+}
+
+.rdt-calendar__grid button:disabled {
+  color: var(--rdt-text-disabled, var(--rdt-text-tertiary));
+  cursor: default;
 }
 
 .rdt-calendar__grid button.is-in-range {
@@ -102,21 +162,65 @@
   inset: 0;
   background: var(--rdt-overlay, rgba(0, 0, 0, 0.36));
   z-index: var(--rdt-z-popover);
+  pointer-events: auto;
+}
+
+.rdt-panel:has(.rdt-panel__header) > .rdt-dialog-backdrop {
+  top: var(--rdt-header-h);
+}
+
+.rdt-dialog-backdrop.is-page {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rdt-z-command);
+}
+
+.rdt-dialog.is-page {
+  position: fixed;
+  z-index: calc(var(--rdt-z-command) + 1);
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  transform: none;
+  pointer-events: auto;
 }
 
 .rdt-dialog.is-local {
   position: absolute;
   z-index: calc(var(--rdt-z-popover) + 1);
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  transform: none;
 }
 
 .rdt-date-trigger {
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-2);
+}
+
+.rdt-date-trigger:disabled { opacity: 0.55; }
+
+.rdt-date-trigger.is-readonly {
+  border-style: dashed;
+  cursor: default;
+}
+
+.rdt-date-trigger.is-readonly:hover {
+  background: var(--rdt-surface-2);
+  border-color: var(--rdt-border);
+}
+
+.rdt-date-trigger.is-readonly:active { transform: none; }
+
+.rdt-calendar.is-readonly .rdt-calendar__grid button { cursor: default; }
+
+.rdt-calendar > .rdt-readonly-notice {
+  padding-inline: 0;
+  margin-bottom: var(--rdt-space-2);
 }
 
 .rdt-date-trigger.is-empty .rdt-date-trigger__label {
@@ -133,12 +237,32 @@
   display: none;
 }
 
+.rdt-code-editor__toolbar .rdt-input-wrap,
 .rdt-code-editor__toolbar input {
   flex: 1 1 110px;
   min-width: 0;
 }
 
+.rdt-code-editor__toolbar .rdt-btn {
+  height: var(--rdt-control-h);
+  min-height: var(--rdt-control-h);
+}
+
+.rdt-code-editor__notice {
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  overflow-wrap: anywhere;
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-sm);
+}
+
+.rdt-code-editor__notice[hidden] {
+  display: none;
+}
+
 .rdt-code-editor__view {
+  .rdt-scrollbars();
   position: relative;
   overflow: auto;
   max-height: var(--rdt-code-max-h);

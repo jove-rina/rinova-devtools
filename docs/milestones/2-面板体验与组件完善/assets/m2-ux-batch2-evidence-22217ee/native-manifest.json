@@ -1,0 +1,954 @@
+[
+ {
+  "file": "native-dark-input-textarea-states.png",
+  "fw": "native",
+  "note": "普通/只读/禁用 Input 与 Textarea 并排",
+  "selectors": [
+   "[aria-label=\"普通输入\"]",
+   "[aria-label=\"禁用文本域\"]"
+  ],
+  "clip": {
+   "x": 44,
+   "y": 359,
+   "width": 396,
+   "height": 314
+  },
+  "sha256": "598aa643e633757a184df616440aa539cbbefcaac6a4de555f3a4ac92b085ba9",
+  "elements": [
+   {
+    "sel": "[aria-label=\"普通输入\"]",
+    "rect": [
+     54,
+     369,
+     376,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(11, 15, 20)",
+    "cursor": "text",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "clip"
+   },
+   {
+    "sel": "[aria-label=\"禁用文本域\"]",
+    "rect": [
+     54,
+     595,
+     376,
+     68
+    ],
+    "opacity": "0.55",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(11, 15, 20)",
+    "cursor": "not-allowed",
+    "height": "68px",
+    "max-height": "none",
+    "overflow-y": "auto"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-switch-disabled-on-off.png",
+  "fw": "native",
+  "note": "禁用开/禁用关/普通开/普通关",
+  "selectors": [
+   "[aria-label=\"禁用开关-开\"]",
+   "[aria-label=\"普通开关-关\"]"
+  ],
+  "clip": {
+   "x": 44,
+   "y": 636,
+   "width": 52,
+   "height": 92
+  },
+  "sha256": "4c41a3cc0cbe4503a2dc2406113aa8debf3bd585439de3ee2fc0493d940fbd32",
+  "elements": [
+   {
+    "sel": "[aria-label=\"禁用开关-开\"]",
+    "rect": [
+     54,
+     646,
+     32,
+     18
+    ],
+    "opacity": "0.55",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(59, 130, 246)",
+    "cursor": "not-allowed",
+    "height": "18px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   },
+   {
+    "sel": "[aria-label=\"普通开关-关\"]",
+    "rect": [
+     54,
+     700,
+     32,
+     18
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(38, 47, 59)",
+    "cursor": "pointer",
+    "height": "18px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-jsonview-error-folded.png",
+  "fw": "native",
+  "note": "JsonView 含 Error，stack 折叠",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 233
+  },
+  "sha256": "9ccd54efbd8b4558e4ab8320c69aa5be14ada98a578cbb0b3d75d5744f0457a9",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view",
+    "rect": [
+     54,
+     369,
+     376,
+     217
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "216.5px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-jsonview-stack-folded-text.png",
+  "fw": "native",
+  "note": "stack 折叠文本与展开按钮",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded",
+   ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded + button"
+  ],
+  "clip": {
+   "x": 118,
+   "y": 486,
+   "width": 272,
+   "height": 81
+  },
+  "sha256": "1185f0b47600802a36c323a0b2fb20e7267723c2d5f1224ed3608007d1ebdda4",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded",
+    "rect": [
+     126,
+     496,
+     208,
+     63
+    ],
+    "opacity": "1",
+    "color": "rgb(165, 214, 255)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "default",
+    "height": "63px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded + button",
+    "rect": [
+     340,
+     494,
+     42,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(155, 168, 184)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-jsonview-copy-row-hover.png",
+  "fw": "native",
+  "note": "悬停整行，复制按钮出现",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__leaf"
+  ],
+  "clip": {
+   "x": 57,
+   "y": 386,
+   "width": 381,
+   "height": 41
+  },
+  "sha256": "7e4cb05f55f3d9d6f20736daed52582c9c2a19e4010505274e0a98ceff6abc0b",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__leaf",
+    "rect": [
+     65,
+     394,
+     365,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "default",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-jsonview-copy-button-hover.png",
+  "fw": "native",
+  "note": "鼠标直接悬停在「复制值」按钮上",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制值",
+   ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制路径"
+  ],
+  "clip": {
+   "x": 79,
+   "y": 359,
+   "width": 142,
+   "height": 45
+  },
+  "sha256": "99a26cedc1699e2fc29a591968eda068ef8caacca900fa035fbc619768a70b39",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制值",
+    "rect": [
+     89,
+     369,
+     54,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgba(255, 255, 255, 0.047)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制路径",
+    "rect": [
+     145,
+     369,
+     66,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(155, 168, 184)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-jsonview-paged-footer.png",
+  "fw": "native",
+  "note": "分页 JsonView 与固定页脚",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view.is-paged",
+   ".rdt-plugin-view.is-active .rdt-json-view__footer"
+  ],
+  "clip": {
+   "x": 45,
+   "y": 315,
+   "width": 394,
+   "height": 336
+  },
+  "sha256": "9c2e6fcd81db6e567bb2bc353690a96a1b6a8372e7dc84d2837f65a35b4f8256",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view.is-paged",
+    "rect": [
+     53,
+     323,
+     378,
+     320
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "320px",
+    "max-height": "320px",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__footer",
+    "rect": [
+     53,
+     609,
+     378,
+     34
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(22, 28, 35)",
+    "cursor": "auto",
+    "height": "34px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-codeeditor-plain-toolbar.png",
+  "fw": "native",
+  "note": "降级态工具栏（含说明）",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 71
+  },
+  "sha256": "6a72ae91024165a38b414dc1921ce4a2eb4057b335075ff653a4f8c0df8bee3b",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+    "rect": [
+     54,
+     369,
+     376,
+     55
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "55px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-codeeditor-plain-toolbar-controls.png",
+  "fw": "native",
+  "note": "仅控件行：搜索框、上一个、下一个、复制代码（不含说明）",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 46
+  },
+  "sha256": "48e146b6f6d7507e924608c1e55a585393634fae3a202ebe9c2526a03802bfe0",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+    "rect": [
+     54,
+     369,
+     218,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(11, 15, 20)",
+    "cursor": "text",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "clip"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+    "rect": [
+     276,
+     369,
+     25,
+     30
+    ],
+    "opacity": "0.45",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(29, 36, 46)",
+    "cursor": "not-allowed",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+    "rect": [
+     305,
+     369,
+     25,
+     30
+    ],
+    "opacity": "0.45",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(29, 36, 46)",
+    "cursor": "not-allowed",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+    "rect": [
+     338,
+     369,
+     92,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(232, 238, 245)",
+    "background-color": "rgb(29, 36, 46)",
+    "cursor": "pointer",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-dark-codeeditor-plain-notice.png",
+  "fw": "native",
+  "note": "降级说明一行",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__notice"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 395,
+   "width": 392,
+   "height": 37
+  },
+  "sha256": "47d99b7e53f1e8ecc6989b25f5f023799868404ba1bf32ef2dab6fbd7009205b",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__notice",
+    "rect": [
+     54,
+     403,
+     376,
+     21
+    ],
+    "opacity": "1",
+    "color": "rgb(155, 168, 184)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "21px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-input-textarea-states.png",
+  "fw": "native",
+  "note": "普通/只读/禁用 Input 与 Textarea 并排",
+  "selectors": [
+   "[aria-label=\"普通输入\"]",
+   "[aria-label=\"禁用文本域\"]"
+  ],
+  "clip": {
+   "x": 44,
+   "y": 359,
+   "width": 396,
+   "height": 314
+  },
+  "sha256": "65dca6a3a56e846cd4882f66d7af8e43b724b63ac4fd4a00a770d32595f2fe11",
+  "elements": [
+   {
+    "sel": "[aria-label=\"普通输入\"]",
+    "rect": [
+     54,
+     369,
+     376,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(244, 246, 249)",
+    "cursor": "text",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "clip"
+   },
+   {
+    "sel": "[aria-label=\"禁用文本域\"]",
+    "rect": [
+     54,
+     595,
+     376,
+     68
+    ],
+    "opacity": "0.55",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(244, 246, 249)",
+    "cursor": "not-allowed",
+    "height": "68px",
+    "max-height": "none",
+    "overflow-y": "auto"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-switch-disabled-on-off.png",
+  "fw": "native",
+  "note": "禁用开/禁用关/普通开/普通关",
+  "selectors": [
+   "[aria-label=\"禁用开关-开\"]",
+   "[aria-label=\"普通开关-关\"]"
+  ],
+  "clip": {
+   "x": 44,
+   "y": 636,
+   "width": 52,
+   "height": 92
+  },
+  "sha256": "f70750905ab836c56fc63b4b2412386a14c2685b0029d4d569223255e43598e5",
+  "elements": [
+   {
+    "sel": "[aria-label=\"禁用开关-开\"]",
+    "rect": [
+     54,
+     646,
+     32,
+     18
+    ],
+    "opacity": "0.55",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(37, 99, 235)",
+    "cursor": "not-allowed",
+    "height": "18px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   },
+   {
+    "sel": "[aria-label=\"普通开关-关\"]",
+    "rect": [
+     54,
+     700,
+     32,
+     18
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(229, 234, 240)",
+    "cursor": "pointer",
+    "height": "18px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-jsonview-error-folded.png",
+  "fw": "native",
+  "note": "JsonView 含 Error，stack 折叠",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 233
+  },
+  "sha256": "0d88d9b4854802f847c90ddd2e9b7a0846f311ae79cbb8610fe683f909b9caf1",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view",
+    "rect": [
+     54,
+     369,
+     376,
+     217
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "216.5px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-jsonview-stack-folded-text.png",
+  "fw": "native",
+  "note": "stack 折叠文本与展开按钮",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded",
+   ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded + button"
+  ],
+  "clip": {
+   "x": 118,
+   "y": 486,
+   "width": 272,
+   "height": 81
+  },
+  "sha256": "6e6bf284cfa06fc6c6efed903e39f488cd96564ad332d5ab9a3576d0b9efec4b",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded",
+    "rect": [
+     126,
+     496,
+     208,
+     63
+    ],
+    "opacity": "1",
+    "color": "rgb(10, 48, 105)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "default",
+    "height": "63px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__text.is-folded + button",
+    "rect": [
+     340,
+     494,
+     42,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(82, 96, 113)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-jsonview-copy-row-hover.png",
+  "fw": "native",
+  "note": "悬停整行，复制按钮出现",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__leaf"
+  ],
+  "clip": {
+   "x": 57,
+   "y": 386,
+   "width": 381,
+   "height": 41
+  },
+  "sha256": "d87b44a2110fe8f97c1e2592101bb0f416e41718065e78638cb8be318658cf63",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__leaf",
+    "rect": [
+     65,
+     394,
+     365,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "default",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-jsonview-copy-button-hover.png",
+  "fw": "native",
+  "note": "鼠标直接悬停在「复制值」按钮上",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制值",
+   ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制路径"
+  ],
+  "clip": {
+   "x": 79,
+   "y": 359,
+   "width": 142,
+   "height": 45
+  },
+  "sha256": "83ba1b67cffd1fdf1eccebbd53887d899575ef3a12fdec73054cde1fe90ee45f",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制值",
+    "rect": [
+     89,
+     369,
+     54,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgba(15, 23, 42, 0.043)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__actions button::text=复制路径",
+    "rect": [
+     145,
+     369,
+     66,
+     25
+    ],
+    "opacity": "1",
+    "color": "rgb(82, 96, 113)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "pointer",
+    "height": "25px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-jsonview-paged-footer.png",
+  "fw": "native",
+  "note": "分页 JsonView 与固定页脚",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-json-view.is-paged",
+   ".rdt-plugin-view.is-active .rdt-json-view__footer"
+  ],
+  "clip": {
+   "x": 45,
+   "y": 315,
+   "width": 394,
+   "height": 336
+  },
+  "sha256": "c3b2564b11662a6b290b1afa0d67a557b64b4f5ddec7d0c0e490dfa1129d0fac",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view.is-paged",
+    "rect": [
+     53,
+     323,
+     378,
+     320
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "320px",
+    "max-height": "320px",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-json-view__footer",
+    "rect": [
+     53,
+     609,
+     378,
+     34
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(255, 255, 255)",
+    "cursor": "auto",
+    "height": "34px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-codeeditor-plain-toolbar.png",
+  "fw": "native",
+  "note": "降级态工具栏（含说明）",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 71
+  },
+  "sha256": "59410242b4e81791808ce78568d68860ec09c649961580c636c7dcd4a96055a0",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+    "rect": [
+     54,
+     369,
+     376,
+     55
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "55px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-codeeditor-plain-toolbar-controls.png",
+  "fw": "native",
+  "note": "仅控件行：搜索框、上一个、下一个、复制代码（不含说明）",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 361,
+   "width": 392,
+   "height": 46
+  },
+  "sha256": "844a507f222c94df4b1556eac4dea4f93c825f0fb8bc2d713aca9292ad59fbc5",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+    "rect": [
+     54,
+     369,
+     218,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(244, 246, 249)",
+    "cursor": "text",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "clip"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+    "rect": [
+     276,
+     369,
+     25,
+     30
+    ],
+    "opacity": "0.45",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(241, 244, 248)",
+    "cursor": "not-allowed",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+    "rect": [
+     305,
+     369,
+     25,
+     30
+    ],
+    "opacity": "0.45",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(241, 244, 248)",
+    "cursor": "not-allowed",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   },
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+    "rect": [
+     338,
+     369,
+     92,
+     30
+    ],
+    "opacity": "1",
+    "color": "rgb(24, 32, 42)",
+    "background-color": "rgb(241, 244, 248)",
+    "cursor": "pointer",
+    "height": "30px",
+    "max-height": "none",
+    "overflow-y": "hidden"
+   }
+  ],
+  "boxInViewport": true
+ },
+ {
+  "file": "native-light-codeeditor-plain-notice.png",
+  "fw": "native",
+  "note": "降级说明一行",
+  "selectors": [
+   ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__notice"
+  ],
+  "clip": {
+   "x": 46,
+   "y": 395,
+   "width": 392,
+   "height": 37
+  },
+  "sha256": "e1c1825d51f5b2e66ddaac46e401f57f75f5ff5068d8b017af5c5d6caaa9ae4f",
+  "elements": [
+   {
+    "sel": ".rdt-plugin-view.is-active .rdt-code-editor.is-plain .rdt-code-editor__notice",
+    "rect": [
+     54,
+     403,
+     376,
+     21
+    ],
+    "opacity": "1",
+    "color": "rgb(82, 96, 113)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "cursor": "auto",
+    "height": "21px",
+    "max-height": "none",
+    "overflow-y": "visible"
+   }
+  ],
+  "boxInViewport": true
+ }
+]

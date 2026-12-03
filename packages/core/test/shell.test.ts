@@ -14,7 +14,7 @@ describe('createDevtools / 生命周期', () => {
     expect(shadow().querySelector('.rdt-panel')).toBeTruthy()
     expect(shadow().querySelector('.rdt-launcher')).toBeTruthy()
     expect(q('.rdt-panel').classList.contains('is-open')).toBe(false)
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     expect(q('.rdt-statusbar').textContent).toContain('请求')
     expect(q('.rdt-statusbar').textContent).toContain('日志')
     expect(devtools.mounted).toBe(true)
@@ -151,11 +151,11 @@ describe('插件注册', () => {
     devtools.open('a')
     expect(a.isActive()).toBe(true)
     expect(activations).toEqual(['a'])
-    click(q('button[aria-label="折叠面板"]'))
+    // 缩小已移除（交互设计 6.2）：改用关闭面板让插件内容隐藏，再打开另一插件
+    devtools.close()
     expect(a.isActive()).toBe(false)
     devtools.open('b')
-    expect(b.isActive()).toBe(false)
-    click(q('button[aria-label="展开面板"]'))
+    expect(b.isActive()).toBe(true)
     expect(activations).toEqual(['a', 'b'])
 
     devtools.close()
@@ -232,7 +232,7 @@ describe('插件注册', () => {
       ]
     })
     expect(devtools.listPlugins().map((plugin) => plugin.id)).toEqual(['on'])
-    expect(qa('.rdt-rail__item').map((button) => button.title)).toEqual(['开启'])
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['开启'])
   })
 
   it('同 id 插件覆盖内置面板', () => {
@@ -247,7 +247,7 @@ describe('插件注册', () => {
         })
       ]
     })
-    expect(qa('.rdt-rail__item').map((button) => button.title)).toContain('配置覆盖')
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toContain('配置覆盖')
     devtools.open('config')
     expect(q('.rdt-plugin-view.is-active').textContent).toBe('OVERRIDE')
   })
@@ -258,12 +258,17 @@ describe('插件注册', () => {
       builtinPlugins: false,
       plugins: [definePlugin({ id: 'only', title: '唯一', render: () => {} })]
     })
-    expect(qa('.rdt-rail__item').map((button) => button.title)).toEqual(['唯一'])
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['唯一'])
   })
 
   it('builtinPlugins 数组作为白名单', () => {
     mountDevtools({ storagePrefix: 'plugin-allow', builtinPlugins: ['config', 'network'] })
-    expect(qa('.rdt-rail__item').map((button) => button.title)).toEqual(['配置', '网络'])
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['配置', '网络'])
+  })
+
+  it('builtinPlugins 书写顺序决定内置插件顺序', () => {
+    mountDevtools({ storagePrefix: 'plugin-order', builtinPlugins: ['network', 'config'] })
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['网络', '配置'])
   })
 
   it('builtinPlugins=false 且无业务插件时显示空态', () => {
@@ -297,7 +302,7 @@ describe('插件注册', () => {
     })
     devtools.open()
     expect(q('.rdt-content__title').textContent).toBe('第一个')
-    expect(q('.rdt-rail__item.is-active').title).toBe('第一个')
+    expect(q('.rdt-rail__item.is-active').getAttribute('aria-label')).toBe('第一个')
   })
 
   it('插件渲染异常被隔离，面板显示错误信息', () => {
@@ -340,9 +345,9 @@ describe('插件注册', () => {
     const dispose = devtools.registerPlugin(
       definePlugin({ id: 'late', title: '后注册', render: (c) => (c.textContent = 'late') })
     )
-    expect(qa('.rdt-rail__item').map((button) => button.title)).toContain('后注册')
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toContain('后注册')
     dispose()
-    expect(qa('.rdt-rail__item').map((button) => button.title)).not.toContain('后注册')
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).not.toContain('后注册')
   })
 
   it('插件私有存储按 id 隔离', () => {
@@ -490,7 +495,7 @@ describe('配置与设置持久化', () => {
       config: [{ key: 'x', type: 'text', label: 'X', defaultValue: 'ok' }]
     })
     expect(devtools.getValue('x')).toBe('ok')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
   })
 
   it('非法的界面偏好被忽略', () => {
@@ -500,7 +505,7 @@ describe('配置与设置持久化', () => {
     )
     mountDevtools({ storagePrefix: 'bad-ui' })
     expect(shadow().querySelector('.rdt-root')?.getAttribute('data-theme')).toBe('dark')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
   })
 })
 

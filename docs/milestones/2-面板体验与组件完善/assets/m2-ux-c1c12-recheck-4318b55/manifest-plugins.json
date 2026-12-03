@@ -1,0 +1,2813 @@
+{
+  "environment": {
+    "chrome": "Chrome/158.0.8127.38",
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "observations": {
+    "native-dark": {
+      "settings": {
+        "initial": {
+          "size": "lg",
+          "selection": "大",
+          "options": [
+            "小",
+            "中",
+            "大"
+          ],
+          "about": [
+            "Rinova DevTools v0.10.1",
+            "存储命名空间：rinova-devtools"
+          ]
+        },
+        "armed": {
+          "armed": "true",
+          "w": 150
+        },
+        "cancelled": "false"
+      },
+      "brand": {
+        "name": {
+          "sel": ".rdt-brand__name",
+          "box": {
+            "x": 42,
+            "y": 391.5,
+            "width": 98.015625,
+            "height": 18,
+            "top": 391.5,
+            "right": 140.015625,
+            "bottom": 409.5,
+            "left": 42
+          },
+          "text": "Rinova DevTools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        "tip": null,
+        "clipped": false
+      },
+      "network": {
+        "seedMs": 2023,
+        "first": {
+          "top": 0,
+          "rows": 22,
+          "first": "GET500/api/error?seq=026 ms",
+          "scrollHeight": 36037,
+          "client": 582,
+          "scrollWidth": 582,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "deep": {
+          "top": 14400,
+          "rows": 22,
+          "first": "GET200/api/users?seq=39481 ms",
+          "scrollHeight": 36037,
+          "client": 582,
+          "scrollWidth": 582,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "row": "net_mx7ch2ov_y8mxx8",
+        "clickToSplitMs": 32,
+        "default": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 538.265625,
+              "bottom": 372.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragged": {
+          "list": 315.359375,
+          "detail": 268.640625,
+          "handle": 8,
+          "ratio": 54,
+          "value": "54",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 396.359375,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 462.359375,
+              "bottom": 372.5,
+              "left": 396.359375
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragStats": {
+          "top": 14400,
+          "rows": 22,
+          "first": "GET200/api/users?seq=39481 ms",
+          "scrollHeight": 36037,
+          "client": 305,
+          "scrollWidth": 305,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "reset": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 538.265625,
+              "bottom": 372.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "esc": {
+          "detail": false,
+          "focus": {
+            "tag": "TR",
+            "cls": "is-active is-clickable",
+            "key": "net_mx7ch2ov_y8mxx8",
+            "text": "GET200/api/users?seq=40142 ms",
+            "label": null,
+            "visible": true
+          },
+          "scroll": 14400
+        },
+        "esc2": true,
+        "arm": {
+          "button": {
+            "sel": ".rdt-net button[aria-label=\"再次点击确认清空\"]",
+            "box": {
+              "x": 133,
+              "y": 303,
+              "width": 30,
+              "height": 30,
+              "top": 303,
+              "right": 163,
+              "bottom": 333,
+              "left": 133
+            },
+            "text": "",
+            "label": "再次点击确认清空",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          },
+          "left": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "cleared": "0 / 0全部0异常0Fetch0XHR0采集"
+      },
+      "storage": {
+        "default": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 538.265625,
+              "bottom": 345.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragged": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 538.265625,
+              "bottom": 345.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "normal": {
+          "cell": {
+            "x": 358,
+            "y": 383,
+            "width": 82,
+            "height": 35,
+            "top": 383,
+            "right": 440,
+            "bottom": 418,
+            "left": 358
+          },
+          "buttons": [
+            {
+              "box": {
+                "x": 368,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 398,
+                "bottom": 415,
+                "left": 368
+              },
+              "label": "复制 ux-local-01 的值"
+            },
+            {
+              "box": {
+                "x": 400,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 430,
+                "bottom": 415,
+                "left": 400
+              },
+              "label": "删除 ux-local-01"
+            }
+          ],
+          "opacity": "0.967232",
+          "client": 381,
+          "scrollWidth": 381
+        },
+        "armed": {
+          "cell": {
+            "x": 358,
+            "y": 383,
+            "width": 82,
+            "height": 35,
+            "top": 383,
+            "right": 440,
+            "bottom": 418,
+            "left": 358
+          },
+          "buttons": [
+            {
+              "box": {
+                "x": 368,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 398,
+                "bottom": 415,
+                "left": 368
+              },
+              "label": "复制 ux-local-01 的值"
+            },
+            {
+              "box": {
+                "x": 400,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 430,
+                "bottom": 415,
+                "left": 400
+              },
+              "label": "再次点击确认删除"
+            }
+          ],
+          "opacity": "1",
+          "client": 381,
+          "scrollWidth": 381
+        },
+        "rowFirstClickKept": true,
+        "innerEsc": {
+          "detail": true,
+          "armed": false,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "rdt-btn rdt-btn--ghost rdt-btn--icon-only",
+            "key": null,
+            "text": "",
+            "label": "删除 ux-local-01",
+            "visible": true
+          }
+        },
+        "reset": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 538.265625,
+              "bottom": 345.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(155, 168, 184)",
+            "outline": "rgb(155, 168, 184) none 3px",
+            "focusVisible": false
+          }
+        },
+        "detailArmed": true,
+        "esc": {
+          "detail": false,
+          "focus": {
+            "tag": "TR",
+            "cls": "is-active is-clickable",
+            "key": "ux-local-00",
+            "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+            "label": null,
+            "visible": true
+          }
+        },
+        "esc2": true,
+        "labels": [
+          {
+            "label": "清空 localStorage",
+            "disabled": false
+          },
+          {
+            "label": "清空 sessionStorage",
+            "disabled": false
+          },
+          {
+            "label": "清空可读 Cookie",
+            "disabled": false
+          },
+          {
+            "label": "清空 localStorage",
+            "disabled": false
+          }
+        ],
+        "clearArmed": {
+          "label": "再次点击确认清空",
+          "one": "{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}",
+          "title": "再次点击确认清空"
+        },
+        "cleared": {
+          "tabs": "Local0Session1Cookie1",
+          "disabled": true,
+          "one": null,
+          "session": "session",
+          "cookie": "ux-cookie=sample",
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "rdt-btn rdt-btn--default",
+            "key": null,
+            "text": "新增",
+            "label": "新增",
+            "visible": false
+          },
+          "empty": "这个存储空间是空的。"
+        }
+      }
+    },
+    "native-light": {
+      "settings": {
+        "initial": {
+          "size": "lg",
+          "selection": "大",
+          "options": [
+            "小",
+            "中",
+            "大"
+          ],
+          "about": [
+            "Rinova DevTools v0.10.1",
+            "存储命名空间：rinova-devtools"
+          ]
+        },
+        "armed": {
+          "armed": "true",
+          "w": 150
+        },
+        "cancelled": "false"
+      },
+      "brand": {
+        "name": {
+          "sel": ".rdt-brand__name",
+          "box": {
+            "x": 42,
+            "y": 391.5,
+            "width": 98.015625,
+            "height": 18,
+            "top": 391.5,
+            "right": 140.015625,
+            "bottom": 409.5,
+            "left": 42
+          },
+          "text": "Rinova DevTools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        "tip": null,
+        "clipped": false
+      },
+      "network": {
+        "seedMs": 2261,
+        "first": {
+          "top": 0,
+          "rows": 22,
+          "first": "GET500/api/error?seq=025 ms",
+          "scrollHeight": 36037,
+          "client": 582,
+          "scrollWidth": 582,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "deep": {
+          "top": 14400,
+          "rows": 22,
+          "first": "GET200/api/users?seq=39481 ms",
+          "scrollHeight": 36037,
+          "client": 582,
+          "scrollWidth": 582,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "row": "net_mx7ch8xw_zv6ftt",
+        "clickToSplitMs": 38,
+        "default": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 538.265625,
+              "bottom": 372.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragged": {
+          "list": 315.359375,
+          "detail": 268.640625,
+          "handle": 8,
+          "ratio": 54,
+          "value": "54",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 396.359375,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 462.359375,
+              "bottom": 372.5,
+              "left": 396.359375
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragStats": {
+          "top": 14400,
+          "rows": 22,
+          "first": "GET200/api/users?seq=39481 ms",
+          "scrollHeight": 36037,
+          "client": 305,
+          "scrollWidth": 305,
+          "toolbar": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "reset": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "54",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 344.5,
+              "width": 66,
+              "height": 28,
+              "top": 344.5,
+              "right": 538.265625,
+              "bottom": 372.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "esc": {
+          "detail": false,
+          "focus": {
+            "tag": "TR",
+            "cls": "is-active is-clickable",
+            "key": "net_mx7ch8xw_zv6ftt",
+            "text": "GET200/api/users?seq=40119 ms",
+            "label": null,
+            "visible": true
+          },
+          "scroll": 14400
+        },
+        "esc2": true,
+        "arm": {
+          "button": {
+            "sel": ".rdt-net button[aria-label=\"再次点击确认清空\"]",
+            "box": {
+              "x": 133,
+              "y": 303,
+              "width": 30,
+              "height": 30,
+              "top": 303,
+              "right": 163,
+              "bottom": 333,
+              "left": 133
+            },
+            "text": "",
+            "label": "再次点击确认清空",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          },
+          "left": "1000 / 1000全部1000异常91Fetch1000XHR0采集"
+        },
+        "cleared": "0 / 0全部0异常0Fetch0XHR0采集"
+      },
+      "storage": {
+        "default": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 538.265625,
+              "bottom": 345.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "dragged": {
+          "list": 379.59375,
+          "detail": 204.40625,
+          "handle": 8,
+          "ratio": 65,
+          "value": "65",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 460.59375,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 526.59375,
+              "bottom": 345.5,
+              "left": 460.59375
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "normal": {
+          "cell": {
+            "x": 347,
+            "y": 383,
+            "width": 82,
+            "height": 35,
+            "top": 383,
+            "right": 429,
+            "bottom": 418,
+            "left": 347
+          },
+          "buttons": [
+            {
+              "box": {
+                "x": 357,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 387,
+                "bottom": 415,
+                "left": 357
+              },
+              "label": "复制 ux-local-01 的值"
+            },
+            {
+              "box": {
+                "x": 389,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 419,
+                "bottom": 415,
+                "left": 389
+              },
+              "label": "删除 ux-local-01"
+            }
+          ],
+          "opacity": "0.967258",
+          "client": 370,
+          "scrollWidth": 370
+        },
+        "armed": {
+          "cell": {
+            "x": 347,
+            "y": 383,
+            "width": 82,
+            "height": 35,
+            "top": 383,
+            "right": 429,
+            "bottom": 418,
+            "left": 347
+          },
+          "buttons": [
+            {
+              "box": {
+                "x": 357,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 387,
+                "bottom": 415,
+                "left": 357
+              },
+              "label": "复制 ux-local-01 的值"
+            },
+            {
+              "box": {
+                "x": 389,
+                "y": 385,
+                "width": 30,
+                "height": 30,
+                "top": 385,
+                "right": 419,
+                "bottom": 415,
+                "left": 389
+              },
+              "label": "再次点击确认删除"
+            }
+          ],
+          "opacity": "1",
+          "client": 370,
+          "scrollWidth": 370
+        },
+        "rowFirstClickKept": true,
+        "innerEsc": {
+          "detail": true,
+          "armed": false,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "rdt-btn rdt-btn--ghost rdt-btn--icon-only",
+            "key": null,
+            "text": "",
+            "label": "删除 ux-local-01",
+            "visible": true
+          }
+        },
+        "reset": {
+          "list": 391.265625,
+          "detail": 192.734375,
+          "handle": 8,
+          "ratio": 67,
+          "value": "67",
+          "min": "65",
+          "max": "69",
+          "leftmost": true,
+          "back": {
+            "sel": ".rdt-detail-bar__back",
+            "box": {
+              "x": 472.265625,
+              "y": 317.5,
+              "width": 66,
+              "height": 28,
+              "top": 317.5,
+              "right": 538.265625,
+              "bottom": 345.5,
+              "left": 472.265625
+            },
+            "text": "返回",
+            "label": "返回列表",
+            "opacity": "1",
+            "cursor": "pointer",
+            "bg": "rgba(0, 0, 0, 0)",
+            "image": "none",
+            "shadow": "none",
+            "color": "rgb(82, 96, 113)",
+            "outline": "rgb(82, 96, 113) none 3px",
+            "focusVisible": false
+          }
+        },
+        "detailArmed": true,
+        "esc": {
+          "detail": false,
+          "focus": {
+            "tag": "TR",
+            "cls": "is-active is-clickable",
+            "key": "ux-local-00",
+            "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+            "label": null,
+            "visible": true
+          }
+        },
+        "esc2": true,
+        "labels": [
+          {
+            "label": "清空 localStorage",
+            "disabled": false
+          },
+          {
+            "label": "清空 sessionStorage",
+            "disabled": false
+          },
+          {
+            "label": "清空可读 Cookie",
+            "disabled": false
+          },
+          {
+            "label": "清空 localStorage",
+            "disabled": false
+          }
+        ],
+        "clearArmed": {
+          "label": "再次点击确认清空",
+          "one": "{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}",
+          "title": "再次点击确认清空"
+        },
+        "cleared": {
+          "tabs": "Local0Session1Cookie1",
+          "disabled": true,
+          "one": null,
+          "session": "session",
+          "cookie": "ux-cookie=sample",
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "rdt-btn rdt-btn--default",
+            "key": null,
+            "text": "新增",
+            "label": "新增",
+            "visible": false
+          },
+          "empty": "这个存储空间是空的。"
+        }
+      }
+    }
+  },
+  "frames": [
+    {
+      "file": "native-dark-settings.png",
+      "note": "设置的小、中、大，首次默认大与关于两行。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 435,
+        "scale": 1
+      },
+      "sha256": "00de7208043e2a44fe7b18b3a44a2b037483580035185a639b23c24dc82dc5bf",
+      "infos": [
+        {
+          "sel": ".rdt-setting[data-setting=\"size\"]",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 72,
+            "top": 229,
+            "right": 651,
+            "bottom": 301,
+            "left": 59
+          },
+          "text": "视图大小小 12px · 中 14px · 大 16px小中大",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-about",
+          "box": {
+            "x": 59,
+            "y": 589,
+            "width": 592,
+            "height": 58.375,
+            "top": 589,
+            "right": 651,
+            "bottom": 647.375,
+            "left": 59
+          },
+          "text": "Rinova DevTools v0.10.1存储命名空间：rinova-devtools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(110, 125, 143)",
+          "outline": "rgb(110, 125, 143) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-setting[data-setting=\"data\"]",
+          "box": {
+            "x": 59,
+            "y": 517,
+            "width": 592,
+            "height": 72,
+            "top": 517,
+            "right": 651,
+            "bottom": 589,
+            "left": 59
+          },
+          "text": "本地数据清除配置值、界面偏好与插件存储；不影响业务自身的存储清除本工具数据确认清除？",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-settings-confirm.png",
+      "note": "首次点击出现确认清除与进度条。",
+      "clip": {
+        "x": 51,
+        "y": 509,
+        "width": 608,
+        "height": 88,
+        "scale": 1
+      },
+      "sha256": "83d7770599a5e5d1882e6a4330c591dfa897cd4c7b1a4e62f1e8f159f7383dcf",
+      "infos": [
+        {
+          "sel": ".rdt-setting[data-setting=\"data\"]",
+          "box": {
+            "x": 59,
+            "y": 517,
+            "width": 592,
+            "height": 72,
+            "top": 517,
+            "right": 651,
+            "bottom": 589,
+            "left": 59
+          },
+          "text": "本地数据清除配置值、界面偏好与插件存储；不影响业务自身的存储清除本工具数据确认清除？",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-1000-start.png",
+      "note": "1000 条首屏，包含失败行与工具栏。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "d9e5a84a6e473143cc574f7d3c85b24c715f6fb6d2faf611dfeda86b5519d998",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常91v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 10",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-1000-scrolled.png",
+      "note": "真实 wheel 连续滚动后，表头与所见数据。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "01fd743d438d6b084daa9e9f231663ad15d5c834720db65a3efc1a567ac402df",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常91v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 10",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-split-default.png",
+      "note": "标准 67% 左表右详情，顶栏返回在最左。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "bac30ed4048cc3209d214f4a5e59b40bb132417b6d19a802aa9d44c4d3c648ca",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-split-dragged.png",
+      "note": "拖到列表最小允许比例，默认列标题与右侧详情。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "5a6d993661a25de3532c7417cf3ddb401817669b282e9d9a2410cdcdb51a6680",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-split-reset.png",
+      "note": "双击分割条后回到默认比例。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "804b857b21500c99246571cec359b0cdb42e89b82194ffecfc69a5bdd684d629",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-escape.png",
+      "note": "Escape 关详情后保持列表位置，焦点回到原行。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "657f4f253d91edfc89ddcaaf79eae09ebb43ff81eb87e40afa496b9ca60a21c2",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-network-clear-confirm.png",
+      "note": "首击清空进入确认，1000 条仍在。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 125,
+        "scale": 1
+      },
+      "sha256": "df76a13a10dbd36f3aec7d6dc33458889db0ab80591b069e985f80f383ed6d14",
+      "infos": [
+        {
+          "sel": ".rdt-net .rdt-toolbar",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 109,
+            "top": 229,
+            "right": 651,
+            "bottom": 338,
+            "left": 59
+          },
+          "text": "1000 / 1000全部1000异常91Fetch1000XHR0采集",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(17, 22, 28)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-net button[aria-label=\"再次点击确认清空\"]",
+          "box": {
+            "x": 133,
+            "y": 303,
+            "width": 30,
+            "height": 30,
+            "top": 303,
+            "right": 163,
+            "bottom": 333,
+            "left": 133
+          },
+          "text": "",
+          "label": "再次点击确认清空",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(155, 168, 184)",
+          "outline": "rgb(155, 168, 184) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-split-default.png",
+      "note": "默认 67% 与固定在详情顶栏左端的返回。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "ba35df6264ec9e3b9b8d3458e4a8ec279ded5bff8995070ec01394d51f152683",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-actions-hover.png",
+      "note": "列表最小比例，操作列中的复制与删除。",
+      "clip": {
+        "x": 51,
+        "y": 303,
+        "width": 608,
+        "height": 158,
+        "scale": 1
+      },
+      "sha256": "8ced647ba2729fe08b03066f458ed12bc6fb24df20260d9bba425e2199fbb07f",
+      "infos": [
+        {
+          "sel": ".rdt-store__list thead",
+          "box": {
+            "x": 59,
+            "y": 311,
+            "width": 381,
+            "height": 37,
+            "top": 311,
+            "right": 440,
+            "bottom": 348,
+            "left": 59
+          },
+          "text": "KeyValue大小操作",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-00\"]",
+          "box": {
+            "x": 59,
+            "y": 348,
+            "width": 381,
+            "height": 35,
+            "top": 348,
+            "right": 440,
+            "bottom": 383,
+            "left": 59
+          },
+          "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(59, 130, 246, 0.14)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-01\"]",
+          "box": {
+            "x": 59,
+            "y": 383,
+            "width": 381,
+            "height": 35,
+            "top": 383,
+            "right": 440,
+            "bottom": 418,
+            "left": 59
+          },
+          "text": "ux-local-01demo-value-112 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(255, 255, 255, 0.047)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-02\"]",
+          "box": {
+            "x": 59,
+            "y": 418,
+            "width": 381,
+            "height": 35,
+            "top": 418,
+            "right": 440,
+            "bottom": 453,
+            "left": 59
+          },
+          "text": "ux-local-02demo-value-212 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 458.265625,
+            "y": 311,
+            "width": 192.734375,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 458.265625
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-actions-confirm.png",
+      "note": "移开鼠标后仍显示行内删除确认，检查右边是否完整。",
+      "clip": {
+        "x": 51,
+        "y": 303,
+        "width": 608,
+        "height": 158,
+        "scale": 1
+      },
+      "sha256": "e241d51aab80e26a8ececfd4fe5b0418115f12a8be4564389ba521487b36c770",
+      "infos": [
+        {
+          "sel": ".rdt-store__list thead",
+          "box": {
+            "x": 59,
+            "y": 311,
+            "width": 381,
+            "height": 37,
+            "top": 311,
+            "right": 440,
+            "bottom": 348,
+            "left": 59
+          },
+          "text": "KeyValue大小操作",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-00\"]",
+          "box": {
+            "x": 59,
+            "y": 348,
+            "width": 381,
+            "height": 35,
+            "top": 348,
+            "right": 440,
+            "bottom": 383,
+            "left": 59
+          },
+          "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(59, 130, 246, 0.14)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-01\"]",
+          "box": {
+            "x": 59,
+            "y": 383,
+            "width": 381,
+            "height": 35,
+            "top": 383,
+            "right": 440,
+            "bottom": 418,
+            "left": 59
+          },
+          "text": "ux-local-01demo-value-112 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-02\"]",
+          "box": {
+            "x": 59,
+            "y": 418,
+            "width": 381,
+            "height": 35,
+            "top": 418,
+            "right": 440,
+            "bottom": 453,
+            "left": 59
+          },
+          "text": "ux-local-02demo-value-212 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 458.265625,
+            "y": 311,
+            "width": 192.734375,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 458.265625
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-split-reset.png",
+      "note": "双击复位后的列表、详情。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "9a05ac4a0616bae11742a6df2c0368ee5dba2ff70af6dfbf4cfdb5803b893c02",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-detail-confirm.png",
+      "note": "详情删除的文字确认，尚保留原记录。",
+      "clip": {
+        "x": 450,
+        "y": 303,
+        "width": 209,
+        "height": 357,
+        "scale": 1
+      },
+      "sha256": "e36d2a799ac966d25e6b3d1f68e4f57859c3d6ce44a2a428ba94e02de8b3e638",
+      "infos": [
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 458.265625,
+            "y": 311,
+            "width": 192.734375,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 458.265625
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store-edit__actions button[data-armed=true]",
+          "box": {
+            "x": 478.265625,
+            "y": 618,
+            "width": 94.796875,
+            "height": 34,
+            "top": 618,
+            "right": 573.0625,
+            "bottom": 652,
+            "left": 478.265625
+          },
+          "text": "删除确认删除？",
+          "label": "确认删除？",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgb(29, 36, 46)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(248, 81, 73)",
+          "outline": "rgb(248, 81, 73) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-escape.png",
+      "note": "Escape 关详情后的列表与焦点。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "f2ef89fd83f6ae5cfc2b30cc914b3d56e68498f495eef033f3befec2a394b064",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-clear-confirm.png",
+      "note": "Local 清空首击的危险态，Local 计数未变。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 98,
+        "scale": 1
+      },
+      "sha256": "b9e7433d0f4505482408d948422d0e1b0133dbf57b1ab677b37ba55e220f4088",
+      "infos": [
+        {
+          "sel": ".rdt-store-tabs",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 39,
+            "top": 229,
+            "right": 651,
+            "bottom": 268,
+            "left": 59
+          },
+          "text": "Local35Session1Cookie1",
+          "label": "存储类型",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store .rdt-toolbar",
+          "box": {
+            "x": 59,
+            "y": 268,
+            "width": 592,
+            "height": 43,
+            "top": 268,
+            "right": 651,
+            "bottom": 311,
+            "left": 59
+          },
+          "text": "新增",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(17, 22, 28)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-empty.png",
+      "note": "当前页签清空、清空键禁用，另外两页签计数仍在。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "2b6f8d58dd6dca5b2075a934fac802caf91d95041e23978802e5ba96f330d94b",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑912v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-settings.png",
+      "note": "设置的小、中、大，首次默认大与关于两行。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 435,
+        "scale": 1
+      },
+      "sha256": "597cac9719de6d85f26c0e4178d57c3cae99fccdc9bf72a5854b257749bc53e5",
+      "infos": [
+        {
+          "sel": ".rdt-setting[data-setting=\"size\"]",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 72,
+            "top": 229,
+            "right": 651,
+            "bottom": 301,
+            "left": 59
+          },
+          "text": "视图大小小 12px · 中 14px · 大 16px小中大",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-about",
+          "box": {
+            "x": 59,
+            "y": 589,
+            "width": 592,
+            "height": 58.375,
+            "top": 589,
+            "right": 651,
+            "bottom": 647.375,
+            "left": 59
+          },
+          "text": "Rinova DevTools v0.10.1存储命名空间：rinova-devtools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(125, 138, 154)",
+          "outline": "rgb(125, 138, 154) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-setting[data-setting=\"data\"]",
+          "box": {
+            "x": 59,
+            "y": 517,
+            "width": 592,
+            "height": 72,
+            "top": 517,
+            "right": 651,
+            "bottom": 589,
+            "left": 59
+          },
+          "text": "本地数据清除配置值、界面偏好与插件存储；不影响业务自身的存储清除本工具数据确认清除？",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-settings-confirm.png",
+      "note": "首次点击出现确认清除与进度条。",
+      "clip": {
+        "x": 51,
+        "y": 509,
+        "width": 608,
+        "height": 88,
+        "scale": 1
+      },
+      "sha256": "d60174ef197b7488b501d4cb94f6e1f4235e85514c1b81e9393e7c1a7070fa1b",
+      "infos": [
+        {
+          "sel": ".rdt-setting[data-setting=\"data\"]",
+          "box": {
+            "x": 59,
+            "y": 517,
+            "width": 592,
+            "height": 72,
+            "top": 517,
+            "right": 651,
+            "bottom": 589,
+            "left": 59
+          },
+          "text": "本地数据清除配置值、界面偏好与插件存储；不影响业务自身的存储清除本工具数据确认清除？",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-1000-start.png",
+      "note": "1000 条首屏，包含失败行与工具栏。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "071a9c211487bea437524f8bfdcc14fd25a637b72cf317c626dd71772fc3fbfe",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常91v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 10",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-1000-scrolled.png",
+      "note": "真实 wheel 连续滚动后，表头与所见数据。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "47129d3c641907dfa4824ad1bed42b0f3348166ddb7c22316026f0b870d4eb8a",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常91v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 10",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-split-default.png",
+      "note": "标准 67% 左表右详情，顶栏返回在最左。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "395aa5676270e88531ec3bcf2d326601c613339285c5f2ef9d2f2853fdbbe658",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-split-dragged.png",
+      "note": "拖到列表最小允许比例，默认列标题与右侧详情。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "7404b58b195aa0d2c9553fbb1ca0331ad554222dd3c7812c25e0a64eaa11ae9d",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-split-reset.png",
+      "note": "双击分割条后回到默认比例。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "78e05aec4f7f2244694b57edd9c20a7e02cb660e096be5e3d651538b3e16b1ae",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-escape.png",
+      "note": "Escape 关详情后保持列表位置，焦点回到原行。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "3d4e98ad897f56727813e7ffa9c753cb59cd8a1c06c9e4c8f6bc39ad9fa434c7",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal网络1000 条记录 · 91 个异常911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。1000 / 1",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-network-clear-confirm.png",
+      "note": "首击清空进入确认，1000 条仍在。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 125,
+        "scale": 1
+      },
+      "sha256": "4e698b632b340eebd7c53f65ce62f8dd2325aa6351c00fd992570318e633b006",
+      "infos": [
+        {
+          "sel": ".rdt-net .rdt-toolbar",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 109,
+            "top": 229,
+            "right": 651,
+            "bottom": 338,
+            "left": 59
+          },
+          "text": "1000 / 1000全部1000异常91Fetch1000XHR0采集",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(248, 249, 251)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-net button[aria-label=\"再次点击确认清空\"]",
+          "box": {
+            "x": 133,
+            "y": 303,
+            "width": 30,
+            "height": 30,
+            "top": 303,
+            "right": 163,
+            "bottom": 333,
+            "left": 133
+          },
+          "text": "",
+          "label": "再次点击确认清空",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(82, 96, 113)",
+          "outline": "rgb(82, 96, 113) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-split-default.png",
+      "note": "默认 67% 与固定在详情顶栏左端的返回。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "494f0686c6d0787c964ff2b7f72ea2561b1f438a0cb0d640d83f931d26efcb2e",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑911v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-actions-hover.png",
+      "note": "列表最小比例，操作列中的复制与删除。",
+      "clip": {
+        "x": 51,
+        "y": 303,
+        "width": 608,
+        "height": 158,
+        "scale": 1
+      },
+      "sha256": "9105e9b7f30f5c4aa7d206b5ae21ebed953a7edbe36538e2453dcaa811558a3b",
+      "infos": [
+        {
+          "sel": ".rdt-store__list thead",
+          "box": {
+            "x": 59,
+            "y": 311,
+            "width": 370,
+            "height": 37,
+            "top": 311,
+            "right": 429,
+            "bottom": 348,
+            "left": 59
+          },
+          "text": "KeyValue大小操作",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-00\"]",
+          "box": {
+            "x": 59,
+            "y": 348,
+            "width": 370,
+            "height": 35,
+            "top": 348,
+            "right": 429,
+            "bottom": 383,
+            "left": 59
+          },
+          "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(37, 99, 235, 0.1)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-01\"]",
+          "box": {
+            "x": 59,
+            "y": 383,
+            "width": 370,
+            "height": 35,
+            "top": 383,
+            "right": 429,
+            "bottom": 418,
+            "left": 59
+          },
+          "text": "ux-local-01demo-value-112 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(15, 23, 42, 0.043)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-02\"]",
+          "box": {
+            "x": 59,
+            "y": 418,
+            "width": 370,
+            "height": 35,
+            "top": 418,
+            "right": 429,
+            "bottom": 453,
+            "left": 59
+          },
+          "text": "ux-local-02demo-value-212 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 446.59375,
+            "y": 311,
+            "width": 204.40625,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 446.59375
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-actions-confirm.png",
+      "note": "移开鼠标后仍显示行内删除确认，检查右边是否完整。",
+      "clip": {
+        "x": 51,
+        "y": 303,
+        "width": 608,
+        "height": 158,
+        "scale": 1
+      },
+      "sha256": "463672479f7fb4f49a09a123e912d108002e2ff7e1c4edfb298424357adfd418",
+      "infos": [
+        {
+          "sel": ".rdt-store__list thead",
+          "box": {
+            "x": 59,
+            "y": 311,
+            "width": 370,
+            "height": 37,
+            "top": 311,
+            "right": 429,
+            "bottom": 348,
+            "left": 59
+          },
+          "text": "KeyValue大小操作",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-00\"]",
+          "box": {
+            "x": 59,
+            "y": 348,
+            "width": 370,
+            "height": 35,
+            "top": 348,
+            "right": 429,
+            "bottom": 383,
+            "left": 59
+          },
+          "text": "ux-local-00{\"env\":\"walkthrough\",\"long\":\"alpha-beta-gamma-delta\"}53 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(37, 99, 235, 0.1)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-01\"]",
+          "box": {
+            "x": 59,
+            "y": 383,
+            "width": 370,
+            "height": 35,
+            "top": 383,
+            "right": 429,
+            "bottom": 418,
+            "left": 59
+          },
+          "text": "ux-local-01demo-value-112 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store__list tr[data-row-key=\"ux-local-02\"]",
+          "box": {
+            "x": 59,
+            "y": 418,
+            "width": 370,
+            "height": 35,
+            "top": 418,
+            "right": 429,
+            "bottom": 453,
+            "left": 59
+          },
+          "text": "ux-local-02demo-value-212 B",
+          "label": null,
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 446.59375,
+            "y": 311,
+            "width": 204.40625,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 446.59375
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-split-reset.png",
+      "note": "双击复位后的列表、详情。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "9c00acc8d034e3853cc2aab0d48bee07a1d889c90b88c4e5225bb964d3fcad64",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑912v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-detail-confirm.png",
+      "note": "详情删除的文字确认，尚保留原记录。",
+      "clip": {
+        "x": 450,
+        "y": 303,
+        "width": 209,
+        "height": 357,
+        "scale": 1
+      },
+      "sha256": "b12c1bc4982b5fe7700cb1421c3c160721a2e9573322c094cfad7149434debbd",
+      "infos": [
+        {
+          "sel": ".rdt-detail-bar",
+          "box": {
+            "x": 458.265625,
+            "y": 311,
+            "width": 192.734375,
+            "height": 42,
+            "top": 311,
+            "right": 651,
+            "bottom": 353,
+            "left": 458.265625
+          },
+          "text": "返回localStorageux-local-00",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store-edit__actions button[data-armed=true]",
+          "box": {
+            "x": 478.265625,
+            "y": 618,
+            "width": 94.796875,
+            "height": 34,
+            "top": 618,
+            "right": 573.0625,
+            "bottom": 652,
+            "left": 478.265625
+          },
+          "text": "删除确认删除？",
+          "label": "确认删除？",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgb(241, 244, 248)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(209, 36, 47)",
+          "outline": "rgb(209, 36, 47) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-escape.png",
+      "note": "Escape 关详情后的列表与焦点。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "2cae8693dd7bbaab16312153cbd95753d24116efa350ac8c289882ae3f371da3",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑912v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-clear-confirm.png",
+      "note": "Local 清空首击的危险态，Local 计数未变。",
+      "clip": {
+        "x": 51,
+        "y": 221,
+        "width": 608,
+        "height": 98,
+        "scale": 1
+      },
+      "sha256": "40fa7e367e91269d12a58f090d47204c674ed4b4e9fa9172a3ed2698706fbc0c",
+      "infos": [
+        {
+          "sel": ".rdt-store-tabs",
+          "box": {
+            "x": 59,
+            "y": 229,
+            "width": 592,
+            "height": 39,
+            "top": 229,
+            "right": 651,
+            "bottom": 268,
+            "left": 59
+          },
+          "text": "Local35Session1Cookie1",
+          "label": "存储类型",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-store .rdt-toolbar",
+          "box": {
+            "x": 59,
+            "y": 268,
+            "width": 592,
+            "height": 43,
+            "top": 268,
+            "right": 651,
+            "bottom": 311,
+            "left": 59
+          },
+          "text": "新增",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(248, 249, 251)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-empty.png",
+      "note": "当前页签清空、清空键禁用，另外两页签计数仍在。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "fb7ad91c263ddb9c7dbaeb1e5dcca0b2b1fa5e9b55d859e2beb9a08eafbd094a",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑913v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.r",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    }
+  ]
+}

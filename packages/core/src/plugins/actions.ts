@@ -1,6 +1,8 @@
 import type { DevtoolsAction } from '../types'
 import type { Runtime } from '../core/runtime'
 import { button, clear, empty, h, icon } from '../ui/dom'
+import { mount } from '../ui/component'
+import { ScrollArea } from '../ui/layout'
 
 export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
@@ -10,7 +12,9 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     order: 20,
     subtitle: () => `${rt.actions.length} 个操作 · 由接入方注册`,
     render(container, ctx) {
-      const list = h('div', { class: 'rdt-actions rdt-scroll' })
+      const listView = mount(ScrollArea, { ariaLabel: '快捷操作' })
+      listView.el.classList.add('rdt-actions')
+      const list = listView.el
       container.appendChild(list)
 
       const armed = new Set<string>()
@@ -122,6 +126,7 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.on('actions:change', () => paint())
       ctx.onDispose(() => {
         timers.forEach((timer) => clearTimeout(timer))
+        listView.dispose()
       })
     }
   }

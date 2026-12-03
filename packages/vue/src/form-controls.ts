@@ -1,7 +1,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
   Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, Splitter, StatusBar, Toolbar,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
@@ -64,10 +64,18 @@ function tableRowKey(props: TableProps, row: object, index: number) {
   return typeof key === 'number' || typeof key === 'string' ? key : index
 }
 
+
+function asNodeList(value: HTMLElement | Node[] | undefined): Node[] | undefined {
+  if (!value) return value
+  return Array.isArray(value) ? value : [value]
+}
+
 function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P & string>,
   options?: {
     booleans?: ReadonlyArray<BooleanPropKey<P>>
     model?: { prop: keyof P & string; event: 'onInput' | 'onChange' | 'onResize' | 'onSelectionChange' }
+    /** 非纯布尔、但允许模板简写（如 `virtual`）的属性声明 */
+    propTypes?: Partial<Record<keyof P & string, object>>
     project?: (props: P, target: (name: string) => HTMLElement | undefined, slots: Slots) => P
   }) {
   const project = options?.project
@@ -112,6 +120,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
         const updated = new Map<string, HTMLElement>()
         for (const key of children.keys()) {
           const target = existing.get(key) ?? host.value.ownerDocument.createElement('span')
+          target.className = 'rdt-layout-contents'
           target.style.display = 'contents'
           updated.set(key, target)
         }
@@ -126,6 +135,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
       const updated = new Map<string, HTMLElement>()
       for (const key of children.keys()) {
         const target = host.value.ownerDocument.createElement('span')
+        target.className = 'rdt-layout-contents'
         target.style.display = 'contents'
         updated.set(key, target)
       }
@@ -146,7 +156,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
         return children.has(key) || slots[key] ? targets.value.get(key) : undefined
       }, slots) ?? { ...props } as P
       collectCells(next)
-      return h('span', { ref: host, style: { display: 'contents' } },
+      return h('span', { ref: host, class: 'rdt-layout-contents', style: { display: 'contents' } },
         [...children].flatMap(([key, slot]) => {
           const target = targets.value.get(key)
           return target ? [h(Teleport, { to: target, key }, slot())] : []
@@ -157,13 +167,14 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
     inheritAttrs: false,
     props: {
       ...declareProps<P>(keys, options?.booleans),
+      ...(options?.propTypes ?? {}),
       ...(model ? { modelValue: {} } : {})
     },
     emits: model ? ['update:modelValue'] : []
   })
 }
 
-export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'onClick'], { booleans: ['disabled', 'loading'] })
+export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'confirm', 'onClick'], { booleans: ['disabled', 'loading'] })
 export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'clearable', 'mono', 'prefixIcon', 'size', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], {
   booleans: ['disabled', 'readonly', 'clearable', 'mono'],
   model: { prop: 'value', event: 'onInput' }
@@ -173,36 +184,36 @@ export const RdtTextarea = wrap(Textarea, ['value', 'defaultValue', 'placeholder
   model: { prop: 'value', event: 'onInput' }
 })
 export const RdtTag = wrap(Tag, ['text', 'tone'])
-export const RdtSegmented = wrap(Segmented, ['items', 'value', 'defaultValue', 'ariaLabel', 'disabled', 'onChange'], {
-  booleans: ['disabled'],
+export const RdtSegmented = wrap(Segmented, ['items', 'value', 'defaultValue', 'ariaLabel', 'disabled', 'readonly', 'onChange'], {
+  booleans: ['disabled', 'readonly'],
   model: { prop: 'value', event: 'onChange' }
 })
-export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'onChange'], {
-  booleans: ['value', 'defaultValue', 'disabled'],
+export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'readonly', 'onChange'], {
+  booleans: ['value', 'defaultValue', 'disabled', 'readonly'],
   model: { prop: 'value', event: 'onChange' }
 })
-const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'name', 'value', 'onChange'] as const
+const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'readonly', 'name', 'value', 'onChange'] as const
 export const RdtCheckbox = wrap(Checkbox, [...choiceKeys, 'indeterminate'], {
-  booleans: ['checked', 'defaultChecked', 'disabled', 'indeterminate'],
+  booleans: ['checked', 'defaultChecked', 'disabled', 'readonly', 'indeterminate'],
   model: { prop: 'checked', event: 'onChange' }
 })
 export const RdtRadio = wrap(Radio, [...choiceKeys], {
-  booleans: ['checked', 'defaultChecked', 'disabled'],
+  booleans: ['checked', 'defaultChecked', 'disabled', 'readonly'],
   model: { prop: 'checked', event: 'onChange' }
 })
-const groupKeys = ['label', 'options', 'name', 'disabled', 'orientation', 'value', 'defaultValue', 'onChange'] as const
-export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
-export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
+const groupKeys = ['label', 'options', 'name', 'disabled', 'readonly', 'orientation', 'value', 'defaultValue', 'onChange'] as const
+export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled', 'readonly'], model: { prop: 'value', event: 'onChange' } })
+export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled', 'readonly'], model: { prop: 'value', event: 'onChange' } })
 const selectKeys = [
-  'ariaLabel', 'options', 'value', 'defaultValue', 'placeholder', 'disabled', 'searchable', 'searchPlaceholder',
+  'ariaLabel', 'options', 'value', 'defaultValue', 'placeholder', 'disabled', 'readonly', 'searchable', 'searchPlaceholder',
   'clearable', 'onChange', 'onOpen', 'onClose'
 ] as const
 export const RdtSelect = wrap(Select, [...selectKeys, 'onClear'], {
-  booleans: ['disabled', 'searchable', 'clearable'],
+  booleans: ['disabled', 'readonly', 'searchable', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 export const RdtMultiSelect = wrap(MultiSelect, [...selectKeys], {
-  booleans: ['disabled', 'searchable', 'clearable'],
+  booleans: ['disabled', 'readonly', 'searchable', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 const overlayKeys = ['label', 'trigger', 'open', 'onOpenChange', 'placement', 'onOpen', 'onClose'] as const
@@ -224,9 +235,12 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 })
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
-  'dense', 'maxHeight', 'empty', 'onSortChange', 'onSelectionChange', 'onRowClick'
+  'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
+  'columnSettings', 'virtual', 'rowClass', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onColumnVisibilityChange', 'onColumnWidthChange'
 ], {
-  booleans: ['selectable', 'dense'],
+  booleans: ['selectable', 'dense', 'columnSettings'],
+  // `<RdtTable virtual>` 简写为 true，也可传 { rowHeight, overscan }
+  propTypes: { virtual: { type: [Boolean, Object], default: undefined } },
   project: (props, target, slots) => ({
     ...props,
     columns: props.columns.map((column) => slots[`cell-${column.key}`]
@@ -272,9 +286,9 @@ export const RdtEmpty = wrap(Empty, ['text', 'icon', 'action', 'compact'], {
 })
 export const RdtDialog = wrap(Dialog, [
   'label', 'title', 'content', 'trigger', 'open', 'onOpenChange', 'confirmLabel', 'cancelLabel', 'confirmTone',
-  'confirmDisabled', 'hideCancel', 'closeOnBackdrop', 'modal', 'onConfirm', 'onClose'
+  'confirmDisabled', 'hideCancel', 'closeOnBackdrop', 'modal', 'mask', 'onConfirm', 'onClose'
 ], {
-  booleans: ['closeOnBackdrop', 'open', 'confirmDisabled', 'hideCancel'],
+  booleans: ['closeOnBackdrop', 'mask', 'open', 'confirmDisabled', 'hideCancel'],
   project: (props, target) => ({
     ...props,
     trigger: target('trigger') ?? props.trigger,
@@ -282,9 +296,27 @@ export const RdtDialog = wrap(Dialog, [
   })
 })
 export const RdtDatePicker = wrap(DatePicker, [
-  'ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'placeholder', 'clearable', 'onChange'
+  'ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'readonly', 'min', 'max', 'placeholder', 'clearable', 'onChange'
 ], {
-  booleans: ['range', 'disabled', 'clearable'],
+  booleans: ['range', 'disabled', 'readonly', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })
+export const RdtTitleBar = wrap(TitleBar, [
+  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'maximized', 'onDblClick'
+], {
+  booleans: ['envLocal', 'maximized'],
+  project: (props, target) => ({ ...props, actions: target('actions') ?? props.actions })
+})
+export const RdtWindowControls = wrap(WindowControls, [
+  'maximized', 'onToggleMaximize', 'onClose'
+], { booleans: ['maximized'] })
+export const RdtSideNav = wrap(SideNav, [
+  'ariaLabel', 'items', 'footer', 'indicator'
+], {
+  project: (props, target) => ({
+    ...props,
+    items: asNodeList(target('default') ?? props.items),
+    footer: asNodeList(target('footer') ?? props.footer)
+  })
+})

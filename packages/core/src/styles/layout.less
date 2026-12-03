@@ -47,8 +47,29 @@ summary.rdt-layout-section__title {
 }
 
 .rdt-splitter__pane {
+  .rdt-scrollbars();
   display: flex;
   flex-direction: column;
+}
+
+/* In definite-height panes a lone paged tree fills the pane. Vue and React
+   insert two display: contents wrappers for a slotted component. */
+@rdt-paged-json: ~'.rdt-json-view.is-paged:only-child';
+@rdt-projected-json: ~'.rdt-layout-contents:only-child > .rdt-layout-contents:only-child > @{rdt-paged-json}';
+
+.rdt-layout-scroll:has(> @{rdt-paged-json}, > @{rdt-projected-json}) {
+  display: flex;
+  flex-direction: column;
+}
+
+:is(.rdt-splitter__pane, .rdt-layout-scroll) {
+  > @{rdt-paged-json},
+  > @{rdt-projected-json} {
+    height: 100%;
+    // Keep the default height when the pane is content-sized.
+    flex: 1 1 20rem;
+    max-height: 100%;
+  }
 }
 
 .rdt-splitter__pane > .rdt-table {
@@ -64,6 +85,15 @@ summary.rdt-layout-section__title {
   min-height: 0;
   max-height: 100%;
   overflow: hidden;
+}
+
+/* A content-sized Section that only wraps JsonView must not clip the tree to 0.
+   Keep the shrinking clipper when the Section also hosts Tabs / Splitter / ScrollArea. */
+.rdt-plugin-view > .rdt-layout-section:has(.rdt-json-view):not(:has(.rdt-splitter, .rdt-layout-scroll, .rdt-tabs)) {
+  flex: 0 0 auto;
+  min-height: min-content;
+  max-height: none;
+  overflow: visible;
 }
 
 .rdt-plugin-view > .rdt-layout-section > .rdt-tabs,

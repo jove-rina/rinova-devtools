@@ -1,22 +1,75 @@
 .rdt-table {
-  overflow: auto;
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-sm);
 }
 
-.rdt-table table {
+.rdt-table__scroller {
+  .rdt-scrollbars();
+  overflow: auto;
+  max-height: inherit;
   width: 100%;
+}
+
+// Virtual scrolling: the table needs a definite height so the scroller can scroll.
+.rdt-table.is-virtual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rdt-table.is-virtual .rdt-table__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rdt-table tbody tr.rdt-table__spacer,
+.rdt-table tbody tr.rdt-table__spacer:hover {
+  background: transparent;
+}
+
+.rdt-table tbody tr.rdt-table__spacer > td {
+  padding: 0;
+  border: 0;
+}
+
+// Header cells and clickable rows are keyboard targets; outline stays inside the cell.
+.rdt-table th[data-key]:focus-visible,
+.rdt-table tbody tr.is-clickable:focus-visible {
+  outline: 2px solid var(--rdt-accent-border);
+  outline-offset: -2px;
+}
+
+.rdt-table th[data-key] button:focus-visible {
+  outline: none;
+}
+
+.rdt-table table {
+  width: max-content;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
 }
 
 .rdt-table :is(th, td) {
-  padding: var(--rdt-space-2) var(--rdt-space-3);
+  padding: var(--rdt-space-2) var(--rdt-space-5);
   border-bottom: 1px solid var(--rdt-border);
+  white-space: nowrap;
+}
+
+.rdt-table td {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+/* 单元格对齐用属性表达，不写内联样式（虚拟滚动时每格省一次样式解析） */
+.rdt-table td[data-align='center'] {
+  text-align: center;
+}
+
+.rdt-table td[data-align='right'] {
+  text-align: right;
 }
 
 .rdt-table.is-dense :is(th, td) {
@@ -26,8 +79,28 @@
 .rdt-table th {
   position: sticky;
   top: 0;
-  z-index: 1;
   background: var(--rdt-surface-2);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-xs);
+  font-weight: var(--rdt-weight-semibold);
+  user-select: none;
+  transition: background var(--rdt-duration-fast) var(--rdt-ease-standard), color var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-table th[data-sortable='true']:hover {
+  background: var(--rdt-surface-3);
+  color: var(--rdt-text);
+}
+
+.rdt-table th[aria-sort] {
+  color: var(--rdt-text);
+}
+
+// 层叠交给 thead：表头单元格不建层叠上下文，列把柄（z 2）才能盖过右侧相邻表头，11px 热区整段可拖。
+// thead 作为一层仍压住表体。
+.rdt-table thead {
+  position: relative;
+  z-index: 1;
 }
 
 .rdt-table tbody tr:last-child :is(th, td) {
@@ -43,44 +116,32 @@
 
 .rdt-table__sort {
   flex: none;
-  width: 0.65em;
-  height: 1em;
-  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--rdt-radius-xs);
+  color: var(--rdt-text-tertiary);
+  opacity: 0.45;
+  transition:
+    color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
-.rdt-table__sort::before,
-.rdt-table__sort::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  border: 0.28em solid transparent;
-  opacity: 0.35;
+.rdt-table th[data-sortable='true']:hover .rdt-table__sort {
+  opacity: 0.9;
+  color: var(--rdt-text-secondary);
 }
 
-.rdt-table__sort::before {
-  top: 0.05em;
-  border-bottom-color: currentColor;
-  transform: translateX(-50%);
-}
-
-.rdt-table__sort::after {
-  bottom: 0.05em;
-  border-top-color: currentColor;
-  transform: translateX(-50%);
-}
-
-.rdt-table__sort[data-dir='asc']::before,
-.rdt-table__sort[data-dir='desc']::after {
+.rdt-table__sort[data-dir='asc'],
+.rdt-table__sort[data-dir='desc'] {
   opacity: 1;
   color: var(--rdt-accent-text);
+  background: var(--rdt-accent-soft);
 }
 
-.rdt-table__sort[data-dir='asc']::after,
-.rdt-table__sort[data-dir='desc']::before {
-  opacity: 0.2;
-}
-
-.rdt-table th button,
 .rdt-tabs__list button {
   padding: var(--rdt-space-2);
   border: 0;
@@ -94,11 +155,111 @@
   gap: var(--rdt-space-1);
   max-width: 100%;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  vertical-align: middle;
+  cursor: pointer;
 }
 
 .rdt-table__select {
   width: 1%;
   white-space: nowrap;
+}
+
+// 列宽把柄叠层：th 是 sticky，自成层叠上下文，放在 th 里的把柄会被右侧相邻 th 整体压住。
+// 把柄统一放到 thead 之上的这一层：吸顶、随横向滚动，自身高 0 不占版面、不吃指针，只有把柄可命中。
+.rdt-table__grips {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  pointer-events: none;
+}
+
+// 11px 热区，中心压在列右边界（left 由脚本按列宽写入，末列收在列内）。
+.rdt-table__resizer {
+  position: absolute;
+  top: 0;
+  width: 11px;
+  height: var(--rdt-table-head-h, 2.5em);
+  cursor: col-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+// 单线细分隔条，悬停 / 拖拽时加粗为 2px 胶囊条，居中压在列右边界。
+.rdt-table__resizer::after {
+  content: '';
+  position: absolute;
+  top: 28%;
+  bottom: 28%;
+  left: 50%;
+  width: 1px;
+  border-radius: 999px;
+  background: var(--rdt-table-grip);
+  transform: translateX(-50%);
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    width var(--rdt-duration-fast) var(--rdt-ease-standard),
+    top var(--rdt-duration-fast) var(--rdt-ease-standard),
+    bottom var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-table__resizer.is-last::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.rdt-table__resizer.is-hover::after {
+  top: 22%;
+  bottom: 22%;
+  background: var(--rdt-table-grip-hover);
+}
+
+.rdt-table__resizer:hover::after,
+.rdt-table.is-resizing .rdt-table__resizer::after {
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--rdt-table-grip-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-table__resizer::after { transition: none; }
+}
+
+.rdt-table.is-resizing,
+.rdt-table.is-resizing * {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.rdt-table__resize-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 1px;
+  background: var(--rdt-table-grip-active);
+  pointer-events: none;
+}
+
+.rdt-table__column-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rdt-space-1);
+  min-width: 10rem;
+  padding: var(--rdt-space-2);
+}
+
+.rdt-table__column-menu .rdt-choice {
+  min-height: var(--rdt-row-h, var(--rdt-control-h));
+  align-items: center;
 }
 
 .rdt-table tbody tr:hover {
@@ -174,9 +335,65 @@
 }
 
 .rdt-json-view {
+  .rdt-scrollbars();
   overflow: auto;
   font-family: var(--rdt-font-mono);
   overflow-wrap: anywhere;
+}
+
+.rdt-json-view.is-paged {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 20rem;
+  min-height: 0;
+}
+
+.rdt-json-view.is-paged .rdt-json-view__tree {
+  .rdt-scrollbars();
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.rdt-json-view.is-paged .rdt-json-view__footer {
+  flex: none;
+  background: var(--rdt-surface);
+  border-top: 1px solid var(--rdt-border);
+}
+
+.rdt-json-view__tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--rdt-tag-h);
+  padding: 0 var(--rdt-space-1);
+  margin-inline-start: var(--rdt-space-2);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-surface-2);
+  color: var(--rdt-text-secondary);
+  font-family: var(--rdt-font-sans);
+  font-size: var(--rdt-text-xs);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.rdt-json-view__date {
+  color: var(--rdt-syn-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdt-json-view__text {
+  display: inline;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+.rdt-json-view__text.is-folded {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .rdt-json-view summary,
@@ -201,10 +418,39 @@
 
 .rdt-json-view__actions {
   display: inline-flex;
+  align-items: center;
+  gap: var(--rdt-space-1);
   opacity: 0;
   pointer-events: none;
+  font-family: var(--rdt-font-sans);
 }
 
+.rdt-json-view__actions .rdt-btn {
+  height: var(--rdt-control-h-sm);
+  min-height: var(--rdt-control-h-sm);
+  margin-inline-start: 0;
+}
+
+.rdt-json-view__copy-labels {
+  display: grid;
+  justify-items: center;
+}
+
+.rdt-json-view__copy-labels > .rdt-btn__label {
+  grid-area: 1 / 1;
+}
+
+.rdt-json-view__copy-labels > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.rdt-json-view__actions .rdt-btn.is-copy-failed {
+  color: var(--rdt-error);
+  border-color: var(--rdt-error-border);
+  background: var(--rdt-error-soft);
+}
+
+.rdt-json-view__actions:has(> .rdt-btn:is(.is-copied, .is-copy-failed)),
 .rdt-json-view__leaf:hover .rdt-json-view__actions,
 .rdt-json-view__leaf:focus-within .rdt-json-view__actions,
 .rdt-json-view summary:hover .rdt-json-view__actions,
@@ -217,6 +463,22 @@
   margin-inline-start: var(--rdt-space-3);
   padding-inline-start: var(--rdt-space-2);
   border-inline-start: 1px solid var(--rdt-border);
+}
+
+.rdt-json-view__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  margin: 0;
+  padding: var(--rdt-space-2);
+  font-family: var(--rdt-font-sans);
+  font-size: var(--rdt-text-sm);
+  color: var(--rdt-text-muted);
+}
+
+.rdt-json-view__pager-status {
+  margin-inline-end: var(--rdt-space-1);
 }
 
 .rdt-json-view button,

@@ -109,6 +109,38 @@ const createQuote = () =>
     body: JSON.stringify({ customer: '新客户 · 演示', amount: 88000 })
   })
 
+function loadImage(label: string, src: string) {
+  pushLog(`→ IMG ${src}`)
+  const image = new Image()
+  image.onload = () => {
+    lastResult.value = `${label} · 完成`
+    pushLog(`← ${label}`, 'ok')
+  }
+  image.onerror = () => {
+    lastResult.value = `${label} · 失败`
+    pushLog(`✕ ${label}`, 'error')
+  }
+  image.src = `${src}?t=${Date.now()}`
+}
+const imageOk = () => loadImage('加载图片', '/api/image')
+const imageMissing = () => loadImage('图片 404', '/api/image-missing')
+
+function openSocket(label: string, path: string) {
+  pushLog(`→ WS ${path}`)
+  const socket = new WebSocket(`ws://${location.host}${path}`)
+  socket.onopen = () => {
+    lastResult.value = `${label} · 已连接`
+    pushLog(`← 101 ${label}`, 'ok')
+    setTimeout(() => socket.close(), 1500)
+  }
+  socket.onerror = () => {
+    lastResult.value = `${label} · 失败`
+    pushLog(`✕ ${label}`, 'error')
+  }
+}
+const socketOk = () => openSocket('Socket 连接', '/api/ws')
+const socketFail = () => openSocket('Socket 失败', '/api/ws-refused')
+
 function writeStorage() {
   const value = `draft-${Date.now()}`
   localStorage.setItem('pm-demo-draft', value)
@@ -127,7 +159,7 @@ function emitLogs() {
 
 onMounted(() => {
   console.log('[demo] PoleMoment 报价工作台已启动')
-  console.info('[demo] 点击右下角悬浮球打开 Rinova Devtools')
+  console.info('[demo] 点击左下角悬浮球打开 Rinova DevTools')
 })
 </script>
 
@@ -212,6 +244,7 @@ onMounted(() => {
 
         <nav class="component-demos" aria-label="内置组件示例">
           <span class="component-demos__label">内置组件示例</span>
+          <a class="btn btn--ghost" href="./components.html">全部组件 · 功能分组</a>
           <a class="btn btn--ghost" href="./components-native.html">原生组件</a>
           <a class="btn btn--ghost" href="./components-vue.html">Vue 组件</a>
           <a class="btn btn--ghost" href="./components-react.html">React 组件</a>
@@ -219,7 +252,7 @@ onMounted(() => {
 
         <div class="hint">
           <span class="hint__dot" />
-          <span>Rinova Devtools 已接入本页面，按 <kbd>⌥</kbd><kbd>⇧</kbd><kbd>D</kbd> 随时呼出，或点击右下角悬浮球。</span>
+          <span>Rinova DevTools 已接入本页面，按 <kbd>⌥</kbd><kbd>⇧</kbd><kbd>D</kbd> 随时呼出，或点击左下角悬浮球。</span>
           <button class="hint__link" @click="open('network')">
             查看网络请求
             <ArrowUpRight :size="12" />
@@ -334,6 +367,22 @@ onMounted(() => {
                 <FileText :size="15" />
                 <span>提交报价</span>
               </button>
+              <button class="dbg" @click="imageOk">
+                <Package :size="15" />
+                <span>加载图片</span>
+              </button>
+              <button class="dbg dbg--danger" @click="imageMissing">
+                <Package :size="15" />
+                <span>图片 404</span>
+              </button>
+              <button class="dbg" @click="socketOk">
+                <Activity :size="15" />
+                <span>Socket 连接</span>
+              </button>
+              <button class="dbg dbg--danger" @click="socketFail">
+                <Activity :size="15" />
+                <span>Socket 失败</span>
+              </button>
               <button class="dbg" @click="writeStorage">
                 <Database :size="15" />
                 <span>写入存储</span>
@@ -379,7 +428,7 @@ onMounted(() => {
             </div>
 
             <footer class="debug__foot">
-              <span>Rinova Devtools</span>
+              <span>Rinova DevTools</span>
               <button class="copy" @click="open('config')">
                 <Copy :size="12" />
                 打开配置面板

@@ -1,4 +1,5 @@
 .rdt-popup {
+  .rdt-scrollbars();
   position: fixed;
   z-index: var(--rdt-z-popover);
   box-sizing: border-box;
@@ -36,10 +37,29 @@
   cursor: default;
 }
 
+/* 禁用光标统一为 not-allowed（选项行保持 default） */
+.rdt-select-trigger:disabled {
+  cursor: not-allowed;
+}
+
 .rdt-select-trigger__label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rdt-select-trigger.is-readonly {
+  border-style: dashed;
+  cursor: default;
+}
+
+.rdt-select-popup.is-readonly .rdt-select-option { cursor: default; }
+
+.rdt-readonly-notice {
+  padding: var(--rdt-space-2) var(--rdt-space-3);
+  border-bottom: 1px solid var(--rdt-border-subtle);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-xs);
 }
 
 .rdt-select-list {
@@ -87,7 +107,7 @@
 }
 
 .rdt-select-option.is-active,
-.rdt-select-option:hover:not([aria-disabled='true']) {
+.rdt-select-popup:not(.is-readonly) .rdt-select-option:hover:not([aria-disabled='true']) {
   background: var(--rdt-surface-3);
 }
 

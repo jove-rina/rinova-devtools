@@ -1,0 +1,938 @@
+[
+  {
+    "name": "native-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "cc9ae7daf63b391dcdaf4833afe37ee969d7aaf6ec8d1272d99cd306a8c64a30",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "6aa0b8fe50d732d6befae50801d4937f8596bcca2254f2d849bb99f2d9e32241",
+    "clip": {
+      "x": 89,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "424fdd71691b9bcd86ecb2a1f0924590d23aeed4fbe6d8a502cd36d5ec7dca2f",
+    "clip": {
+      "x": 89,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-5-after-click.png",
+    "sha256": "56d402772635c303e3aaa0886ca1f8e1c8a3d02abb472d89245b0a2e61baf496",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-2-row-hover.png",
+    "sha256": "56c8ee6e4f15a231c784416b63615cd090fc0af5b697a702a4cbe947a52a3ff7",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-3-value-hover.png",
+    "sha256": "5edb77fc66b40f68008cce5444bc91e4ffbb722a0ac5f77764e70a5ab4d9500a",
+    "clip": {
+      "x": 89,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-4-path-hover.png",
+    "sha256": "a955fa5339ec2d1d7adeaf638a6e8531ec1139c4416540f0a4e529457b9c0581",
+    "clip": {
+      "x": 89,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-5-after-click.png",
+    "sha256": "974e7e6a81f0675da2300e22d2abcdee5076d31dca152ba9087a48f25780e91e",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "03d951e956dd7a15cb39fe34f36086f3810ef3f2923bb307b06481298a93307b",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "7606b621b2d6fec443f76e2c03a58271a2801577898eee6f3a18d82162204928",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "e9913be71a8671a4e5d38d55953541d6dfb5dfad3822536025da1107460bbe24",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-5-after-click.png",
+    "sha256": "56d402772635c303e3aaa0886ca1f8e1c8a3d02abb472d89245b0a2e61baf496",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-2-row-hover.png",
+    "sha256": "f5e2402e87397854e90685d0e8dfeabacd543cb106e5ec507413d61673c5be32",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-3-value-hover.png",
+    "sha256": "15a171cbcc808889d52d512cf2202ea5b0ab49f8fb86c507a61ba8baa980e2ad",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-4-path-hover.png",
+    "sha256": "7670597eb4be395c2c204dea51e4b6eaf7816f10c09df379f0f8a37236185b09",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-5-after-click.png",
+    "sha256": "974e7e6a81f0675da2300e22d2abcdee5076d31dca152ba9087a48f25780e91e",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "03d951e956dd7a15cb39fe34f36086f3810ef3f2923bb307b06481298a93307b",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "7606b621b2d6fec443f76e2c03a58271a2801577898eee6f3a18d82162204928",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "e9913be71a8671a4e5d38d55953541d6dfb5dfad3822536025da1107460bbe24",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-5-after-click.png",
+    "sha256": "56d402772635c303e3aaa0886ca1f8e1c8a3d02abb472d89245b0a2e61baf496",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-2-row-hover.png",
+    "sha256": "f5e2402e87397854e90685d0e8dfeabacd543cb106e5ec507413d61673c5be32",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-3-value-hover.png",
+    "sha256": "15a171cbcc808889d52d512cf2202ea5b0ab49f8fb86c507a61ba8baa980e2ad",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-4-path-hover.png",
+    "sha256": "7670597eb4be395c2c204dea51e4b6eaf7816f10c09df379f0f8a37236185b09",
+    "clip": {
+      "x": 95,
+      "y": 420,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-5-after-click.png",
+    "sha256": "974e7e6a81f0675da2300e22d2abcdee5076d31dca152ba9087a48f25780e91e",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  }
+]

@@ -2,14 +2,17 @@
 
 .rdt-panel {
   position: fixed;
-  /* Use the expanded width for the dock offset so collapsing keeps the left edge fixed. */
-  left: calc(100% - var(--rdt-panel-gap) - var(--rdt-w, var(--rdt-panel-w)));
+  /* 出厂默认停靠在左下角，并与悬浮球在垂直方向错开 */
+  left: var(--rdt-panel-gap);
+  right: auto;
+  top: auto;
   bottom: 56px;
   z-index: var(--rdt-z-panel);
   width: var(--rdt-w, var(--rdt-panel-w));
   height: var(--rdt-h, var(--rdt-panel-h));
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
+  /* 不得低于最小尺寸 MIN_PANEL_WIDTH × MIN_PANEL_HEIGHT（交互设计 6.2：视口过小时超出部分落在对边之外） */
+  max-width: ~"max(280px, calc(100vw - 16px))";
+  max-height: ~"max(220px, calc(100vh - 16px))";
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
@@ -17,8 +20,8 @@
   min-height: 0;
   overflow: hidden;
   container-type: inline-size;
-  background: var(--rdt-bg-translucent);
-  backdrop-filter: blur(var(--rdt-blur-panel));
+  background: transparent;
+  isolation: isolate;
   border: 1px solid var(--rdt-panel-border);
   border-radius: var(--rdt-panel-radius);
   box-shadow: var(--rdt-shadow-lg);
@@ -34,10 +37,52 @@
     opacity var(--rdt-duration-fast) var(--rdt-ease-exit);
 }
 
+/* Keep blur on an inner layer so a position:fixed + transform panel is not
+   composited twice (a ghost title bar at the host origin, seen on Vanilla sm). */
+.rdt-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rdt-bg-translucent);
+  backdrop-filter: blur(var(--rdt-blur-panel));
+  -webkit-backdrop-filter: blur(var(--rdt-blur-panel));
+  pointer-events: none;
+}
+
+.rdt-panel[data-corner='bottom-right']:not([data-positioned='true']) {
+  left: calc(100% - var(--rdt-panel-gap) - var(--rdt-w, var(--rdt-panel-w)));
+  right: auto;
+  top: auto;
+  bottom: 56px;
+}
+
+.rdt-panel[data-corner='bottom-left']:not([data-positioned='true']) {
+  left: var(--rdt-panel-gap);
+  right: auto;
+  top: auto;
+  bottom: 56px;
+}
+
+.rdt-panel[data-corner='top-left']:not([data-positioned='true']) {
+  left: var(--rdt-panel-gap);
+  right: auto;
+  top: 56px;
+  bottom: auto;
+}
+
+.rdt-panel[data-corner='top-right']:not([data-positioned='true']) {
+  left: calc(100% - var(--rdt-panel-gap) - var(--rdt-w, var(--rdt-panel-w)));
+  right: auto;
+  top: 56px;
+  bottom: auto;
+}
+
 .rdt-panel.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
   transition:
     left var(--rdt-duration-fast) var(--rdt-ease-enter),
     top var(--rdt-duration-fast) var(--rdt-ease-enter),
@@ -96,70 +141,103 @@
   width: 4px;
 }
 
+.rdt-panel__resize[data-edge='top-left'],
+.rdt-panel__resize[data-edge='top-right'],
+.rdt-panel__resize[data-edge='bottom-left'],
+.rdt-panel__resize[data-edge='bottom-right'] {
+  width: 18px;
+  height: 18px;
+  z-index: 6;
+}
+
 .rdt-panel__resize[data-edge='top-left'] {
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
   cursor: nwse-resize;
 }
 
-.rdt-panel__resize[data-edge='top-left']::after {
+.rdt-panel__resize[data-edge='top-right'] {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.rdt-panel__resize[data-edge='bottom-left'] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.rdt-panel__resize[data-edge='bottom-right'] {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+.rdt-panel__resize[data-edge='top-left']::after,
+.rdt-panel__resize[data-edge='top-right']::after,
+.rdt-panel__resize[data-edge='bottom-left']::after,
+.rdt-panel__resize[data-edge='bottom-right']::after {
   content: '';
   position: absolute;
-  top: 4px;
-  left: 4px;
   width: 8px;
   height: 8px;
-  border-top: 2px solid var(--rdt-text-secondary);
-  border-left: 2px solid var(--rdt-text-secondary);
+  border: 2px solid var(--rdt-text-secondary);
+}
+
+.rdt-panel__resize[data-edge='top-left']::after {
+  top: 4px;
+  left: 4px;
+  border-right: 0;
+  border-bottom: 0;
   border-top-left-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='top-right']::after {
+  top: 4px;
+  right: 4px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='bottom-left']::after {
+  bottom: 4px;
+  left: 4px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 4px;
+}
+
+.rdt-panel__resize[data-edge='bottom-right']::after {
+  bottom: 4px;
+  right: 4px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 4px;
 }
 
 .rdt-panel__resize:hover::after {
   border-color: var(--rdt-text);
 }
 
-.rdt-panel:not([data-positioned='true']) .rdt-panel__resize[data-edge='right'],
-.rdt-panel:not([data-positioned='true']) .rdt-panel__resize[data-edge='bottom'],
-.rdt-panel[data-collapsed='true'] .rdt-panel__resize {
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='left'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-left'] .rdt-panel__resize[data-edge='bottom-left'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='right'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='bottom'],
+.rdt-panel:not([data-positioned='true'])[data-corner='bottom-right'] .rdt-panel__resize[data-edge='bottom-right'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='left'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top-left'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='right'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top'],
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'],
+.rdt-panel[data-maximized='true'] .rdt-panel__resize {
   display: none;
 }
 
-/* 收起态迷你胶囊：可拖拽至屏幕任意角落，展开时自动收敛进可视区域 */
-.rdt-panel[data-collapsed='true'] {
-  width: min(var(--rdt-panel-collapsed-w), var(--rdt-w, var(--rdt-panel-w))) !important;
-  max-width: calc(100vw - 16px) !important;
-  height: var(--rdt-header-h) !important;
-  min-height: 0;
-  border-radius: var(--rdt-radius-pill);
-  transition:
-    width var(--rdt-duration-fast) var(--rdt-ease-enter),
-    transform var(--rdt-duration-fast) var(--rdt-ease-enter),
-    opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
-}
-
-.rdt-panel[data-collapsed='true'][data-has-collapsed-pos='true'] {
-  left: var(--rdt-collapsed-x) !important;
-  top: var(--rdt-collapsed-y) !important;
-  right: auto !important;
-  bottom: auto !important;
-}
-
-.rdt-panel[data-collapsed='true'] .rdt-main,
-.rdt-panel[data-collapsed='true'] .rdt-statusbar,
-.rdt-panel[data-collapsed='true'] .rdt-brand__env,
-.rdt-panel[data-collapsed='true'] .rdt-content__subtitle,
-.rdt-panel[data-collapsed='true'] .rdt-header__theme-btn {
-  display: none !important;
-}
-
-.rdt-panel[data-collapsed='true'] .rdt-panel__header {
-  border-bottom-color: transparent;
-  padding: 0 var(--rdt-space-3);
-}
-
-/* 单行紧凑合并顶栏 —— 展开态与收起态均可按住任意拖拽 */
+/* 单行紧凑合并顶栏，可按住任意拖拽（放大态除外） */
 .rdt-panel__header {
   grid-row: 1;
   grid-column: 1;
@@ -176,6 +254,10 @@
   user-select: none;
 }
 
+.rdt-title-bar__actions {
+  flex: none;
+}
+
 .rdt-panel.is-moving .rdt-panel__header {
   cursor: grabbing;
 }
@@ -185,8 +267,7 @@
   align-items: center;
   gap: var(--rdt-space-2);
   min-width: 0;
-  flex: none;
-  max-width: 42%;
+  flex: 0 1 auto;
 }
 
 .rdt-brand__mark {
@@ -202,6 +283,8 @@
 }
 
 .rdt-brand__name {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--rdt-text-sm);
   font-weight: var(--rdt-weight-semibold);
   letter-spacing: var(--rdt-tracking-tight);
@@ -214,7 +297,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-1);
-  flex: none;
+  flex: 0 0 auto;
+  white-space: nowrap;
   height: var(--rdt-tag-h);
   padding: 0 5px;
   border: 1px solid var(--rdt-border);
@@ -223,6 +307,10 @@
   color: var(--rdt-text-secondary);
   font-family: var(--rdt-font-mono);
   font-size: var(--rdt-text-2xs);
+}
+
+.rdt-brand__env[hidden] {
+  display: none !important;
 }
 
 .rdt-brand__env::before {
@@ -239,8 +327,8 @@
 
 /* 顶栏内联当前面板标题与副标题摘要 */
 .rdt-header__context {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 3em;
   display: flex;
   align-items: baseline;
   gap: var(--rdt-space-2);
@@ -251,16 +339,20 @@
 
 .rdt-content__title {
   margin: 0;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: var(--rdt-text-sm);
   font-weight: var(--rdt-weight-semibold);
   color: var(--rdt-text);
   letter-spacing: var(--rdt-tracking-tight);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rdt-content__subtitle {
   margin: 0;
+  flex: 1 1 0;
   min-width: 0;
   color: var(--rdt-text-tertiary);
   font-size: var(--rdt-text-2xs);
@@ -274,6 +366,10 @@
   align-items: center;
   gap: 2px;
   flex: none;
+}
+
+.rdt-iconbtn[hidden] {
+  display: none !important;
 }
 
 .rdt-iconbtn {
@@ -334,19 +430,19 @@
   background: var(--rdt-rail-bg);
 }
 
-/* 平滑滑动激活指示条 */
+/* 选中指示：左缘 2px 中性竖条，直角，短促平移（设计规范 5.3） */
 .rdt-rail__indicator {
   position: absolute;
   left: 0;
   top: 0;
   width: 2px;
-  height: 14px;
-  border-radius: 0 var(--rdt-radius-xs) var(--rdt-radius-xs) 0;
-  background: var(--rdt-rail-indicator);
+  height: calc(var(--rdt-rail-item-size) * 0.5);
+  border-radius: 0;
+  background: var(--rdt-nav-indicator);
   pointer-events: none;
   opacity: 0;
   transition:
-    transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
+    transform var(--rdt-duration-fast) var(--rdt-ease-standard),
     opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
@@ -363,13 +459,12 @@
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: var(--rdt-radius-sm);
+  border-radius: var(--rdt-nav-radius);
   background: transparent;
-  color: var(--rdt-icon);
+  color: var(--rdt-nav-icon);
   transition:
     background var(--rdt-duration-fast) var(--rdt-ease-standard),
-    color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    color var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-rail__item .rdt-icon {
@@ -377,18 +472,24 @@
   height: var(--rdt-icon-md);
 }
 
+/* 悬停只有中性浅底，不出竖条；不做按下缩放 */
 .rdt-rail__item:hover {
-  background: var(--rdt-hover);
-  color: var(--rdt-icon-hover);
+  background: var(--rdt-nav-bg-hover);
+  color: var(--rdt-nav-icon-hover);
 }
 
-.rdt-rail__item:active {
-  transform: scale(var(--rdt-scale-press));
+/* 选中：图标主文字色、无底色；选中再悬停与选中相同 */
+.rdt-rail__item.is-active,
+.rdt-rail__item.is-active:hover {
+  background: var(--rdt-nav-bg-selected);
+  color: var(--rdt-nav-icon-selected);
 }
 
-.rdt-rail__item.is-active {
-  background: var(--rdt-accent-soft);
-  color: var(--rdt-icon-active);
+/* 键盘焦点：内收 outline，叠在选中项上仍完整可见，不用 box-shadow */
+.rdt-rail__item:focus-visible {
+  outline: 2px solid var(--rdt-accent-border);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .rdt-rail__badge {
@@ -423,6 +524,28 @@
   letter-spacing: var(--rdt-tracking-normal);
 }
 
+/* 侧栏只有图标一种形态，名称靠即时 Tooltip（交互设计 6.3） */
+.rdt-rail__items,
+.rdt-rail__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+}
+
+.rdt-rail__theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdt-rail__indicator-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* 小视图 (sm: 320×360 · 12px 基准字号) 专项重设计：取消左侧垂直栏，转为 28px 顶部紧凑图标条，释放 100% 横向宽度 */
 .rdt-root[data-size='sm'] .rdt-main {
   flex-direction: column;
@@ -444,11 +567,25 @@
 }
 
 .rdt-root[data-size='sm'] .rdt-rail__indicator,
+.rdt-root[data-size='sm'] .rdt-rail__indicator-host,
 .rdt-root[data-size='sm'] .rdt-rail__version,
+.rdt-root[data-size='sm'] .rdt-rail__spacer,
 .rdt-root[data-size='sm'] .rdt-brand__env,
 .rdt-root[data-size='sm'] .rdt-content__subtitle,
 .rdt-root[data-size='sm'] .rdt-header__theme-btn {
   display: none !important;
+}
+
+.rdt-root[data-size='sm'] .rdt-rail,
+.rdt-root[data-size='sm'] .rdt-rail__items,
+.rdt-root[data-size='sm'] .rdt-rail__footer {
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+}
+
+.rdt-root[data-size='sm'] .rdt-rail__footer {
+  margin-left: auto;
 }
 
 .rdt-root[data-size='sm'] .rdt-rail__item {
@@ -463,8 +600,8 @@
   right: 4px;
   bottom: -3px;
   height: 2px;
-  border-radius: var(--rdt-radius-xs);
-  background: var(--rdt-rail-indicator);
+  border-radius: 0;
+  background: var(--rdt-nav-indicator);
 }
 
 @container (max-width: 340px) {
@@ -491,6 +628,7 @@
 }
 
 .rdt-plugin-view {
+  .rdt-scrollbars();
   position: absolute;
   inset: 0;
   display: none;
@@ -502,6 +640,70 @@
 .rdt-plugin-view.is-active {
   display: flex;
   animation: rdt-view-in var(--rdt-duration-fast) var(--rdt-ease-enter);
+}
+
+/* Document-flow plugins: JsonView and action buttons keep their content size.
+   `.rdt-json-view { overflow: auto }` would otherwise shrink to 0 in this flex column,
+   including when official Section wraps the tree.
+   Definite-height parents (Splitter / ScrollArea) still use the default overflow: auto. */
+.rdt-plugin-view > .rdt-json-view,
+.rdt-plugin-view > .rdt-layout-section .rdt-json-view {
+  flex: 0 0 auto;
+  overflow: visible;
+  min-height: min-content;
+}
+
+.rdt-plugin-view .rdt-splitter__pane .rdt-json-view,
+.rdt-plugin-view .rdt-layout-scroll .rdt-json-view {
+  overflow: auto;
+  min-height: 0;
+}
+
+.rdt-plugin-view .rdt-json-view.is-paged {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rdt-plugin-view > .rdt-btn {
+  flex: 0 0 auto;
+  min-height: var(--rdt-control-h);
+}
+
+/* 设置、配置页：只在标题栏与状态栏之间滚动，底部留白避免首屏被底栏挡住 */
+.rdt-plugin-view[data-plugin='settings'],
+.rdt-plugin-view[data-plugin='config'] {
+  overflow: hidden;
+}
+
+.rdt-plugin-view[data-plugin='settings'] .rdt-settings,
+.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll,
+.rdt-plugin-view[data-plugin='config'] .rdt-config,
+.rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll,
+.rdt-plugin-view[data-plugin='config'] .rdt-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll__content,
+.rdt-settings .rdt-layout-scroll__content,
+.rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll__content {
+  padding-bottom: var(--rdt-space-4);
+}
+
+/* Default 420×460 first screen: keep the auto-tuck hint fully visible and
+   let the next "本地数据" row peek as a scroll cue, instead of mid-sentence clip. */
+.rdt-plugin-view[data-plugin='settings'] .rdt-settings,
+.rdt-settings {
+  padding: 0 0 var(--rdt-space-3);
+}
+
+.rdt-plugin-view[data-plugin='settings'] .rdt-setting,
+.rdt-settings .rdt-setting,
+.rdt-plugin-view[data-plugin='settings'] .rdt-field--row {
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 /* 极简底部状态栏 */

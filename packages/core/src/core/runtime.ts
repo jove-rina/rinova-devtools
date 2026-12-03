@@ -25,18 +25,23 @@ export interface ResolvedOptions extends DevtoolsOptions {
   storagePrefix: string
 }
 
+export type SplitPlugin = 'network' | 'storage'
+
 export interface RuntimeUi {
   getTheme(): DevtoolsTheme
   getThemes(): DevtoolsThemeDefinition[]
   getSize(): PanelSize
-  getCollapsed(): boolean
+  getMaximized(): boolean
   getAutoTuck(): boolean
   getPanelPos(): PanelPosition | null
   setTheme(theme: DevtoolsTheme): void
   setSize(size: PanelSize): void
-  setCollapsed(collapsed: boolean): void
+  setMaximized(maximized: boolean): void
   setAutoTuck(autoTuck: boolean): void
   setPanelPos(pos: PanelPosition | null): void
+  /** 网络 / 存储列表栏占比（百分比）；未记住时返回 null */
+  getSplit(plugin: SplitPlugin): number | null
+  setSplit(plugin: SplitPlugin, size: number | null): void
   resetLauncher(): void
   resetAll(): void
   activePlugin(): string

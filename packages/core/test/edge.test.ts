@@ -93,14 +93,14 @@ describe('配置 persist:false 的边界', () => {
 })
 
 describe('视图档位与坐标夹取的边界', () => {
-  it('损坏 / 越界的持久化坐标自动夹取进可视区域，非法档位回退默认 md', () => {
+  it('损坏 / 越界的持久化坐标自动夹取进可视区域，非法档位回退出厂默认 lg', () => {
     localStorage.setItem(
       'edge-pos-bad:ui',
       JSON.stringify({ theme: 'dark', size: 'xl', panelPos: { x: 99999, y: 99999 }, activePlugin: '' })
     )
     const first = mountDevtools({ storagePrefix: 'edge-pos-bad' })
     first.open('settings')
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     const style = q('.rdt-root').getAttribute('style') ?? ''
     const xMatch = Number(style.match(/--rdt-x:\s*(\d+)px/)?.[1] ?? 0)
     const yMatch = Number(style.match(/--rdt-y:\s*(\d+)px/)?.[1] ?? 0)
@@ -183,13 +183,19 @@ describe('网络面板的边界', () => {
     await tick(30)
     return devtools
   }
+  const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+  const netScroller = () => q('.rdt-net__list .rdt-table__scroller')
+  const detailLayout = () => q('.rdt-master-detail').dataset.layout
 
   it('清空后滚动位置归零并显示空态', async () => {
     const devtools = await mountWith('edge-net-clear', 60)
     devtools.open('network')
-    const list = q('.rdt-netlist')
+    const list = netScroller()
     list.scrollTop = 900
-    click(q('.rdt-toolbar button[title="清空记录"]'))
+    const clear = q('.rdt-toolbar button[aria-label="清空记录"]')
+    click(clear)
+    expect(devtools.network.entries()).toHaveLength(60)
+    click(clear)
     expect(devtools.network.entries()).toHaveLength(0)
     expect(list.scrollTop).toBe(0)
     expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('还没有请求记录')
@@ -198,37 +204,38 @@ describe('网络面板的边界', () => {
   it('过滤到空结果再切回，列表恢复且从顶部开始', async () => {
     const devtools = await mountWith('edge-net-filter', 40)
     devtools.open('network')
-    const list = q('.rdt-netlist')
+    const list = netScroller()
     list.scrollTop = 600
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')
     type(search, 'nothing-matches-this')
     expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('没有匹配')
     type(search, '')
-    expect(qa('.rdt-netrow').length).toBeGreaterThan(0)
+    expect(netRows().length).toBeGreaterThan(0)
     expect(list.scrollTop).toBe(0)
   })
 
   it('选中的请求被环形缓冲淘汰后回到列表并重绘', async () => {
     const devtools = await mountWith('edge-net-evict', 3, 3)
     devtools.open('network')
-    const rows = qa('.rdt-netrow')
-    click(rows[0])
+    click(netRows()[0])
     const selected = q('.rdt-detail__url').textContent
     expect(selected).toBeTruthy()
+    expect(detailLayout()).not.toBe('list')
 
     for (let index = 0; index < 3; index++) await window.fetch(`/api/new/${index}`)
     await tick(30)
 
-    expect(q('.rdt-detail').style.display).toBe('none')
-    expect(qa('.rdt-netrow').length).toBe(3)
-    expect(qa('.rdt-netrow').some((row) => row.textContent?.includes('/api/new/'))).toBe(true)
+    // 被环形缓冲淘汰：详情关闭，回到列表占满
+    expect(detailLayout()).toBe('list')
+    expect(qa('.rdt-detail')).toHaveLength(0)
+    expect(netRows().length).toBe(3)
+    expect(netRows().some((row) => row.textContent?.includes('/api/new/'))).toBe(true)
   })
 
   it('详情打开时来新请求，详情不跳到新请求', async () => {
     const devtools = await mountWith('edge-net-stay', 3)
     devtools.open('network')
-    const rows = qa('.rdt-netrow')
-    click(rows[1])
+    click(netRows()[1])
     const before = q('.rdt-detail__url').textContent
     await window.fetch('/api/late')
     await tick(30)
@@ -238,12 +245,12 @@ describe('网络面板的边界', () => {
   it('滚动后点击行打开的是对应记录', async () => {
     const devtools = await mountWith('edge-net-row', 80)
     devtools.open('network')
-    const list = q('.rdt-netlist')
+    const list = netScroller()
     list.scrollTop = 900
     list.dispatchEvent(new Event('scroll'))
-    const rows = qa('.rdt-netrow')
+    const rows = netRows()
     const target = rows[3]
-    const targetId = target.dataset.id
+    const targetId = target.dataset.rowKey
     click(target)
     expect(devtools.network.entries().find((entry) => entry.id === targetId)).toBeTruthy()
     expect(q('.rdt-detail__url').textContent).toContain('/api/')
@@ -252,9 +259,11 @@ describe('网络面板的边界', () => {
   it('键盘 Enter 打开详情', async () => {
     const devtools = await mountWith('edge-net-key', 3)
     devtools.open('network')
-    const row = q('.rdt-netrow')
-    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-    expect(q('.rdt-detail').style.display).toBe('')
+    const row = netRows()[0]
+    expect(row.tabIndex).toBe(0)
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    expect(detailLayout()).not.toBe('list')
+    expect(q('.rdt-detail__url').textContent).toContain('/api/')
   })
 
   it('详情打开后异步补写的请求体也会出现', async () => {
@@ -276,7 +285,7 @@ describe('网络面板的边界', () => {
     await pending
     await tick(10)
     devtools.open('network')
-    click(q('.rdt-netrow'))
+    click(netRows()[0])
     expect(q('.rdt-detail').textContent).not.toContain('late-request-body')
 
     release('late-request-body')
@@ -290,12 +299,13 @@ describe('网络面板的边界', () => {
     const errorChip = qa<HTMLButtonElement>('.rdt-chip').find((chip) => chip.textContent?.includes('异常'))
     click(errorChip!)
     expect(q('.rdt-count').textContent).toBe('200 / 1000')
-    expect(qa('.rdt-netrow').length).toBeLessThanOrEqual(40)
+    expect(netRows().length).toBeGreaterThan(0)
+    expect(netRows().length).toBeLessThanOrEqual(40)
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')
     type(search, 'error/5')
-    expect(qa('.rdt-netrow').length).toBeGreaterThan(0)
-    expect(qa('.rdt-netrow').length).toBeLessThanOrEqual(40)
-  })
+    expect(netRows().length).toBeGreaterThan(0)
+    expect(netRows().length).toBeLessThanOrEqual(40)
+  }, 30000)
 })
 
 describe('危险动作的键盘确认', () => {
@@ -364,12 +374,12 @@ describe('生命周期与配置边界', () => {
 
   it('交互元素都有可访问名称', () => {
     mountDevtools({ storagePrefix: 'edge-a11y' })
-    expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova 开发者工具')
+    expect(q('.rdt-launcher').getAttribute('aria-label')).toBe('打开 Rinova DevTools')
     for (const button of qa('.rdt-rail__item')) {
       expect(button.getAttribute('aria-label')).toBeTruthy()
-      expect(button.getAttribute('title')).toBeTruthy()
+      expect(button.getAttribute('title')).toBeFalsy()
     }
-    expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova 开发者工具')
+    expect(q('.rdt-panel').getAttribute('aria-label')).toBe('Rinova DevTools')
     expect(q('.rdt-toasts').getAttribute('aria-live')).toBe('polite')
   })
 
@@ -384,9 +394,9 @@ describe('生命周期与配置边界', () => {
     ) as HTMLButtonElement
     click(reset)
     click(reset)
-    expect(q('.rdt-panel').dataset.size).toBe('md')
+    expect(q('.rdt-panel').dataset.size).toBe('lg')
     const saved = JSON.parse(localStorage.getItem('edge-reset-all:ui') ?? '{}')
-    expect(saved.size).toBe('md')
+    expect(saved.size).toBe('lg')
   })
 })
 

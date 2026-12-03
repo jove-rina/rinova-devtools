@@ -14,6 +14,7 @@ interface SelectBaseProps {
   options: readonly SelectOption[]
   placeholder?: string
   disabled?: boolean
+  readonly?: boolean
   searchable?: boolean
   clearable?: boolean
   searchPlaceholder?: string
@@ -65,7 +66,8 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
     })
     const clear = h('button', { type: 'button', class: 'rdt-select-clear', text: '清空选择', tabIndex: -1 })
     const empty = h('div', { class: 'rdt-select-empty', role: 'status', text: '没有匹配的选项' })
-    const content = h('div', { class: 'rdt-select-popup' }, [search, clear, list, empty])
+    const notice = h('div', { class: 'rdt-readonly-notice', text: '只读' })
+    const content = h('div', { class: 'rdt-select-popup' }, [notice, search, clear, list, empty])
     let visible: SelectOption[] = []
     let rows: HTMLElement[] = []
     if (multiple) list.setAttribute('aria-multiselectable', 'true')
@@ -92,7 +94,7 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       else if (!multiple || selected.length === 1) label.textContent = labels.join(', ')
       else label.textContent = `已选 ${selected.length} 项`
       trigger.title = labels.join('、')
-      clear.hidden = !props.clearable || !selected.length
+      clear.hidden = !props.clearable || !selected.length || Boolean(props.readonly)
       if (props.clearable) trigger.setAttribute('aria-keyshortcuts', 'Delete')
       else trigger.removeAttribute('aria-keyshortcuts')
     }
@@ -123,7 +125,7 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
 
     function choose(index: number) {
       const option = visible[index]
-      if (!option || option.disabled) return
+      if (!option || option.disabled || props.readonly) return
       const already = selected.includes(option.value)
       const next = !multiple ? [option.value]
         : already ? selected.filter((value) => value !== option.value) : [...selected, option.value]
@@ -201,13 +203,18 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
 
     const click = () => popup.isOpen() ? popup.close() : open()
     const clearSelection = () => {
-      if (props.clearable && selected.length && !trigger.disabled) commit([], true, true)
+      if (props.clearable && selected.length && !trigger.disabled && !props.readonly) commit([], true, true)
     }
     const keepFocus = (event: MouseEvent) => {
       if ((event.target as Element | null)?.closest('[role="option"], .rdt-select-clear')) event.preventDefault()
     }
     const keydown = (event: KeyboardEvent) => {
       if (trigger.disabled || event.isComposing) return
+      if (props.readonly && (event.key === 'Delete' || event.key === 'Backspace' || event.key === 'Enter' || event.key === ' ')) {
+        if ((event.key === 'Enter' || event.key === ' ') && !popup.isOpen()) open()
+        event.preventDefault()
+        return
+      }
       const editing = event.currentTarget === search
       if (event.key === 'Tab') {
         if (popup.isOpen()) {
@@ -246,6 +253,11 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       props = next
       if (props.value !== undefined) selected = values(props.value)
       trigger.disabled = Boolean(props.disabled)
+      const readonly = Boolean(props.readonly) && !props.disabled
+      trigger.classList.toggle('is-readonly', readonly)
+      content.classList.toggle('is-readonly', readonly)
+      notice.hidden = !readonly
+      trigger.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       trigger.setAttribute('aria-label', props.ariaLabel)
       list.setAttribute('aria-label', props.ariaLabel)
       search.hidden = !props.searchable

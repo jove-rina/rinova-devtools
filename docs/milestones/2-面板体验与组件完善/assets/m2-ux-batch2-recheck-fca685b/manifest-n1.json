@@ -1,0 +1,242 @@
+[
+  {
+    "name": "native-dark-n1-table-whole.png",
+    "sha256": "a557a6566169bbe606bb19c3d704756bbbf8053480a9b37a38be0a744ec1fed2",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        60,
+        401,
+        291,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  },
+  {
+    "name": "native-light-n1-table-whole.png",
+    "sha256": "67b9bc28f921c80494cc079a34218c18ff9e3c4bfc3655158d2d2bb4341026a5",
+    "clip": {
+      "x": 48,
+      "y": 389,
+      "width": 315,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        60,
+        401,
+        291,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 60,
+        "y": 401,
+        "w": 291,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-n1-table-whole.png",
+    "sha256": "5c39a3ac57250e0af2a7eeaa16a7a6f413c2ee9cfcfc0aca5ff738f672ec767f",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        66,
+        395,
+        285,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-n1-table-whole.png",
+    "sha256": "47e020ec3cf962871c445613fd1b0c4543e53a91c18265acfb4199e7544b710e",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        66,
+        395,
+        285,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-n1-table-whole.png",
+    "sha256": "5c39a3ac57250e0af2a7eeaa16a7a6f413c2ee9cfcfc0aca5ff738f672ec767f",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        66,
+        395,
+        285,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  },
+  {
+    "name": "react-light-n1-table-whole.png",
+    "sha256": "47e020ec3cf962871c445613fd1b0c4543e53a91c18265acfb4199e7544b710e",
+    "clip": {
+      "x": 54,
+      "y": 383,
+      "width": 309,
+      "height": 132,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：整个 Table（滚动区压窄到 300px，含横向滚动条）",
+    "extra": {
+      "box": [
+        66,
+        395,
+        285,
+        108
+      ],
+      "scrollW": 380,
+      "clientW": 290,
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table",
+        "x": 66,
+        "y": 395,
+        "w": 285,
+        "h": 108,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table is-interactive has-column-settings"
+      }
+    ]
+  }
+]

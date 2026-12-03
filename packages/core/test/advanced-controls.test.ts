@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { CodeEditor, DatePicker, Dialog, mount } from '../src/index'
+import { BUTTON_CONFIRM_MS, Button, CODE_EDITOR_HIGHLIGHT_MAX_LINES, CodeEditor, DatePicker, Dialog, mount } from '../src/index'
 import { mountDevtools, press, q, shadow } from './helpers'
 
 it('confirms and cancels a native dialog, restoring focus without closing DevTools', () => {
@@ -11,6 +11,7 @@ it('confirms and cancels a native dialog, restoring focus without closing DevToo
   // jsdom does not implement the native modal methods.
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!
@@ -221,6 +222,7 @@ it('keeps a dialog open and clears loading when async onConfirm rejects', async 
   const dialog = component.el.querySelector('dialog')!
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!
@@ -284,6 +286,7 @@ it('resets confirm loading when an async dialog is reopened after success', asyn
   const dialog = component.el.querySelector('dialog')!
   Object.defineProperties(dialog, {
     showModal: { value: () => { dialog.open = true } },
+    show: { value: () => { dialog.open = true } },
     close: { value: () => { dialog.open = false } }
   })
   const trigger = component.el.querySelector('button')!
@@ -338,5 +341,305 @@ it('closes a panel-local dialog with Escape and visually hides the cancel button
     expect(dialog.open).toBe(false)
   } finally {
     component.dispose()
+  }
+})
+
+it('skips highlighting when the document exceeds the line threshold', () => {
+  const short = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES }, (_, index) => `const n${index} = ${index}`).join('\n')
+  const editor = mount(CodeEditor, { language: 'js', code: short })
+  try {
+    expect(editor.el.classList.contains('is-plain')).toBe(false)
+    expect(editor.el.querySelector('.rdt-code-token--keyword')).not.toBeNull()
+    expect(editor.el.querySelectorAll('.rdt-code-editor__line')).toHaveLength(CODE_EDITOR_HIGHLIGHT_MAX_LINES)
+    editor.setProps({ language: 'js', code: `${short}\nconst extra = 1` })
+    expect(editor.el.classList.contains('is-plain')).toBe(true)
+    expect(editor.el.querySelector('.rdt-code-token--keyword')).toBeNull()
+    expect(editor.el.querySelectorAll('.rdt-code-editor__line')).toHaveLength(CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1)
+    expect(editor.el.querySelector('[data-line="501"]')?.textContent).toBe('const extra = 1')
+  } finally {
+    editor.dispose()
+  }
+})
+
+it('页面级遮罩点击可关闭，closeOnBackdrop 为 false 时不关，Escape 与 Tab 在对话内循环', () => {
+  const devtools = mountDevtools({ storagePrefix: 'dialog-page-trap' })
+  devtools.open()
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '页面级',
+    modal: 'page',
+    content: '正文',
+    onClose: closed
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  const trigger = component.el.querySelector('button')!
+  try {
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    const cancel = [...dialog.querySelectorAll('footer button')].find((button) => button.textContent === '取消') as HTMLButtonElement
+    const confirm = [...dialog.querySelectorAll('footer button')].find((button) => button.textContent === '确定') as HTMLButtonElement
+    confirm.focus()
+    press('Tab', {}, shadow())
+    expect(shadow().activeElement).toBe(cancel)
+    cancel.focus()
+    press('Tab', { shiftKey: true }, shadow())
+    expect(shadow().activeElement).toBe(confirm)
+
+    const header = q('.rdt-panel__header')
+    header.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }))
+    expect(dialog.open).toBe(true)
+
+    component.dispose()
+  } finally {
+    if (dialog.isConnected) component.dispose()
+  }
+
+  const blocked = vi.fn()
+  const locked = mount(Dialog, {
+    label: '锁定',
+    title: '不可点遮罩',
+    modal: 'page',
+    closeOnBackdrop: false,
+    onClose: blocked
+  }, q<HTMLElement>('.rdt-root'))
+  const lockedDialog = locked.el.querySelector('dialog')!
+  Object.defineProperties(lockedDialog, {
+    show: { value: () => { lockedDialog.open = true } },
+    showModal: { value: () => { lockedDialog.open = true } },
+    close: { value: () => { lockedDialog.open = false } }
+  })
+  try {
+    locked.el.querySelector('button')!.click()
+    expect(lockedDialog.open).toBe(true)
+    q('.rdt-dialog-backdrop.is-page').click()
+    expect(lockedDialog.open).toBe(true)
+    expect(blocked).not.toHaveBeenCalled()
+    press('Escape', {}, shadow())
+    expect(blocked).toHaveBeenCalledWith('cancel')
+  } finally {
+    locked.dispose()
+  }
+
+  const closable = vi.fn()
+  const openable = mount(Dialog, {
+    label: '可关',
+    title: '点遮罩关闭',
+    modal: 'page',
+    onClose: closable
+  }, q<HTMLElement>('.rdt-root'))
+  const openDialog = openable.el.querySelector('dialog')!
+  Object.defineProperties(openDialog, {
+    show: { value: () => { openDialog.open = true } },
+    showModal: { value: () => { openDialog.open = true } },
+    close: { value: () => { openDialog.open = false } }
+  })
+  try {
+    openable.el.querySelector('button')!.click()
+    q('.rdt-dialog-backdrop.is-page').click()
+    expect(closable).toHaveBeenCalledWith('cancel')
+    expect(openDialog.open).toBe(false)
+  } finally {
+    openable.dispose()
+  }
+})
+
+it('async onConfirm 拒绝字符串或空白文案时展示对应错误', async () => {
+  mountDevtools().open()
+  let fail!: (reason?: unknown) => void
+  const pending = new Promise<void>((_, reject) => { fail = reject })
+  const component = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmLabel: '删除',
+    onConfirm: () => pending
+  }, q<HTMLElement>('.rdt-root'))
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  try {
+    component.el.querySelector('button')!.click()
+    const confirm = [...dialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    confirm.click()
+    fail('网络超时')
+    await vi.waitFor(() => expect(dialog.querySelector('.rdt-dialog__error')?.textContent).toBe('网络超时'))
+  } finally {
+    component.dispose()
+  }
+
+  let failBlank!: (reason?: unknown) => void
+  const pendingBlank = new Promise<void>((_, reject) => { failBlank = reject })
+  const blank = mount(Dialog, {
+    label: 'Open',
+    title: 'Delete',
+    confirmLabel: '删除',
+    onConfirm: () => pendingBlank
+  }, q<HTMLElement>('.rdt-root'))
+  const blankDialog = blank.el.querySelector('dialog')!
+  Object.defineProperties(blankDialog, {
+    show: { value: () => { blankDialog.open = true } },
+    showModal: { value: () => { blankDialog.open = true } },
+    close: { value: () => { blankDialog.open = false } }
+  })
+  try {
+    blank.el.querySelector('button')!.click()
+    const confirm = [...blankDialog.querySelectorAll('button')].find((button) => button.textContent === '删除')!
+    confirm.click()
+    failBlank('   ')
+    await vi.waitFor(() => expect(blankDialog.querySelector('.rdt-dialog__error')?.textContent).toBe('操作失败，请重试'))
+  } finally {
+    blank.dispose()
+  }
+})
+
+it('面板级对话框在锚点从文档卸载后关闭', () => {
+  const queued: FrameRequestCallback[] = []
+  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queued.push(cb)
+    return queued.length
+  })
+  const flush = () => {
+    const list = queued.splice(0)
+    for (const cb of list) cb(0)
+  }
+  const host = document.createElement('div')
+  document.body.append(host)
+  const closed = vi.fn()
+  const component = mount(Dialog, {
+    label: '打开',
+    title: '面板级',
+    modal: 'panel',
+    onClose: closed
+  }, host)
+  const dialog = component.el.querySelector('dialog')!
+  Object.defineProperties(dialog, {
+    show: { value: () => { dialog.open = true } },
+    showModal: { value: () => { dialog.open = true } },
+    close: { value: () => { dialog.open = false } }
+  })
+  try {
+    component.el.querySelector('button')!.click()
+    expect(dialog.open).toBe(true)
+    component.el.remove()
+    window.dispatchEvent(new Event('resize'))
+    flush()
+    expect(closed).toHaveBeenCalledWith('cancel')
+    expect(dialog.open).toBe(false)
+  } finally {
+    component.dispose()
+    host.remove()
+    raf.mockRestore()
+  }
+})
+
+it('selects a single day, jumps year and month, and blocks days outside min and max', () => {
+  mountDevtools().open()
+  const changed = vi.fn()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Day',
+    defaultValue: '2024-02-10',
+    min: '2024-02-05',
+    max: '2024-02-20',
+    onChange: changed
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(picker.el.textContent).toContain('2024-02-10')
+    picker.el.click()
+    expect(q<HTMLButtonElement>('[data-date="2024-02-04"]').disabled).toBe(true)
+    expect(q<HTMLButtonElement>('[data-date="2024-02-21"]').disabled).toBe(true)
+    const title = q<HTMLButtonElement>('.rdt-calendar__title')
+    title.click()
+    expect(q('[data-month="1"]')).not.toBeNull()
+    title.click()
+    expect(q('[data-year="2024"]')).not.toBeNull()
+    expect(q<HTMLButtonElement>('[data-year="2023"]').disabled).toBe(true)
+    q<HTMLButtonElement>('[data-year="2024"]').click()
+    q<HTMLButtonElement>('[data-month="1"]').click()
+    q<HTMLButtonElement>('[data-date="2024-02-12"]').click()
+    expect(changed).toHaveBeenCalledWith('2024-02-12')
+    expect(picker.el.getAttribute('aria-expanded')).toBe('false')
+  } finally {
+    picker.dispose()
+  }
+})
+
+it('keeps a readonly DatePicker openable but unchanged', () => {
+  mountDevtools().open()
+  const changed = vi.fn()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Day',
+    defaultValue: '2024-02-10',
+    clearable: true,
+    readonly: true,
+    onChange: changed
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(picker.el.getAttribute('aria-readonly')).toBe('true')
+    expect(picker.el.querySelector('.rdt-date-clear')?.hasAttribute('hidden')).toBe(true)
+    picker.el.click()
+    expect(picker.el.getAttribute('aria-expanded')).toBe('true')
+    q<HTMLButtonElement>('[data-date="2024-02-12"]').click()
+    expect(changed).not.toHaveBeenCalled()
+    expect(picker.el.getAttribute('aria-expanded')).toBe('true')
+  } finally {
+    picker.dispose()
+  }
+})
+
+it('arms an official Button confirm and only runs on the second click', () => {
+  vi.useFakeTimers()
+  const clicked = vi.fn()
+  const button = mount(Button, { label: '删除', confirm: true, onClick: clicked })
+  try {
+    button.el.click()
+    expect(clicked).not.toHaveBeenCalled()
+    expect(button.el.dataset.armed).toBe('true')
+    expect(button.el.getAttribute('aria-label')).toBe('确认执行？')
+    expect(button.el.querySelector('.rdt-btn__label')?.textContent).toBe('确认执行？')
+    vi.advanceTimersByTime(BUTTON_CONFIRM_MS)
+    expect(button.el.dataset.armed).toBe('false')
+    expect(button.el.getAttribute('aria-label')).toBe('删除')
+    expect(button.el.querySelector('.rdt-btn__label')?.textContent).toBe('删除')
+    button.el.click()
+    button.el.click()
+    expect(clicked).toHaveBeenCalledTimes(1)
+  } finally {
+    button.dispose()
+    vi.useRealTimers()
+  }
+})
+
+it('shows a CodeEditor downgrade notice and keeps toolbar controls the same height', () => {
+  const short = 'const ok = 1'
+  const long = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1 }, (_, index) => `const n${index} = ${index}`).join('\n')
+  const editor = mount(CodeEditor, { language: 'js', code: short })
+  try {
+    expect(editor.el.querySelector('.rdt-code-editor__notice')?.hasAttribute('hidden')).toBe(true)
+    editor.setProps({ language: 'js', code: long })
+    const notice = editor.el.querySelector<HTMLElement>('.rdt-code-editor__notice')
+    expect(notice?.hidden).toBe(false)
+    expect(notice?.textContent).toBe('内容较大，已用纯文本展示')
+    const search = editor.el.querySelector('input')!
+    const copy = [...editor.el.querySelectorAll('button')].find((item) => item.textContent?.includes('复制代码'))!
+    expect(search.hidden).toBe(false)
+    // jsdom layout is often 0, so compare the intended control size class rather than pixels when needed
+    expect(copy.className).toMatch(/rdt-btn/)
+    expect(copy.className).not.toMatch(/rdt-btn--sm/)
+  } finally {
+    editor.dispose()
   }
 })

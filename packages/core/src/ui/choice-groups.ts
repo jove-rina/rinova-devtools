@@ -13,6 +13,7 @@ interface ChoiceGroupProps<Value> {
   options: readonly ChoiceGroupOption[]
   name?: string
   disabled?: boolean
+  readonly?: boolean
   orientation?: 'horizontal' | 'vertical'
   value?: Value
   defaultValue?: Value
@@ -43,6 +44,7 @@ function choiceGroup<Value extends string | null | readonly string[]>(name: stri
         value: option.value,
         name: props.name || autoName,
         disabled: Boolean(props.disabled || option.disabled),
+        readonly: Boolean(props.readonly),
         checked: selected.has(option.value)
       })
 
@@ -52,6 +54,7 @@ function choiceGroup<Value extends string | null | readonly string[]>(name: stri
 
       function change(key: string, checked: boolean) {
         const option = props.options.find(({ value }) => value === key)
+        if (props.readonly) { paintSelection(); return }
         if (!option || option.disabled || props.disabled || (!multiple && !checked)) return
         const previous = selected.has(key)
         const next = multiple ? new Set(selected) : new Set<string>()
@@ -71,6 +74,8 @@ function choiceGroup<Value extends string | null | readonly string[]>(name: stri
         if (props.value !== undefined) selected = new Set(toValues(props.value))
         legend.textContent = props.label
         el.disabled = Boolean(props.disabled)
+        el.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+        el.setAttribute('aria-readonly', String(Boolean(props.readonly)))
         el.classList.toggle('is-horizontal', props.orientation === 'horizontal')
         const keys = new Set(props.options.map(({ value }) => value))
         for (const [key, item] of items) {

@@ -1,0 +1,969 @@
+{
+  "environment": {
+    "chrome": "Chrome/158.0.8127.38",
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "observations": {
+    "native-dark-table": {
+      "hit": [
+        [
+          215.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          216.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          217.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          218.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          219.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          220.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          221.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          222.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          223.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          224.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          225.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ]
+      ],
+      "before": 160,
+      "drag": {
+        "resizing": true,
+        "width": 210
+      },
+      "after": 210
+    },
+    "native-dark-nav": {
+      "hover": {
+        "trigger": {
+          "sel": ".rdt-rail__item[data-plugin=\"storage\"]",
+          "box": {
+            "x": 18.5,
+            "y": 377,
+            "width": 34,
+            "height": 34,
+            "top": 377,
+            "right": 52.5,
+            "bottom": 411,
+            "left": 18.5
+          },
+          "text": "",
+          "label": "存储",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(255, 255, 255, 0.047)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        "tip": {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "text": "存储",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(31, 39, 50)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        "hovered": true
+      },
+      "path": [
+        [
+          51,
+          394,
+          {
+            "tag": "BUTTON",
+            "cls": "rdt-rail__item",
+            "text": ""
+          },
+          "存储"
+        ],
+        [
+          52,
+          394,
+          {
+            "tag": "BUTTON",
+            "cls": "rdt-rail__item",
+            "text": ""
+          },
+          "存储"
+        ],
+        [
+          53,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          54,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          55,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          56,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ],
+        [
+          57,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ],
+        [
+          58,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ]
+      ],
+      "screenshot": false
+    },
+    "native-dark-storage": {
+      "bounds": {
+        "x": 450.265625,
+        "y": 311,
+        "width": 8,
+        "height": 404,
+        "top": 311,
+        "right": 458.265625,
+        "bottom": 715,
+        "left": 450.265625
+      },
+      "default": "67",
+      "hit": [
+        [
+          321,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          361,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          513,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          700,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ]
+      ],
+      "dragRight": "69",
+      "dragLeft": "65",
+      "reset": "67",
+      "keyMin": "65",
+      "keyMax": "69"
+    },
+    "native-light-table": {
+      "hit": [
+        [
+          215.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          216.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          217.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          218.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          219.1,
+          {
+            "tag": "SPAN",
+            "cls": "rdt-table__resizer",
+            "text": ""
+          }
+        ],
+        [
+          220.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          221.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          222.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          223.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          224.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ],
+        [
+          225.1,
+          {
+            "tag": "TH",
+            "cls": "",
+            "text": "状态码"
+          }
+        ]
+      ],
+      "before": 160,
+      "drag": {
+        "resizing": true,
+        "width": 210
+      },
+      "after": 210
+    },
+    "native-light-nav": {
+      "hover": {
+        "trigger": {
+          "sel": ".rdt-rail__item[data-plugin=\"storage\"]",
+          "box": {
+            "x": 18.5,
+            "y": 377,
+            "width": 34,
+            "height": 34,
+            "top": 377,
+            "right": 52.5,
+            "bottom": 411,
+            "left": 18.5
+          },
+          "text": "",
+          "label": "存储",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(15, 23, 42, 0.043)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        "tip": {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "text": "存储",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        "hovered": true
+      },
+      "path": [
+        [
+          51,
+          394,
+          {
+            "tag": "BUTTON",
+            "cls": "rdt-rail__item",
+            "text": ""
+          },
+          "存储"
+        ],
+        [
+          52,
+          394,
+          {
+            "tag": "BUTTON",
+            "cls": "rdt-rail__item",
+            "text": ""
+          },
+          "存储"
+        ],
+        [
+          53,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          54,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          55,
+          394,
+          {
+            "tag": "DIV",
+            "cls": "rdt-rail__items",
+            "text": ""
+          },
+          null
+        ],
+        [
+          56,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ],
+        [
+          57,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ],
+        [
+          58,
+          394,
+          {
+            "tag": "NAV",
+            "cls": "rdt-rail",
+            "text": "v0.10"
+          },
+          null
+        ]
+      ],
+      "screenshot": false
+    },
+    "native-light-storage": {
+      "bounds": {
+        "x": 450.265625,
+        "y": 311,
+        "width": 8,
+        "height": 404,
+        "top": 311,
+        "right": 458.265625,
+        "bottom": 715,
+        "left": 450.265625
+      },
+      "default": "67",
+      "hit": [
+        [
+          321,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          361,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          513,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ],
+        [
+          700,
+          {
+            "tag": "DIV",
+            "cls": "rdt-splitter__handle",
+            "text": ""
+          }
+        ]
+      ],
+      "dragRight": "69",
+      "dragLeft": "65",
+      "reset": "67",
+      "keyMin": "65",
+      "keyMax": "69"
+    }
+  },
+  "frames": [
+    {
+      "file": "native-dark-table-dragging.png",
+      "note": "从把柄可命中的左侧拖列，参考线与变化后边界。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 446,
+        "height": 155,
+        "scale": 1
+      },
+      "sha256": "8c89a217141679c84ecb43eb1d024dc2372d331057212ef347379054407469dd",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 430,
+            "height": 41,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "col-resize",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead + tbody",
+          "box": {
+            "x": 61,
+            "y": 443,
+            "width": 430,
+            "height": 98,
+            "top": 443,
+            "right": 491,
+            "bottom": 541,
+            "left": 61
+          },
+          "text": "/api/users20065/api/quotes503142/api/summary20012",
+          "label": null,
+          "opacity": "1",
+          "cursor": "col-resize",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-drag-result.png",
+      "note": "从可命中区域拖拽 50px 后的第一列表头。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 446,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "98d6384d9c17780cbfee1de38e32dc5654b9d196eceef3588cd36201a988e74d",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 430,
+            "height": 41,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-nav-crossing.png",
+      "note": "从「存储」向自己的提示层横移，到提示层原位置时已经收起。",
+      "clip": {
+        "x": 5,
+        "y": 177,
+        "width": 654,
+        "height": 546,
+        "scale": 1
+      },
+      "sha256": "6661943e9cd94a75ed935a77d912141bc6bb9b93a0fc496cfcb606e22a784dfe",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-panel__header",
+          "box": {
+            "x": 13,
+            "y": 185,
+            "width": 638,
+            "height": 44,
+            "top": 185,
+            "right": 651,
+            "bottom": 229,
+            "left": 13
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(rgb(22, 28, 35), rgb(17, 22, 28))",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-storage-drag-right.png",
+      "note": "分栏向右拖到最大比例。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "5905bc61cef510e8096f06b39435c0d0db547f769a7709d9524cd521b95e0b46",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑1v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 dev",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-dragging.png",
+      "note": "从把柄可命中的左侧拖列，参考线与变化后边界。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 446,
+        "height": 155,
+        "scale": 1
+      },
+      "sha256": "e31bc5228ac770d57bdaf2862918d77dc6144a0e2794cccb1533b03d23b1e0ab",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 430,
+            "height": 41,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "col-resize",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead + tbody",
+          "box": {
+            "x": 61,
+            "y": 443,
+            "width": 430,
+            "height": 98,
+            "top": 443,
+            "right": 491,
+            "bottom": 541,
+            "left": 61
+          },
+          "text": "/api/users20065/api/quotes503142/api/summary20012",
+          "label": null,
+          "opacity": "1",
+          "cursor": "col-resize",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-drag-result.png",
+      "note": "从可命中区域拖拽 50px 后的第一列表头。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 446,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "2d56691465ad6bccf1f809ee051884543c11439256ce0c0562f212cef84d92ed",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 430,
+            "height": 41,
+            "top": 402,
+            "right": 491,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-nav-crossing.png",
+      "note": "从「存储」向自己的提示层横移，到提示层原位置时已经收起。",
+      "clip": {
+        "x": 5,
+        "y": 177,
+        "width": 654,
+        "height": 546,
+        "scale": 1
+      },
+      "sha256": "30b41d13e3c005a0ac09a49636622289a6825e81c2a9b5702e9a7440b49f149c",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-panel__header",
+          "box": {
+            "x": 13,
+            "y": 185,
+            "width": 638,
+            "height": 44,
+            "top": 185,
+            "right": 651,
+            "bottom": 229,
+            "left": 13
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(rgb(255, 255, 255), rgb(248, 249, 251))",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-storage-drag-right.png",
+      "note": "分栏向右拖到最大比例。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 576,
+        "scale": 1
+      },
+      "sha256": "633b24b49373ec393a98f31017859883434d1871be016632c7db1b8465e3ab78",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal存储localStorage / sessionStorage / Cookie，可直接编辑1v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 dev",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    }
+  ]
+}

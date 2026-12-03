@@ -129,8 +129,30 @@ export function button(label: string, opts: ButtonOptions = {}): HTMLButtonEleme
   return el
 }
 
-/** 复制成功微交互：按钮短暂切换为绿色对勾并回弹还原 */
-export function flashCopied(btn: HTMLButtonElement): void {
+export const COPY_FEEDBACK_MS = 1200
+const copyLabelTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>()
+
+/** 复制反馈默认使用绿色对勾，也可以临时切换按钮中预留的文案。 */
+export function flashCopied(btn: HTMLButtonElement, feedback?: { label: string; ok: boolean }): void {
+  if (feedback) {
+    clearTimeout(copyLabelTimers.get(btn))
+    const labels = btn.querySelectorAll<HTMLElement>('[data-copy-label]')
+    const showLabel = (label: string) => {
+      for (const item of labels) {
+        item.setAttribute('aria-hidden', String(item.dataset.copyLabel !== label))
+      }
+    }
+    showLabel(feedback.label)
+    btn.classList.toggle('is-copied', feedback.ok)
+    btn.classList.toggle('is-copy-failed', !feedback.ok)
+    copyLabelTimers.set(btn, setTimeout(() => {
+      copyLabelTimers.delete(btn)
+      btn.classList.remove('is-copied', 'is-copy-failed')
+      showLabel('')
+    }, COPY_FEEDBACK_MS))
+    return
+  }
+
   const svg = btn.querySelector('svg.rdt-icon')
   btn.classList.add('is-copied')
   if (svg) {
@@ -139,9 +161,9 @@ export function flashCopied(btn: HTMLButtonElement): void {
     setTimeout(() => {
       btn.classList.remove('is-copied')
       if (checkSvg.isConnected) checkSvg.replaceWith(svg)
-    }, 1200)
+    }, COPY_FEEDBACK_MS)
   } else {
-    setTimeout(() => btn.classList.remove('is-copied'), 1200)
+    setTimeout(() => btn.classList.remove('is-copied'), COPY_FEEDBACK_MS)
   }
 }
 

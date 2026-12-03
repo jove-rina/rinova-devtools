@@ -1,0 +1,2203 @@
+{
+  "environment": {
+    "chrome": "Chrome/158.0.8127.38",
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "observations": {
+    "native-dark-table": {
+      "header": [
+        {
+          "text": "请求路径",
+          "tab": 0,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 160,
+            "height": 41,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "left": 61
+          }
+        },
+        {
+          "text": "状态码",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 221,
+            "y": 402,
+            "width": 82,
+            "height": 41,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "left": 221
+          }
+        },
+        {
+          "text": "耗时 (ms)",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 303,
+            "y": 402,
+            "width": 138,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 303
+          }
+        }
+      ],
+      "gear": false,
+      "right": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": false
+      },
+      "tabIn": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "请求路径",
+        "label": null,
+        "visible": true
+      },
+      "arrow": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "shiftF10": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": true
+      },
+      "returnShift": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "menuKey": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": true
+      },
+      "returnMenu": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "tabOut": {
+        "tag": "TR",
+        "cls": "is-active is-clickable",
+        "key": "users",
+        "text": "/api/users20065",
+        "label": null,
+        "visible": true
+      },
+      "widthBefore": 160,
+      "grip": {
+        "w": 11,
+        "opacity": "1",
+        "cursor": "col-resize",
+        "left": "rgb(155, 168, 184)",
+        "right": "rgb(155, 168, 184)",
+        "leftWidth": "1px",
+        "rightWidth": "1px",
+        "height": "20px"
+      },
+      "during": null,
+      "widthAfter": 160
+    },
+    "native-light-table": {
+      "header": [
+        {
+          "text": "请求路径",
+          "tab": 0,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 160,
+            "height": 41,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "left": 61
+          }
+        },
+        {
+          "text": "状态码",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 221,
+            "y": 402,
+            "width": 82,
+            "height": 41,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "left": 221
+          }
+        },
+        {
+          "text": "耗时 (ms)",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 303,
+            "y": 402,
+            "width": 138,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 303
+          }
+        }
+      ],
+      "gear": false,
+      "right": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": false
+      },
+      "tabIn": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "请求路径",
+        "label": null,
+        "visible": true
+      },
+      "arrow": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "shiftF10": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": true
+      },
+      "returnShift": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "menuKey": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": true
+      },
+      "returnMenu": {
+        "tag": "TH",
+        "cls": "",
+        "key": null,
+        "text": "状态码",
+        "label": null,
+        "visible": true
+      },
+      "tabOut": {
+        "tag": "TR",
+        "cls": "is-active is-clickable",
+        "key": "users",
+        "text": "/api/users20065",
+        "label": null,
+        "visible": true
+      },
+      "widthBefore": 160,
+      "grip": {
+        "w": 11,
+        "opacity": "1",
+        "cursor": "col-resize",
+        "left": "rgb(82, 96, 113)",
+        "right": "rgb(82, 96, 113)",
+        "leftWidth": "1px",
+        "rightWidth": "1px",
+        "height": "20px"
+      },
+      "during": null,
+      "widthAfter": 160
+    },
+    "vue-light-table": {
+      "header": [
+        {
+          "text": "请求路径",
+          "tab": 0,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 67,
+            "y": 396,
+            "width": 160,
+            "height": 41,
+            "top": 396,
+            "right": 227,
+            "bottom": 437,
+            "left": 67
+          }
+        },
+        {
+          "text": "状态码",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 227,
+            "y": 396,
+            "width": 82,
+            "height": 41,
+            "top": 396,
+            "right": 309,
+            "bottom": 437,
+            "left": 227
+          }
+        },
+        {
+          "text": "耗时 (ms)",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 309,
+            "y": 396,
+            "width": 138,
+            "height": 41,
+            "top": 396,
+            "right": 447,
+            "bottom": 437,
+            "left": 309
+          }
+        }
+      ],
+      "gear": false,
+      "right": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": false
+      }
+    },
+    "react-dark-table": {
+      "header": [
+        {
+          "text": "请求路径",
+          "tab": 0,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 67,
+            "y": 396,
+            "width": 160,
+            "height": 41,
+            "top": 396,
+            "right": 227,
+            "bottom": 437,
+            "left": 67
+          }
+        },
+        {
+          "text": "状态码",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 227,
+            "y": 396,
+            "width": 82,
+            "height": 41,
+            "top": 396,
+            "right": 309,
+            "bottom": 437,
+            "left": 227
+          }
+        },
+        {
+          "text": "耗时 (ms)",
+          "tab": -1,
+          "description": "右键或 Shift+F10 打开列设置",
+          "box": {
+            "x": 309,
+            "y": 396,
+            "width": 138,
+            "height": 41,
+            "top": 396,
+            "right": 447,
+            "bottom": 437,
+            "left": 309
+          }
+        }
+      ],
+      "gear": false,
+      "right": {
+        "tag": "INPUT",
+        "cls": "rdt-choice__control",
+        "key": null,
+        "text": "",
+        "label": null,
+        "visible": false
+      }
+    },
+    "native-dark-shell": {
+      "selected": {
+        "sel": ".rdt-rail .rdt-rail__item[data-plugin=\"network\"]",
+        "box": {
+          "x": 18.5,
+          "y": 305,
+          "width": 34,
+          "height": 34,
+          "top": 305,
+          "right": 52.5,
+          "bottom": 339,
+          "left": 18.5
+        },
+        "text": "",
+        "label": "网络",
+        "opacity": "1",
+        "cursor": "pointer",
+        "bg": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(232, 238, 245)",
+        "outline": "rgb(232, 238, 245) none 3px",
+        "focusVisible": false
+      },
+      "indicator": {
+        "sel": ".rdt-rail__indicator",
+        "box": {
+          "x": 13,
+          "y": 314,
+          "width": 2,
+          "height": 17,
+          "top": 314,
+          "right": 15,
+          "bottom": 331,
+          "left": 13
+        },
+        "text": "",
+        "label": null,
+        "opacity": "1",
+        "cursor": "auto",
+        "bg": "rgb(232, 238, 245)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(232, 238, 245)",
+        "outline": "rgb(232, 238, 245) none 3px",
+        "focusVisible": false
+      },
+      "rail": [
+        {
+          "label": "配置",
+          "text": ""
+        },
+        {
+          "label": "快捷操作",
+          "text": ""
+        },
+        {
+          "label": "网络",
+          "text": ""
+        },
+        {
+          "label": "日志",
+          "text": ""
+        },
+        {
+          "label": "存储",
+          "text": ""
+        },
+        {
+          "label": "主题：深色",
+          "text": ""
+        },
+        {
+          "label": "设置",
+          "text": ""
+        }
+      ],
+      "hoverImmediate": true,
+      "hover": {
+        "sel": ".rdt-rail .rdt-rail__item[data-plugin=\"storage\"]",
+        "box": {
+          "x": 18.5,
+          "y": 377,
+          "width": 34,
+          "height": 34,
+          "top": 377,
+          "right": 52.5,
+          "bottom": 411,
+          "left": 18.5
+        },
+        "text": "",
+        "label": "存储",
+        "opacity": "1",
+        "cursor": "pointer",
+        "bg": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(155, 168, 184)",
+        "outline": "rgb(155, 168, 184) none 3px",
+        "focusVisible": false
+      },
+      "bridge": null,
+      "leaveImmediate": true,
+      "focus": {
+        "tag": "BUTTON",
+        "cls": "rdt-rail__item",
+        "key": null,
+        "text": "",
+        "label": "日志",
+        "visible": true
+      },
+      "focusTip": "日志",
+      "nextFocusTip": [
+        "存储"
+      ],
+      "blurImmediate": false,
+      "names": {
+        "launcher": "打开 Rinova DevTools",
+        "panel": "Rinova DevTools",
+        "brand": {
+          "sel": ".rdt-brand__name",
+          "box": {
+            "x": 47,
+            "y": 194.5,
+            "width": 241.796875,
+            "height": 24,
+            "top": 194.5,
+            "right": 288.796875,
+            "bottom": 218.5,
+            "left": 47
+          },
+          "text": "默认内置插件 · Rinova DevTools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        "buttons": [
+          {
+            "label": "放大",
+            "title": "放大"
+          },
+          {
+            "label": "关闭",
+            "title": "关闭"
+          }
+        ]
+      },
+      "ax": [
+        {
+          "role": "RootWebArea",
+          "name": "默认内置插件 · Rinova DevTools"
+        },
+        {
+          "role": "region",
+          "name": "Rinova DevTools"
+        },
+        {
+          "role": "button",
+          "name": "打开 Rinova DevTools"
+        },
+        {
+          "role": "StaticText",
+          "name": "默认内置插件 · Rinova DevTools"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "默认内置插件 · Rinova DevTools"
+        }
+      ],
+      "before": {
+        "x": 12,
+        "y": 184,
+        "width": 640,
+        "height": 560,
+        "top": 184,
+        "right": 652,
+        "bottom": 744,
+        "left": 12
+      },
+      "max": {
+        "panel": {
+          "x": 12,
+          "y": 8,
+          "width": 1260,
+          "height": 736,
+          "top": 8,
+          "right": 1272,
+          "bottom": 744,
+          "left": 12
+        },
+        "launcher": {
+          "x": 12,
+          "y": 752,
+          "width": 36,
+          "height": 36,
+          "top": 752,
+          "right": 48,
+          "bottom": 788,
+          "left": 12
+        },
+        "names": [
+          "还原",
+          "关闭"
+        ]
+      },
+      "restored": {
+        "x": 12,
+        "y": 184,
+        "width": 640,
+        "height": 560,
+        "top": 184,
+        "right": 652,
+        "bottom": 744,
+        "left": 12
+      }
+    },
+    "native-light-shell": {
+      "selected": {
+        "sel": ".rdt-rail .rdt-rail__item[data-plugin=\"network\"]",
+        "box": {
+          "x": 18.5,
+          "y": 305,
+          "width": 34,
+          "height": 34,
+          "top": 305,
+          "right": 52.5,
+          "bottom": 339,
+          "left": 18.5
+        },
+        "text": "",
+        "label": "网络",
+        "opacity": "1",
+        "cursor": "pointer",
+        "bg": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(24, 32, 42)",
+        "outline": "rgb(24, 32, 42) none 3px",
+        "focusVisible": false
+      },
+      "indicator": {
+        "sel": ".rdt-rail__indicator",
+        "box": {
+          "x": 13,
+          "y": 314,
+          "width": 2,
+          "height": 17,
+          "top": 314,
+          "right": 15,
+          "bottom": 331,
+          "left": 13
+        },
+        "text": "",
+        "label": null,
+        "opacity": "1",
+        "cursor": "auto",
+        "bg": "rgb(24, 32, 42)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(24, 32, 42)",
+        "outline": "rgb(24, 32, 42) none 3px",
+        "focusVisible": false
+      },
+      "rail": [
+        {
+          "label": "配置",
+          "text": ""
+        },
+        {
+          "label": "快捷操作",
+          "text": ""
+        },
+        {
+          "label": "网络",
+          "text": ""
+        },
+        {
+          "label": "日志",
+          "text": ""
+        },
+        {
+          "label": "存储",
+          "text": ""
+        },
+        {
+          "label": "主题：浅色",
+          "text": ""
+        },
+        {
+          "label": "设置",
+          "text": ""
+        }
+      ],
+      "hoverImmediate": true,
+      "hover": {
+        "sel": ".rdt-rail .rdt-rail__item[data-plugin=\"storage\"]",
+        "box": {
+          "x": 18.5,
+          "y": 377,
+          "width": 34,
+          "height": 34,
+          "top": 377,
+          "right": 52.5,
+          "bottom": 411,
+          "left": 18.5
+        },
+        "text": "",
+        "label": "存储",
+        "opacity": "1",
+        "cursor": "pointer",
+        "bg": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "shadow": "none",
+        "color": "rgb(82, 96, 113)",
+        "outline": "rgb(82, 96, 113) none 3px",
+        "focusVisible": false
+      },
+      "bridge": null,
+      "leaveImmediate": true,
+      "focus": {
+        "tag": "BUTTON",
+        "cls": "rdt-rail__item",
+        "key": null,
+        "text": "",
+        "label": "日志",
+        "visible": true
+      },
+      "focusTip": "日志",
+      "nextFocusTip": [
+        "存储"
+      ],
+      "blurImmediate": false,
+      "names": {
+        "launcher": "打开 Rinova DevTools",
+        "panel": "Rinova DevTools",
+        "brand": {
+          "sel": ".rdt-brand__name",
+          "box": {
+            "x": 47,
+            "y": 194.5,
+            "width": 241.796875,
+            "height": 24,
+            "top": 194.5,
+            "right": 288.796875,
+            "bottom": 218.5,
+            "left": 47
+          },
+          "text": "默认内置插件 · Rinova DevTools",
+          "label": null,
+          "opacity": "1",
+          "cursor": "grab",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        "buttons": [
+          {
+            "label": "放大",
+            "title": "放大"
+          },
+          {
+            "label": "关闭",
+            "title": "关闭"
+          }
+        ]
+      },
+      "ax": [
+        {
+          "role": "RootWebArea",
+          "name": "默认内置插件 · Rinova DevTools"
+        },
+        {
+          "role": "region",
+          "name": "Rinova DevTools"
+        },
+        {
+          "role": "button",
+          "name": "打开 Rinova DevTools"
+        },
+        {
+          "role": "StaticText",
+          "name": "默认内置插件 · Rinova DevTools"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "默认内置插件 · Rinova DevTools"
+        }
+      ],
+      "before": {
+        "x": 12,
+        "y": 184,
+        "width": 640,
+        "height": 560,
+        "top": 184,
+        "right": 652,
+        "bottom": 744,
+        "left": 12
+      },
+      "max": {
+        "panel": {
+          "x": 12,
+          "y": 8,
+          "width": 1260,
+          "height": 736,
+          "top": 8,
+          "right": 1272,
+          "bottom": 744,
+          "left": 12
+        },
+        "launcher": {
+          "x": 12,
+          "y": 752,
+          "width": 36,
+          "height": 36,
+          "top": 752,
+          "right": 48,
+          "bottom": 788,
+          "left": 12
+        },
+        "names": [
+          "还原",
+          "关闭"
+        ]
+      },
+      "restored": {
+        "x": 12,
+        "y": 184,
+        "width": 640,
+        "height": 560,
+        "top": 184,
+        "right": 652,
+        "bottom": 744,
+        "left": 12
+      }
+    }
+  },
+  "frames": [
+    {
+      "file": "native-dark-table-before.png",
+      "note": "静止把柄和表头右端。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "9a3600a130d242bbf73a08bb19086b6cbeb319cda1fc3ab76f87853d0ceaeb19",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-right-click.png",
+      "note": "表头右键打开列设置。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 162,
+        "scale": 1
+      },
+      "sha256": "25ad231d2c8a96ceeb9e1e413e167fca23aec9a3b141be32afc5754ba5a4ee7e",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 141,
+            "y": 426,
+            "width": 160,
+            "height": 122,
+            "top": 426,
+            "right": 301,
+            "bottom": 548,
+            "left": 141
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-keyboard-focus.png",
+      "note": "Tab 一次进入表头，方向键移动到下一列。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "f6775ea475f6ce08ab40c3bb31fcdd525eaa5cfec02f866f6c764e831d008b35",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-shift-f10.png",
+      "note": "在方向键移动到的表头用 Shift+F10 打开。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 183,
+        "scale": 1
+      },
+      "sha256": "587aae2d342d975427cc5633c3793f3979e23db48fb2ca31a4c73db2ce27bd9f",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 221,
+            "y": 447,
+            "width": 160,
+            "height": 122,
+            "top": 447,
+            "right": 381,
+            "bottom": 569,
+            "left": 221
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-menu-key.png",
+      "note": "表头菜单键（CDP ContextMenu）打开。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 183,
+        "scale": 1
+      },
+      "sha256": "587aae2d342d975427cc5633c3793f3979e23db48fb2ca31a4c73db2ce27bd9f",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 221,
+            "y": 447,
+            "width": 160,
+            "height": 122,
+            "top": 447,
+            "right": 381,
+            "bottom": 569,
+            "left": 221
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-table-after.png",
+      "note": "放开指针后第一列变宽。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "973c6b0b3f66a1bea23da5ce8fce5e2db9168aa518b5286396f50ed3c62d5454",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-before.png",
+      "note": "静止把柄和表头右端。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "ed75cb0f62eaf40c92fc2d20f672c7d1267fad491bc84cae57084bfa1a075b6e",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-right-click.png",
+      "note": "表头右键打开列设置。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 162,
+        "scale": 1
+      },
+      "sha256": "2951fa222cb6444bdcc1754d1cd9ffdb2514a322abb98be5dbab950413781cbd",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 141,
+            "y": 426,
+            "width": 160,
+            "height": 122,
+            "top": 426,
+            "right": 301,
+            "bottom": 548,
+            "left": 141
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-keyboard-focus.png",
+      "note": "Tab 一次进入表头，方向键移动到下一列。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "470aa4eefb11145f40cc82b0f537464ce9d79049bf63f378ee6145dcda51f00e",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-shift-f10.png",
+      "note": "在方向键移动到的表头用 Shift+F10 打开。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 183,
+        "scale": 1
+      },
+      "sha256": "0c9f9ea63f315af258dec0238ea36a822669041bedde13d08bf39194a7ebff0c",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 221,
+            "y": 447,
+            "width": 160,
+            "height": 122,
+            "top": 447,
+            "right": 381,
+            "bottom": 569,
+            "left": 221
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-menu-key.png",
+      "note": "表头菜单键（CDP ContextMenu）打开。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 183,
+        "scale": 1
+      },
+      "sha256": "0c9f9ea63f315af258dec0238ea36a822669041bedde13d08bf39194a7ebff0c",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 221,
+            "y": 447,
+            "width": 160,
+            "height": 122,
+            "top": 447,
+            "right": 381,
+            "bottom": 569,
+            "left": 221
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-table-after.png",
+      "note": "放开指针后第一列变宽。",
+      "clip": {
+        "x": 53,
+        "y": 394,
+        "width": 396,
+        "height": 57,
+        "scale": 1
+      },
+      "sha256": "a8933e1a06c59754044765572a603baca2297cdd4e4fca115871efafc1e62d6c",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 61,
+            "y": 402,
+            "width": 380,
+            "height": 41,
+            "top": 402,
+            "right": 441,
+            "bottom": 443,
+            "left": 61
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "vue-light-table-right-click.png",
+      "note": "表头右键打开列设置。",
+      "clip": {
+        "x": 59,
+        "y": 388,
+        "width": 396,
+        "height": 162,
+        "scale": 1
+      },
+      "sha256": "5ed0557430a22ff05276a50cba9027d459035b1bcaa8fdb395c283f5220bbf0f",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 67,
+            "y": 396,
+            "width": 380,
+            "height": 41,
+            "top": 396,
+            "right": 447,
+            "bottom": 437,
+            "left": 67
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 147,
+            "y": 420,
+            "width": 160,
+            "height": 122,
+            "top": 420,
+            "right": 307,
+            "bottom": 542,
+            "left": 147
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "react-dark-table-right-click.png",
+      "note": "表头右键打开列设置。",
+      "clip": {
+        "x": 59,
+        "y": 388,
+        "width": 396,
+        "height": 162,
+        "scale": 1
+      },
+      "sha256": "74c46cc83b05502a847b9f71d6558657e6a028af111d2751db5c12f5511577a6",
+      "infos": [
+        {
+          "sel": ".rdt-table table[aria-label=\"诊断请求列表\"] thead",
+          "box": {
+            "x": 67,
+            "y": 396,
+            "width": 380,
+            "height": 41,
+            "top": 396,
+            "right": 447,
+            "bottom": 437,
+            "left": 67
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-table__column-menu",
+          "box": {
+            "x": 147,
+            "y": 420,
+            "width": 160,
+            "height": 122,
+            "top": 420,
+            "right": 307,
+            "bottom": 542,
+            "left": 147
+          },
+          "text": "请求路径状态码耗时 (ms)",
+          "label": "列设置",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-nav-hover.png",
+      "note": "网络选中竖条、存储 hover 浅底与 Tooltip。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 102,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "6d38e8a2fdb4980fcdd4a70a64ea2cbbf3babae8625cc457cae14b53a9219c63",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "text": "存储",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(31, 39, 50)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-nav-away.png",
+      "note": "指针移出后 Tooltip 与 hover 底消失。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 62,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "749b9a8719555459ec2efd80b3c809245ca13254ae4d031caf6df11ffc7ef854",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-nav-keyboard.png",
+      "note": "按 Tab 后显示图标焦点与相应 Tooltip。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 102,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "b5eee3a38e9a019edb294d11ee0a6afdcc295343bb57ace23b4e4022f20e658e",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(22, 28, 35)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 341,
+            "width": 42,
+            "height": 35,
+            "top": 341,
+            "right": 98.5,
+            "bottom": 376,
+            "left": 56.5
+          },
+          "text": "日志",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(31, 39, 50)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-window-before.png",
+      "note": "放大前窗口与悬浮球。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 620,
+        "scale": 1
+      },
+      "sha256": "7303a1987cc17ff1070b6b112ffb34bd0a1c96cc5e0d05e195120a29fa8f774c",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(37, 46, 58) 0%, rgb(23, 29, 38) 52%, rgb(17, 22, 29) 100%)",
+          "shadow": "rgba(0, 0, 0, 0.42) 0px 12px 28px 0px, rgba(59, 130, 246, 0.28) 0px 6px 20px 0px, rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset",
+          "color": "rgb(96, 165, 250)",
+          "outline": "rgb(96, 165, 250) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-window-max.png",
+      "note": "放大后窗口、安全边距与悬浮球。",
+      "clip": {
+        "x": 4,
+        "y": 0,
+        "width": 1276,
+        "height": 796,
+        "scale": 1
+      },
+      "sha256": "8c82e860a43594b4f1a218526b6e4e79ff19915ee2019a52a24198e5194662b5",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 8,
+            "width": 1260,
+            "height": 736,
+            "top": 8,
+            "right": 1272,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(37, 46, 58) 0%, rgb(23, 29, 38) 52%, rgb(17, 22, 29) 100%)",
+          "shadow": "rgba(0, 0, 0, 0.42) 0px 12px 28px 0px, rgba(59, 130, 246, 0.28) 0px 6px 20px 0px, rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset",
+          "color": "rgb(96, 165, 250)",
+          "outline": "rgb(96, 165, 250) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-dark-window-restored.png",
+      "note": "点击还原后查看窗口的位置和尺寸。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 620,
+        "scale": 1
+      },
+      "sha256": "a6a1e88604539e4ad8feabf8af1743ce8c96d7781772819620dd03fe23f2d760",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(0, 0, 0, 0.56) 0px 22px 54px 0px, rgba(0, 0, 0, 0.34) 0px 4px 12px 0px",
+          "color": "rgb(232, 238, 245)",
+          "outline": "rgb(232, 238, 245) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(37, 46, 58) 0%, rgb(23, 29, 38) 52%, rgb(17, 22, 29) 100%)",
+          "shadow": "rgba(0, 0, 0, 0.42) 0px 12px 28px 0px, rgba(59, 130, 246, 0.28) 0px 6px 20px 0px, rgba(255, 255, 255, 0.22) 0px 1px 0px 0px inset",
+          "color": "rgb(96, 165, 250)",
+          "outline": "rgb(96, 165, 250) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-nav-hover.png",
+      "note": "网络选中竖条、存储 hover 浅底与 Tooltip。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 102,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "05f33bee097d6b448829b88fabd79c3713d8968da623040c5aa24e266977a538",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "text": "存储",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-nav-away.png",
+      "note": "指针移出后 Tooltip 与 hover 底消失。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 62,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "4401f3efab1d2d167334d9b0667d3b503d84971c89380bd9b37d0e6fbe843fda",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-nav-keyboard.png",
+      "note": "按 Tab 后显示图标焦点与相应 Tooltip。",
+      "clip": {
+        "x": 5,
+        "y": 221,
+        "width": 102,
+        "height": 502,
+        "scale": 1
+      },
+      "sha256": "ba224851c7332d2a0d641309bac52ea186489c4f9d90a034f7be560748d42b95",
+      "infos": [
+        {
+          "sel": ".rdt-rail",
+          "box": {
+            "x": 13,
+            "y": 229,
+            "width": 46,
+            "height": 486,
+            "top": 229,
+            "right": 59,
+            "bottom": 715,
+            "left": 13
+          },
+          "text": "v0.10",
+          "label": "调试工具面板",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "none",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-tooltip[role=\"tooltip\"]",
+          "box": {
+            "x": 56.5,
+            "y": 341,
+            "width": 42,
+            "height": 35,
+            "top": 341,
+            "right": 98.5,
+            "bottom": 376,
+            "left": 56.5
+          },
+          "text": "日志",
+          "label": null,
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-window-before.png",
+      "note": "放大前窗口与悬浮球。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 620,
+        "scale": 1
+      },
+      "sha256": "d5e254ce63491b9609d421dad74593232ac52590bbcf301bbff3a20d2c4d0cde",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(255, 255, 255) 0%, rgb(243, 246, 250) 60%, rgb(233, 238, 245) 100%)",
+          "shadow": "rgba(15, 23, 42, 0.16) 0px 12px 28px 0px, rgba(37, 99, 235, 0.2) 0px 6px 20px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset",
+          "color": "rgb(29, 78, 216)",
+          "outline": "rgb(29, 78, 216) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-window-max.png",
+      "note": "放大后窗口、安全边距与悬浮球。",
+      "clip": {
+        "x": 4,
+        "y": 0,
+        "width": 1276,
+        "height": 796,
+        "scale": 1
+      },
+      "sha256": "ef3017452010f365becee8ac9a45898276bd30bd73b05b228e50cbc88c826436",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 8,
+            "width": 1260,
+            "height": 736,
+            "top": 8,
+            "right": 1272,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(255, 255, 255) 0%, rgb(243, 246, 250) 60%, rgb(233, 238, 245) 100%)",
+          "shadow": "rgba(15, 23, 42, 0.16) 0px 12px 28px 0px, rgba(37, 99, 235, 0.2) 0px 6px 20px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset",
+          "color": "rgb(29, 78, 216)",
+          "outline": "rgb(29, 78, 216) none 3px",
+          "focusVisible": false
+        }
+      ]
+    },
+    {
+      "file": "native-light-window-restored.png",
+      "note": "点击还原后查看窗口的位置和尺寸。",
+      "clip": {
+        "x": 4,
+        "y": 176,
+        "width": 656,
+        "height": 620,
+        "scale": 1
+      },
+      "sha256": "d5e254ce63491b9609d421dad74593232ac52590bbcf301bbff3a20d2c4d0cde",
+      "infos": [
+        {
+          "sel": ".rdt-panel",
+          "box": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          },
+          "text": "默认内置插件 · Rinova DevToolslocal网络0 条记录v0.10恢复默认自动保存到本地还没有注册快捷操作。通过 actions 选项或 devtools.registerAction() 添加。0 / 0全部0异常0Fet",
+          "label": "Rinova DevTools",
+          "opacity": "1",
+          "cursor": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "none",
+          "shadow": "rgba(15, 23, 42, 0.18) 0px 22px 54px 0px, rgba(15, 23, 42, 0.08) 0px 4px 12px 0px",
+          "color": "rgb(24, 32, 42)",
+          "outline": "rgb(24, 32, 42) none 3px",
+          "focusVisible": false
+        },
+        {
+          "sel": ".rdt-launcher",
+          "box": {
+            "x": 12,
+            "y": 752,
+            "width": 36,
+            "height": 36,
+            "top": 752,
+            "right": 48,
+            "bottom": 788,
+            "left": 12
+          },
+          "text": "",
+          "label": "打开 Rinova DevTools",
+          "opacity": "1",
+          "cursor": "pointer",
+          "bg": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(155deg, rgb(255, 255, 255) 0%, rgb(243, 246, 250) 60%, rgb(233, 238, 245) 100%)",
+          "shadow": "rgba(15, 23, 42, 0.16) 0px 12px 28px 0px, rgba(37, 99, 235, 0.2) 0px 6px 20px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset",
+          "color": "rgb(29, 78, 216)",
+          "outline": "rgb(29, 78, 216) none 3px",
+          "focusVisible": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "name": "native-dark-jsonview-copy-5-after-click.png",
+    "sha256": "3e77e03311efa86e8510e233ba736972457874ea162345b4f2596619b7dae705",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 99,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-5-after-click.png",
+    "sha256": "b4d441939f6789462953be64a57d107fb0b2f92bfd7dc6d7015267fea7348829",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 99,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-5-after-click.png",
+    "sha256": "6d5f28ba3504d6692bfc2dfabcdacff91fba641b5cacf08237c1618390dd8905",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 105,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-5-after-click.png",
+    "sha256": "eb97f9e128551037348ab287682c68966c1321b368771464a5bd56d02f1b1142",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 105,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-5-after-click.png",
+    "sha256": "6d5f28ba3504d6692bfc2dfabcdacff91fba641b5cacf08237c1618390dd8905",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 105,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-5-after-click.png",
+    "sha256": "eb97f9e128551037348ab287682c68966c1321b368771464a5bd56d02f1b1142",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions",
+        "x": 105,
+        "y": 430,
+        "w": 136,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__actions"
+      }
+    ]
+  }
+]

@@ -11,7 +11,7 @@ const renderCount = () => {
 
 const devtools = createDevtools({
   appName: 'Vanilla 页面',
-  version: '0.10.1-demo',
+  version: '0.11.0-demo',
   theme: 'auto',
   size: 'sm',
   storagePrefix: 'vanilla-demo',
@@ -145,7 +145,15 @@ const devtools = createDevtools({
           content: dialogSelect.el,
           onClose: (result) => ctx.toast(result === 'confirm' ? '已确认' : '已取消')
         }, advanced)
-        const date = mount(DatePicker, { ariaLabel: '选择日期范围', range: true }, advanced)
+        const panelDialog = mount(Dialog, {
+          label: '打开面板级对话框',
+          title: '面板级确认',
+          modal: 'panel',
+          content: '缩小后面板应收起，对话框保持打开。',
+          onClose: (result) => ctx.toast(result === 'confirm' ? '面板级已确认' : '面板级已取消')
+        }, advanced)
+        const date = mount(DatePicker, { ariaLabel: '选择日期' }, advanced)
+        const dateRange = mount(DatePicker, { ariaLabel: '选择日期范围', range: true }, advanced)
         const code = mount(CodeEditor, { language: 'json', code: JSON.stringify(requests, null, 2) }, advanced)
         const tabs = mount(Tabs, {
           ariaLabel: '数据展示示例',
@@ -163,8 +171,10 @@ const devtools = createDevtools({
           metadata.dispose()
           split.dispose()
           dialog.dispose()
+          panelDialog.dispose()
           dialogSelect.dispose()
           date.dispose()
+          dateRange.dispose()
           code.dispose()
           tabs.dispose()
         })

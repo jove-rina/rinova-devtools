@@ -1,5 +1,9 @@
+import { watchLayout, type LayoutWatch } from './layout-watch'
+import { pageOverlayRoot } from './page-layer'
+
 export type PopupPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto'
 export type PopupCloseReason = 'outside' | 'escape' | 'anchor-hidden' | 'program'
+
 
 export interface PopupOptions {
   placement?: PopupPlacement
@@ -7,6 +11,8 @@ export interface PopupOptions {
   maxWidth?: number
   matchAnchorWidth?: boolean
   closeOnOutside?: boolean
+  /** 锚点是点位弹出的大容器（如整个表格）时，锚点内弹层外的按下也算外部 */
+  closeOnAnchorPress?: boolean
   closeOnEscape?: boolean
   onClose?: (reason: PopupCloseReason) => void
 }
@@ -45,8 +51,7 @@ function push(doc: Document, entry: StackEntry): () => void {
   if (!stack) {
     const entries: StackEntry[] = []
     const active = (path: EventTarget[]) => {
-      const dialog = path.find((target) => (target as Element).localName === 'dialog' &&
-        (target as Element).matches(':modal'))
+      const dialog = path.find((target) => target instanceof HTMLDialogElement && target.open)
       for (let i = entries.length - 1; i >= 0; i--) {
         if (entries[i].dialog === (dialog ?? null)) return entries[i]
       }
@@ -56,7 +61,16 @@ function push(doc: Document, entry: StackEntry): () => void {
       const path = event.composedPath()
       const top = active(path)
       if (!top || top.options.closeOnOutside === false) return
-      if (!path.includes(top.anchor) && !path.includes(top.content)) top.close('outside')
+      if (path.includes(top.content) || (path.includes(top.anchor) && !top.options.closeOnAnchorPress)) return
+      // Title-bar drag starts with pointerdown on `.rdt-panel__header`, which is
+      // neither the anchor nor the popup. Treat it as chrome, not an outside click,
+      // so the popup can follow `rdt-panel-move` and stay open after release.
+      if (isPanelHeaderPointer(path)) return
+      top.close('outside')
+    }
+
+    function isPanelHeaderPointer(path: EventTarget[]): boolean {
+      return path.some((node) => node instanceof Element && Boolean(node.closest('.rdt-panel__header')))
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.key !== 'Escape') return
@@ -130,7 +144,7 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
   const doc = anchor.ownerDocument
   const win = doc.defaultView
   let detach: (() => void) | undefined
-  let frame: number | undefined
+  let watch: LayoutWatch | undefined
   let disposed = false
   let lastGeometry: Array<number | string | undefined> | undefined
   let point: PopupPoint | undefined
@@ -141,7 +155,7 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
     const dialog = anchor.closest('dialog')
     return anchor.isConnected && anchor.getClientRects().length > 0 &&
       (!dialog || dialog.open) &&
-      (!panel || (panel.classList.contains('is-open') && panel.getAttribute('data-collapsed') !== 'true')) &&
+      (!panel || panel.classList.contains('is-open')) &&
       (!view || view.classList.contains('is-active'))
   }
 
@@ -149,8 +163,8 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
     if (!detach) return
     detach()
     detach = undefined
-    if (frame !== undefined) win?.cancelAnimationFrame(frame)
-    frame = undefined
+    watch?.stop()
+    watch = undefined
     lastGeometry = undefined
     point = undefined
     content.remove()
@@ -178,8 +192,6 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
       geometry[geometry.length - 1] = content.scrollHeight
       lastGeometry = geometry
     }
-    // A panel may move or animate without firing a resize or scroll event.
-    frame = win.requestAnimationFrame(track)
   }
 
   return {
@@ -191,12 +203,20 @@ export function createPopup(anchor: HTMLElement, content: HTMLElement, options: 
       if (!win || disposed || !visible()) return false
       const root = anchor.getRootNode()
       const parent = anchor.closest('.rdt-root')
-      if (!parent || !('host' in root)) return false
+      const dialog = anchor.closest<HTMLDialogElement>('dialog.rdt-dialog[open]')
+      const shadowRoot = root instanceof ShadowRoot ? root : null
+      const fallback = parent
+        ?? (shadowRoot?.querySelector('.rdt-root') as HTMLElement | null)
+        ?? shadowRoot
+        ?? pageOverlayRoot(doc)
+      const mountTo = dialog ?? fallback
+      if (!mountTo) return false
       content.classList.add('rdt-popup')
       point = at
-      const dialog = anchor.closest<HTMLDialogElement>('dialog.rdt-dialog[open]')
-      ;(dialog ?? parent).appendChild(content)
+      mountTo.appendChild(content)
       detach = push(doc, { anchor, content, dialog, options, close })
+      const panel = anchor.closest('.rdt-panel')
+      watch = watchLayout([anchor, content, parent, panel], track)
       track()
       return Boolean(detach)
     },

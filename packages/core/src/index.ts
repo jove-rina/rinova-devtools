@@ -12,17 +12,20 @@ export { Splitter } from './ui/splitter'
 export type { SplitterProps } from './ui/splitter'
 export { Dialog } from './ui/dialog'
 export type { DialogProps, DialogResult } from './ui/dialog'
+export { TitleBar, WindowControls, SideNav } from './ui/shell-chrome'
+export type { TitleBarProps, WindowControlsProps, SideNavProps } from './ui/shell-chrome'
 export { DatePicker } from './ui/date-picker'
 export type { DatePickerProps, DatePickerValue, DateRange } from './ui/date-picker'
-export { CodeEditor } from './ui/code-editor'
+export { CodeEditor, CODE_EDITOR_HIGHLIGHT_MAX_LINES } from './ui/code-editor'
 export type { CodeEditorProps } from './ui/code-editor'
 export { defineComponent, mount } from './ui/component'
 export type { ComponentDef, ComponentHandle, ComponentView } from './ui/component'
-export { Button, Input, Textarea, Tag, Segmented, input, textarea, switchControl, checkbox, radio, Switch, Checkbox, Radio } from './ui/form-controls'
+export { Button, BUTTON_CONFIRM_MS, Input, Textarea, Tag, Segmented, input, textarea, switchControl, checkbox, radio, Switch, Checkbox, Radio } from './ui/form-controls'
 export type { ButtonProps, InputProps, TextareaProps, TagProps, SegmentedItem, SegmentedProps, SwitchProps, CheckboxProps, RadioProps } from './ui/form-controls'
 export { CheckboxGroup, RadioGroup, checkboxGroup, radioGroup } from './ui/choice-groups'
 export type { CheckboxGroupProps, RadioGroupProps, ChoiceGroupOption } from './ui/choice-groups'
 export { createPopup } from './ui/popup'
+export { PANEL_MOVE_EVENT, watchLayout } from './ui/layout-watch'
 export type { PopupCloseReason, PopupHandle, PopupOptions, PopupPlacement, PopupPoint } from './ui/popup'
 export { ContextMenu, Popover, Tooltip } from './ui/overlays'
 export type { ContextMenuItem, ContextMenuProps, PopoverProps, TooltipProps } from './ui/overlays'
@@ -30,7 +33,7 @@ export { MultiSelect, Select } from './ui/select'
 export type { MultiSelectProps, SelectOption, SelectProps } from './ui/select'
 export { defineTable, Table } from './ui/table'
 export type { TableColumn, TableProps, TableRowKey, TableSort } from './ui/table'
-export { JsonView, KeyValue } from './ui/inspectors'
+export { JsonView, KeyValue, JSON_VIEW_PAGE_SIZE } from './ui/inspectors'
 export type { CopyResult, JsonViewProps, KeyValueItem, KeyValueProps } from './ui/inspectors'
 export { Tabs } from './ui/tabs'
 export type { TabItem, TabsProps } from './ui/tabs'
@@ -53,6 +56,7 @@ export type {
   DevtoolsPlugin,
   DevtoolsTheme,
   DevtoolsThemeDefinition,
+  DefaultCorner,
   DockSide,
   FloatRect,
   IconName,

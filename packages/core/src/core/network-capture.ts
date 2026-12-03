@@ -73,6 +73,8 @@ export class NetworkCapture {
   private originalXhrOpen?: XMLHttpRequest['open']
   private originalXhrSend?: XMLHttpRequest['send']
   private originalXhrSetRequestHeader?: XMLHttpRequest['setRequestHeader']
+  private originalWebSocket?: typeof WebSocket
+  private resourceObserver?: PerformanceObserver
   private enabled = true
   private changeScheduled = false
 
@@ -87,12 +89,17 @@ export class NetworkCapture {
     this.started = true
     this.patchFetch()
     this.patchXhr()
+    this.patchWebSocket()
+    this.observeImages()
   }
 
   stop(): void {
     if (!this.started) return
     this.started = false
     if (this.originalFetch) window.fetch = this.originalFetch
+    if (this.originalWebSocket) window.WebSocket = this.originalWebSocket
+    this.resourceObserver?.disconnect()
+    this.resourceObserver = undefined
     if (this.originalXhrOpen) XMLHttpRequest.prototype.open = this.originalXhrOpen
     if (this.originalXhrSend) XMLHttpRequest.prototype.send = this.originalXhrSend
     if (this.originalXhrSetRequestHeader) {
@@ -132,7 +139,13 @@ export class NetworkCapture {
     return this.ignore.some((part) => part && url.includes(part))
   }
 
+  /** replay 在调用 fetch 的同步阶段挂上，本次请求入列时交回条目（避免把并发请求误当重放结果） */
+  private replayHook: ((entry: NetworkEntry) => void) | null = null
+
   private push(entry: NetworkEntry): void {
+    const hook = this.replayHook
+    this.replayHook = null
+    hook?.(entry)
     this.list.unshift(entry)
     if (this.list.length > this.maxEntries) this.list.length = this.maxEntries
     this.scheduleChange()
@@ -209,7 +222,8 @@ export class NetworkCapture {
         const response = await pending
         entry.status = response.status
         entry.statusText = response.statusText
-        entry.ok = response.ok
+        // 与 XHR 同口径：2xx / 3xx 为成功（交互设计 6.4「非 2xx/3xx 才算失败」），不用只认 2xx 的 response.ok
+        entry.ok = response.status >= 200 && response.status < 400
         entry.pending = false
         entry.duration = performance.now() - started
 
@@ -366,21 +380,115 @@ export class NetworkCapture {
     }
   }
 
+  private patchWebSocket(): void {
+    if (typeof WebSocket === 'undefined') return
+    const self = this
+    const Original = WebSocket
+    this.originalWebSocket = Original
+    window.WebSocket = new Proxy(Original, {
+      construct(target, args: [string | URL, (string | string[])?], newTarget) {
+        const socket = Reflect.construct(target, args, newTarget) as WebSocket
+        const url = String(args[0])
+        if (!self.enabled || self.shouldIgnore(url)) return socket
+        const started = performance.now()
+        const entry: NetworkEntry = {
+          id: id('net'),
+          kind: 'socket',
+          method: 'WS',
+          url,
+          status: 0,
+          statusText: '',
+          ok: false,
+          pending: true,
+          startAt: Date.now(),
+          duration: 0,
+          requestHeaders: {},
+          responseHeaders: {},
+          responseSize: 0
+        }
+        self.push(entry)
+        const settle = (patch: () => void) => {
+          if (!entry.pending) return
+          entry.pending = false
+          entry.duration = performance.now() - started
+          patch()
+          self.update(entry)
+        }
+        socket.addEventListener('open', () => settle(() => {
+          entry.status = 101
+          entry.statusText = 'Switching Protocols'
+          entry.ok = true
+        }), { once: true })
+        socket.addEventListener('error', () => settle(() => {
+          entry.error = 'WebSocket error'
+        }), { once: true })
+        socket.addEventListener('close', (event) => settle(() => {
+          entry.error = event.reason || `WebSocket closed (${event.code})`
+        }), { once: true })
+        return socket
+      }
+    })
+  }
+
+  private observeImages(): void {
+    if (typeof PerformanceObserver === 'undefined') return
+    try {
+      const observer = new PerformanceObserver((list) => {
+        if (!this.enabled) return
+        for (const item of list.getEntries() as PerformanceResourceTiming[]) {
+          if (item.initiatorType !== 'img' || this.shouldIgnore(item.name)) continue
+          const status = (item as PerformanceResourceTiming & { responseStatus?: number }).responseStatus ?? 0
+          const failed = status >= 400
+          this.push({
+            id: id('net'),
+            kind: 'img',
+            method: 'GET',
+            url: item.name,
+            status,
+            statusText: '',
+            ok: !failed,
+            pending: false,
+            startAt: Date.now() - (performance.now() - item.startTime),
+            duration: item.duration,
+            requestHeaders: {},
+            responseHeaders: {},
+            responseSize: item.transferSize || item.encodedBodySize || 0
+          })
+        }
+      })
+      observer.observe({ type: 'resource' })
+      this.resourceObserver = observer
+    } catch {
+      // 不支持 resource 观察的环境直接跳过 IMG 采集
+    }
+  }
+
   async replay(entryId: string): Promise<NetworkEntry | undefined> {
     const source = this.list.find((entry) => entry.id === entryId)
     if (!source) return undefined
-    const before = this.list.length
+    // 只返回本次重放产生的条目：采集暂停或被忽略时没有条目，如实返回 undefined
+    let replayed: NetworkEntry | undefined
+    this.replayHook = (entry) => {
+      replayed = entry
+    }
+    let request: Promise<Response> | undefined
     try {
-      await window.fetch(source.url, {
+      request = window.fetch(source.url, {
         method: source.method,
         headers: source.requestHeaders,
         body: ['GET', 'HEAD'].includes(source.method) ? undefined : source.requestBody,
         credentials: 'same-origin'
       })
     } catch {
+      // 同步抛错：交给下面按是否入列判断
+    } finally {
+      this.replayHook = null
+    }
+    try {
+      await request
+    } catch {
       // 重放失败也会作为一条错误记录出现在列表里
     }
-    if (this.list.length > before) return this.list[0]
-    return this.list[0]
+    return replayed
   }
 }

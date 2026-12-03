@@ -29,6 +29,6 @@ const { values, open, toggle } = useDevtools()
 <RinovaDevtools :options="{ appName: 'My App' }" />
 ```
 
-文档见仓库 `docs/05-框架接入.md`。
+文档见仓库 `docs/API与使用说明.md`。
 
 MIT

@@ -1,0 +1,1862 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "revision": "85eec8b",
+  "fixes": {
+    "UX-C2": "ecb44ef",
+    "UX-C3": "85eec8b"
+  },
+  "environment": {
+    "chrome": "Chrome/158.0.8127.38",
+    "protocol": "1.3",
+    "headless": true,
+    "viewport": {
+      "width": 1280,
+      "height": 800,
+      "deviceScaleFactor": 1,
+      "mobile": false
+    },
+    "server": "http://127.0.0.1:49181",
+    "browserPid": 40712
+  },
+  "observations": {
+    "dark": {
+      "UX-C2": {
+        "page": "/components-native.html",
+        "panel": {
+          "theme": "dark",
+          "size": "lg",
+          "panel": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          }
+        },
+        "selectors": {
+          "table": "table[aria-label=\"诊断请求列表\"]",
+          "handle": "th[data-key=\"path\"] .rdt-table__resizer"
+        },
+        "sampling": {
+          "stepCssPx": 1,
+          "intraPixelOffsetCssPx": 0.1,
+          "method": "document.elementFromPoint → ShadowRoot.elementFromPoint"
+        },
+        "before": {
+          "first": {
+            "x": 61,
+            "y": 402,
+            "width": 160,
+            "height": 41,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "left": 61
+          },
+          "next": {
+            "x": 221,
+            "y": 402,
+            "width": 82,
+            "height": 41,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "left": 221
+          },
+          "handle": {
+            "x": 215,
+            "y": 402,
+            "width": 11,
+            "height": 40,
+            "top": 402,
+            "right": 226,
+            "bottom": 442,
+            "left": 215
+          },
+          "dragging": false,
+          "guide": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "hidden": true
+          },
+          "computed": {
+            "thead": {
+              "position": "relative",
+              "zIndex": "1",
+              "overflow": "visible"
+            },
+            "first": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "next": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "handle": {
+              "position": "absolute",
+              "zIndex": "2",
+              "overflow": "visible"
+            }
+          },
+          "center": {
+            "x": 220.5,
+            "y": 422,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false,
+            "isHeader": true
+          },
+          "samples": [
+            {
+              "x": 215.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 216.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 217.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 218.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 219.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 220.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 221.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 222.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 223.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 224.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 225.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            }
+          ],
+          "outsideControls": [
+            {
+              "x": 214.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 226.1,
+              "y": 422,
+              "target": {
+                "tag": "BUTTON",
+                "class": "",
+                "key": null,
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": false
+            }
+          ]
+        },
+        "drag": {
+          "start": {
+            "x": 220.5,
+            "y": 422
+          },
+          "end": {
+            "x": 270.5,
+            "y": 422
+          },
+          "press": {
+            "x": 220.5,
+            "y": 422,
+            "trusted": true,
+            "button": 0,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false
+          },
+          "moves": [
+            {
+              "x": 225.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 230.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 235.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 240.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 245.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 250.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 255.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 260.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 265.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 270.5,
+              "y": 422,
+              "width": 160
+            }
+          ],
+          "during": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 160,
+              "height": 41,
+              "top": 402,
+              "right": 221,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 221,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 303,
+              "bottom": 443,
+              "left": 221
+            },
+            "handle": {
+              "x": 215,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 226,
+              "bottom": 442,
+              "left": 215
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          },
+          "after": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 160,
+              "height": 41,
+              "top": 402,
+              "right": 221,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 221,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 303,
+              "bottom": 443,
+              "left": 221
+            },
+            "handle": {
+              "x": 215,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 226,
+              "bottom": 442,
+              "left": 215
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          }
+        },
+        "control": {
+          "start": {
+            "x": 218.5,
+            "y": 422
+          },
+          "end": {
+            "x": 268.5,
+            "y": 422
+          },
+          "press": {
+            "x": 218.5,
+            "y": 422,
+            "trusted": true,
+            "button": 0,
+            "target": {
+              "tag": "SPAN",
+              "class": "rdt-table__resizer",
+              "key": "path",
+              "label": null
+            },
+            "isHandle": true
+          },
+          "beforeWidth": 160,
+          "during": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 210,
+              "height": 41,
+              "top": 402,
+              "right": 271,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 271,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 353,
+              "bottom": 443,
+              "left": 271
+            },
+            "handle": {
+              "x": 265,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 276,
+              "bottom": 442,
+              "left": 265
+            },
+            "dragging": true,
+            "guide": {
+              "rect": {
+                "x": 269.5,
+                "y": 402,
+                "width": 1,
+                "height": 106,
+                "top": 402,
+                "right": 270.5,
+                "bottom": 508,
+                "left": 269.5
+              },
+              "hidden": false
+            }
+          },
+          "after": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 210,
+              "height": 41,
+              "top": 402,
+              "right": 271,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 271,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 353,
+              "bottom": 443,
+              "left": 271
+            },
+            "handle": {
+              "x": 265,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 276,
+              "bottom": 442,
+              "left": 265
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          }
+        },
+        "screenshots": {
+          "dragging": "native-dark-table-dragging.png",
+          "dragResult": "native-dark-table-drag-result.png"
+        },
+        "summary": {
+          "passed": false,
+          "computed": {
+            "thead": {
+              "position": "relative",
+              "zIndex": "1",
+              "overflow": "visible"
+            },
+            "first": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "next": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "handle": {
+              "position": "absolute",
+              "zIndex": "2",
+              "overflow": "visible"
+            }
+          },
+          "handle": {
+            "x": 215,
+            "y": 402,
+            "width": 11,
+            "height": 40,
+            "top": 402,
+            "right": 226,
+            "bottom": 442,
+            "left": 215
+          },
+          "center": {
+            "x": 220.5,
+            "y": 422,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false,
+            "isHeader": true
+          },
+          "sampleTargets": [
+            [
+              215.1,
+              "handle"
+            ],
+            [
+              216.1,
+              "handle"
+            ],
+            [
+              217.1,
+              "handle"
+            ],
+            [
+              218.1,
+              "handle"
+            ],
+            [
+              219.1,
+              "handle"
+            ],
+            [
+              220.1,
+              "TH"
+            ],
+            [
+              221.1,
+              "TH"
+            ],
+            [
+              222.1,
+              "TH"
+            ],
+            [
+              223.1,
+              "TH"
+            ],
+            [
+              224.1,
+              "TH"
+            ],
+            [
+              225.1,
+              "TH"
+            ]
+          ],
+          "width": [
+            160,
+            160,
+            160
+          ],
+          "guideHidden": true,
+          "control": {
+            "press": {
+              "x": 218.5,
+              "y": 422,
+              "trusted": true,
+              "button": 0,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true
+            },
+            "width": [
+              160,
+              210,
+              210
+            ],
+            "guideHidden": false
+          }
+        },
+        "passed": false
+      },
+      "UX-C3": {
+        "page": "/default.html",
+        "panel": {
+          "theme": "dark",
+          "size": "lg",
+          "panel": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          }
+        },
+        "trigger": {
+          "selector": ".rdt-rail__item[data-plugin=\"storage\"]",
+          "rect": {
+            "x": 18.5,
+            "y": 377,
+            "width": 34,
+            "height": 34,
+            "top": 377,
+            "right": 52.5,
+            "bottom": 411,
+            "left": 18.5
+          }
+        },
+        "tooltipAtHover": {
+          "id": "rdt-tooltip-38",
+          "text": "存储",
+          "placement": "right",
+          "rect": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "visible": true
+        },
+        "before": {
+          "focus": {
+            "active": {
+              "tag": "BUTTON",
+              "class": "primary",
+              "key": null,
+              "label": null
+            },
+            "onStorage": false,
+            "storageFocusVisible": false
+          },
+          "tooltip": null
+        },
+        "stepping": {
+          "stepCssPx": 1,
+          "pauseBetweenStepsMs": 38,
+          "input": "CDP Input.dispatchMouseEvent mouseMoved; each step sampled immediately after dispatch; description attachment recorded in the same pointermove on window bubble"
+        },
+        "steps": [
+          [36,394,"trigger",true,"rdt-tooltip-38",false,false,36,394,true,true,"svg","rdt-icon"],
+          [37,394,"trigger",true,"rdt-tooltip-38",false,false,37,394,true,true,"svg","rdt-icon"],
+          [38,394,"trigger",true,"rdt-tooltip-38",false,false,38,394,true,true,"svg","rdt-icon"],
+          [39,394,"trigger",true,"rdt-tooltip-38",false,false,39,394,true,true,"svg","rdt-icon"],
+          [40,394,"trigger",true,"rdt-tooltip-38",false,false,40,394,true,true,"svg","rdt-icon"],
+          [41,394,"trigger",true,"rdt-tooltip-38",false,false,41,394,true,true,"svg","rdt-icon"],
+          [42,394,"trigger",true,"rdt-tooltip-38",false,false,42,394,true,true,"path",""],
+          [43,394,"trigger",true,"rdt-tooltip-38",false,false,43,394,true,true,"svg","rdt-icon"],
+          [44,394,"trigger",true,"rdt-tooltip-38",false,false,44,394,true,true,"svg","rdt-icon"],
+          [45,394,"trigger",true,"rdt-tooltip-38",false,false,45,394,true,true,"BUTTON","rdt-rail__item"],
+          [46,394,"trigger",true,"rdt-tooltip-38",false,false,46,394,true,true,"BUTTON","rdt-rail__item"],
+          [47,394,"trigger",true,"rdt-tooltip-38",false,false,47,394,true,true,"BUTTON","rdt-rail__item"],
+          [48,394,"trigger",true,"rdt-tooltip-38",false,false,48,394,true,true,"BUTTON","rdt-rail__item"],
+          [49,394,"trigger",true,"rdt-tooltip-38",false,false,49,394,true,true,"BUTTON","rdt-rail__item"],
+          [50,394,"trigger",true,"rdt-tooltip-38",false,false,50,394,true,true,"BUTTON","rdt-rail__item"],
+          [51,394,"trigger",true,"rdt-tooltip-38",false,false,51,394,true,true,"BUTTON","rdt-rail__item"],
+          [52,394,"trigger",true,"rdt-tooltip-38",false,false,52,394,true,true,"BUTTON","rdt-rail__item"],
+          [53,394,"bridge",true,"rdt-tooltip-38",false,false,53,394,true,true,"DIV","rdt-rail__items"],
+          [54,394,"bridge",true,"rdt-tooltip-38",false,false,54,394,true,true,"DIV","rdt-rail__items"],
+          [55,394,"bridge",true,"rdt-tooltip-38",false,false,55,394,true,true,"DIV","rdt-rail__items"],
+          [56,394,"bridge",true,"rdt-tooltip-38",false,false,56,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [57,394,"tooltip",true,"rdt-tooltip-38",false,false,57,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [58,394,"tooltip",true,"rdt-tooltip-38",false,false,58,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [59,394,"tooltip",true,"rdt-tooltip-38",false,false,59,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [60,394,"tooltip",true,"rdt-tooltip-38",false,false,60,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [61,394,"tooltip",true,"rdt-tooltip-38",false,false,61,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [62,394,"tooltip",true,"rdt-tooltip-38",false,false,62,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [63,394,"tooltip",true,"rdt-tooltip-38",false,false,63,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [64,394,"tooltip",true,"rdt-tooltip-38",false,false,64,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [65,394,"tooltip",true,"rdt-tooltip-38",false,false,65,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [66,394,"tooltip",true,"rdt-tooltip-38",false,false,66,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [67,394,"tooltip",true,"rdt-tooltip-38",false,false,67,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [68,394,"tooltip",true,"rdt-tooltip-38",false,false,68,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [69,394,"tooltip",true,"rdt-tooltip-38",false,false,69,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [70,394,"tooltip",true,"rdt-tooltip-38",false,false,70,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [71,394,"tooltip",true,"rdt-tooltip-38",false,false,71,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [72,394,"tooltip",true,"rdt-tooltip-38",false,false,72,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [73,394,"tooltip",true,"rdt-tooltip-38",false,false,73,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [74,394,"tooltip",true,"rdt-tooltip-38",false,false,74,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [75,394,"tooltip",true,"rdt-tooltip-38",false,false,75,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [76,394,"tooltip",true,"rdt-tooltip-38",false,false,76,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [77,394,"tooltip",true,"rdt-tooltip-38",false,false,77,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [78,394,"tooltip",true,"rdt-tooltip-38",false,false,78,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [79,394,"tooltip",true,"rdt-tooltip-38",false,false,79,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [80,394,"tooltip",true,"rdt-tooltip-38",false,false,80,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [81,394,"tooltip",true,"rdt-tooltip-38",false,false,81,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [82,394,"tooltip",true,"rdt-tooltip-38",false,false,82,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [83,394,"tooltip",true,"rdt-tooltip-38",false,false,83,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [84,394,"tooltip",true,"rdt-tooltip-38",false,false,84,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [85,394,"tooltip",true,"rdt-tooltip-38",false,false,85,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [86,394,"tooltip",true,"rdt-tooltip-38",false,false,86,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [87,394,"tooltip",true,"rdt-tooltip-38",false,false,87,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [88,394,"tooltip",true,"rdt-tooltip-38",false,false,88,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [89,394,"tooltip",true,"rdt-tooltip-38",false,false,89,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [90,394,"tooltip",true,"rdt-tooltip-38",false,false,90,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [91,394,"tooltip",true,"rdt-tooltip-38",false,false,91,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [92,394,"tooltip",true,"rdt-tooltip-38",false,false,92,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [93,394,"tooltip",true,"rdt-tooltip-38",false,false,93,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [94,394,"tooltip",true,"rdt-tooltip-38",false,false,94,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [95,394,"tooltip",true,"rdt-tooltip-38",false,false,95,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [96,394,"tooltip",true,"rdt-tooltip-38",false,false,96,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [97,394,"tooltip",true,"rdt-tooltip-38",false,false,97,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [98,394,"tooltip",true,"rdt-tooltip-38",false,false,98,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [99,394,"outside",false,null,false,false,99,394,true,false,"DIV","rdt-config"],
+          [100,394,"outside",false,null,false,false,100,394,true,false,"DIV","rdt-config"],
+          [101,394,"outside",false,null,false,false,101,394,true,false,"DIV","rdt-config"],
+          [102,394,"outside",false,null,false,false,102,394,true,false,"DIV","rdt-config"],
+          [103,394,"outside",false,null,false,false,103,394,true,false,"DIV","rdt-config"]
+        ],
+        "firstOutside": {
+          "x": 99,
+          "y": 394,
+          "region": "outside",
+          "focus": {
+            "active": {
+              "tag": "BUTTON",
+              "class": "primary",
+              "key": null,
+              "label": null
+            },
+            "onStorage": false,
+            "storageFocusVisible": false
+          },
+          "visible": false,
+          "id": null,
+          "event": {
+            "x": 99,
+            "y": 394,
+            "trusted": true,
+            "descriptionAttached": false,
+            "target": {
+              "tag": "DIV",
+              "class": "rdt-config",
+              "key": null,
+              "label": null
+            }
+          },
+          "hit": {
+            "tag": "DIV",
+            "class": "rdt-config",
+            "key": null,
+            "label": null
+          }
+        },
+        "screenshot": {
+          "file": "native-dark-storage-tooltip-inside.png",
+          "pointer": {
+            "x": 60,
+            "y": 394
+          },
+          "tooltipId": "rdt-tooltip-38",
+          "visible": true
+        },
+        "passed": true,
+        "stepColumns": [
+          "x",
+          "y",
+          "regionByRectangle",
+          "visible",
+          "tooltipId",
+          "storageFocused",
+          "storageFocusVisible",
+          "eventX",
+          "eventY",
+          "eventTrusted",
+          "ariaDescribedByAttachedInEvent",
+          "hitTag",
+          "hitClass"
+        ]
+      }
+    },
+    "light": {
+      "UX-C2": {
+        "page": "/components-native.html",
+        "panel": {
+          "theme": "light",
+          "size": "lg",
+          "panel": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          }
+        },
+        "selectors": {
+          "table": "table[aria-label=\"诊断请求列表\"]",
+          "handle": "th[data-key=\"path\"] .rdt-table__resizer"
+        },
+        "sampling": {
+          "stepCssPx": 1,
+          "intraPixelOffsetCssPx": 0.1,
+          "method": "document.elementFromPoint → ShadowRoot.elementFromPoint"
+        },
+        "before": {
+          "first": {
+            "x": 61,
+            "y": 402,
+            "width": 160,
+            "height": 41,
+            "top": 402,
+            "right": 221,
+            "bottom": 443,
+            "left": 61
+          },
+          "next": {
+            "x": 221,
+            "y": 402,
+            "width": 82,
+            "height": 41,
+            "top": 402,
+            "right": 303,
+            "bottom": 443,
+            "left": 221
+          },
+          "handle": {
+            "x": 215,
+            "y": 402,
+            "width": 11,
+            "height": 40,
+            "top": 402,
+            "right": 226,
+            "bottom": 442,
+            "left": 215
+          },
+          "dragging": false,
+          "guide": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "hidden": true
+          },
+          "computed": {
+            "thead": {
+              "position": "relative",
+              "zIndex": "1",
+              "overflow": "visible"
+            },
+            "first": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "next": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "handle": {
+              "position": "absolute",
+              "zIndex": "2",
+              "overflow": "visible"
+            }
+          },
+          "center": {
+            "x": 220.5,
+            "y": 422,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false,
+            "isHeader": true
+          },
+          "samples": [
+            {
+              "x": 215.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 216.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 217.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 218.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 219.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 220.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 221.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 222.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 223.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 224.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            },
+            {
+              "x": 225.1,
+              "y": 422,
+              "target": {
+                "tag": "TH",
+                "class": "",
+                "key": "status",
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": true
+            }
+          ],
+          "outsideControls": [
+            {
+              "x": 214.1,
+              "y": 422,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true,
+              "isHeader": false
+            },
+            {
+              "x": 226.1,
+              "y": 422,
+              "target": {
+                "tag": "BUTTON",
+                "class": "",
+                "key": null,
+                "label": null
+              },
+              "isHandle": false,
+              "isHeader": false
+            }
+          ]
+        },
+        "drag": {
+          "start": {
+            "x": 220.5,
+            "y": 422
+          },
+          "end": {
+            "x": 270.5,
+            "y": 422
+          },
+          "press": {
+            "x": 220.5,
+            "y": 422,
+            "trusted": true,
+            "button": 0,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false
+          },
+          "moves": [
+            {
+              "x": 225.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 230.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 235.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 240.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 245.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 250.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 255.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 260.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 265.5,
+              "y": 422,
+              "width": 160
+            },
+            {
+              "x": 270.5,
+              "y": 422,
+              "width": 160
+            }
+          ],
+          "during": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 160,
+              "height": 41,
+              "top": 402,
+              "right": 221,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 221,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 303,
+              "bottom": 443,
+              "left": 221
+            },
+            "handle": {
+              "x": 215,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 226,
+              "bottom": 442,
+              "left": 215
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          },
+          "after": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 160,
+              "height": 41,
+              "top": 402,
+              "right": 221,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 221,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 303,
+              "bottom": 443,
+              "left": 221
+            },
+            "handle": {
+              "x": 215,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 226,
+              "bottom": 442,
+              "left": 215
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          }
+        },
+        "control": {
+          "start": {
+            "x": 218.5,
+            "y": 422
+          },
+          "end": {
+            "x": 268.5,
+            "y": 422
+          },
+          "press": {
+            "x": 218.5,
+            "y": 422,
+            "trusted": true,
+            "button": 0,
+            "target": {
+              "tag": "SPAN",
+              "class": "rdt-table__resizer",
+              "key": "path",
+              "label": null
+            },
+            "isHandle": true
+          },
+          "beforeWidth": 160,
+          "during": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 210,
+              "height": 41,
+              "top": 402,
+              "right": 271,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 271,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 353,
+              "bottom": 443,
+              "left": 271
+            },
+            "handle": {
+              "x": 265,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 276,
+              "bottom": 442,
+              "left": 265
+            },
+            "dragging": true,
+            "guide": {
+              "rect": {
+                "x": 269.5,
+                "y": 402,
+                "width": 1,
+                "height": 106,
+                "top": 402,
+                "right": 270.5,
+                "bottom": 508,
+                "left": 269.5
+              },
+              "hidden": false
+            }
+          },
+          "after": {
+            "first": {
+              "x": 61,
+              "y": 402,
+              "width": 210,
+              "height": 41,
+              "top": 402,
+              "right": 271,
+              "bottom": 443,
+              "left": 61
+            },
+            "next": {
+              "x": 271,
+              "y": 402,
+              "width": 82,
+              "height": 41,
+              "top": 402,
+              "right": 353,
+              "bottom": 443,
+              "left": 271
+            },
+            "handle": {
+              "x": 265,
+              "y": 402,
+              "width": 11,
+              "height": 40,
+              "top": 402,
+              "right": 276,
+              "bottom": 442,
+              "left": 265
+            },
+            "dragging": false,
+            "guide": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "hidden": true
+            }
+          }
+        },
+        "screenshots": {
+          "dragging": "native-light-table-dragging.png",
+          "dragResult": "native-light-table-drag-result.png"
+        },
+        "summary": {
+          "passed": false,
+          "computed": {
+            "thead": {
+              "position": "relative",
+              "zIndex": "1",
+              "overflow": "visible"
+            },
+            "first": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "next": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "overflow": "visible"
+            },
+            "handle": {
+              "position": "absolute",
+              "zIndex": "2",
+              "overflow": "visible"
+            }
+          },
+          "handle": {
+            "x": 215,
+            "y": 402,
+            "width": 11,
+            "height": 40,
+            "top": 402,
+            "right": 226,
+            "bottom": 442,
+            "left": 215
+          },
+          "center": {
+            "x": 220.5,
+            "y": 422,
+            "target": {
+              "tag": "TH",
+              "class": "",
+              "key": "status",
+              "label": null
+            },
+            "isHandle": false,
+            "isHeader": true
+          },
+          "sampleTargets": [
+            [
+              215.1,
+              "handle"
+            ],
+            [
+              216.1,
+              "handle"
+            ],
+            [
+              217.1,
+              "handle"
+            ],
+            [
+              218.1,
+              "handle"
+            ],
+            [
+              219.1,
+              "handle"
+            ],
+            [
+              220.1,
+              "TH"
+            ],
+            [
+              221.1,
+              "TH"
+            ],
+            [
+              222.1,
+              "TH"
+            ],
+            [
+              223.1,
+              "TH"
+            ],
+            [
+              224.1,
+              "TH"
+            ],
+            [
+              225.1,
+              "TH"
+            ]
+          ],
+          "width": [
+            160,
+            160,
+            160
+          ],
+          "guideHidden": true,
+          "control": {
+            "press": {
+              "x": 218.5,
+              "y": 422,
+              "trusted": true,
+              "button": 0,
+              "target": {
+                "tag": "SPAN",
+                "class": "rdt-table__resizer",
+                "key": "path",
+                "label": null
+              },
+              "isHandle": true
+            },
+            "width": [
+              160,
+              210,
+              210
+            ],
+            "guideHidden": false
+          }
+        },
+        "passed": false
+      },
+      "UX-C3": {
+        "page": "/default.html",
+        "panel": {
+          "theme": "light",
+          "size": "lg",
+          "panel": {
+            "x": 12,
+            "y": 184,
+            "width": 640,
+            "height": 560,
+            "top": 184,
+            "right": 652,
+            "bottom": 744,
+            "left": 12
+          }
+        },
+        "trigger": {
+          "selector": ".rdt-rail__item[data-plugin=\"storage\"]",
+          "rect": {
+            "x": 18.5,
+            "y": 377,
+            "width": 34,
+            "height": 34,
+            "top": 377,
+            "right": 52.5,
+            "bottom": 411,
+            "left": 18.5
+          }
+        },
+        "tooltipAtHover": {
+          "id": "rdt-tooltip-38",
+          "text": "存储",
+          "placement": "right",
+          "rect": {
+            "x": 56.5,
+            "y": 377,
+            "width": 42,
+            "height": 35,
+            "top": 377,
+            "right": 98.5,
+            "bottom": 412,
+            "left": 56.5
+          },
+          "visible": true
+        },
+        "before": {
+          "focus": {
+            "active": {
+              "tag": "BUTTON",
+              "class": "rdt-iconbtn rdt-rail__theme",
+              "key": null,
+              "label": "主题：浅色"
+            },
+            "onStorage": false,
+            "storageFocusVisible": false
+          },
+          "tooltip": null
+        },
+        "stepping": {
+          "stepCssPx": 1,
+          "pauseBetweenStepsMs": 38,
+          "input": "CDP Input.dispatchMouseEvent mouseMoved; each step sampled immediately after dispatch; description attachment recorded in the same pointermove on window bubble"
+        },
+        "steps": [
+          [36,394,"trigger",true,"rdt-tooltip-38",false,false,36,394,true,true,"svg","rdt-icon"],
+          [37,394,"trigger",true,"rdt-tooltip-38",false,false,37,394,true,true,"svg","rdt-icon"],
+          [38,394,"trigger",true,"rdt-tooltip-38",false,false,38,394,true,true,"svg","rdt-icon"],
+          [39,394,"trigger",true,"rdt-tooltip-38",false,false,39,394,true,true,"svg","rdt-icon"],
+          [40,394,"trigger",true,"rdt-tooltip-38",false,false,40,394,true,true,"svg","rdt-icon"],
+          [41,394,"trigger",true,"rdt-tooltip-38",false,false,41,394,true,true,"svg","rdt-icon"],
+          [42,394,"trigger",true,"rdt-tooltip-38",false,false,42,394,true,true,"path",""],
+          [43,394,"trigger",true,"rdt-tooltip-38",false,false,43,394,true,true,"svg","rdt-icon"],
+          [44,394,"trigger",true,"rdt-tooltip-38",false,false,44,394,true,true,"svg","rdt-icon"],
+          [45,394,"trigger",true,"rdt-tooltip-38",false,false,45,394,true,true,"BUTTON","rdt-rail__item"],
+          [46,394,"trigger",true,"rdt-tooltip-38",false,false,46,394,true,true,"BUTTON","rdt-rail__item"],
+          [47,394,"trigger",true,"rdt-tooltip-38",false,false,47,394,true,true,"BUTTON","rdt-rail__item"],
+          [48,394,"trigger",true,"rdt-tooltip-38",false,false,48,394,true,true,"BUTTON","rdt-rail__item"],
+          [49,394,"trigger",true,"rdt-tooltip-38",false,false,49,394,true,true,"BUTTON","rdt-rail__item"],
+          [50,394,"trigger",true,"rdt-tooltip-38",false,false,50,394,true,true,"BUTTON","rdt-rail__item"],
+          [51,394,"trigger",true,"rdt-tooltip-38",false,false,51,394,true,true,"BUTTON","rdt-rail__item"],
+          [52,394,"trigger",true,"rdt-tooltip-38",false,false,52,394,true,true,"BUTTON","rdt-rail__item"],
+          [53,394,"bridge",true,"rdt-tooltip-38",false,false,53,394,true,true,"DIV","rdt-rail__items"],
+          [54,394,"bridge",true,"rdt-tooltip-38",false,false,54,394,true,true,"DIV","rdt-rail__items"],
+          [55,394,"bridge",true,"rdt-tooltip-38",false,false,55,394,true,true,"DIV","rdt-rail__items"],
+          [56,394,"bridge",true,"rdt-tooltip-38",false,false,56,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [57,394,"tooltip",true,"rdt-tooltip-38",false,false,57,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [58,394,"tooltip",true,"rdt-tooltip-38",false,false,58,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [59,394,"tooltip",true,"rdt-tooltip-38",false,false,59,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [60,394,"tooltip",true,"rdt-tooltip-38",false,false,60,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [61,394,"tooltip",true,"rdt-tooltip-38",false,false,61,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [62,394,"tooltip",true,"rdt-tooltip-38",false,false,62,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [63,394,"tooltip",true,"rdt-tooltip-38",false,false,63,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [64,394,"tooltip",true,"rdt-tooltip-38",false,false,64,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [65,394,"tooltip",true,"rdt-tooltip-38",false,false,65,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [66,394,"tooltip",true,"rdt-tooltip-38",false,false,66,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [67,394,"tooltip",true,"rdt-tooltip-38",false,false,67,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [68,394,"tooltip",true,"rdt-tooltip-38",false,false,68,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [69,394,"tooltip",true,"rdt-tooltip-38",false,false,69,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [70,394,"tooltip",true,"rdt-tooltip-38",false,false,70,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [71,394,"tooltip",true,"rdt-tooltip-38",false,false,71,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [72,394,"tooltip",true,"rdt-tooltip-38",false,false,72,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [73,394,"tooltip",true,"rdt-tooltip-38",false,false,73,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [74,394,"tooltip",true,"rdt-tooltip-38",false,false,74,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [75,394,"tooltip",true,"rdt-tooltip-38",false,false,75,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [76,394,"tooltip",true,"rdt-tooltip-38",false,false,76,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [77,394,"tooltip",true,"rdt-tooltip-38",false,false,77,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [78,394,"tooltip",true,"rdt-tooltip-38",false,false,78,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [79,394,"tooltip",true,"rdt-tooltip-38",false,false,79,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [80,394,"tooltip",true,"rdt-tooltip-38",false,false,80,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [81,394,"tooltip",true,"rdt-tooltip-38",false,false,81,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [82,394,"tooltip",true,"rdt-tooltip-38",false,false,82,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [83,394,"tooltip",true,"rdt-tooltip-38",false,false,83,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [84,394,"tooltip",true,"rdt-tooltip-38",false,false,84,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [85,394,"tooltip",true,"rdt-tooltip-38",false,false,85,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [86,394,"tooltip",true,"rdt-tooltip-38",false,false,86,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [87,394,"tooltip",true,"rdt-tooltip-38",false,false,87,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [88,394,"tooltip",true,"rdt-tooltip-38",false,false,88,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [89,394,"tooltip",true,"rdt-tooltip-38",false,false,89,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [90,394,"tooltip",true,"rdt-tooltip-38",false,false,90,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [91,394,"tooltip",true,"rdt-tooltip-38",false,false,91,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [92,394,"tooltip",true,"rdt-tooltip-38",false,false,92,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [93,394,"tooltip",true,"rdt-tooltip-38",false,false,93,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [94,394,"tooltip",true,"rdt-tooltip-38",false,false,94,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [95,394,"tooltip",true,"rdt-tooltip-38",false,false,95,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [96,394,"tooltip",true,"rdt-tooltip-38",false,false,96,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [97,394,"tooltip",true,"rdt-tooltip-38",false,false,97,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [98,394,"tooltip",true,"rdt-tooltip-38",false,false,98,394,true,true,"DIV","rdt-tooltip rdt-popup"],
+          [99,394,"outside",false,null,false,false,99,394,true,false,"DIV","rdt-config"],
+          [100,394,"outside",false,null,false,false,100,394,true,false,"DIV","rdt-config"],
+          [101,394,"outside",false,null,false,false,101,394,true,false,"DIV","rdt-config"],
+          [102,394,"outside",false,null,false,false,102,394,true,false,"DIV","rdt-config"],
+          [103,394,"outside",false,null,false,false,103,394,true,false,"DIV","rdt-config"]
+        ],
+        "firstOutside": {
+          "x": 99,
+          "y": 394,
+          "region": "outside",
+          "focus": {
+            "active": {
+              "tag": "BUTTON",
+              "class": "rdt-iconbtn rdt-rail__theme",
+              "key": null,
+              "label": "主题：浅色"
+            },
+            "onStorage": false,
+            "storageFocusVisible": false
+          },
+          "visible": false,
+          "id": null,
+          "event": {
+            "x": 99,
+            "y": 394,
+            "trusted": true,
+            "descriptionAttached": false,
+            "target": {
+              "tag": "DIV",
+              "class": "rdt-config",
+              "key": null,
+              "label": null
+            }
+          },
+          "hit": {
+            "tag": "DIV",
+            "class": "rdt-config",
+            "key": null,
+            "label": null
+          }
+        },
+        "screenshot": {
+          "file": "native-light-storage-tooltip-inside.png",
+          "pointer": {
+            "x": 60,
+            "y": 394
+          },
+          "tooltipId": "rdt-tooltip-38",
+          "visible": true
+        },
+        "passed": true,
+        "stepColumns": [
+          "x",
+          "y",
+          "regionByRectangle",
+          "visible",
+          "tooltipId",
+          "storageFocused",
+          "storageFocusVisible",
+          "eventX",
+          "eventY",
+          "eventTrusted",
+          "ariaDescribedByAttachedInEvent",
+          "hitTag",
+          "hitClass"
+        ]
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "path": "native-dark-table-dragging.png",
+      "clip": {
+        "x": 8,
+        "y": 166,
+        "width": 654,
+        "height": 394,
+        "scale": 1
+      },
+      "pixels": [
+        654,
+        394
+      ],
+      "bytes": 31611,
+      "sha256": "e0d0d00708bfc37a03377a1be70d8688d38182086f1e0da3d74563ba87bb1fa2"
+    },
+    {
+      "path": "native-dark-table-drag-result.png",
+      "clip": {
+        "x": 8,
+        "y": 166,
+        "width": 654,
+        "height": 394,
+        "scale": 1
+      },
+      "pixels": [
+        654,
+        394
+      ],
+      "bytes": 31611,
+      "sha256": "e0d0d00708bfc37a03377a1be70d8688d38182086f1e0da3d74563ba87bb1fa2"
+    },
+    {
+      "path": "native-dark-storage-tooltip-inside.png",
+      "clip": {
+        "x": 8,
+        "y": 324,
+        "width": 390,
+        "height": 142,
+        "scale": 1
+      },
+      "pixels": [
+        390,
+        142
+      ],
+      "bytes": 4510,
+      "sha256": "c83b1b2d61f7b0ef38b4c5eabce178e9324575673974638a8f35dc5aea4f6eef"
+    },
+    {
+      "path": "native-light-table-dragging.png",
+      "clip": {
+        "x": 8,
+        "y": 166,
+        "width": 654,
+        "height": 394,
+        "scale": 1
+      },
+      "pixels": [
+        654,
+        394
+      ],
+      "bytes": 31680,
+      "sha256": "a8881e79fa92895a4463283a587f7f7c3c20fa4ae0e908db867684c306435d48"
+    },
+    {
+      "path": "native-light-table-drag-result.png",
+      "clip": {
+        "x": 8,
+        "y": 166,
+        "width": 654,
+        "height": 394,
+        "scale": 1
+      },
+      "pixels": [
+        654,
+        394
+      ],
+      "bytes": 31680,
+      "sha256": "a8881e79fa92895a4463283a587f7f7c3c20fa4ae0e908db867684c306435d48"
+    },
+    {
+      "path": "native-light-storage-tooltip-inside.png",
+      "clip": {
+        "x": 8,
+        "y": 324,
+        "width": 390,
+        "height": 142,
+        "scale": 1
+      },
+      "pixels": [
+        390,
+        142
+      ],
+      "bytes": 4636,
+      "sha256": "f0cf6be9247fbe7c9c18d12f94a4f45e6ad2d3f096cf627c5614f2ab87c3f380"
+    }
+  ]
+}

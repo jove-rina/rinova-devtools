@@ -2,7 +2,7 @@ import { createElement, Fragment, useEffect, useRef, useState, type CSSPropertie
 import { createPortal } from 'react-dom'
 import {
   Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, Splitter, StatusBar, Toolbar,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
   type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
   type TableProps, type TableRowKey, type TableSort, type TabsProps, type ToolbarProps, type TooltipProps
@@ -76,6 +76,7 @@ function wrap<P, E, Extra = {}>(def: ComponentDef<P, E>,
         const updated = new Map<string, HTMLElement>()
         for (const key of children.keys()) {
           const target = targets.get(key) ?? doc.createElement('span')
+          target.className = 'rdt-layout-contents'
           target.style.display = 'contents'
           updated.set(key, target)
         }
@@ -87,7 +88,7 @@ function wrap<P, E, Extra = {}>(def: ComponentDef<P, E>,
       applyAppearance(handle.current?.el, className ?? classAttr, style)
     })
 
-    return createElement(Fragment, null, createElement('span', { ref: host, style: { display: 'contents' } }),
+    return createElement(Fragment, null, createElement('span', { ref: host, className: 'rdt-layout-contents', style: { display: 'contents' } }),
       ...[...children].flatMap(([key, node]) => {
         const target = targets.get(key)
         return target ? [createPortal(node, target, key)] : []
@@ -141,7 +142,7 @@ function isDomNode(value: unknown): value is Node | string | number {
   return typeof value === 'string' || typeof value === 'number' || (typeof Node !== 'undefined' && value instanceof Node)
 }
 
-export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object } }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
+export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object }; columnVisibility: string[]; columnWidth: Record<string, number> }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
   ...props,
   columns: props.columns.map((column) => {
     const render = column.render as RdtTableColumn['render']
@@ -207,3 +208,6 @@ export const RdtDialog = wrap<DialogProps, { close: DialogResult }, { children?:
 )
 export const RdtDatePicker = wrap(DatePicker)
 export const RdtCodeEditor = wrap(CodeEditor)
+export const RdtTitleBar = wrap(TitleBar)
+export const RdtWindowControls = wrap(WindowControls)
+export const RdtSideNav = wrap(SideNav)

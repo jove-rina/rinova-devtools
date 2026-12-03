@@ -148,7 +148,6 @@
 
   --rdt-panel-w: 420px;
   --rdt-panel-h: 460px;
-  --rdt-panel-collapsed-w: 264px;
   --rdt-header-h: 38px;
   --rdt-toolbar-h: 36px;
   --rdt-statusbar-h: 24px;
@@ -169,7 +168,7 @@
   --rdt-panel-pad-x: 11px;
   --rdt-panel-pad-y: 8px;
   --rdt-net-cols: 46px 38px minmax(0, 1fr) 52px;
-  --rdt-log-cols: 62px 40px minmax(0, 1fr);
+  --rdt-log-cols: 12.5ch 40px minmax(0, 1fr);
   --rdt-kv-key-w: 76px;
   --rdt-code-max-h: 230px;
 
@@ -250,9 +249,23 @@
   --rdt-panel-radius: var(--rdt-radius-lg);
 
   --rdt-rail-bg: var(--rdt-surface);
-  --rdt-rail-indicator: var(--rdt-accent);
+  /* 侧栏选中态：中性竖条（里程碑 2 设计规范 5.3） */
+  --rdt-nav-indicator: var(--rdt-text);
+  --rdt-nav-icon: var(--rdt-icon);
+  --rdt-nav-icon-hover: var(--rdt-icon-hover);
+  --rdt-nav-icon-selected: var(--rdt-text);
+  --rdt-nav-bg-hover: var(--rdt-hover);
+  --rdt-nav-bg-selected: transparent;
+  --rdt-nav-radius: var(--rdt-radius-xs);
+  /* 已弃用：保留一个版本作为 --rdt-nav-indicator 的别名 */
+  --rdt-rail-indicator: var(--rdt-nav-indicator);
   --rdt-rail-badge-bg: var(--rdt-error);
   --rdt-rail-badge-fg: var(--rdt-on-error);
+
+  /* Table 列宽把柄（里程碑 2 设计规范 5.1） */
+  --rdt-table-grip: var(--rdt-text-tertiary);
+  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-active: var(--rdt-accent);
 
   --rdt-switch-w: 32px;
   --rdt-switch-h: 18px;
@@ -262,6 +275,8 @@
   --rdt-switch-track-on: var(--rdt-accent);
   --rdt-switch-thumb: var(--rdt-text-secondary);
   --rdt-switch-thumb-on: var(--rdt-on-accent);
+  --rdt-switch-border-disabled: var(--rdt-border-strong);
+  --rdt-switch-thumb-disabled: var(--rdt-switch-thumb);
 
   --rdt-code-bg: var(--rdt-inset);
   --rdt-code-border: var(--rdt-border);
@@ -392,6 +407,12 @@
   --rdt-launcher-badge-ring: #ffffff;
 
   --rdt-switch-thumb: #ffffff;
+  --rdt-switch-border-disabled: #64748b;
+  --rdt-switch-thumb-disabled: #64748b;
+
+  --rdt-table-grip: #64748b;
+  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-active: var(--rdt-accent);
 }
 
 /* 视图大小与基准字体三档联动：小 (sm = 12px) · 默认 (md = 14px) · 大 (lg = 16px) */
@@ -405,7 +426,6 @@
 
   --rdt-panel-w: 320px;
   --rdt-panel-h: 360px;
-  --rdt-panel-collapsed-w: 228px;
   --rdt-header-h: 32px;
   --rdt-toolbar-h: 30px;
   --rdt-statusbar-h: 20px;
@@ -429,7 +449,7 @@
   --rdt-panel-pad-x: 8px;
   --rdt-panel-pad-y: 6px;
   --rdt-net-cols: 40px 32px minmax(0, 1fr) 44px;
-  --rdt-log-cols: 52px 34px minmax(0, 1fr);
+  --rdt-log-cols: 12.5ch 34px minmax(0, 1fr);
   --rdt-kv-key-w: 64px;
   --rdt-code-max-h: 170px;
 }
@@ -444,7 +464,6 @@
 
   --rdt-panel-w: 640px;
   --rdt-panel-h: 560px;
-  --rdt-panel-collapsed-w: 304px;
   --rdt-header-h: 44px;
   --rdt-toolbar-h: 42px;
   --rdt-statusbar-h: 28px;
@@ -468,7 +487,7 @@
   --rdt-panel-pad-x: 14px;
   --rdt-panel-pad-y: 11px;
   --rdt-net-cols: 54px 44px minmax(0, 1fr) 60px;
-  --rdt-log-cols: 72px 46px minmax(0, 1fr);
+  --rdt-log-cols: 12.5ch 46px minmax(0, 1fr);
   --rdt-kv-key-w: 90px;
   --rdt-code-max-h: 320px;
 }

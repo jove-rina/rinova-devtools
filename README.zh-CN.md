@@ -1,4 +1,4 @@
-# Rinova Devtools
+# Rinova DevTools
 
 [English](./README.md) | 简体中文
 
@@ -102,7 +102,7 @@ createDevtools({
 })
 ```
 
-也可以在运行时用 `registerTheme()` 动态添加。完整 token 列表见 [docs/11-Design-Tokens与主题规范.md](./docs/11-Design-Tokens与主题规范.md)。
+也可以在运行时用 `registerTheme()` 动态添加。完整 token 列表见 [docs/设计规范.md](./docs/设计规范.md)。
 
 ## 包
 
@@ -136,15 +136,15 @@ pnpm release      # verify + 全部发布前检查
 
 从 [docs/README.md](./docs/README.md) 开始：
 
-- [产品定义](./docs/01-产品定义.md)
-- [架构设计](./docs/02-架构设计.md)
-- [配置与状态](./docs/03-配置与状态.md)
-- [插件开发](./docs/04-插件开发.md)
-- [框架接入](./docs/05-框架接入.md)
-- [内置面板](./docs/06-内置面板.md)
-- [决策与路线图](./docs/07-决策与路线图.md)
-- [测试计划与用例](./docs/08-测试计划与用例.md)
-- [Design Tokens 与主题规范](./docs/11-Design-Tokens与主题规范.md)
+- [产品定义](./docs/产品需求.md)
+- [架构设计](./docs/架构设计.md)
+- [配置与状态](./docs/API与使用说明.md)
+- [插件开发](./docs/API与使用说明.md)
+- [框架接入](./docs/API与使用说明.md)
+- [内置面板](./docs/API与使用说明.md)
+- [决策与路线图](./docs/产品需求.md)
+- [测试计划与用例](./docs/测试用例.md)
+- [Design Tokens 与主题规范](./docs/设计规范.md)
 
 ## 浏览器支持
 

@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { CheckboxGroup, Input, RadioGroup, Segmented, Tag, Textarea, button, checkbox, mount, radio, radioGroup, segmented, switchControl, textarea } from '../src/index'
-import { click, press, type } from './helpers'
+import { CheckboxGroup, Input, RadioGroup, Segmented, Select, Switch, Tag, Textarea, button, checkbox, mount, radio, radioGroup, segmented, switchControl, textarea } from '../src/index'
+import { click, mountDevtools, press, q, shadow, type } from './helpers'
 
 it('updates an input in place and stops dispatching after disposal', () => {
   const parent = document.createElement('div')
@@ -213,4 +213,39 @@ it('updates Textarea, Tag and a controlled Segmented in place', () => {
   const legacy = segmented(items, 'json', onChange, { ariaLabel: '视图' })
   expect(legacy.classList.contains('rdt-segmented')).toBe(true)
   group.dispose()
+})
+
+it('keeps Select and Switch readable but unchanged when readonly', () => {
+  const selectChange = vi.fn()
+  const switchChange = vi.fn()
+  mountDevtools().open()
+  const select = mount(Select, {
+    ariaLabel: '状态',
+    options: [{ value: 'all', label: '全部' }, { value: 'fail', label: '失败' }],
+    defaultValue: 'all',
+    clearable: true,
+    readonly: true,
+    onChange: selectChange
+  }, q<HTMLElement>('.rdt-root'))
+  const toggle = mount(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true, onChange: switchChange })
+  // jsdom 没有布局：弹层要求锚点可见，所以 mock 矩形，才能真正打开列表。
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(select.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(select.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(select.el.getAttribute('aria-readonly')).toBe('true')
+    select.el.click()
+    expect(select.el.getAttribute('aria-expanded')).toBe('true')
+    const option = [...shadow().querySelectorAll('[role="option"]')].find((item) => item.textContent === '失败')
+    expect(option).toBeTruthy()
+    option!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(selectChange).not.toHaveBeenCalled()
+    expect(select.el.textContent).toContain('全部')
+    toggle.el.click()
+    expect(switchChange).not.toHaveBeenCalled()
+    expect(toggle.el.getAttribute('aria-checked')).toBe('true')
+  } finally {
+    select.dispose()
+    toggle.dispose()
+  }
 })

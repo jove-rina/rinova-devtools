@@ -12,6 +12,9 @@ export type DevtoolsTheme = DevtoolsBuiltinTheme | (string & {})
 /** 面板视图大小档位：小 (300×320) · 默认 (380×420) · 大 (580×520 双栏) */
 export type PanelSize = 'sm' | 'md' | 'lg'
 
+/** 面板与悬浮球的出厂默认角，同时约束首次展开、缩小落点、悬浮球初始位置和复位位置 */
+export type DefaultCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
 export interface PanelPosition {
   x: number
   y: number
@@ -134,7 +137,10 @@ export interface ConfigGroup {
 export type IconName =
   | 'activity'
   | 'alert-circle'
+  | 'arrow-down'
   | 'arrow-left'
+  | 'arrow-up'
+  | 'arrow-up-down'
   | 'arrow-up-right'
   | 'box'
   | 'bug'
@@ -186,11 +192,12 @@ export type IconName =
 
 export interface NetworkEntry {
   id: string
-  kind: 'fetch' | 'xhr'
+  kind: 'fetch' | 'xhr' | 'img' | 'socket'
   method: string
   url: string
   status: number
   statusText: string
+  /** 状态码为 2xx / 3xx 时为 true（Fetch、XHR 与 IMG 同口径；Socket 握手成功为 true）；网络错误或其它状态为 false */
   ok: boolean
   pending: boolean
   startAt: number
@@ -323,8 +330,14 @@ export interface DevtoolsOptions {
   theme?: DevtoolsTheme
   /** 自定义主题列表，也可在运行时通过 registerTheme 动态添加 */
   themes?: DevtoolsThemeDefinition[]
-  /** 面板视图大小档位：'sm'（小）| 'md'（默认）| 'lg'（大），默认 'md' */
+  /** 面板视图大小档位：'sm'（小）| 'md'（中）| 'lg'（大），出厂默认 'lg' */
   size?: PanelSize
+  /**
+   * 面板与悬浮球的出厂默认角，默认 `'bottom-left'`。
+   * 同一取值同时约束：无拖拽记忆时的首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。
+   * 用户拖拽后的本地记忆优先，直到复位。
+   */
+  defaultCorner?: DefaultCorner
   /** @deprecated 已移除视图停靠切换，请使用 size 控制视图档位，面板支持直接拖拽 */
   dock?: DockSide
   /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
