@@ -942,7 +942,12 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const header = view.querySelector("th")
     const lastCell = view.querySelector("tbody tr:last-child td")
     const sortMark = view.querySelector(".rdt-table__sort")
-    const tableStyles = getComputedStyle(header).zIndex === "1"
+    const grips = view.querySelector(".rdt-table__grips")
+    const headGroup = view.querySelector("thead")
+    const tableStyles = Boolean(grips)
+      && getComputedStyle(grips).position === "sticky"
+      && Number(getComputedStyle(grips).zIndex) > Number(getComputedStyle(headGroup).zIndex || 0)
+      && getComputedStyle(header).zIndex === "auto"
       && getComputedStyle(lastCell).borderBottomWidth === "0px"
       && Boolean(sortMark)
       && !header.textContent.includes("↑")
@@ -1084,7 +1089,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const hiddenOk = ![...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "状态码")
       && [...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "请求路径")
     const livePath = [...view.querySelectorAll("th")].find((header) => header.textContent.includes("请求路径"))
-    const resizer = livePath.querySelector(".rdt-table__resizer")
+    const resizer = view.querySelector('.rdt-table__resizer[data-key="path"]')
     const startWidth = livePath.getBoundingClientRect().width
     const startX = resizer.getBoundingClientRect().x
     resizer.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: startX, clientY: 0 }))
