@@ -31,6 +31,17 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
     const paint = () => {
       const confirmation = props.confirm ? confirmLabel() : undefined
       const confirming = armed && confirmation !== undefined
+      if (confirmation !== undefined && !props.label) {
+        // 图标按钮：确认态只换语气、无障碍名称与 Tooltip，图标与尺寸类保持不变，不换成文字
+        paintButton(el, '', {
+          ...props,
+          tone: confirming ? 'danger' : props.tone,
+          title: confirming ? confirmation : props.title,
+          ariaLabel: confirming ? confirmation : props.ariaLabel
+        })
+        el.dataset.armed = String(confirming)
+        return
+      }
       paintButton(el, confirming ? confirmation : props.label, {
         ...props,
         tone: confirming ? 'danger' : props.tone
@@ -69,6 +80,15 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
       emit('click', event)
     }
     el.addEventListener('click', click)
+    // 确认态下焦点在按钮上按 Escape：取消确认、立即复原，不执行；并消费该次按键，避免连带关闭外层面板或对话框
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !armed) return
+      event.preventDefault()
+      event.stopPropagation()
+      disarm()
+      paint()
+    }
+    el.addEventListener('keydown', keydown)
     const update = (next: ButtonProps) => {
       const keepArmed = armed && Boolean(next.confirm) && !next.disabled && !next.loading
       props = next
@@ -79,6 +99,7 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
     return { el, update, dispose: () => {
       disarm()
       el.removeEventListener('click', click)
+      el.removeEventListener('keydown', keydown)
     } }
   }
 })

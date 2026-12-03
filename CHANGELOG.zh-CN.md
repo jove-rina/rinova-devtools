@@ -44,6 +44,7 @@
 - JsonView 复制后就地显示并播报结果。反馈期间复制按钮保持可见且等宽，1200ms 后还原，再次点击同一按钮会重启计时。
 - `JsonView` 的「复制值」与「复制路径」改为可区分的文字按钮；分页态默认定高 20rem，翻页时分页条位置保持不变，树区滚回顶部；`Error` / `Map` / `Set` 使用弱徽章，`Date` 展示可读的 UTC 时间；长文本默认折叠并可展开。
 - 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`），按较宽文案预留宽度，两态切换时宽度不变。
+- 只有图标、没有可见文案的 `Button` 开启 `confirm` 后，确认态保持图标与原尺寸，只切换语气、无障碍名称和 Tooltip，不再换成文字。确认态下焦点在按钮上按 Escape 会立即复原且不执行，该次按键不再冒泡到外层面板或对话框。所有确认按钮的倒计时统一为 `BUTTON_CONFIRM_MS`（2600ms）。
 - `createDevtools({ builtinPlugins })` 按数组书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在后面。
 - `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` 及其分组在 Native、Vue、React 上补齐一致的 `disabled` / `readonly`：只读可查看、不可改选，且不降低透明度。
 - `CodeEditor` 降级后在工具栏给出「内容较大，已用纯文本展示」，搜索改用官方中号 `Input`，工具栏控件齐高。官方 e2e 按交互稿第 4 节补齐了本批对应用例。
