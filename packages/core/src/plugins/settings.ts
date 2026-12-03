@@ -1,7 +1,7 @@
 import type { Runtime } from '../core/runtime'
 import { button, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Segmented, Switch } from '../ui/form-controls'
+import { Button, Segmented, Switch } from '../ui/form-controls'
 import { Field, ScrollArea } from '../ui/layout'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
@@ -24,8 +24,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const scroll = mount(ScrollArea, { ariaLabel: '设置' })
       scroll.el.classList.add('rdt-settings')
       container.appendChild(scroll.el)
-
-      let resetTimer: ReturnType<typeof setTimeout> | undefined
 
       const focusedItem = () => {
         const root = scroll.el.getRootNode()
@@ -156,25 +154,19 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         )
 
-        const resetButton = button('清除本工具数据', {
-          icon: 'trash',
-          tone: 'danger',
-          onClick: () => {
-            if (resetButton.dataset.armed !== 'true') {
-              resetButton.dataset.armed = 'true'
-              resetButton.style.setProperty('--rdt-confirm-ms', '3000ms')
-              resetButton.querySelector('.rdt-btn__label')!.textContent = '再次点击确认'
-              resetTimer = setTimeout(() => {
-                resetButton.dataset.armed = 'false'
-                const label = resetButton.querySelector('.rdt-btn__label')
-                if (label) label.textContent = '清除本工具数据'
-              }, 3000)
-              return
+        // 两段式确认统一走官方 Button.confirm（倒计时 BUTTON_CONFIRM_MS，Escape 复原）
+        const resetButton = track(
+          mount(Button, {
+            label: '清除本工具数据',
+            icon: 'trash',
+            tone: 'danger',
+            confirm: '确认清除？',
+            onClick: () => {
+              rt.ui.resetAll()
+              ctx.toast('已清除本地数据并恢复默认', 'success')
             }
-            rt.ui.resetAll()
-            ctx.toast('已清除本地数据并恢复默认', 'success')
-          }
-        })
+          })
+        ).el
 
         rows.push(setting('data', '本地数据', '清除配置值、界面偏好与插件存储；不影响业务自身的存储', resetButton))
         rows.push(
@@ -194,7 +186,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.on('ui:themes', () => render())
       ctx.on('ui:autotuck', () => render())
       ctx.onDispose(() => {
-        if (resetTimer) clearTimeout(resetTimer)
         disposeRows()
         scroll.dispose()
       })
