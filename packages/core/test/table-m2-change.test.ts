@@ -346,19 +346,38 @@ it('Table 把柄样式：删除齿轮样式与 0.55 透明度，双竖线使用 
   expect(tokens).toMatch(/--rdt-table-grip:\s*#64748b/)
 })
 
-it('Table 把柄 11px 热区整段可拖：单元格不建层叠上下文，把柄 z 高于表头层，右侧表头压不住把柄', () => {
-  // jsdom 没有布局与命中测试，这里断言决定命中顺序的样式：thead 是唯一的表头层，th 不得自带 z-index
+it('Table 把柄放在 thead 之上的叠层里：不在 th 内，按列边界摆放 11px 热区，叠层层叠高于表头', () => {
+  const table = shown(mount(Table, {
+    rows: [{ id: 1, a: 1, b: 2 }],
+    columns: [{ key: 'a', title: 'A', width: '100px' }, { key: 'b', title: 'B', width: '120px' }],
+    selectable: true
+  }, document.body))
+  try {
+    const layer = table.el.querySelector<HTMLElement>('.rdt-table__scroller > .rdt-table__grips')!
+    expect(layer).not.toBeNull()
+    expect(table.el.querySelector('thead .rdt-table__resizer')).toBeNull()
+    const left = (key: string) => layer.querySelector<HTMLElement>(`.rdt-table__resizer[data-key="${key}"]`)!.style.left
+    // 选择列 40 + A 100：中心压在 140 上（左移 5）；末列收在列内（右缘对齐 260）
+    expect(left('a')).toBe('135px')
+    expect(left('b')).toBe(`${260 - 11}px`)
+    const resizer = layer.querySelector<HTMLElement>('.rdt-table__resizer[data-key="a"]')!
+    resizer.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 100 }))
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 130 }))
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 130 }))
+    expect(left('a')).toBe('165px')
+  } finally {
+    table.dispose()
+  }
+  // jsdom 没有命中测试：断言叠层层叠高于 thead，th 仍不自带 z-index
   const css = read('data-components.less')
   const rule = (selector: string) => {
     const start = css.indexOf(`${selector} {`)
     expect(start).toBeGreaterThanOrEqual(0)
     return css.slice(start, css.indexOf('}', start))
   }
-  expect(rule('.rdt-table thead')).toMatch(/position:\s*relative/)
-  expect(rule('.rdt-table thead')).toMatch(/z-index:\s*1/)
+  const zOf = (text: string) => Number(text.match(/z-index:\s*(\d+)/)?.[1])
   expect(rule('.rdt-table th')).not.toMatch(/z-index/)
-  const resizer = rule('.rdt-table__resizer')
-  expect(resizer).toMatch(/width:\s*11px/)
-  expect(resizer).toMatch(/right:\s*-5px/)
-  expect(Number(resizer.match(/z-index:\s*(\d+)/)?.[1])).toBeGreaterThan(0)
+  expect(rule('.rdt-table__grips')).toMatch(/position:\s*sticky/)
+  expect(zOf(rule('.rdt-table__grips'))).toBeGreaterThan(zOf(rule('.rdt-table thead')))
+  expect(rule('.rdt-table__resizer')).toMatch(/width:\s*11px/)
 })

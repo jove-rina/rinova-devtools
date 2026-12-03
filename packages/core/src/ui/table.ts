@@ -71,6 +71,9 @@ const KEY_COL_MIN = 160
 const SELECT_COL_WIDTH = 40
 const DEFAULT_ROW_HEIGHT = 32
 const DEFAULT_OVERSCAN = 6
+/** 把柄热区宽度与越过列边界的左半宽（px） */
+const GRIP_WIDTH = 11
+const GRIP_HALF = 5
 export const TABLE_SETTINGS_HINT = '右键或 Shift+F10 打开列设置'
 /** 单元格内这些元素自己处理点击与按键，不触发行点击 */
 const INTERACTIVE = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [contenteditable="true"]'
@@ -139,7 +142,9 @@ export function defineTable<Row extends object = object>() {
       const head = h('thead')
       const body = h('tbody')
       const table = h('table', null, [colgroup, head, body])
-      scroller.append(table)
+      // 列宽把柄叠层：吸顶、随横向滚动，层叠高于整个 thead，不依赖相邻 th 的层叠顺序
+      const grips = h('div', { class: 'rdt-table__grips' })
+      scroller.append(grips, table)
       el.append(scroller)
       const settingsPanel = h('div', {
         class: 'rdt-table__column-menu', role: 'dialog', 'aria-label': '列设置', tabindex: -1
@@ -158,6 +163,8 @@ export function defineTable<Row extends object = object>() {
       let preview: { key: string; width: number } | null = null
       const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
       el.append(guide)
+      let gripMap = new Map<string, HTMLElement>()
+      let hoverKey: string | undefined
 
       // 当前渲染状态，滚动时只重画表体
       let ordered: Array<{ row: Row; key: TableRowKey }> = []
@@ -326,6 +333,29 @@ export function defineTable<Row extends object = object>() {
         }
         setWidth(table, `${total}px`)
         rendered = widths
+        positionGrips()
+      }
+
+      /** 按列右边界摆放把柄：中心压在边界上，末列收在列内；高度取表头高度 */
+      function positionGrips() {
+        if (!gripMap.size) return
+        let edge = props.selectable ? SELECT_COL_WIDTH : 0
+        const last = columns[columns.length - 1]
+        for (const column of columns) {
+          edge += rendered.get(column.key) ?? widthOf(column)
+          const grip = gripMap.get(column.key)
+          if (!grip) continue
+          const value = `${column === last ? edge - GRIP_WIDTH : edge - GRIP_HALF}px`
+          if (grip.style.left !== value) grip.style.left = value
+        }
+        // 有 ResizeObserver 时读缓存（表头尺寸变化会刷新），不在写 DOM 后强制同步布局
+        const height = hasObserver ? metrics.head : head.getBoundingClientRect().height
+        if (height > 0) grips.style.setProperty('--rdt-table-head-h', `${height}px`)
+      }
+
+      function markGripHover(key: string | undefined) {
+        hoverKey = key
+        for (const [gripKey, grip] of gripMap) grip.classList.toggle('is-hover', gripKey === key)
       }
 
       const settingsChoices = () => [...settingsPanel.querySelectorAll<HTMLInputElement>('input:not(:disabled)')]
@@ -481,15 +511,22 @@ export function defineTable<Row extends object = object>() {
             }, [
               title,
               h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } })
-            ]) : title,
-            item.resizable === false ? null : h('span', {
-              class: 'rdt-table__resizer',
-              'aria-hidden': 'true',
-              dataset: { key: item.key },
-              onPointerDown: (event: PointerEvent) => startResize(event, item)
-            })
+            ]) : title
           ])
         })
+        const nextGrips = new Map<string, HTMLElement>()
+        columns.forEach((item, index) => {
+          if (item.resizable === false) return
+          nextGrips.set(item.key, h('span', {
+            class: `rdt-table__resizer${index === columns.length - 1 ? ' is-last' : ''}${item.key === hoverKey ? ' is-hover' : ''}`,
+            'aria-hidden': 'true',
+            dataset: { key: item.key },
+            onPointerDown: (event: PointerEvent) => startResize(event, item)
+          }))
+        })
+        gripMap = nextGrips
+        grips.replaceChildren(...nextGrips.values())
+        positionGrips()
         if (props.selectable) {
           const keys = ordered.map((item) => item.key)
           const current = selectionOf()
@@ -790,6 +827,14 @@ export function defineTable<Row extends object = object>() {
         event.preventDefault()
         choices[(index + delta + choices.length) % choices.length].focus()
       })
+      // 悬停表头时提亮该列把柄（把柄不在 th 内，不能再用 th:hover 选择器）
+      head.addEventListener('pointerover', (event) => {
+        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('th[data-key]') : null
+        if (cell?.dataset.key !== hoverKey) markGripHover(cell?.dataset.key)
+      })
+      head.addEventListener('pointerleave', () => {
+        if (hoverKey !== undefined) markGripHover(undefined)
+      })
       head.addEventListener('focusin', (event) => {
         const cell = event.target instanceof Element ? event.target.closest<HTMLElement>(HEADER_CELL) : null
         if (cell && cellKey(cell) !== headerFocus) setHeaderFocus(cellKey(cell))
@@ -878,6 +923,8 @@ export function defineTable<Row extends object = object>() {
         spareRows.clear()
         head.replaceChildren()
         body.replaceChildren()
+        grips.replaceChildren()
+        gripMap.clear()
       } }
     }
   })

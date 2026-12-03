@@ -158,19 +158,25 @@
   white-space: nowrap;
 }
 
+// 列宽把柄叠层：th 是 sticky，自成层叠上下文，放在 th 里的把柄会被右侧相邻 th 整体压住。
+// 把柄统一放到 thead 之上的这一层：吸顶、随横向滚动，自身高 0 不占版面、不吃指针，只有把柄可命中。
+.rdt-table__grips {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  pointer-events: none;
+}
+
+// 11px 热区，中心压在列右边界（left 由脚本按列宽写入，末列收在列内）。
 .rdt-table__resizer {
   position: absolute;
   top: 0;
-  right: -5px;
-  z-index: 2;
   width: 11px;
-  height: 100%;
+  height: var(--rdt-table-head-h, 2.5em);
   cursor: col-resize;
   touch-action: none;
-}
-
-.rdt-table__last-data-header > .rdt-table__resizer {
-  right: 0;
+  pointer-events: auto;
 }
 
 // Double-line grip: two 1px solid lines 2px apart, centred on the column edge.
@@ -192,17 +198,17 @@
     bottom var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
-.rdt-table__last-data-header > .rdt-table__resizer::after {
+.rdt-table__resizer.is-last::after {
   left: auto;
   right: 0;
   transform: none;
 }
 
-.rdt-table th:hover > .rdt-table__resizer::after {
+.rdt-table__resizer.is-hover::after {
   border-color: var(--rdt-table-grip-hover);
 }
 
-.rdt-table th > .rdt-table__resizer:hover::after,
+.rdt-table__resizer:hover::after,
 .rdt-table.is-resizing .rdt-table__resizer::after {
   top: 0;
   bottom: 0;

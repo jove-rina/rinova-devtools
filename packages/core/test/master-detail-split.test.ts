@@ -167,8 +167,8 @@ describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5
     const devtools = mountDevtools({ storagePrefix: 'split-store-cols' })
     devtools.open('storage')
     expect(qa('.rdt-store__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['key', 'value', 'size', 'actions'])
-    expect(shadow().querySelector('.rdt-store__list thead th[data-key="actions"] .rdt-table__resizer')).toBeNull()
-    expect(shadow().querySelector('.rdt-store__list thead th[data-key="key"] .rdt-table__resizer')).not.toBeNull()
+    expect(shadow().querySelector('.rdt-store__list .rdt-table__resizer[data-key="actions"]')).toBeNull()
+    expect(shadow().querySelector('.rdt-store__list .rdt-table__resizer[data-key="key"]')).not.toBeNull()
   })
 
   it('行内删除需二次确认，删除后焦点落在原位置的下一行', () => {
