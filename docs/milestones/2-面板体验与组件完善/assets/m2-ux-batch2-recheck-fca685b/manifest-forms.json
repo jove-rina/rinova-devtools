@@ -1,0 +1,1468 @@
+[
+  {
+    "name": "native-dark-na-switch-states.png",
+    "sha256": "cd59bdcc42c82d8546b663858ad1bd00e65a6926ea1279040d1006e8c5a68b83",
+    "clip": {
+      "x": 50,
+      "y": 452,
+      "width": 600,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 60,
+        "y": 462,
+        "w": 580,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-date-input-select-row.png",
+    "sha256": "80a191993417d63cea83dd227d63b1435dc9c99c1833258c8c6c4675765f4ab6",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 60,
+        "y": 501,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-seg-states.png",
+    "sha256": "f5ba3c58c901630fb07f63026cdf50edb53a31a3dfd8c6bc985a0fcf6e6a822b",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s1-select-date.png",
+    "sha256": "32d99d5c69bc9c5750d284d508dcf196f90b9d204b4b1c759c2a577729d9bea1",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 60,
+        "y": 501,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s1-checkbox-radio.png",
+    "sha256": "97b8171f5f8d4c79e4084d538267ef732e196743552efec0def6216d105390b6",
+    "clip": {
+      "x": 50,
+      "y": 450,
+      "width": 600,
+      "height": 80,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 60,
+        "y": 460,
+        "w": 580,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 60,
+        "y": 496,
+        "w": 580,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s1-input-textarea.png",
+    "sha256": "875a96b6a0211660b24f9921a8c9bb0a3eee1af090f406cf9d1b98c004b434b4",
+    "clip": {
+      "x": 50,
+      "y": 274,
+      "width": 600,
+      "height": 386,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 60,
+        "y": 284,
+        "w": 580,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 60,
+        "y": 422,
+        "w": 580,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s1-readonly-select-popup.png",
+    "sha256": "4b548d97164ca42b1faac1d459958b5c2252d0fdef48ff31eaa448669db78a16",
+    "clip": {
+      "x": 126,
+      "y": 542,
+      "width": 90,
+      "height": 166,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：只读 Select 弹层",
+    "infos": [
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 138,
+        "y": 662,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "dashed rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": ".rdt-select-popup",
+        "x": 138,
+        "y": 554,
+        "w": 66,
+        "h": 104,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(22, 28, 35)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-select-popup is-readonly rdt-popup"
+      }
+    ]
+  },
+  {
+    "name": "native-light-na-switch-states.png",
+    "sha256": "770f93f73a99a9b0fbeb488d1a900001f4677377ac3e8f70bb999e58bc5291da",
+    "clip": {
+      "x": 50,
+      "y": 452,
+      "width": 600,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 60,
+        "y": 462,
+        "w": 580,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-date-input-select-row.png",
+    "sha256": "63fea79aca49b9e73ed062f23a7ff2d37a113c13958ca8ad0ff0ff31090d1c16",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 60,
+        "y": 501,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-seg-states.png",
+    "sha256": "5a6cbfa3f9ccbb87afe409278d93b50e9ad91d497ec8e34b37dd6b39c9fe3717",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-s1-select-date.png",
+    "sha256": "1342e60d5f4dae1898921d1545a6e81f8f0bd67fd39103210a4f1d647bb6dcfe",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 600,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 60,
+        "y": 455,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 60,
+        "y": 501,
+        "w": 580,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-s1-checkbox-radio.png",
+    "sha256": "f4c72bafad0acdd12fa4fc777b292c0c250229c78827fbef7c9e5761abcbd884",
+    "clip": {
+      "x": 50,
+      "y": 450,
+      "width": 600,
+      "height": 80,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 60,
+        "y": 460,
+        "w": 580,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 60,
+        "y": 496,
+        "w": 580,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-s1-input-textarea.png",
+    "sha256": "eba899537890ed03cc3d2dd27692a29fc8df4d0ec27dd172000c1cd42c6859aa",
+    "clip": {
+      "x": 50,
+      "y": 274,
+      "width": 600,
+      "height": 386,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 60,
+        "y": 284,
+        "w": 580,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 60,
+        "y": 422,
+        "w": 580,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "native-light-s1-readonly-select-popup.png",
+    "sha256": "7d4b2cf3dc022ea8858c08fd457f3a76ef4c66ceeef766b3963da74fae93fba3",
+    "clip": {
+      "x": 126,
+      "y": 542,
+      "width": 90,
+      "height": 166,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：只读 Select 弹层",
+    "infos": [
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 138,
+        "y": 662,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "dashed rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": ".rdt-select-popup",
+        "x": 138,
+        "y": 554,
+        "w": 66,
+        "h": 104,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(255, 255, 255)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-select-popup is-readonly rdt-popup"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-na-switch-states.png",
+    "sha256": "cc61740a5f41e3fe28d5e46d11c1e06a8db45f257c0f8380c5aff4ce067bfae2",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 588,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 66,
+        "y": 462,
+        "w": 568,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-date-input-select-row.png",
+    "sha256": "691b77787572ad382b22229611988a10cd4f7e6f0d1deac46fc019a09a5259c8",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-seg-states.png",
+    "sha256": "4c0914df148448f34cf447cc8af19c8abf11431311941f6810153311f322c10f",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s1-select-date.png",
+    "sha256": "a2b0b48cb99a5d4f3facce39ac7cbd39e7cbe60664242f895bd0584d62af02f0",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s1-checkbox-radio.png",
+    "sha256": "c6e0f7a119c127379ffabf2518d45cdef7070dcbadf376c67bf8ddb5d7db7a3d",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 588,
+      "height": 74,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 66,
+        "y": 460,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 66,
+        "y": 490,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s1-input-textarea.png",
+    "sha256": "a8da2c1183dec944f2956b36cf95dea6b518638e774c910d4b94f353b3359736",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 588,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 66,
+        "y": 278,
+        "w": 568,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 66,
+        "y": 410,
+        "w": 568,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-na-switch-states.png",
+    "sha256": "1c5fbe32a68328c1f7d748699c0d7d9a93e042f91c54fefe2fd91dfff4ef4daf",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 588,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 66,
+        "y": 462,
+        "w": 568,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-date-input-select-row.png",
+    "sha256": "624d7512ae4f0fa0fe8610eb9871ce06f54ef47146fc41716ad0761b8881bb0a",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-seg-states.png",
+    "sha256": "9e6d82e3ab387140c6697858b73c6d9d94618afd8fa271a933adc6ef4676095e",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s1-select-date.png",
+    "sha256": "ecf4f6214b0dd0c25e7b26f637bd62687ad20b217db3ffd5cca72cf2e5df6a05",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s1-checkbox-radio.png",
+    "sha256": "c9a0e0516033374d1b25c72614a9daa0d38ee597840b3da2596d1464113b2864",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 588,
+      "height": 74,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 66,
+        "y": 460,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 66,
+        "y": 490,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s1-input-textarea.png",
+    "sha256": "6aaf3e6c00656d5fecf62f4e26b94143ca112df6d9c075284d9255aa20013a57",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 588,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 66,
+        "y": 278,
+        "w": 568,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 66,
+        "y": 410,
+        "w": 568,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-na-switch-states.png",
+    "sha256": "cc61740a5f41e3fe28d5e46d11c1e06a8db45f257c0f8380c5aff4ce067bfae2",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 588,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 66,
+        "y": 462,
+        "w": 568,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-date-input-select-row.png",
+    "sha256": "691b77787572ad382b22229611988a10cd4f7e6f0d1deac46fc019a09a5259c8",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-seg-states.png",
+    "sha256": "4c0914df148448f34cf447cc8af19c8abf11431311941f6810153311f322c10f",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s1-select-date.png",
+    "sha256": "b210fc599711cd26d206c27ffe1d8512cdb46eb3eac3591de1c6460628623600",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s1-checkbox-radio.png",
+    "sha256": "c6e0f7a119c127379ffabf2518d45cdef7070dcbadf376c67bf8ddb5d7db7a3d",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 588,
+      "height": 74,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 66,
+        "y": 460,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 66,
+        "y": 490,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s1-input-textarea.png",
+    "sha256": "a8da2c1183dec944f2956b36cf95dea6b518638e774c910d4b94f353b3359736",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 588,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 66,
+        "y": 278,
+        "w": 568,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 66,
+        "y": 410,
+        "w": 568,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-na-switch-states.png",
+    "sha256": "1c5fbe32a68328c1f7d748699c0d7d9a93e042f91c54fefe2fd91dfff4ef4daf",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 588,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-A：普通开/关、只读开、禁用开、禁用关",
+    "infos": [
+      {
+        "sel": "[data-s7=\"switch\"]",
+        "x": 66,
+        "y": 462,
+        "w": 568,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-date-input-select-row.png",
+    "sha256": "624d7512ae4f0fa0fe8610eb9871ce06f54ef47146fc41716ad0761b8881bb0a",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "上行普通、下行禁用：Input、Select、DatePicker 并排（Input 宽度临时设为 170px 以便同一行排下三者）",
+    "infos": [
+      {
+        "sel": "[data-s7=\"row-normal\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"row-disabled\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-seg-states.png",
+    "sha256": "9e6d82e3ab387140c6697858b73c6d9d94618afd8fa271a933adc6ef4676095e",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N-C/N-D：普通、只读、禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[data-s7=\"segmented\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-s1-select-date.png",
+    "sha256": "ecf4f6214b0dd0c25e7b26f637bd62687ad20b217db3ffd5cca72cf2e5df6a05",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 588,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Select、DatePicker 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"select\"]",
+        "x": 66,
+        "y": 455,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"date\"]",
+        "x": 66,
+        "y": 495,
+        "w": 568,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-s1-checkbox-radio.png",
+    "sha256": "c9a0e0516033374d1b25c72614a9daa0d38ee597840b3da2596d1464113b2864",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 588,
+      "height": 74,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Checkbox、Radio 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"checkbox\"]",
+        "x": 66,
+        "y": 460,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"radio\"]",
+        "x": 66,
+        "y": 490,
+        "w": 568,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  },
+  {
+    "name": "react-light-s1-input-textarea.png",
+    "sha256": "6aaf3e6c00656d5fecf62f4e26b94143ca112df6d9c075284d9255aa20013a57",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 588,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S1：Input、Textarea 普通/只读/禁用",
+    "infos": [
+      {
+        "sel": "[data-s7=\"input\"]",
+        "x": 66,
+        "y": 278,
+        "w": 568,
+        "h": 126,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": "[data-s7=\"textarea\"]",
+        "x": 66,
+        "y": 410,
+        "w": 568,
+        "h": 228,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      }
+    ]
+  }
+]
