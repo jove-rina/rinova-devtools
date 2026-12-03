@@ -223,6 +223,22 @@ describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5
   })
 })
 
+describe('网络：关闭详情后回焦到未渲染的虚拟行', () => {
+  it('原行已滚出虚拟窗口时，先滚回可见再聚焦', async () => {
+    await mountNet('net-focus-virtual', Array.from({ length: 100 }, (_, index) => `/api/item-${index}`))
+    setWidth('.rdt-net', 600)
+    const first = netRows()[0]
+    const key = first.dataset.rowKey!
+    click(first)
+    const scroller = q('.rdt-net .rdt-table__scroller')
+    scroller.scrollTop = 3000
+    scroller.dispatchEvent(new Event('scroll'))
+    expect(netRows().some((row) => row.dataset.rowKey === key)).toBe(false)
+    click(q('.rdt-net .rdt-detail-bar__back'))
+    expect((shadow().activeElement as HTMLElement | null)?.dataset.rowKey).toBe(key)
+  })
+})
+
 describe('存储：用户键过滤、Cookie 删除反馈与高亮（交互设计 6.4、6.5）', () => {
   const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
   const clearButton = () => q<HTMLButtonElement>('button[data-store-action="clear"]')

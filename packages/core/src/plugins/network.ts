@@ -218,8 +218,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       listEl.tabIndex = -1
       const tips = createCellTooltip(netRoot)
 
+      const renderedRow = (id: string) => table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`)
       const focusRow = (id: string | null) => {
-        const row = id ? table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`) : null
+        let row = id ? renderedRow(id) : null
+        if (id && !row) {
+          // 虚拟列表里原行可能已滚出窗口：Table 只在 activeRowKey 变化时 reveal，先复位再设回以滚到可见
+          table.patchProps({ activeRowKey: null })
+          table.patchProps({ activeRowKey: id })
+          row = renderedRow(id)
+        }
         if (row) row.focus({ preventScroll: true })
         else listEl.focus({ preventScroll: true })
       }
