@@ -1,0 +1,4118 @@
+[
+  {
+    "name": "native-dark-nb-ok-1-hover.png",
+    "sha256": "e6c6e7e7ee7449483968e20bc9e8604cd5a9464a600f8a927b7a2da92091566d",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "f10411bad4e9d2f68d369e757c975d07a6106b811d91ad9758fae6a563a53936",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 289
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-ok-3-mouse-away.png",
+    "sha256": "f10411bad4e9d2f68d369e757c975d07a6106b811d91ad9758fae6a563a53936",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 567
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "e6c6e7e7ee7449483968e20bc9e8604cd5a9464a600f8a927b7a2da92091566d",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1512
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-ok-5-recovered-hover.png",
+    "sha256": "e6c6e7e7ee7449483968e20bc9e8604cd5a9464a600f8a927b7a2da92091566d",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-fail-1-hover.png",
+    "sha256": "e6c6e7e7ee7449483968e20bc9e8604cd5a9464a600f8a927b7a2da92091566d",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "2e166896b1c85151b3c30c6d1f9ebc931189bd8cf9864aaa2cabc6bb0751cf30",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 282
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-fail-3-mouse-away.png",
+    "sha256": "2e166896b1c85151b3c30c6d1f9ebc931189bd8cf9864aaa2cabc6bb0751cf30",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 651
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "7d0e74797326b26cc745c1b7a21359022f4e9e5dcef9049f2f70e131444e78a6",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1483
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-nb-fail-5-recovered-hover.png",
+    "sha256": "e6c6e7e7ee7449483968e20bc9e8604cd5a9464a600f8a927b7a2da92091566d",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-ok-1-hover.png",
+    "sha256": "7bef4d777587041cf626399b89cb742b55dfe91f692cd9b24ab3286e35984409",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "11ca97d44e683820ddc09ded405ff588095e05717fbd1218d9ef6c0b56ce6a7b",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 280
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-ok-3-mouse-away.png",
+    "sha256": "11ca97d44e683820ddc09ded405ff588095e05717fbd1218d9ef6c0b56ce6a7b",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 546
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "7bef4d777587041cf626399b89cb742b55dfe91f692cd9b24ab3286e35984409",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1461
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-ok-5-recovered-hover.png",
+    "sha256": "7bef4d777587041cf626399b89cb742b55dfe91f692cd9b24ab3286e35984409",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-fail-1-hover.png",
+    "sha256": "7bef4d777587041cf626399b89cb742b55dfe91f692cd9b24ab3286e35984409",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "289e4d1083c2547b818a38f41dd7ecde83e58955a546d6e8eced1f077a0ce2e0",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 300
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-fail-3-mouse-away.png",
+    "sha256": "289e4d1083c2547b818a38f41dd7ecde83e58955a546d6e8eced1f077a0ce2e0",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 570
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "5cc1a8d1b75ba5b30fe38c84629d596f9542a17b495070920e99a382d280ff04",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1466
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-nb-fail-5-recovered-hover.png",
+    "sha256": "7bef4d777587041cf626399b89cb742b55dfe91f692cd9b24ab3286e35984409",
+    "clip": {
+      "x": 54,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 99.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 175.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-ok-1-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "59d64318af2baff5d61855c657f9ba52109147e259c672c02f7110761ecd7ac0",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 298
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-ok-3-mouse-away.png",
+    "sha256": "59d64318af2baff5d61855c657f9ba52109147e259c672c02f7110761ecd7ac0",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 617
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1466
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-ok-5-recovered-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-fail-1-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "d7365013ef0d428b37b979880722546c86fc7cf7795dc4d4f5dbaa53bff0c10e",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 284
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-fail-3-mouse-away.png",
+    "sha256": "d7365013ef0d428b37b979880722546c86fc7cf7795dc4d4f5dbaa53bff0c10e",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 563
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "e9be226f1c5e2114ce2f6fac4c52a2c99ce581234aa009ac24de1906ca33aa9d",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1458
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-nb-fail-5-recovered-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-ok-1-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "1efcd9dc6d40e1fadaf71a80e257fd9f9b14eabe4c13f26e0e47cfd31411e351",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 305
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-ok-3-mouse-away.png",
+    "sha256": "1efcd9dc6d40e1fadaf71a80e257fd9f9b14eabe4c13f26e0e47cfd31411e351",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 586
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1454
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-ok-5-recovered-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-fail-1-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "0354827dfb12127243b40b96362212296b2bddc6700123a663225d658ead7114",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 279
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-fail-3-mouse-away.png",
+    "sha256": "0354827dfb12127243b40b96362212296b2bddc6700123a663225d658ead7114",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 561
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "87ab760308391d7771990c38d5cf8b620754bd5673960683183d3a0466690567",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1453
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-nb-fail-5-recovered-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-ok-1-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "59d64318af2baff5d61855c657f9ba52109147e259c672c02f7110761ecd7ac0",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 289
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-ok-3-mouse-away.png",
+    "sha256": "59d64318af2baff5d61855c657f9ba52109147e259c672c02f7110761ecd7ac0",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(63, 185, 80)",
+          "border": "rgba(63, 185, 80, 0.36)",
+          "bg": "rgba(63, 185, 80, 0.13)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 562
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(63, 185, 80)",
+        "bg": "rgba(63, 185, 80, 0.13)",
+        "border": "solid rgba(63, 185, 80, 0.36)",
+        "outline": "none rgb(63, 185, 80)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1465
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-ok-5-recovered-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-fail-1-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "d7365013ef0d428b37b979880722546c86fc7cf7795dc4d4f5dbaa53bff0c10e",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 283
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-fail-3-mouse-away.png",
+    "sha256": "d7365013ef0d428b37b979880722546c86fc7cf7795dc4d4f5dbaa53bff0c10e",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(248, 81, 73)",
+          "border": "rgba(248, 81, 73, 0.4)",
+          "bg": "rgba(248, 81, 73, 0.13)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 563
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "e9be226f1c5e2114ce2f6fac4c52a2c99ce581234aa009ac24de1906ca33aa9d",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1468
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-nb-fail-5-recovered-hover.png",
+    "sha256": "f656e15f7ac8eb213ee72b2dd24d4ce79bf41846e37a4f3f88ede9908e4302b7",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(155, 168, 184)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-ok-1-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=granted",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-ok-2-after-click-mouse-on.png",
+    "sha256": "1efcd9dc6d40e1fadaf71a80e257fd9f9b14eabe4c13f26e0e47cfd31411e351",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值约 250ms，鼠标仍在按钮上（成功态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 296
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-ok-3-mouse-away.png",
+    "sha256": "1efcd9dc6d40e1fadaf71a80e257fd9f9b14eabe4c13f26e0e47cfd31411e351",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "已复制",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(26, 127, 55)",
+          "border": "rgba(26, 127, 55, 0.28)",
+          "bg": "rgba(26, 127, 55, 0.1)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "已复制值",
+      "elapsed": 602
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(26, 127, 55)",
+        "bg": "rgba(26, 127, 55, 0.1)",
+        "border": "solid rgba(26, 127, 55, 0.28)",
+        "outline": "none rgb(26, 127, 55)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copied"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-ok-4-recovered-mouse-away.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1474
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-ok-5-recovered-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-fail-1-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停根行：按钮应显示「复制值」「复制路径」，权限=denied",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-fail-2-after-click-mouse-on.png",
+    "sha256": "0354827dfb12127243b40b96362212296b2bddc6700123a663225d658ead7114",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制路径约 250ms，鼠标仍在按钮上（失败态）",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 305
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-fail-3-mouse-away.png",
+    "sha256": "0354827dfb12127243b40b96362212296b2bddc6700123a663225d658ead7114",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "鼠标移开后立即：反馈期内两按钮是否仍可见",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制失败",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(209, 36, 47)",
+          "border": "rgba(209, 36, 47, 0.3)",
+          "bg": "rgba(209, 36, 47, 0.08)"
+        }
+      ],
+      "status": "复制失败",
+      "elapsed": 580
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm is-copy-failed"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-fail-4-recovered-mouse-away.png",
+    "sha256": "87ab760308391d7771990c38d5cf8b620754bd5673960683183d3a0466690567",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击后约 1.5s、鼠标在外：应已恢复",
+    "extra": {
+      "actionsOpacity": "0",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": "",
+      "elapsed": 1463
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-nb-fail-5-recovered-hover.png",
+    "sha256": "2b3cc1bb70e5d2f1360a3aa628dd8f00c868cb96a9a92fe2a14127251b6e547c",
+    "clip": {
+      "x": 60,
+      "y": 452,
+      "width": 328.546875,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "恢复后再次悬停根行：文案应回到「复制值」「复制路径」",
+    "extra": {
+      "actionsOpacity": "1",
+      "actionsVisibility": "visible",
+      "buttons": [
+        {
+          "aria": "复制值",
+          "visibleLabel": "复制值",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "aria": "复制路径",
+          "visibleLabel": "复制路径",
+          "w": 74,
+          "h": 28,
+          "color": "rgb(82, 96, 113)",
+          "border": "rgba(0, 0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "status": ""
+    },
+    "infos": [
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(1)",
+        "x": 105.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": "summary .rdt-json-view__actions button:nth-of-type(2)",
+        "x": 181.2,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "solid rgba(0, 0, 0, 0)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  }
+]
