@@ -1,0 +1,3458 @@
+[
+  {
+    "name": "native-dark-input-textarea-states.png",
+    "sha256": "42f4127e721964eb506fa8a478d24899836029cacb6ee65bf3d4173d5460b8ae",
+    "clip": {
+      "x": 50,
+      "y": 274,
+      "width": 595,
+      "height": 386,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 60,
+        "y": 284,
+        "w": 575,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 60,
+        "y": 330,
+        "w": 575,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 60,
+        "y": 376,
+        "w": 575,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 60,
+        "y": 422,
+        "w": 575,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 60,
+        "y": 502,
+        "w": 575,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 60,
+        "y": 582,
+        "w": 575,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-switch-disabled-on-off.png",
+    "sha256": "077a73385a1167f10cb19616a405fa357cc80400e39262701fa28c10ddff7615",
+    "clip": {
+      "x": 50,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 60,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 108,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 156,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 204,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 252,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-segmented-states.png",
+    "sha256": "9eb8de3321a03b63cd80c7d70e797ec45e1eed1ebac64ecfb842bdde4406fff4",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 60,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 175,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 291,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-select-date-states.png",
+    "sha256": "9bf07f8686cab600d8a5e6f3bd0af5b543976d21ef8e8a164ff17ca966692b55",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 242,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 60,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 138,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 216,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 60,
+        "y": 501,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-checkbox-radio-states.png",
+    "sha256": "041d2e2a2f083f5a8bc20c2d71789203449679d0ee2b9ae00d37462f5f5b14f8",
+    "clip": {
+      "x": 50,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 60,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-codeeditor-toolbar-controls.png",
+    "sha256": "f808dc49995c1ba2271b8e0af4a5e75a3667ce2c99f35c499235acbe167a8cdd",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 595,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 60,
+        "y": 455,
+        "w": 405,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 469,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 499,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 533,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-codeeditor-toolbar-whole.png",
+    "sha256": "0e789fb6e9866d3633ad2407335022883f048526f47febab4316cbf365f717bb",
+    "clip": {
+      "x": 50,
+      "y": 431,
+      "width": 595,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 60,
+        "y": 441,
+        "w": 575,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-1-idle.png",
+    "sha256": "0d0b1c42ed58178d956ee28cc8beba4a122e69d8075a15e8f8c7d7f228e136aa",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "40a0681fcdd8e49cd05dd952c0f6b685b307ed8caf79736f52a1b9ded0dfef7a",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "8c3a22b852fcf613c86b89ea444c57a4a1bdfccd2592b5513ef55eb9bd988eab",
+    "clip": {
+      "x": 89,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "424fdd71691b9bcd86ecb2a1f0924590d23aeed4fbe6d8a502cd36d5ec7dca2f",
+    "clip": {
+      "x": 89,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-jsonview-copy-5-after-click.png",
+    "sha256": "b6931785c7b54d6744e1d9c9d01a62a105a2b59d9c9d563a36d94e6843e4ce03",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "native-light-input-textarea-states.png",
+    "sha256": "b39c8d1ed22b3db5c02222df59fecb92422cb387045e9083b9af85b4ea6c1e89",
+    "clip": {
+      "x": 50,
+      "y": 274,
+      "width": 595,
+      "height": 386,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 60,
+        "y": 284,
+        "w": 575,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 60,
+        "y": 330,
+        "w": 575,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 60,
+        "y": 376,
+        "w": 575,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 60,
+        "y": 422,
+        "w": 575,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 60,
+        "y": 502,
+        "w": 575,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 60,
+        "y": 582,
+        "w": 575,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "native-light-switch-disabled-on-off.png",
+    "sha256": "4a9eb461d0cc3bb92e6de8f543392abd2484cf5f4561060f74916be1c7e9f852",
+    "clip": {
+      "x": 50,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 60,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 108,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 156,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 204,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 252,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "native-light-segmented-states.png",
+    "sha256": "1f500ea8b99d41caa7bed9413536e0c24650ac87ac3a1fef955ebeeaf016e1cc",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 60,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 175,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 291,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "native-light-select-date-states.png",
+    "sha256": "56a168887bdc68301beec04db83636b7c6037f7336e3d1a6067bfd4cf0681f29",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 242,
+      "height": 100,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 60,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 138,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 216,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 60,
+        "y": 501,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "native-light-checkbox-radio-states.png",
+    "sha256": "c831cd64e9236dde76e2289c887bd426e04fe217a879545a592606a2a14374ce",
+    "clip": {
+      "x": 50,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 60,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "native-light-codeeditor-toolbar-controls.png",
+    "sha256": "193dfab2cd6b24f85379bd138faec22333b795f990afa0f3f098e98524eb8659",
+    "clip": {
+      "x": 50,
+      "y": 445,
+      "width": 595,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 60,
+        "y": 455,
+        "w": 405,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 469,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 499,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 533,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-light-codeeditor-toolbar-whole.png",
+    "sha256": "129e3aff1c619e6f2fd094dc258f22782196330c15d47074e69fa1f5985ba777",
+    "clip": {
+      "x": 50,
+      "y": 431,
+      "width": 595,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 60,
+        "y": 441,
+        "w": 575,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-1-idle.png",
+    "sha256": "45328674ea1272f97182d288bd46721b6ba36570f4750c7ae1a9bee63fdfe964",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-2-row-hover.png",
+    "sha256": "56c8ee6e4f15a231c784416b63615cd090fc0af5b697a702a4cbe947a52a3ff7",
+    "clip": {
+      "x": 61,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-3-value-hover.png",
+    "sha256": "76032b02ba71a636812e1891b69e454029073868b3168f908b74f76b989fbcc3",
+    "clip": {
+      "x": 89,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-4-path-hover.png",
+    "sha256": "a955fa5339ec2d1d7adeaf638a6e8531ec1139c4416540f0a4e529457b9c0581",
+    "clip": {
+      "x": 89,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 99,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 161,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "native-light-jsonview-copy-5-after-click.png",
+    "sha256": "6ad46d96072541fc7fe88f3b0dd26c9d1ab1ec7425ce62dba1d32dba78b71729",
+    "clip": {
+      "x": 61,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 71,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-input-textarea-states.png",
+    "sha256": "c7d2781d88bb20921c19eeaedeb4460a44a5a53016a27ea23f091278f41ab8ed",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 583,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 66,
+        "y": 278,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 66,
+        "y": 324,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 66,
+        "y": 370,
+        "w": 563,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 66,
+        "y": 410,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 66,
+        "y": 490,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 66,
+        "y": 570,
+        "w": 563,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-switch-disabled-on-off.png",
+    "sha256": "0ee1293174c72b8bc9a311397e81d468d75b4744115ff3be15f0dfd959b0c392",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 66,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 114,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 162,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 210,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 258,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-segmented-states.png",
+    "sha256": "8c2e3efc5967fe8a1181e6f04e508e36e21bafcfff08a2033f9972ec7f815c70",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 66,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 181,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 297,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-select-date-states.png",
+    "sha256": "de03d5afa75e875372caeada0a4011925a61f9e4f55a931b86da56653777a4a4",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 242,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 66,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 144,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 222,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 66,
+        "y": 495,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-checkbox-radio-states.png",
+    "sha256": "3fe06430ae85e2b02f705fb39c5d81e39d7c89ba38933be0c7b6d2fd2799a790",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 66,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-codeeditor-toolbar-controls.png",
+    "sha256": "8b1ff2aa86098f4a08f9e4b66747c9dab00978e08453a93382db77e1f53d3a63",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 583,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 66,
+        "y": 455,
+        "w": 393,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 463,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 493,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 527,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-codeeditor-toolbar-whole.png",
+    "sha256": "b31bb94c824f0c4b16d25ececdba7814375c0806bf3728629ebae83b6fb862a0",
+    "clip": {
+      "x": 56,
+      "y": 431,
+      "width": 583,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 66,
+        "y": 441,
+        "w": 563,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-1-idle.png",
+    "sha256": "0d0b1c42ed58178d956ee28cc8beba4a122e69d8075a15e8f8c7d7f228e136aa",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "03d951e956dd7a15cb39fe34f36086f3810ef3f2923bb307b06481298a93307b",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "29de771d8f438c2660cfbdda91e4b155c9772befc628596c67ef7cb6d6f6b6e7",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "e9913be71a8671a4e5d38d55953541d6dfb5dfad3822536025da1107460bbe24",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-jsonview-copy-5-after-click.png",
+    "sha256": "f5c26685829d9ae29e6d8eaf69ee7c3e4ce615e8bf4ad1d04866c8c93c98ebe0",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-input-textarea-states.png",
+    "sha256": "19d7774adad436d889c1bd5473513e76696ca70d47a7addcda4906f9117fcb4b",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 583,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 66,
+        "y": 278,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 66,
+        "y": 324,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 66,
+        "y": 370,
+        "w": 563,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 66,
+        "y": 410,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 66,
+        "y": 490,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 66,
+        "y": 570,
+        "w": 563,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-switch-disabled-on-off.png",
+    "sha256": "10e545033eb1e9885ba10915382232ac80664fb5e65ccfc4800780e47d3d0e87",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 66,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 114,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 162,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 210,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 258,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-segmented-states.png",
+    "sha256": "ace2329232231097e82417567c36ab9c6c948cfb9ac0ea4f6c34c7233ec45305",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 66,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 181,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 297,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-select-date-states.png",
+    "sha256": "5fc681206a4060202a1711ee13b0c301df2f340c11d37c5922b91072a76c65f3",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 242,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 66,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 144,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 222,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 66,
+        "y": 495,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-checkbox-radio-states.png",
+    "sha256": "dbfc48745fcf0b7d934101050d8b6bf17630da47d82cff5c93bee4d1ce4d8681",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 66,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-codeeditor-toolbar-controls.png",
+    "sha256": "1d61b6540fd30d4cb5eca4e8a6986dc434adc8a2ae10d7e6c569c5f163786bef",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 583,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 66,
+        "y": 455,
+        "w": 393,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 463,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 493,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 527,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-codeeditor-toolbar-whole.png",
+    "sha256": "f6adb5e57456acc2f2ec3f8f55d1c9fc9b8b0b631ab96e9557c9dcbe8d49f3b8",
+    "clip": {
+      "x": 56,
+      "y": 431,
+      "width": 583,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 66,
+        "y": 441,
+        "w": 563,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-1-idle.png",
+    "sha256": "45328674ea1272f97182d288bd46721b6ba36570f4750c7ae1a9bee63fdfe964",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-2-row-hover.png",
+    "sha256": "168f95c52542250f7d36c8d1adc72840340241b61f1884da49dab5eba5a7f239",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-3-value-hover.png",
+    "sha256": "06bd1887dad9fb7964f86c4ef0ba17cacce081210a5bfdf19a901234889dd712",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-4-path-hover.png",
+    "sha256": "7670597eb4be395c2c204dea51e4b6eaf7816f10c09df379f0f8a37236185b09",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-jsonview-copy-5-after-click.png",
+    "sha256": "6ad46d96072541fc7fe88f3b0dd26c9d1ab1ec7425ce62dba1d32dba78b71729",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-input-textarea-states.png",
+    "sha256": "c7d2781d88bb20921c19eeaedeb4460a44a5a53016a27ea23f091278f41ab8ed",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 583,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 66,
+        "y": 278,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 66,
+        "y": 324,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 66,
+        "y": 370,
+        "w": 563,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 66,
+        "y": 410,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 66,
+        "y": 490,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 66,
+        "y": 570,
+        "w": 563,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-switch-disabled-on-off.png",
+    "sha256": "0ee1293174c72b8bc9a311397e81d468d75b4744115ff3be15f0dfd959b0c392",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 66,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 114,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 162,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 210,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(59, 130, 246)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 258,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(38, 47, 59)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-segmented-states.png",
+    "sha256": "8c2e3efc5967fe8a1181e6f04e508e36e21bafcfff08a2033f9972ec7f815c70",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 66,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 181,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 297,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-select-date-states.png",
+    "sha256": "028ec045bcdc9d95cd5061732735209e6e308e29f6f8bd423bcfa928c9e334c3",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 242,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 66,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 144,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 222,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 66,
+        "y": 495,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-checkbox-radio-states.png",
+    "sha256": "3fe06430ae85e2b02f705fb39c5d81e39d7c89ba38933be0c7b6d2fd2799a790",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 66,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-codeeditor-toolbar-controls.png",
+    "sha256": "b2f88a8eb54566bc216ae754083d3714bce58006d838ab138f10dacea5305412",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 583,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 66,
+        "y": 455,
+        "w": 393,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(11, 15, 20)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 463,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 493,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 527,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-codeeditor-toolbar-whole.png",
+    "sha256": "d9d2a7cf9f7766f386bb997350d55ba96d48b0e4e06e647320817e72bda05985",
+    "clip": {
+      "x": 56,
+      "y": 431,
+      "width": 583,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 66,
+        "y": 441,
+        "w": 563,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-1-idle.png",
+    "sha256": "0d0b1c42ed58178d956ee28cc8beba4a122e69d8075a15e8f8c7d7f228e136aa",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-2-row-hover.png",
+    "sha256": "36baa672e69b01cc097352b97f06f0874fa272bf4ed5a1d854b552cc29044886",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-3-value-hover.png",
+    "sha256": "29de771d8f438c2660cfbdda91e4b155c9772befc628596c67ef7cb6d6f6b6e7",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-4-path-hover.png",
+    "sha256": "e9913be71a8671a4e5d38d55953541d6dfb5dfad3822536025da1107460bbe24",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(255, 255, 255, 0.047)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-jsonview-copy-5-after-click.png",
+    "sha256": "2b7a09ff0a045e40de57572737dcf19bef56e834931553c2d765c6c49cc7afa1",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-light-input-textarea-states.png",
+    "sha256": "19d7774adad436d889c1bd5473513e76696ca70d47a7addcda4906f9117fcb4b",
+    "clip": {
+      "x": 56,
+      "y": 268,
+      "width": 583,
+      "height": 380,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Input 与 Textarea，取景含禁用行",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通输入\"]",
+        "x": 66,
+        "y": 278,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"只读输入\"]",
+        "x": 66,
+        "y": 324,
+        "w": 563,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"禁用输入\"]",
+        "x": 66,
+        "y": 370,
+        "w": 563,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": "[aria-label=\"普通文本域\"]",
+        "x": 66,
+        "y": 410,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"只读文本域\"]",
+        "x": 66,
+        "y": 490,
+        "w": 563,
+        "h": 68,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      },
+      {
+        "sel": "[aria-label=\"禁用文本域\"]",
+        "x": 66,
+        "y": 570,
+        "w": 563,
+        "h": 68,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-textarea"
+      }
+    ]
+  },
+  {
+    "name": "react-light-switch-disabled-on-off.png",
+    "sha256": "10e545033eb1e9885ba10915382232ac80664fb5e65ccfc4800780e47d3d0e87",
+    "clip": {
+      "x": 56,
+      "y": 452,
+      "width": 248,
+      "height": 40,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通开/关、只读开、禁用开/关",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通开关-开\"]",
+        "x": 66,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"普通开关-关\"]",
+        "x": 114,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"只读开关-开\"]",
+        "x": 162,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-开\"]",
+        "x": 210,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(37, 99, 235)",
+        "cls": "rdt-switch"
+      },
+      {
+        "sel": "[aria-label=\"禁用开关-关\"]",
+        "x": 258,
+        "y": 462,
+        "w": 36,
+        "h": 20,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(229, 234, 240)",
+        "cls": "rdt-switch"
+      }
+    ]
+  },
+  {
+    "name": "react-light-segmented-states.png",
+    "sha256": "ace2329232231097e82417567c36ab9c6c948cfb9ac0ea4f6c34c7233ec45305",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 354,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "普通/只读/禁用 Segmented",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通分段\"]",
+        "x": 66,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      },
+      {
+        "sel": "[aria-label=\"只读分段\"]",
+        "x": 181,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用分段\"]",
+        "x": 297,
+        "y": 455,
+        "w": 103,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-segmented"
+      }
+    ]
+  },
+  {
+    "name": "react-light-select-date-states.png",
+    "sha256": "85e624e22f20c8d2f0c0dbf8229ab6ad6f71fe65d43b1e8f7bc0c1783575c9c6",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 242,
+      "height": 94,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Select 三态与 DatePicker（首个触发器）",
+    "infos": [
+      {
+        "sel": "[aria-label=\"普通选择\"]",
+        "x": 66,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": "[aria-label=\"只读选择\"]",
+        "x": 144,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger is-readonly"
+      },
+      {
+        "sel": "[aria-label=\"禁用选择\"]",
+        "x": 222,
+        "y": 455,
+        "w": 66,
+        "h": 34,
+        "opacity": "0.55",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-select-trigger"
+      },
+      {
+        "sel": ".rdt-date-trigger",
+        "x": 66,
+        "y": 495,
+        "w": 127,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default rdt-date-trigger"
+      }
+    ]
+  },
+  {
+    "name": "react-light-checkbox-radio-states.png",
+    "sha256": "dbfc48745fcf0b7d934101050d8b6bf17630da47d82cff5c93bee4d1ce4d8681",
+    "clip": {
+      "x": 56,
+      "y": 450,
+      "width": 101,
+      "height": 44,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "Checkbox/Radio 首个 label；完整区见 info",
+    "infos": [
+      {
+        "sel": "label.rdt-choice",
+        "x": 66,
+        "y": 460,
+        "w": 81,
+        "h": 24,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-choice"
+      }
+    ]
+  },
+  {
+    "name": "react-light-codeeditor-toolbar-controls.png",
+    "sha256": "1d61b6540fd30d4cb5eca4e8a6986dc434adc8a2ae10d7e6c569c5f163786bef",
+    "clip": {
+      "x": 56,
+      "y": 445,
+      "width": 583,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态工具栏控件行：搜索框与三个按钮",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar input",
+        "x": 66,
+        "y": 455,
+        "w": 393,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "text",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(244, 246, 249)",
+        "cls": "rdt-input"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"上一个结果\"]",
+        "x": 463,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button[aria-label=\"下一个结果\"]",
+        "x": 493,
+        "y": 455,
+        "w": 26,
+        "h": 34,
+        "opacity": "0.45",
+        "cursor": "not-allowed",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      },
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar button::text=复制代码",
+        "x": 527,
+        "y": 455,
+        "w": 102,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-light-codeeditor-toolbar-whole.png",
+    "sha256": "f6adb5e57456acc2f2ec3f8f55d1c9fc9b8b0b631ab96e9557c9dcbe8d49f3b8",
+    "clip": {
+      "x": 56,
+      "y": 431,
+      "width": 583,
+      "height": 82,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "CodeEditor 降级态整条工具栏（含说明）",
+    "infos": [
+      {
+        "sel": ".rdt-code-editor.is-plain .rdt-code-editor__toolbar",
+        "x": 66,
+        "y": 441,
+        "w": 563,
+        "h": 62,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-code-editor__toolbar"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-1-idle.png",
+    "sha256": "45328674ea1272f97182d288bd46721b6ba36570f4750c7ae1a9bee63fdfe964",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "无悬停：复制按钮应隐藏",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-2-row-hover.png",
+    "sha256": "f5e2402e87397854e90685d0e8dfeabacd543cb106e5ec507413d61673c5be32",
+    "clip": {
+      "x": 67,
+      "y": 420,
+      "width": 312,
+      "height": 76,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停行：按钮出现",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 430,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 430,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-3-value-hover.png",
+    "sha256": "06bd1887dad9fb7964f86c4ef0ba17cacce081210a5bfdf19a901234889dd712",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制值",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-4-path-hover.png",
+    "sha256": "7670597eb4be395c2c204dea51e4b6eaf7816f10c09df379f0f8a37236185b09",
+    "clip": {
+      "x": 95,
+      "y": 448,
+      "width": 156,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "悬停在复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__actions button::text=复制值",
+        "x": 105,
+        "y": 458,
+        "w": 60,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      },
+      {
+        "sel": ".rdt-json-view__actions button::text=复制路径",
+        "x": 167,
+        "y": 458,
+        "w": 74,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(15, 23, 42, 0.043)",
+        "cls": "rdt-btn rdt-btn--ghost rdt-btn--sm"
+      }
+    ]
+  },
+  {
+    "name": "react-light-jsonview-copy-5-after-click.png",
+    "sha256": "6ad46d96072541fc7fe88f3b0dd26c9d1ab1ec7425ce62dba1d32dba78b71729",
+    "clip": {
+      "x": 67,
+      "y": 448,
+      "width": 312,
+      "height": 48,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "点击复制值后 200ms；按钮文字=复制值|复制路径|复制值|复制路径|复制值|复制路径|复制值|复制路径",
+    "infos": [
+      {
+        "sel": ".rdt-json-view__leaf",
+        "x": 77,
+        "y": 458,
+        "w": 292,
+        "h": 28,
+        "opacity": "1",
+        "cursor": "default",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "cls": "rdt-json-view__leaf"
+      }
+    ]
+  }
+]
