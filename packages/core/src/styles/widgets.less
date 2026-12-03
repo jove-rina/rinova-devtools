@@ -87,6 +87,19 @@
   animation: rdt-pop-in var(--rdt-duration-fast) var(--rdt-ease-spring);
 }
 
+.rdt-btn__confirm-labels {
+  display: grid;
+  justify-items: center;
+}
+
+.rdt-btn__confirm-labels > .rdt-btn__label {
+  grid-area: 1 / 1;
+}
+
+.rdt-btn__confirm-labels > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
 /* 二次确认按钮底部倒计时收缩条 */
 .rdt-btn[data-armed='true'] {
   border-color: var(--rdt-error-border);

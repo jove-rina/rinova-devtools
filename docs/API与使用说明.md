@@ -120,7 +120,7 @@ handle.dispose()
 
 其它表单控件的 props 与类型导出一致：
 
-- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`、`confirm`（`true` 或自定义文案）。`confirm` 开启两段式确认：第一次点击进入待确认（默认文案「确认执行？」，`data-armed`，倒计时 `BUTTON_CONFIRM_MS` 为 2600ms），第二次才触发 `onClick`。该能力只在官方 `Button` 上，不在底层 `button()` 工厂。小号高度使用 `var(--rdt-control-h-sm)`。按钮没有 `readonly`。
+- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`、`confirm`（`true` 或自定义文案）。`confirm` 开启两段式确认：第一次点击进入待确认（默认文案「确认执行？」，`data-armed`，倒计时 `BUTTON_CONFIRM_MS` 为 2600ms），第二次才触发 `onClick`。按钮按原文案与确认文案中较宽的一段预留宽度，切换状态时宽度保持不变。该能力只在官方 `Button` 上，不在底层 `button()` 工厂。小号高度使用 `var(--rdt-control-h-sm)`。按钮没有 `readonly`。
 - **Input**：`clearable`、`mono`、`prefixIcon`、`size`（`'sm' | 'md'`）。`type="search"` 会隐藏浏览器自带的清除按钮，并在未指定 `prefixIcon` 时使用搜索图标；未指定 `clearable` 时同样可清除。组件根节点是 `.rdt-input-wrap`，`class` / `style` 写在包装节点上；工厂函数 `input()` 仍返回内部的 `HTMLInputElement`。
 - **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
 - **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。

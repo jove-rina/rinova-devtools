@@ -1274,10 +1274,10 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && folded.getBoundingClientRect().height < 80
       && folded.getBoundingClientRect().height < jsonBox.height
 
-    const confirmBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "危险操作")
+    const confirmBtn = overlays.querySelector('button[aria-label="危险操作"]')
     confirmBtn.click()
     await frame()
-    const armed = confirmBtn.dataset.armed === "true" && confirmBtn.textContent.includes("确认执行？")
+    const armed = confirmBtn.dataset.armed === "true" && confirmBtn.getAttribute("aria-label") === "确认执行？"
       && !overlays.textContent.includes("已确认执行")
     confirmBtn.click()
     await until(() => overlays.textContent.includes("已确认执行"))
@@ -1324,6 +1324,18 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const reset = tree.scrollTop === 0 && footer.textContent.includes('101')
     footer.querySelector('button:nth-last-child(2)').click()
     return reset && tree.scrollTop === 0 && Math.abs(before.bottom - footer.getBoundingClientRect().bottom) <= 1
+  })()`, true)
+
+  await check(`${name} S2 Button 待确认和恢复时保持宽度`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const button = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"] button[aria-label="危险操作"]')
+    const width = button.getBoundingClientRect().width
+    button.click()
+    const armed = button.dataset.armed === 'true' && button.getAttribute('aria-label') === '确认执行？'
+    const armedWidth = button.getBoundingClientRect().width
+    button.click()
+    return armed && width > 0 && Math.abs(armedWidth - width) < 0.5
+      && Math.abs(button.getBoundingClientRect().width - width) < 0.5
   })()`, true)
 
   // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。

@@ -29,11 +29,22 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
       }
     }
     const paint = () => {
-      const confirming = armed && Boolean(props.confirm)
-      paintButton(el, confirming ? confirmLabel() : props.label, {
+      const confirmation = props.confirm ? confirmLabel() : undefined
+      const confirming = armed && confirmation !== undefined
+      paintButton(el, confirming ? confirmation : props.label, {
         ...props,
         tone: confirming ? 'danger' : props.tone
       })
+      if (confirmation !== undefined) {
+        const content = h('span', { class: 'rdt-btn__confirm-labels' }, [
+          h('span', { class: 'rdt-btn__label', text: props.label, 'aria-hidden': confirming ? 'true' : undefined }),
+          h('span', { class: 'rdt-btn__label', text: confirmation, 'aria-hidden': confirming ? undefined : 'true' })
+        ])
+        const original = el.querySelector('.rdt-btn__label')
+        if (original) original.replaceWith(content)
+        else el.append(content)
+        el.classList.remove('rdt-btn--icon-only')
+      }
       el.dataset.armed = String(confirming)
     }
     const click = (event: MouseEvent) => {
