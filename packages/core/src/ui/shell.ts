@@ -36,6 +36,10 @@ export interface ShellUiState {
   autoTuck: boolean
   activePlugin: string
   launcher: PanelPosition | null
+  /** 网络列表栏占比（百分比），未拖过为 null */
+  splitNetwork?: number | null
+  /** 存储列表栏占比（百分比），未拖过为 null */
+  splitStorage?: number | null
 }
 
 export interface SizeSpec {

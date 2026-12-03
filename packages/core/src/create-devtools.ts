@@ -36,6 +36,12 @@ interface PersistedUi {
   autoTuck?: boolean
   activePlugin?: string
   launcher?: PanelPosition | null
+  splitNetwork?: number | null
+  splitStorage?: number | null
+}
+
+function isSplit(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 100
 }
 
 function isBuiltinTheme(value: unknown): value is 'dark' | 'light' | 'auto' {
@@ -137,7 +143,9 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     panelPos: isPosition(persistedUi.panelPos) ? persistedUi.panelPos : null,
     autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
-    launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null
+    launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null,
+    splitNetwork: isSplit(persistedUi.splitNetwork) ? persistedUi.splitNetwork : null,
+    splitStorage: isSplit(persistedUi.splitStorage) ? persistedUi.splitStorage : null
   }
 
   const saveUi = (patch: Partial<ShellUiState>): void => {
@@ -226,6 +234,11 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ panelPos: pos })
         bus.emit('ui:pos', { pos })
       },
+      getSplit: (plugin) => (plugin === 'network' ? ui.splitNetwork : ui.splitStorage) ?? null,
+      setSplit: (plugin, size) => {
+        const value = isSplit(size) ? Math.round(size) : null
+        saveUi(plugin === 'network' ? { splitNetwork: value } : { splitStorage: value })
+      },
       resetLauncher: () => {
         ui.launcher = null
         saveUi({ launcher: null })
@@ -245,6 +258,8 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.autoTuck = defaultAutoTuck
         ui.activePlugin = ''
         ui.launcher = null
+        ui.splitNetwork = null
+        ui.splitStorage = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
         bus.emit('ui:size', { size: ui.size, prev: ui.size })
