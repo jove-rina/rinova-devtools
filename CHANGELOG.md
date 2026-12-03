@@ -72,6 +72,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- Rail plugin icons and the theme button pass `dismiss: 'immediate'` to their Tooltips, so the name hides as soon as the pointer or focus leaves; other Tooltips keep the default 120ms delay.
 - The rail theme button's accessible name and Tooltip now state the current mode (“主题：深色” / “主题：浅色”, “主题：跟随系统（深色）” when following the system, or the custom theme's `label`) instead of the switch target; clicking still toggles.
 - Network panel: closing the detail returns focus to the original row even when it has scrolled out of the virtual window; the table reveals it first, and only falls back to the list region when the row is filtered out.
 - Storage panel: the list, tab counts, the Clear button's disabled state, and the empty state all use user keys only (this tool's own `{storagePrefix}:` keys are excluded), so after clearing, a tab with only tool keys shows 0, a disabled Clear button, and the empty state. Deleting a Cookie is verified: when it lives on another path or domain and cannot be removed from this page, an error toast says so instead of reporting success (Clear reports how many could not be removed). Opening “新增” no longer highlights the previously viewed row.

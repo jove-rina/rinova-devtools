@@ -827,6 +827,8 @@ export class Shell {
         trigger: btn,
         text,
         delay: 0,
+        // 侧栏专用：离开即收起（交互设计 6.3），其它浮层保留默认 120ms
+        dismiss: 'immediate',
         placement: this.ui.size === 'sm' ? 'bottom' : 'right'
       }))
     }
@@ -841,6 +843,7 @@ export class Shell {
       trigger: this.themeButton,
       text,
       delay: 0,
+      dismiss: 'immediate',
       placement: this.ui.size === 'sm' ? 'bottom' : 'right'
     })
   }

@@ -44,6 +44,25 @@ it('主题按钮的无障碍名称与 Tooltip 写当前模式，不写切换目�
   expect(q('.rdt-rail__theme').getAttribute('aria-label')).toBe('主题：浅色')
 })
 
+it('侧栏插件图标与主题按钮的 Tooltip 指针离开即收起（dismiss: immediate）', () => {
+  const devtools = mountDevtools({ storagePrefix: 'chrome-rail-dismiss', size: 'md' })
+  devtools.open()
+  vi.useFakeTimers()
+  try {
+    for (const trigger of [q('.rdt-rail__item'), q('.rdt-rail__theme')]) {
+      const rect = new DOMRect(20, 100, 32, 32)
+      vi.spyOn(trigger, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(rect)
+      trigger.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }))
+      expect(shadow().querySelector('[role="tooltip"]')).not.toBeNull()
+      trigger.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }))
+      expect(shadow().querySelector('[role="tooltip"]')).toBeNull()
+    }
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('跟随系统时主题名称写出跟随系统与当前生效模式', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-theme-auto', theme: 'auto' })
   devtools.open()
