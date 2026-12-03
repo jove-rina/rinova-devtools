@@ -73,7 +73,8 @@
 }
 
 .rdt-btn--icon-only {
-  width: var(--rdt-control-h);
+  width: var(--rdt-iconbtn-size);
+  height: var(--rdt-iconbtn-size);
   padding: 0;
 }
 
@@ -885,6 +886,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-1);
+  box-sizing: border-box;
+  min-width: calc(var(--rdt-iconbtn-size) * 2 + var(--rdt-space-1) + var(--rdt-space-5) * 2);
+  padding-inline: var(--rdt-space-5);
   opacity: 0;
   transition: opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
