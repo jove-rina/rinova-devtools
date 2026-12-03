@@ -244,6 +244,7 @@ onMounted(() => {
 
         <nav class="component-demos" aria-label="内置组件示例">
           <span class="component-demos__label">内置组件示例</span>
+          <a class="btn btn--ghost" href="./components.html">全部组件 · 功能分组</a>
           <a class="btn btn--ghost" href="./components-native.html">原生组件</a>
           <a class="btn btn--ghost" href="./components-vue.html">Vue 组件</a>
           <a class="btn btn--ghost" href="./components-react.html">React 组件</a>

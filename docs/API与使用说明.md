@@ -81,13 +81,13 @@ handle.dispose()
 | `onConfirm` | 可返回 Promise；pending 时确认按钮进入 loading。失败则保持打开，并在正文下方显示错误（优先用 `Error.message`，否则「操作失败，请重试」）。关闭或再次打开会清掉 loading 与错误，可重新提交 |
 | `onClose` | 结果为 `'confirm'` 或 `'cancel'` |
 
-`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、放大或还原、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；锚点矩形暂时为空时保持打开。页面级 Dialog 不会随面板关闭而关闭。页面级遮罩挖空只紧紧包住真实、可点的标题栏；面板关闭后去掉挖空，恢复完整遮罩。Dialog 有合理最小宽度，短文案时不会收成窄条。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板级拖拽夹在面板内并随面板移动，页面级夹在视口内。面板标题栏不是对话框的遮罩：打开时仍可拖顶栏、点放大 / 还原 / 关闭，这些操作只改变面板，不会先把对话框关掉。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。也导出 `watchLayout()`，供同样的布局监听。
+`createPopup` 与 Dialog 的锚点跟踪改为由 `scroll`（capture）、窗口 `resize`、`visualViewport`、`ResizeObserver` 和 `rdt-panel-move`（导出常量 `PANEL_MOVE_EVENT`）驱动，并用一次性 rAF 合并同一帧内的事件，不再常驻每帧空转。面板在拖拽定位、放大或还原、以及关闭时都会派发该事件，以便浮层重新定位。面板级 Dialog 只在面板关闭（去掉 `.is-open` 或卸载）时关闭；锚点矩形暂时为空时保持打开。页面级 Dialog 不会随面板关闭而关闭。页面级遮罩挖空只紧紧包住真实、可点的标题栏；面板关闭后去掉挖空，恢复完整遮罩。Dialog 有合理最小宽度，短文案时不会收成窄条。可按住对话框自己的标题栏（`.rdt-dialog__titlebar`）拖动；面板级拖拽夹在面板内并随面板移动，页面级夹在视口内。面板标题栏不是对话框的遮罩：打开时仍可拖顶栏、点放大 / 还原 / 关闭，这些操作只改变面板，不会先把对话框关掉。非 Shadow DOM 场景下，浮层会挂到打开的 `dialog.rdt-dialog[open]`、最近的 `.rdt-root`、ShadowRoot，或回退到带官方样式的页面浮层宿主（`#rdt-page-overlays` 的 ShadowRoot 内 `.rdt-root`），不再把未套样式的浮层直接挂到 `document.body`。浮层可设 `closeOnAnchorPress`，点击锚点（触发器）区域也按外侧点击关闭，表格列设置弹层用它。也导出 `watchLayout()`，供同样的布局监听。
 
 ### 2.2 Table
 
 | 属性 | 说明 |
 | --- | --- |
-| `columns` / `rows` | 列与数据。列可带 `width`、`minWidth`、`fill`、`resizable`、`hideable`、`align`、`sortable`、`compare`、`render` |
+| `columns` / `rows` | 列与数据。列可带 `width`、`minWidth`、`fill`、`resizable`、`hideable`、`align`、`sortable`（默认 `true`，传 `false` 关闭该列排序）、`compare`、`render` |
 | 列 `fill` | 填充列：各列宽之和小于容器时吃掉剩余宽度（不低于 `minWidth`）；用户拖过该列，或 `columnWidths` 给了该列宽度后，按该宽度不再填充 |
 | 列 `resizable: false` / `hideable: false` | 不渲染该列的列宽把柄 / 列设置里该项禁用且列始终显示（`hiddenKeys` 里的该键被忽略） |
 | `virtual` | `true` 或 `{ rowHeight, overscan }`（默认 32px、6 行）。固定行高，只渲染可视行 ± 缓冲行，滚动时只换窗、复用窗口内已有行；数据追加不重建已渲染行。需要确定高度（`maxHeight` 或父容器高度）。`activeRowKey` 变到窗口外时自动滚到可见 |
@@ -100,7 +100,7 @@ handle.dispose()
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
 | `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾，移到当前不可见的列时横向滚入可见；`selectable` 时全选列也并入同一停靠点（复选框本身不进 Tab 序列，在该单元格上按 Space / Enter 切换全选），右键选择列不拦截、保留浏览器默认菜单；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
-| `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。列边界常驻双竖线把柄（颜色 `--rdt-table-grip`，悬停所在表头 `--rdt-table-grip-hover`，悬停把柄或拖动中 `--rdt-table-grip-active`），热区 11px，把柄不可聚焦、不进 Tab 顺序，不提供键盘调列宽。最小宽度默认 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
+| `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。列边界常驻一条 1px 细线把柄（`--rdt-table-grip`），悬停所在表头单元格时加深一档（`--rdt-table-grip-hover`），悬停把柄或拖动中加粗为 2px 并变强调色（`--rdt-table-grip-active`）；热区 11px，把柄不可聚焦、不进 Tab 顺序，不提供键盘调列宽。最小宽度默认 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 
 ### 2.3 Select 与 DatePicker
 
@@ -125,7 +125,7 @@ handle.dispose()
 
 其它表单控件的 props 与类型导出一致：
 
-- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`、`confirm`（`true` 或自定义文案）。`confirm` 开启两段式确认：第一次点击进入待确认（默认文案「确认执行？」，`data-armed`，倒计时 `BUTTON_CONFIRM_MS` 为 2600ms），第二次才触发 `onClick`。按钮按原文案与确认文案中较宽的一段预留宽度，切换状态时宽度保持不变。图标按钮（`label` 为空）确认态保持图标与原尺寸，只切换语气、无障碍名称与 `title`（改为确认文案），不换成文字。确认态下焦点在按钮上按 Escape 会取消确认、立即复原，不执行，且该次按键不冒泡到外层。该能力只在官方 `Button` 上，不在底层 `button()` 工厂。小号高度使用 `var(--rdt-control-h-sm)`。按钮没有 `readonly`。
+- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`、`confirm`（`true` 或自定义文案）。`confirm` 开启两段式确认：第一次点击进入待确认（默认文案「确认执行？」，`data-armed`，倒计时 `BUTTON_CONFIRM_MS` 为 2600ms），第二次才触发 `onClick`。按钮宽度随当前可见文案自适应：进入确认态换成确认文案后按新文案定宽，复原后回到原文案宽度，不为较宽者预留。图标按钮（`label` 为空）确认态保持图标与原尺寸，只切换语气、无障碍名称与 `title`（改为确认文案），不换成文字。确认态下焦点在按钮上按 Escape 会取消确认、立即复原，不执行，且该次按键不冒泡到外层。该能力只在官方 `Button` 上，不在底层 `button()` 工厂。小号高度使用 `var(--rdt-control-h-sm)`。按钮没有 `readonly`。
 - **Input**：`clearable`、`mono`、`prefixIcon`、`size`（`'sm' | 'md'`）。`type="search"` 会隐藏浏览器自带的清除按钮，并在未指定 `prefixIcon` 时使用搜索图标；未指定 `clearable` 时同样可清除。组件根节点是 `.rdt-input-wrap`，`class` / `style` 写在包装节点上；工厂函数 `input()` 仍返回内部的 `HTMLInputElement`。
 - **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
 - **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。
@@ -601,7 +601,7 @@ Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtC
 
 | 组件 | 用法 |
 | --- | --- |
-| `Table` | 传入 `rows` 和 `columns`。列用 `sortable: true` 或 `compare` 启用排序，`sort` / `onSortChange` 可外部控制。开启 `selectable` 时推荐提供稳定且唯一的 `rowKey`（默认读取 `id`，否则退回行索引）。自定义列可用 `render(value, row)` 返回文字或原生 DOM；核心的 `defineTable<Row>()` 可为回调指定行类型。 |
+| `Table` | 传入 `rows` 和 `columns`。排序默认开启（列上 `sortable: false` 关闭），`compare` 自定义比较，`sort` / `onSortChange` 可外部控制。开启 `selectable` 时推荐提供稳定且唯一的 `rowKey`（默认读取 `id`，否则退回行索引）。自定义列可用 `render(value, row)` 返回文字或原生 DOM；核心的 `defineTable<Row>()` 可为回调指定行类型。 |
 | `JsonView` | `value` 传入数据对象，`depth` 控制初始展开层级，`collapsed` 使根节点初始折叠。节点展开时才生成子树；复制按钮复制形如 `$.requests[0]` 的路径。更新数据请替换对象引用。数组长度超过 `JSON_VIEW_PAGE_SIZE`（默认 100）时分页展示，刷新时会尽量保留当前页。 |
 | `KeyValue` | `items` 接受 `{ key, value, copyable?, render? }`。复制的是原始值的文本表示，而不是自定义节点。`columns` 控制每行分组数。 |
 | `Tabs` | `items` 接受 `{ key, label, content?, icon?, badge?, disabled? }`。使用 Vue 的 `#panel-<key>` 或 React 的 `panels={{ [key]: <Panel /> }}` 可渲染框架组件。切换时只隐藏未选中的内容，不重新挂载；使用 `activeKey` / `onChange` 可由消费端控制选中状态。 |
@@ -989,8 +989,9 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 
 **采集**
 
-- 在 `mount()` 时补丁 `window.fetch` 与 `XMLHttpRequest`，面板未打开也持续记录。
+- 在 `mount()` 时补丁 `window.fetch`、`XMLHttpRequest` 与 `WebSocket`，并用 `PerformanceObserver` 观察 `img` 资源加载，面板未打开也持续记录。
 - 记录：方法、URL、状态码、状态文案、耗时、请求头、请求体、响应头、响应体、大小。
+- `NetworkEntry.kind` 为 `'fetch' | 'xhr' | 'img' | 'socket'`。IMG 只记录加载指标：方法记 `GET`，大小取 `transferSize` / `encodedBodySize`，状态码依赖浏览器 `responseStatus`，拿不到时记 0 并按成功处理。Socket 只记录握手：方法列显示 `WS`，`open` 记 101，`error` 或握手前 `close` 记异常，不统计收发消息帧。
 - 响应体仅采集文本类型（json / text / xml / javascript / html / form），单条上限 200KB；二进制只记录大小。
 - 流式响应（SSE）读取 clone 时最多等待 4 秒，拿不到内容会留空，不影响业务请求。
 - XHR 无法读取请求头（浏览器不暴露），请求体为序列化后的字符串。
@@ -998,9 +999,9 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 **列表**
 
 - 搜索：URL / 方法 / 状态码。
-- 过滤：全部 / 异常 / Fetch / XHR；异常 = 请求失败、非 2xx/3xx 或网络错误。
-- 列表是官方 `Table`（`virtual`，行高随视图大小 26 / 32 / 36px，缓冲 6 行；1000 条记录时 DOM 里约 24 行）。默认列：方法、状态、路径（跨域时带 host，单行省略，悬停 Tooltip 出完整 URL）、耗时；列设置（右键表头或 Shift+F10）可显示大小、类型、开始时间。状态、耗时、大小、开始时间可排序。失败行左侧错误色竖条。
-- 未选中时列表占满。选中一行后：插件内容区宽 ≥ 480px 时用官方 `Splitter` 左右分栏，列表默认 55%、可拖 35%–75%，双击分割条回到 55%；更窄时详情替换列表。分栏比例存在界面偏好 `splitNetwork`，「清除本工具数据」一并清除。
+- 过滤：全部 / Fetch/XHR / 异常 / IMG / Socket；异常 = 请求失败、非 2xx/3xx 或网络错误（含 Socket 握手失败）。
+- 列表是官方 `Table`（`virtual`，行高随视图大小 26 / 32 / 36px，缓冲 6 行；1000 条记录时 DOM 里约 24 行）。默认列：路径（跨域时带 host，单行省略，悬停 Tooltip 出完整 URL）、方法、状态、耗时、大小；列设置（右键表头或 Shift+F10）可显示类型、开始时间。所有列默认可排序。排序与列宽存在插件存储里，刷新后恢复，「清除本工具数据」一并清除。失败行左侧错误色竖条。
+- 未选中时列表占满。选中一行后：插件内容区宽 ≥ 584px 时用官方 `Splitter` 左右分栏，列表默认占 67%，拖动范围按当前宽度与两侧像素下限计算（网络列表下限 314px、存储 376px、详情 176px，绝对范围 50%–75%），双击分割条回到 67% 并清掉已存比例；更窄时详情替换列表。分栏比例按插件存在界面偏好 `splitNetwork` / `splitStorage`，「清除本工具数据」一并清除。
 - 点击行或在行上按 Enter / Space 打开详情；分栏时点另一行直接切换。当前请求被过滤隐藏时详情保持打开；被「清空记录」或环形缓冲淘汰时详情关闭。「重放」后选中新请求。
 - 「清空记录」为两段式确认（`Button.confirm`，2600ms）。
 - **增量通知**：同一 tick 内的多次采集合并成一次渲染，批量请求不会触发 N 次全量重绘；面板不可见时只记脏标记，打开时渲染一次。
@@ -1008,16 +1009,16 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 
 **详情**
 
-- 详情顶栏固定在最上方，第一个元素是「返回」（无障碍名称「返回列表」），其后为方法标签与完整 URL。「返回」或 Escape 回到列表占满，刚看过的行保持高亮并获得焦点；原行不存在（被过滤或刚才是新增）时列表区域获得焦点。Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，内层控件（确认态按钮、浮层、对话框）先处理；详情未打开时不关闭面板，面板没有全局 Escape 关闭，窗口「关闭」按钮的提示与名称都是「关闭」。
+- 详情顶栏固定在最上方，第一个元素是「返回」（无障碍名称「返回列表」），其后为方法标签与完整 URL；`复制 cURL`、`重放` 在同行的右侧，仅 `fetch` / `xhr` 显示（IMG、Socket 不显示）。「返回」或 Escape 回到列表占满，刚看过的行保持高亮并获得焦点；原行不存在（被过滤或刚才是新增）时列表区域获得焦点。Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，内层控件（确认态按钮、浮层、对话框）先处理；详情未打开时不关闭面板，面板没有全局 Escape 关闭，窗口「关闭」按钮的提示与名称都是「关闭」。
 - 状态、耗时、大小、类型、开始时间。
-- 请求头 / 响应头键值表；请求体 / 响应体 JSON 自动格式化。
+- 请求头 / 响应头键值表以带边框卡片展示；长说明改为标题旁短标签，悬停显示完整说明；请求体 / 响应体 JSON 自动格式化。
 - 操作：`复制 cURL`、`重放`（使用记录到的 method / headers / body 重新发一次 fetch）、`复制响应体`。
 - 请求和响应头只显示页面脚本可采集的部分。浏览器自动追加且未公开的请求头、响应的 `Set-Cookie` 和未通过 CORS 公开的跨域响应头不在此列；需要查看实际发送的头时请使用浏览器原生网络面板。复制的 cURL 可能包含业务设置的 `Authorization`，分享前请先脱敏。
 
 **已知限制**
 
 - 只记录 `mount()` 之后的请求。
-- 不记录 `EventSource`、WebSocket、`sendBeacon`。
+- 不记录 `EventSource`、`sendBeacon`；WebSocket 只记录握手，不记录消息帧；IMG 只记录 `mount()` 之后的资源加载。
 - 重放走 `fetch`，原请求若依赖 XHR 特有行为（上传进度等）不等价。
 - 不提供请求改写 / Mock / 断点。
 
@@ -1025,10 +1026,10 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 
 - 三个页签：Local / Session / Cookie，实时统计数量。
 - 列表是官方 `Table`：Key（120px）、Value（填充）、大小、操作（不可拖、不可隐藏）。操作列有「复制值」与「删除」两枚图标按钮，行悬停或聚焦时出现，删除确认态下保持可见。
-- 搜索 key；点击一行或 Enter / Space 打开详情。分栏 / 替换规则同网络（界面偏好 `splitStorage`）；详情顶栏「返回」在最左，标题为存储类型 + Key。切页签关闭详情。
+- 搜索 key；点击一行或 Enter / Space 打开详情。分栏 / 替换规则同网络（界面偏好 `splitStorage`）；详情顶栏「返回」在最左，标题为存储类型 + Key，标题右侧有「复制值」图标按钮。切页签关闭详情。排序与列宽同样持久化，规则同网络。
 - Local / Session：修改值、新增 key、删除 key；写入失败（配额）会提示。删除后焦点落在原位置的下一行（没有则上一行）。
 - Cookie：只读展示与删除（`path=/` 与当前路径各尝试一次）。**HttpOnly Cookie 不可见**，属浏览器限制。
-- 行内删除、详情「删除」、「删除 Cookie」均为两段式确认（2600ms）。
+- 行内删除与详情删除均为两段式确认（2600ms）：详情按钮文案为「删除」（Cookie 详情同为「删除」），确认文案为「确认删除」。
 - 工具栏右端「清空」（新增、刷新之后）：只清当前页签，不动本工具命名空间数据；两段式确认；当前页签没有条目时禁用。完成后 Toast 给出条数，列表显示空状态，焦点移到「新增」（Cookie 页签移到搜索框）。
 - 切回本面板时会重新读取一次，能拿到业务刚写入的数据；不会监听同页后续写入（避免频繁重排）。
 
@@ -1038,7 +1039,7 @@ createDevtools({ builtinPlugins: false })                 // 全部关闭
 - 同时捕获 `window.onerror` 与 `unhandledrejection`，计为 error。
 - 过滤：全部 / 信息（log + info）/ 警告 / 错误；支持全文搜索。
 - 同一级别 + 相同内容在 1.2 秒内重复出现会合并为计数，避免循环日志刷屏。
-- 双击一行复制该条日志；右上角可复制当前筛选结果、清空（「清空日志」为两段式确认，2600ms）。
+- 时间列完整显示 `时:分:秒.毫秒`；双击一行复制该条日志；右上角可复制当前筛选结果、清空（「清空日志」为两段式确认，2600ms）。
 - 对象按 JSON 预览（处理循环引用、函数、BigInt），单条最长 600 字符。
 
 ### 5. 快捷操作（actions）

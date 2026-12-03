@@ -11,7 +11,7 @@ const renderCount = () => {
 
 const devtools = createDevtools({
   appName: 'Vanilla 页面',
-  version: '0.10.1-demo',
+  version: '0.11.0-demo',
   theme: 'auto',
   size: 'sm',
   storagePrefix: 'vanilla-demo',

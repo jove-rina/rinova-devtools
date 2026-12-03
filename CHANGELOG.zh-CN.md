@@ -4,9 +4,9 @@
 
 本文档记录项目的所有重要变更。三个包（`@rinova/devtools`、`@rinova/devtools-vue`、`@rinova/devtools-react`）统一版本号。
 
-## 未发布
+## 0.11.0 - 2026-12-03
 
-`0.10.0` 之后的本地改动（提交 `bfac8c7`、`59b89cb`，以及其后的文档与覆盖率补丁）。包版本是 `0.10.1`。组件 API 与用法见 `docs/API与使用说明.md`。
+里程碑 2（面板体验与组件完善）：整个面板壳层改用官方组件，原位放大、图标侧栏 + 即时 Tooltip、网络 / 存储官方 `Splitter` 两栏布局、所有删除与清空走二次确认。组件 API 与用法见 `docs/API与使用说明.md`。
 
 ### 破坏性变更
 
@@ -20,9 +20,9 @@
 - 迁移方式：不再需要缩小或侧栏展开时直接删除上述属性、事件与方法调用；需要缩小类行为的消费端自行实现（例如用 `devtools.close()` 收起面板）。依赖 `aria-label="缩小"`、`"展开"`、`"展开导航"` 的选择器需删除；`data-rdt-*` 稳定选择器不变。
 
 ### 新增
-- 壳层开放官方封装 `TitleBar`、`WindowControls`、`SideNav`（Vue / React 为 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`）。标题栏左侧是探针、应用名和环境标签，中间是当前页名，右侧只放缩小 / 放大（还原）/ 关闭；主题不进窗口按钮组。
-- `createDevtools({ defaultCorner })` 出厂默认角为 `'bottom-left'`，同时约束首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。缩小落到该角并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态；拖动缩小胶囊不会改写展开目标。放大铺满视口安全区并避开悬浮球，不是浏览器全屏。
-- `Dialog` 增加 `mask`（默认 `true`，与 `modal`、`closeOnBackdrop` 独立），并可用自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后保持打开；页面级对话框不进入缩小胶囊，也不随面板关闭。
+- 壳层开放官方封装 `TitleBar`、`WindowControls`、`SideNav`（Vue / React 为 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`）。标题栏左侧是探针、应用名和环境标签，中间是当前页名，右侧只放放大（还原）/ 关闭；主题不进窗口按钮组。
+- `createDevtools({ defaultCorner })` 出厂默认角为 `'bottom-left'`，同时约束首次展开停靠、悬浮球初始位置和「复位位置」的目标。
+- `Dialog` 增加 `mask`（默认 `true`，与 `modal`、`closeOnBackdrop` 独立），并可用自己的标题栏拖动。面板级对话框随面板关闭而关闭、拖拽时跟随面板；页面级对话框锚在页面上，不随面板关闭。
 - 设置将「面板与悬浮球位置」的「复位位置」与「悬浮球贴边隐匿」分开，后者使用可见标签且与无障碍名称一致。设置页和配置页的滚动区都只在标题栏和状态栏之间，首屏与底部操作（包括配置页的「恢复默认」）不被底栏挡住。侧栏收起时，主题入口与页签一样使用立即出现的官方 Tooltip，不再依赖原生 `title`。未定位停靠会露出对角的自由缩放手柄（出厂左下角时为右上角），并隐藏贴在默认角那一侧的边和对角手柄。
 - 浮层与模态组件（`Tooltip`、`Popover`、`ContextMenu`、`Dialog`）支持自定义 `trigger` 和受控 `open` / `onOpenChange`。Vue 提供 `#trigger` 插槽。React 中 `Tooltip` / `ContextMenu` 可用 `children` 作触发器，`Popover` / `Dialog` 的 `children` 仍是内容。
 - `Dialog` 增加 `confirmTone`、`confirmDisabled`、`hideCancel`、异步 `onConfirm`（复用按钮 `loading`），以及 `modal: 'page' | 'panel'`。
@@ -42,6 +42,9 @@
 - `JsonView` 在数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时按页展开，提供上一页 / 下一页，并在刷新时尽量保留当前页；普通对象不分页。
 - `CodeEditor` 在行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。降级提示位于工具栏行尾，空间不足时整体换行。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - 六个内置面板（配置、快捷操作、网络、日志、存储、设置）改用官方 L2 组件搭建界面（`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`）。配置里 `select + allowCustom` 仍使用原有组合输入，因为官方 `Select` 不支持自由输入。
+- 网络采集新增两类条目：`<img>` 加载（`PerformanceObserver`；`NetworkEntry.kind: 'img'`，方法 `GET`，大小取 `transferSize` / `encodedBodySize`，状态码依赖浏览器 `responseStatus`，拿不到按成功）与 WebSocket 握手（包装 `WebSocket`；`kind: 'socket'`，方法 `WS`，`open` 记 101，`error` 或握手前 `close` 记异常，不统计收发消息帧）。过滤栏改为「全部 / Fetch/XHR / 异常 / IMG / Socket」。IMG、Socket 详情不显示「复制 cURL」「重放」，两按钮移到详情标题栏右侧与 URL 同行；请求头 / 响应头等区块改为带边框卡片，长说明改为标题旁短标签加悬停完整说明。
+- `createPopup` 新增 `closeOnAnchorPress`：点击锚点（触发器）区域按外侧点击关闭，表格列设置弹层已启用。
+- 示例新增 `components.html`：全部 32 个官方组件按功能分四组插件展示（表单控件、数据展示、布局与壳层、浮层交互），首页加入口；调试演示新增加载图片、图片 404、Socket 连接、Socket 失败按钮，mock 服务对应新增 `/api/image`、`/api/image-missing`、`/api/ws`、`/api/ws-refused`。
 
 ### 变更
 
@@ -52,11 +55,11 @@
 - DatePicker 触发器禁用时透明度为 0.55，同时只读时也相同。普通按钮与图标按钮禁用时仍为 0.45。
 - `DatePicker` 默认单日点选即关闭，并支持年 / 月快选；新增 `min` / `max` 与 `readonly`。
 - `Table` 列设置没有可见按钮：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头可聚焦，左 / 右 / Home / End 移动；可排序列上 Enter / Space 仍切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。至少保留一列；`columnSettings: false` 关闭全部入口。本未发布周期内曾加入的表头齿轮按钮已去掉，连同其粘性占位与最后一列表头的预留右内边距。需要可见按钮的消费端可自行放按钮并受控 `hiddenKeys`。
-- `Table` 列边界常驻双竖线把柄（两条 1px 竖线、间隔 2px、不透明），颜色走新增 Token `--rdt-table-grip`、`--rdt-table-grip-hover`、`--rdt-table-grip-active`；热区 11px，把柄不可聚焦，最后一列把柄收在表格内。列宽通过 `hiddenKeys` / `columnWidths` 等接口受控；最小 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限。标题 / 路径等关键列默认至少 160px。
+- `Table` 列边界常驻一条 1px 细线把柄，悬停把柄或拖动中加粗为 2px 并变强调色，颜色走新增 Token `--rdt-table-grip`、`--rdt-table-grip-hover`、`--rdt-table-grip-active`；热区 11px，把柄不可聚焦，最后一列把柄收在表格内。列宽通过 `hiddenKeys` / `columnWidths` 等接口受控；最小 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限。标题 / 路径等关键列默认至少 160px。
 - `Table` 新增 `virtual`（`true` 或 `{ rowHeight, overscan }`）固定行高虚拟滚动：只渲染可视行 ± 缓冲行，追加数据时复用已渲染行；列选项 `fill`、`minWidth`、`resizable: false`、`hideable: false`；`rowClass` 回调；可点行支持 Enter / Space 键盘激活。单元格内交互控件的点击与按键不再触发行点击。Vue `RdtTable` 支持 `virtual` 简写。Native、Vue、React 行为一致。
 - JsonView 复制后就地显示并播报结果。反馈期间复制按钮保持可见且等宽，1200ms 后还原，再次点击同一按钮会重启计时。
 - `JsonView` 的「复制值」与「复制路径」改为可区分的文字按钮；分页态默认定高 20rem，翻页时分页条位置保持不变，树区滚回顶部；`Error` / `Map` / `Set` 使用弱徽章，`Date` 展示可读的 UTC 时间；长文本默认折叠并可展开。
-- 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`），按较宽文案预留宽度，两态切换时宽度不变。
+- 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`）；按钮宽度随当前可见文案自适应，不再按较宽文案预留。
 - 只有图标、没有可见文案的 `Button` 开启 `confirm` 后，确认态保持图标与原尺寸，只切换语气、无障碍名称和 Tooltip，不再换成文字。确认态下焦点在按钮上按 Escape 会立即复原且不执行，该次按键不再冒泡到外层面板或对话框。所有确认按钮的倒计时统一为 `BUTTON_CONFIRM_MS`（2600ms）。
 - 产品名统一写作 `Rinova DevTools`（D、T 大写），原为 `Rinova Devtools`。涉及设置「关于」、示例页、README 与文档标题。包名、代码标识符、`window.__RINOVA_DEVTOOLS__` 与默认存储前缀均不变。
 - 设置里的「清除本工具数据」改用官方 `Button` 的两段式确认（确认文案「确认清除？」，倒计时统一为 2600ms，不再使用自绘的 3000ms），确认态下按 Escape 可复原。
@@ -64,13 +67,19 @@
 - `createDevtools({ builtinPlugins })` 按数组书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在后面。
 - `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` 及其分组在 Native、Vue、React 上补齐一致的 `disabled` / `readonly`：只读可查看、不可改选，且不降低透明度。
 - `CodeEditor` 降级后在工具栏给出「内容较大，已用纯文本展示」，搜索改用官方中号 `Input`，工具栏控件齐高。官方 e2e 按交互稿第 4 节补齐了本批对应用例。
-- 网络、存储列表改用官方 `Table`（网络开启虚拟滚动），选中一行后插件内容区宽 ≥ 480px 时用官方 `Splitter` 分栏（列表默认 55%，可拖 35%–75%，双击回 55%），更窄时详情替换列表。分栏比例按插件存入界面偏好 `splitNetwork` / `splitStorage`，「清除本工具数据」一并清除。详情顶栏固定，「返回」在最左。依赖旧自绘行选择器（`.rdt-netrow`、`.rdt-netlist`、`.rdt-store-row`）的脚本需改用 `.rdt-table tbody tr[data-row-key]`。
-- 网络「清空记录」、日志「清空日志」、存储行内删除、存储详情删除与「删除 Cookie」改用官方 `Button` 两段式确认（2600ms）。存储工具栏新增「清空」：只清当前页签，空页签禁用，完成后 Toast 给出条数。
+- 网络、存储列表改用官方 `Table`（网络开启虚拟滚动），选中一行后插件内容区宽 ≥ 584px 时用官方 `Splitter` 分栏（列表默认 67%，拖动范围按两侧像素下限计算——网络列表 ≥314px、存储 ≥376px、详情 ≥176px，夹在 50%–75%；双击回 67%），更窄时详情替换列表。分栏比例按插件存入界面偏好 `splitNetwork` / `splitStorage`，「清除本工具数据」一并清除。详情顶栏固定，「返回」在最左。依赖旧自绘行选择器（`.rdt-netrow`、`.rdt-netlist`、`.rdt-store-row`）的脚本需改用 `.rdt-table tbody tr[data-row-key]`。
+- 网络「清空记录」、日志「清空日志」、存储行内删除与存储详情「删除」（Cookie 详情同为「删除」，确认文案「确认删除」）改用官方 `Button` 两段式确认（2600ms）。存储工具栏新增「清空」：只清当前页签，空页签禁用，完成后 Toast 给出条数。
 - 放大改为原位放大，不再铺满视口：面板靠锚定角的那个角点像素不动，向另外两边长到 8px 安全边距。停在默认角时锚定默认角，拖离后按面板中心所在象限选最近的视口角。只增不减，锚点越界先夹回，可用区域不足时取最小尺寸 280×220；长大区域遇到悬浮球时止于其外 8px；视口变化时按同一锚点重算。还原回到放大前的位置与尺寸，放大过程不改位置记忆。
 - `Table` 单元格对齐改用 `data-align` 属性加样式表，不再写内联 `text-align`。`rowClass` 换函数引用不再导致整表重建行；表头、列设置在结构不变时不重建，列设置勾选项在首次打开时才构建。
+- `Table` 所有列默认可排序（`sortable !== false`；存储「操作」列显式关闭）。排序指示改用 lucide 图标（`arrow-up` / `arrow-down` / `arrow-up-down`）占实际宽度，不再用预留宽度的伪元素；单元格左右内边距 10px；表头补全字号、加粗、次级文字色与悬停 / 排序高亮。
+- 网络列表默认列改为 路径、方法、状态、耗时、大小（路径最前，大小默认显示）。排序与列宽按插件持久化到 `ctx.storage`，刷新后恢复，「清除本工具数据」一并清除；列显隐不持久化。
+- 存储详情标题右侧新增「复制值」图标按钮；删除确认文案统一为「确认删除」，Cookie 详情按钮文案为「删除」。
+- 日志时间列放宽到 12.5ch，完整显示 `时:分:秒.毫秒`。
+- Field 行距收紧：上下内边距与行间距为 2px，`horizontal` 布局内边距 3px。
 
 ### 修复
 
+- 网络列表与详情的 `ResizeObserver` 回调改为 `requestAnimationFrame` 合并，不再报「ResizeObserver loop completed」。
 - Fetch 记录的 `NetworkEntry.ok` 改为 2xx / 3xx 均为成功，与 XHR 同口径（原先用只认 2xx 的 `response.ok`），可见的 3xx 不再显示为失败行，也不计入「异常」过滤与错误角标。
 - 侧栏插件图标与主题按钮的 Tooltip 传入 `dismiss: 'immediate'`，指针或焦点离开即收起；其它 Tooltip 仍保留默认 120ms。
 - 侧栏主题按钮的无障碍名称与 Tooltip 改为当前模式（「主题：深色」/「主题：浅色」，跟随系统时为「主题：跟随系统（深色）」，自定义主题为其 `label`），不再写切换目标；点击仍为切换。
@@ -80,16 +89,14 @@
 - 网络 / 存储详情的 Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，确认态按钮等内层控件先处理；关闭后焦点回到原行，原行被过滤或刚才是新增时聚焦列表区域。详情未打开时 Escape 不做任何事（仍没有全局 Escape 关闭面板）。窗口关闭按钮 `title` 改为「关闭」，去掉不实的「(Esc)」提示。
 - 原位放大在进入放大态时锁定锚定角、基础矩形与视图档位：视口变化只按快照重算放大矩形，锚点不再跳到别的角；放大态下切换档位不再清掉尺寸与位置记忆，还原后回到放大前的档位；还原时的防越界夹取写回位置记忆。极小视口下面板保持 280×220 最小尺寸（样式 `max-width` / `max-height` 不再压低），沿锚定角一侧贴安全边距；`maximizedRect()` 与壳层同口径先收窄超出视口的基础矩形。
 - `network.replay(id)` 改为返回本次重放产生的条目，不再返回列表最新一条：并发捕获的其它请求不会被当作重放结果；采集暂停或 URL 被忽略时返回 `undefined`，网络面板如实提示「重放失败」，不再选中旧条目。
-- 缩小态单击胶囊非按钮区域展开，拖过位移阈值仍只移动；单击悬浮球恢复缩小前的位置、尺寸和形态，不关闭面板、不打开快捷入口。
 - 默认宽度下优先保证当前页名称完整；空间不足时先收或截摘要，仍不够再截页名并用官方 Tooltip 出示全名。标题栏空间不够时先完整收起环境微标（不留残画占位，padding / 边框 / 圆点一并去掉），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。同时去掉 `.rdt-brand { max-width: 42% }`，改由 `flex: 0 1 auto` 分配空间。空间是否够用按标题栏里品牌区实际可获得的宽度判断，而不是已经收缩后的品牌宽度，避免短应用名、标题栏并不紧时仍把环境微标收起。
 - 去掉 Vanilla 展开时视口里同步出现的幽灵顶栏；展开态只保留面板内一条顶栏。
 - 页面级 Dialog 遮罩挖空只紧紧包住真实、可点的标题栏；面板关闭后去掉挖空，恢复完整遮罩。
-- 缩小胶囊按稿只保留展开和关闭，不再显示放大。
 - 侧栏 Tooltip 同一时间只保留一条，指针离开当前项立刻收起上一条。
 - Dialog 设合理最小宽度，短文案时不再收成窄条。
 - 设置首屏不再把「悬浮球贴边隐匿」的说明切在句子中间。
 - 演示页和根目录 README「右下角悬浮球」文案改为左下。
-- 面板级 Dialog 的遮罩改为只盖住标题栏以下的内容区，打开时点缩小 / 放大 / 关闭不会先关掉对话框；页面级不再使用 `showModal()` 锁住整页，窗口操作仍可用且不关闭对话框。面板级拖拽夹在面板内并跟随面板。侧栏展开 / 收起按钮改用和页签同一套即时官方 Tooltip，不再用原生 `title`。
+- 面板级 Dialog 的遮罩改为只盖住标题栏以下的内容区，打开时点放大 / 还原 / 关闭不会先关掉对话框；页面级不再使用 `showModal()` 锁住整页，窗口操作仍可用且不关闭对话框。面板级拖拽夹在面板内并跟随面板。
 
 - 官方 `Section` 包住文档流 `JsonView` 时不再把树压成 0 高，高度跟随内容。确定高度的分栏或滚动容器里，`JsonView` 仍在组件内部滚动。
 - 拖动面板标题栏不再把锚定浮层当成外部点击立刻关掉。拖动过程中浮层跟随 `rdt-panel-move` 重新定位，松手后仍保持打开。
