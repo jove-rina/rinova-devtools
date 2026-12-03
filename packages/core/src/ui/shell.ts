@@ -17,6 +17,7 @@ import { clear, h, icon } from './dom'
 import { PANEL_MOVE_EVENT } from './layout-watch'
 import { Tooltip, type TooltipProps } from './overlays'
 import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
+import { MIN_PANEL_HEIGHT, MIN_PANEL_WIDTH, SAFE_GAP, maximizedRect, pickMaximizeAnchor, type PanelRect } from './maximize'
 
 export interface ShellUiState {
   theme: DevtoolsTheme
@@ -69,9 +70,6 @@ interface PluginEntry {
 
 const DEFAULT_RIGHT_GAP = 12
 const DEFAULT_BOTTOM_OFFSET = 56
-const SAFE_GAP = 8
-const MIN_PANEL_WIDTH = 280
-const MIN_PANEL_HEIGHT = 220
 const RESIZE_HANDLES = {
   top: [0, -1],
   bottom: [0, 1],
@@ -513,17 +511,31 @@ export class Shell {
     return this.clampCollapsedPos(x, y)
   }
 
-  private maximizeInsets(): { left: number; right: number; top: number; bottom: number } {
-    const gap = SAFE_GAP
-    const insets = { left: gap, right: gap, top: gap, bottom: gap }
-    if (typeof window === 'undefined' || this.rt.options.launcher === false) return insets
-    const launcher = this.launcherPoint()
-    const clearance = LAUNCHER_SIZE + LAUNCHER_MARGIN + gap
-    if (launcher.x + LAUNCHER_SIZE / 2 < window.innerWidth / 2) insets.left = Math.max(insets.left, clearance)
-    else insets.right = Math.max(insets.right, clearance)
-    if (launcher.y + LAUNCHER_SIZE / 2 < window.innerHeight / 2) insets.top = Math.max(insets.top, clearance)
-    else insets.bottom = Math.max(insets.bottom, clearance)
-    return insets
+  /** 非放大态的面板矩形：自由定位取 panelPos；停靠时与 panel.less 默认角规则一致（左右 12px、上下 56px） */
+  private restoredRect(): PanelRect {
+    const dim = this.resolveDimensions(this.ui.size, Boolean(this.ui.panelPos))
+    if (this.ui.panelPos) {
+      const pos = this.clampExpandedPos(this.ui.panelPos.x, this.ui.panelPos.y, this.ui.size)
+      return { x: pos.x, y: pos.y, width: dim.width, height: dim.height }
+    }
+    const corner = this.defaultCorner()
+    return {
+      x: corner.endsWith('left') ? DEFAULT_RIGHT_GAP : window.innerWidth - DEFAULT_RIGHT_GAP - dim.width,
+      y: corner.startsWith('top') ? DEFAULT_BOTTOM_OFFSET : window.innerHeight - DEFAULT_BOTTOM_OFFSET - dim.height,
+      width: dim.width,
+      height: dim.height
+    }
+  }
+
+  /** 锚定角：停在默认角时为默认角；拖离后按面板中心所在象限选最近视口角（中线上水平取左、垂直取下） */
+  private maximizeAnchor(base: PanelRect): DefaultCorner {
+    return pickMaximizeAnchor(base, { width: window.innerWidth, height: window.innerHeight }, this.defaultCorner(), !this.ui.panelPos)
+  }
+
+  private launcherRect(): PanelRect | null {
+    if (this.rt.options.launcher === false) return null
+    const point = this.launcherPoint()
+    return { x: point.x, y: point.y, width: LAUNCHER_SIZE, height: LAUNCHER_SIZE }
   }
 
   private onCollapsedTransition(collapsed: boolean): void {
@@ -583,13 +595,15 @@ export class Shell {
     delete this.panel.dataset.hasCollapsedPos
 
     if (this.ui.maximized && typeof window !== 'undefined') {
-      const insets = this.maximizeInsets()
-      const width = Math.max(MIN_PANEL_WIDTH, window.innerWidth - insets.left - insets.right)
-      const height = Math.max(MIN_PANEL_HEIGHT, window.innerHeight - insets.top - insets.bottom)
-      this.root.style.setProperty('--rdt-w', `${width}px`)
-      this.root.style.setProperty('--rdt-h', `${height}px`)
-      this.root.style.setProperty('--rdt-x', `${insets.left}px`)
-      this.root.style.setProperty('--rdt-y', `${insets.top}px`)
+      // 原位放大（交互设计 6.2、设计规范 5.2）：锚定角像素不动，向另外两边长到安全边距；不改放大前的位置记忆
+      const base = this.restoredRect()
+      const anchor = this.maximizeAnchor(base)
+      const rect = maximizedRect(base, anchor, { width: window.innerWidth, height: window.innerHeight }, this.launcherRect())
+      this.root.style.setProperty('--rdt-w', `${rect.width}px`)
+      this.root.style.setProperty('--rdt-h', `${rect.height}px`)
+      this.root.style.setProperty('--rdt-x', `${rect.x}px`)
+      this.root.style.setProperty('--rdt-y', `${rect.y}px`)
+      this.panel.dataset.anchor = anchor
       this.panel.dataset.positioned = 'true'
       this.panel.dataset.maximized = 'true'
       this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
@@ -597,6 +611,7 @@ export class Shell {
     }
 
     this.panel.dataset.maximized = 'false'
+    delete this.panel.dataset.anchor
     if (!this.ui.panelPos) {
       this.root.style.removeProperty('--rdt-x')
       this.root.style.removeProperty('--rdt-y')

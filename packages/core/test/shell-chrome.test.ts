@@ -44,18 +44,18 @@ it('WindowControls 使用缩小 / 展开 / 放大 / 还原 / 关闭，主题不�
   expect(windowButton('放大')).toBeTruthy()
 })
 
-it('双击标题栏只切换放大 / 还原，放大铺满安全区且给悬浮球留空', () => {
+it('双击标题栏只切换放大 / 还原，原位放大：左下角不动，向上、向右长到安全边距', () => {
   const devtools = mountDevtools({ storagePrefix: 'chrome-maximize' })
   devtools.open()
   const header = q('.rdt-panel__header')
   header.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
   expect(q('.rdt-panel').dataset.maximized).toBe('true')
   expect(q('.rdt-panel').dataset.positioned).toBe('true')
-  const clearance = 36 + 12 + 8
-  expect(cssVar('--rdt-x')).toBe(`${clearance}px`)
+  // 出厂左下停靠：左 12px、下 56px（给悬浮球留空），放大后这个角点不动
+  expect(cssVar('--rdt-x')).toBe('12px')
   expect(cssVar('--rdt-y')).toBe('8px')
-  expect(cssVar('--rdt-w')).toBe(`${window.innerWidth - clearance - 8}px`)
-  expect(cssVar('--rdt-h')).toBe(`${window.innerHeight - 8 - clearance}px`)
+  expect(cssVar('--rdt-w')).toBe(`${window.innerWidth - 12 - 8}px`)
+  expect(cssVar('--rdt-h')).toBe(`${window.innerHeight - 56 - 8}px`)
   expect(windowButton('还原')).toBeTruthy()
 
   click(windowButton('还原'))
