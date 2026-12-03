@@ -1,6 +1,7 @@
 import { copyText } from '../core/storage'
-import { defineComponent } from './component'
+import { defineComponent, mount } from './component'
 import { button, flashCopied, h } from './dom'
+import { Input } from './form-controls'
 import type { CopyResult } from './inspectors'
 
 /** 超过该行数时不再做语法高亮，只保留纯文本与行号 */
@@ -114,15 +115,23 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     let hits: HTMLElement[] = []
     let hit = -1
     let lines: string[] = []
-    const search = h('input', { type: 'search', class: 'rdt-input', placeholder: '搜索代码', 'aria-label': '搜索代码' })
+    const searchField = mount(Input, {
+      type: 'search',
+      placeholder: '搜索代码',
+      ariaLabel: '搜索代码',
+      clearable: true,
+      onInput: () => find()
+    })
+    const search = searchField.el.querySelector('input')!
     const status = h('span', { role: 'status' })
-    const previous = button('↑', { ariaLabel: '上一个结果', size: 'sm' })
-    const next = button('↓', { ariaLabel: '下一个结果', size: 'sm' })
-    const copy = button('复制代码', { icon: 'copy', size: 'sm' })
+    const previous = button('↑', { ariaLabel: '上一个结果', size: 'md' })
+    const next = button('↓', { ariaLabel: '下一个结果', size: 'md' })
+    const copy = button('复制代码', { icon: 'copy', size: 'md' })
+    const notice = h('span', { class: 'rdt-code-editor__notice', text: '内容较大，已用纯文本展示', hidden: true })
     const view = h('pre', { class: 'rdt-code-editor__view rdt-scroll', tabIndex: 0 })
     const code = h('code')
     view.append(code)
-    const toolbar = h('div', { class: 'rdt-code-editor__toolbar' }, [search, previous, next, status, copy])
+    const toolbar = h('div', { class: 'rdt-code-editor__toolbar' }, [searchField.el, previous, next, status, copy, notice])
     const el = h('div', { class: 'rdt-code-editor' }, [toolbar, view])
     function locate(index: number) {
       hits[hit]?.classList.remove('is-current')
@@ -155,6 +164,7 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
       lines = props.code.split(/\r\n?|\n/)
       const highlight = lines.length <= CODE_EDITOR_HIGHLIGHT_MAX_LINES
       el.classList.toggle('is-plain', !highlight)
+      notice.hidden = highlight || props.toolbar === false
       const painted = highlight
         ? highlightDocument(props.code, props.language)
         : lines.map((line) => [document.createTextNode(line)])
@@ -169,13 +179,13 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     function paintChrome() {
       el.classList.toggle('is-bare', props.toolbar === false)
       const showSearch = props.toolbar !== false && props.searchable !== false
-      search.hidden = previous.hidden = next.hidden = status.hidden = !showSearch
+      search.hidden = searchField.el.hidden = previous.hidden = next.hidden = status.hidden = !showSearch
+      if (props.toolbar === false) notice.hidden = true
       toolbar.hidden = props.toolbar === false
     }
-    search.oninput = find
-    search.onkeydown = (event) => {
+    search.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') { event.preventDefault(); locate(hit + (event.shiftKey ? -1 : 1)) }
-    }
+    })
     previous.onclick = () => locate(hit - 1)
     next.onclick = () => locate(hit + 1)
     copy.onclick = async () => {
@@ -196,7 +206,8 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult }>
     update(props)
     return { el, update, dispose() {
       disposed = true
-      search.oninput = search.onkeydown = previous.onclick = next.onclick = copy.onclick = null
+      previous.onclick = next.onclick = copy.onclick = null
+      searchField.dispose()
     } }
   }
 })

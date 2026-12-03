@@ -169,7 +169,7 @@ function wrap<P extends object, E>(def: ComponentDef<P, E>, keys: Array<keyof P 
   })
 }
 
-export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'onClick'], { booleans: ['disabled', 'loading'] })
+export const RdtButton = wrap(Button, ['label', 'icon', 'tone', 'size', 'disabled', 'loading', 'title', 'ariaLabel', 'confirm', 'onClick'], { booleans: ['disabled', 'loading'] })
 export const RdtInput = wrap(Input, ['value', 'defaultValue', 'type', 'placeholder', 'disabled', 'readonly', 'clearable', 'mono', 'prefixIcon', 'size', 'ariaLabel', 'onInput', 'onChange', 'onEnter'], {
   booleans: ['disabled', 'readonly', 'clearable', 'mono'],
   model: { prop: 'value', event: 'onInput' }
@@ -179,36 +179,36 @@ export const RdtTextarea = wrap(Textarea, ['value', 'defaultValue', 'placeholder
   model: { prop: 'value', event: 'onInput' }
 })
 export const RdtTag = wrap(Tag, ['text', 'tone'])
-export const RdtSegmented = wrap(Segmented, ['items', 'value', 'defaultValue', 'ariaLabel', 'disabled', 'onChange'], {
-  booleans: ['disabled'],
+export const RdtSegmented = wrap(Segmented, ['items', 'value', 'defaultValue', 'ariaLabel', 'disabled', 'readonly', 'onChange'], {
+  booleans: ['disabled', 'readonly'],
   model: { prop: 'value', event: 'onChange' }
 })
-export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'onChange'], {
-  booleans: ['value', 'defaultValue', 'disabled'],
+export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'disabled', 'readonly', 'onChange'], {
+  booleans: ['value', 'defaultValue', 'disabled', 'readonly'],
   model: { prop: 'value', event: 'onChange' }
 })
-const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'name', 'value', 'onChange'] as const
+const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'readonly', 'name', 'value', 'onChange'] as const
 export const RdtCheckbox = wrap(Checkbox, [...choiceKeys, 'indeterminate'], {
-  booleans: ['checked', 'defaultChecked', 'disabled', 'indeterminate'],
+  booleans: ['checked', 'defaultChecked', 'disabled', 'readonly', 'indeterminate'],
   model: { prop: 'checked', event: 'onChange' }
 })
 export const RdtRadio = wrap(Radio, [...choiceKeys], {
-  booleans: ['checked', 'defaultChecked', 'disabled'],
+  booleans: ['checked', 'defaultChecked', 'disabled', 'readonly'],
   model: { prop: 'checked', event: 'onChange' }
 })
-const groupKeys = ['label', 'options', 'name', 'disabled', 'orientation', 'value', 'defaultValue', 'onChange'] as const
-export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
-export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled'], model: { prop: 'value', event: 'onChange' } })
+const groupKeys = ['label', 'options', 'name', 'disabled', 'readonly', 'orientation', 'value', 'defaultValue', 'onChange'] as const
+export const RdtRadioGroup = wrap(RadioGroup, [...groupKeys], { booleans: ['disabled', 'readonly'], model: { prop: 'value', event: 'onChange' } })
+export const RdtCheckboxGroup = wrap(CheckboxGroup, [...groupKeys], { booleans: ['disabled', 'readonly'], model: { prop: 'value', event: 'onChange' } })
 const selectKeys = [
-  'ariaLabel', 'options', 'value', 'defaultValue', 'placeholder', 'disabled', 'searchable', 'searchPlaceholder',
+  'ariaLabel', 'options', 'value', 'defaultValue', 'placeholder', 'disabled', 'readonly', 'searchable', 'searchPlaceholder',
   'clearable', 'onChange', 'onOpen', 'onClose'
 ] as const
 export const RdtSelect = wrap(Select, [...selectKeys, 'onClear'], {
-  booleans: ['disabled', 'searchable', 'clearable'],
+  booleans: ['disabled', 'readonly', 'searchable', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 export const RdtMultiSelect = wrap(MultiSelect, [...selectKeys], {
-  booleans: ['disabled', 'searchable', 'clearable'],
+  booleans: ['disabled', 'readonly', 'searchable', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 const overlayKeys = ['label', 'trigger', 'open', 'onOpenChange', 'placement', 'onOpen', 'onClose'] as const
@@ -230,9 +230,10 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 })
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
-  'dense', 'maxHeight', 'empty', 'onSortChange', 'onSelectionChange', 'onRowClick'
+  'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
+  'columnSettings', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onColumnVisibilityChange', 'onColumnWidthChange'
 ], {
-  booleans: ['selectable', 'dense'],
+  booleans: ['selectable', 'dense', 'columnSettings'],
   project: (props, target, slots) => ({
     ...props,
     columns: props.columns.map((column) => slots[`cell-${column.key}`]
@@ -288,9 +289,9 @@ export const RdtDialog = wrap(Dialog, [
   })
 })
 export const RdtDatePicker = wrap(DatePicker, [
-  'ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'placeholder', 'clearable', 'onChange'
+  'ariaLabel', 'range', 'value', 'defaultValue', 'disabled', 'readonly', 'min', 'max', 'placeholder', 'clearable', 'onChange'
 ], {
-  booleans: ['range', 'disabled', 'clearable'],
+  booleans: ['range', 'disabled', 'readonly', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
 export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })

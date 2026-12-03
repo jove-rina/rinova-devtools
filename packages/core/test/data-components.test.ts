@@ -199,7 +199,8 @@ it('colors JsonView tokens, renders built-in objects, and restores expanded path
     expect(view.el.querySelector('.rdt-json-view__number')?.textContent).toBe('2')
     expect(view.el.querySelector('.rdt-json-view__boolean')?.textContent).toBe('true')
     expect(view.el.querySelector('.rdt-json-view__null')?.textContent).toBe('null')
-    expect(view.el.textContent).toContain('2020-01-02T00:00:00.000Z')
+    expect(view.el.textContent).toContain('2020-01-02 00:00:00 UTC')
+    expect(view.el.querySelector('.rdt-json-view__tag')?.textContent).toBe('Date')
     expect(view.el.textContent).toContain('/ab/g')
     const error = view.el.querySelector('details[data-path$=".error"]') as HTMLDetailsElement
     error.open = true
@@ -336,6 +337,83 @@ it('paginates large arrays at 100 items and restores the current page', () => {
     const objectView = mount(JsonView, { value: object })
     expect(objectView.el.querySelector('.rdt-json-view__pager')).toBeNull()
     objectView.dispose()
+  } finally {
+    view.dispose()
+  }
+})
+
+it('hides table columns from settings and reports width changes', () => {
+  const hidden = vi.fn()
+  const widths = vi.fn()
+  const table = mount(Table, {
+    ariaLabel: '列表示例',
+    rows: [{ id: 1, title: '标题内容', path: '/api/users', ms: 12 }],
+    columns: [
+      { key: 'title', title: '标题' },
+      { key: 'path', title: '路径' },
+      { key: 'ms', title: '耗时', sortable: true }
+    ],
+    onColumnVisibilityChange: hidden,
+    onColumnWidthChange: widths
+  }, document.body)
+  try {
+    expect(table.el.querySelector('.rdt-table__title')?.textContent).toBe('标题')
+    const titleCol = table.el.querySelector('col[data-key="title"]') as HTMLElement
+    expect(Number.parseFloat(titleCol.style.width)).toBeGreaterThanOrEqual(160)
+    const settings = [...table.el.querySelectorAll('button')].find((button) => button.textContent === '列设置')!
+    settings.click()
+    const menu = document.querySelector('.rdt-table__column-menu') as HTMLElement
+    expect(menu).not.toBeNull()
+    const boxes = [...menu.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
+    expect(boxes).toHaveLength(3)
+    boxes[2].click()
+    expect(hidden).toHaveBeenCalled()
+    expect(table.el.textContent).not.toContain('耗时')
+    const only = [...menu.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].filter((box) => box.checked)
+    only[0].click()
+    expect(table.el.querySelectorAll('thead th .rdt-table__title, thead th > .rdt-table__title, thead .rdt-table__title').length).toBeGreaterThanOrEqual(1)
+    const resizer = table.el.querySelector<HTMLElement>('.rdt-table__resizer')!
+    const start = resizer.getBoundingClientRect()
+    resizer.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: start.x, clientY: start.y }))
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: start.x + 80, clientY: start.y }))
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: start.x + 80, clientY: start.y }))
+    expect(widths).toHaveBeenCalled()
+    const next = widths.mock.calls.at(-1)?.[0] as Record<string, number>
+    expect(next.title).toBeGreaterThan(160)
+  } finally {
+    table.dispose()
+  }
+})
+
+it('labels JsonView copy actions, folds long text, and keeps the pager in the footer', () => {
+  const view = mount(JsonView, {
+    value: {
+      items: Array.from({ length: JSON_VIEW_PAGE_SIZE + 1 }, (_, index) => index),
+      error: Object.assign(new Error('boom'), { stack: `${'line\n'.repeat(8)}end` })
+    },
+    depth: 2
+  })
+  try {
+    const valueBtn = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '复制值' || button.getAttribute('aria-label') === '复制值')
+    const pathBtn = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '复制路径' || button.getAttribute('aria-label') === '复制路径')
+    expect(valueBtn?.textContent).toBe('复制值')
+    expect(pathBtn?.textContent).toBe('复制路径')
+    expect(valueBtn?.querySelector('svg')).toBeNull()
+    const error = view.el.querySelector('details[data-path$=".error"]') as HTMLDetailsElement
+    error.open = true
+    error.dispatchEvent(new Event('toggle'))
+    expect(error.querySelector('.rdt-json-view__tag')?.textContent).toBe('Error')
+    const stack = [...error.querySelectorAll('.rdt-json-view__leaf')].find((leaf) => leaf.textContent?.includes('stack'))!
+    expect(stack.querySelector('.rdt-json-view__text')?.classList.contains('is-folded')).toBe(true)
+    const expand = [...stack.querySelectorAll('button')].find((button) => button.textContent === '展开')!
+    expand.click()
+    expect(stack.querySelector('.rdt-json-view__text')?.classList.contains('is-folded')).toBe(false)
+    const items = view.el.querySelector('details[data-path$=".items"]') as HTMLDetailsElement
+    items.open = true
+    items.dispatchEvent(new Event('toggle'))
+    expect(view.el.classList.contains('is-paged')).toBe(true)
+    expect(view.el.querySelector('.rdt-json-view__footer .rdt-json-view__pager-status')?.textContent).toBe(`1–${JSON_VIEW_PAGE_SIZE} / ${JSON_VIEW_PAGE_SIZE + 1}`)
+    expect(view.el.querySelector('.rdt-json-view__tree .rdt-json-view__pager')).toBeNull()
   } finally {
     view.dispose()
   }

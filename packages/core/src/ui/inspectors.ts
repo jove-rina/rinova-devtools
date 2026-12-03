@@ -110,10 +110,11 @@ function leafTone(value: unknown): { tone: string; text: string } {
   return { tone: 'punct', text: previewValue(value) }
 }
 
-function branchOf(value: object): { label: string; entries: Array<{ key: string; value: unknown; array: boolean }> } | 'unreadable' {
+function branchOf(value: object): { tag?: string; punct: string; entries: Array<{ key: string; value: unknown; array: boolean }> } | 'unreadable' {
   if (value instanceof Error) {
     return {
-      label: `${value.name} {}`,
+      tag: value.name || 'Error',
+      punct: '{}',
       entries: [
         { key: 'name', value: value.name, array: false },
         { key: 'message', value: value.message, array: false },
@@ -123,7 +124,8 @@ function branchOf(value: object): { label: string; entries: Array<{ key: string;
   }
   if (value instanceof Map) {
     return {
-      label: `Map {${value.size}}`,
+      tag: 'Map',
+      punct: `{${value.size}}`,
       entries: [...value.entries()].map(([key, item], index) => ({
         key: typeof key === 'string' || typeof key === 'number' ? String(key) : `#${index}`,
         value: item,
@@ -133,7 +135,8 @@ function branchOf(value: object): { label: string; entries: Array<{ key: string;
   }
   if (value instanceof Set) {
     return {
-      label: `Set [${value.size}]`,
+      tag: 'Set',
+      punct: `[${value.size}]`,
       entries: [...value.values()].map((item, index) => ({ key: String(index), value: item, array: true }))
     }
   }
@@ -145,7 +148,7 @@ function branchOf(value: object): { label: string; entries: Array<{ key: string;
   }
   const array = Array.isArray(value)
   return {
-    label: array ? `[${keys.length}]` : `{${keys.length}}`,
+    punct: array ? `[${keys.length}]` : `{${keys.length}}`,
     entries: keys.map((key) => {
       let child: unknown
       try {
@@ -159,22 +162,41 @@ function branchOf(value: object): { label: string; entries: Array<{ key: string;
   }
 }
 
+function typeTag(name: string): HTMLElement {
+  return h('span', { class: 'rdt-json-view__tag', dataset: { type: name.toLowerCase() }, text: name })
+}
+
+function formatDate(value: Date): string {
+  if (Number.isNaN(value.getTime())) return 'Invalid Date'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())} ${pad(value.getUTCHours())}:${pad(value.getUTCMinutes())}:${pad(value.getUTCSeconds())} UTC`
+}
+
+function isLongText(value: unknown): value is string {
+  return typeof value === 'string' && (value.includes('\n') || value.length > 96)
+}
+
 export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
   name: 'JsonView',
   create(props, emit) {
     const el = h('div', { class: 'rdt-json-view' })
+    const tree = h('div', { class: 'rdt-json-view__tree' })
+    const footer = h('div', { class: 'rdt-json-view__footer', hidden: true })
+    el.append(tree, footer)
     let disposed = false
+    const expandedTexts = new Set<string>()
+    const turnPage = new Map<string, (next: number) => void>()
 
     const copyActions = (path: string, value: unknown) => {
-      const pathBtn = button('', {
-        icon: 'copy', tone: 'ghost', size: 'sm',
-        title: `复制路径 ${path}`,
-        ariaLabel: '复制路径'
-      })
-      const valueBtn = button('', {
-        icon: 'copy', tone: 'ghost', size: 'sm',
+      const valueBtn = button('复制值', {
+        tone: 'ghost', size: 'sm',
         title: '复制值',
         ariaLabel: '复制值'
+      })
+      const pathBtn = button('复制路径', {
+        tone: 'ghost', size: 'sm',
+        title: `复制路径 ${path}`,
+        ariaLabel: '复制路径'
       })
       const run = async (event: Event, text: string, btn: HTMLButtonElement) => {
         event.preventDefault()
@@ -186,19 +208,43 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         props.onCopy?.(result)
         emit('copy', result)
       }
-      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn))
       valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn))
-      return h('span', { class: 'rdt-json-view__actions' }, [pathBtn, valueBtn])
+      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn))
+      return h('span', { class: 'rdt-json-view__actions' }, [valueBtn, pathBtn])
     }
 
     function leaf(label: string, path: string, value: unknown, tone?: string, text?: string): HTMLElement {
-      const painted = tone && text ? { tone, text } : leafTone(value)
-      return h('div', { class: 'rdt-json-view__leaf' }, [
+      const row = h('div', { class: 'rdt-json-view__leaf' }, [
         h('span', { class: 'rdt-json-view__key', text: label }),
-        h('span', { class: 'rdt-json-view__punct', text: ': ' }),
-        h('span', { class: `rdt-json-view__${painted.tone}`, text: painted.text }),
-        copyActions(path, value)
+        h('span', { class: 'rdt-json-view__punct', text: ': ' })
       ])
+      if (value instanceof Date) {
+        row.append(typeTag('Date'), h('span', { class: 'rdt-json-view__date', text: formatDate(value) }), copyActions(path, value))
+        return row
+      }
+      if (isLongText(value)) {
+        const folded = !expandedTexts.has(path)
+        const body = h('span', {
+          class: `rdt-json-view__string rdt-json-view__text${folded ? ' is-folded' : ''}`,
+          text: value
+        })
+        const toggle = button(folded ? '展开' : '收起', { tone: 'ghost', size: 'sm', ariaLabel: folded ? '展开长文本' : '收起长文本' })
+        toggle.addEventListener('click', (event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          if (expandedTexts.has(path)) expandedTexts.delete(path)
+          else expandedTexts.add(path)
+          const open = expandedTexts.has(path)
+          body.classList.toggle('is-folded', !open)
+          toggle.textContent = open ? '收起' : '展开'
+          toggle.setAttribute('aria-label', open ? '收起长文本' : '展开长文本')
+        })
+        row.append(body, toggle, copyActions(path, value))
+        return row
+      }
+      const painted = tone && text ? { tone, text } : leafTone(value)
+      row.append(h('span', { class: `rdt-json-view__${painted.tone}`, text: painted.text }), copyActions(path, value))
+      return row
     }
 
     function node(value: unknown, label: string, path: string, level: number, ancestors: readonly object[], state: { known: Set<string>; open: Set<string>; page: Map<string, number> } | null): HTMLElement {
@@ -214,15 +260,18 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
       const initiallyOpen = state ? (state.known.has(path) ? state.open.has(path) : defaultOpen) : defaultOpen
       const paged = Array.isArray(value) && entries.length > JSON_VIEW_PAGE_SIZE
       let page = state?.page.get(path) ?? 0
+      turnPage.set(path, (next) => {
+        page = next
+        renderPage()
+      })
+      const summaryKids: Node[] = [h('span', { class: 'rdt-json-view__key', text: label })]
+      if (branch.tag) summaryKids.push(typeTag(branch.tag))
+      summaryKids.push(h('span', { class: 'rdt-json-view__punct', text: ` ${branch.punct}` }), copyActions(path, value))
       const details = h('details', {
         open: initiallyOpen,
-        dataset: { path }
+        dataset: paged ? { path, paged: 'true' } : { path }
       }, [
-        h('summary', null, [
-          h('span', { class: 'rdt-json-view__key', text: label }),
-          h('span', { class: 'rdt-json-view__punct', text: ` ${branch.label}` }),
-          copyActions(path, value)
-        ]),
+        h('summary', null, summaryKids),
         children
       ])
       function renderPage() {
@@ -230,41 +279,70 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         const pageCount = Math.max(1, Math.ceil(entries.length / JSON_VIEW_PAGE_SIZE))
         page = Math.min(Math.max(0, page), pageCount - 1)
         details.dataset.page = String(page)
+        details.dataset.pageCount = String(pageCount)
+        details.dataset.total = String(entries.length)
         const start = paged ? page * JSON_VIEW_PAGE_SIZE : 0
         const slice = paged ? entries.slice(start, start + JSON_VIEW_PAGE_SIZE) : entries
+        details.dataset.start = String(start + 1)
+        details.dataset.end = String(start + slice.length)
         children.replaceChildren()
         for (const entry of slice) {
           children.append(node(entry.value, entry.key, childPath(path, entry.key, entry.array), level + 1, pathObjects, state))
         }
-        if (paged) {
-          const prev = button('上一页', { size: 'sm', disabled: page === 0 })
-          const next = button('下一页', { size: 'sm', disabled: page >= pageCount - 1 })
-          prev.addEventListener('click', (event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            page -= 1
-            renderPage()
-          })
-          next.addEventListener('click', (event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            page += 1
-            renderPage()
-          })
-          children.append(h('div', { class: 'rdt-json-view__pager' }, [
-            h('span', { class: 'rdt-json-view__pager-status', text: `${start + 1}–${start + slice.length} / ${entries.length}` }),
-            prev,
-            next
-          ]))
-        }
+        refreshFooter()
       }
-      details.addEventListener('toggle', renderPage)
+      details.addEventListener('toggle', () => {
+        renderPage()
+        refreshFooter()
+      })
       renderPage()
       return details
     }
 
+    function paintPager(status: string, page: number, pageCount: number, onPage: (next: number) => void): HTMLElement {
+      const prev = button('上一页', { size: 'sm', disabled: page === 0 })
+      const next = button('下一页', { size: 'sm', disabled: page >= pageCount - 1 })
+      prev.addEventListener('click', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onPage(page - 1)
+      })
+      next.addEventListener('click', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onPage(page + 1)
+      })
+      return h('div', { class: 'rdt-json-view__pager' }, [
+        h('span', { class: 'rdt-json-view__pager-status', text: status }),
+        prev,
+        next
+      ])
+    }
+
+    function refreshFooter() {
+      const openPaged = [...tree.querySelectorAll<HTMLDetailsElement>('details[data-paged="true"][open]')]
+      const active = openPaged[0]
+      if (!active) {
+        footer.hidden = true
+        footer.replaceChildren()
+        el.classList.remove('is-paged')
+        return
+      }
+      const page = Number(active.dataset.page) || 0
+      const pageCount = Math.max(1, Number(active.dataset.pageCount) || 1)
+      const start = active.dataset.start ?? '1'
+      const end = active.dataset.end ?? start
+      const total = active.dataset.total ?? end
+      el.classList.add('is-paged')
+      footer.hidden = false
+      footer.replaceChildren(paintPager(`${start}–${end} / ${total}`, page, pageCount, (nextPage) => {
+        const path = active.dataset.path
+        if (path) turnPage.get(path)?.(nextPage)
+      }))
+    }
+
     function collectState(): { known: Set<string>; open: Set<string>; page: Map<string, number> } | null {
-      const nodes = el.querySelectorAll<HTMLDetailsElement>('details[data-path]')
+      const nodes = tree.querySelectorAll<HTMLDetailsElement>('details[data-path]')
       if (!nodes.length) return null
       const known = new Set<string>()
       const open = new Set<string>()
@@ -281,7 +359,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
 
     function render(preserve: boolean) {
       const state = preserve ? collectState() : null
-      el.replaceChildren(node(props.value, '$', '$', 0, [], state))
+      tree.replaceChildren(node(props.value, '$', '$', 0, [], state))
+      refreshFooter()
     }
 
     render(false)
@@ -293,7 +372,7 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         props = next
         if (changed) render(preserve)
       },
-      dispose: () => { disposed = true; el.replaceChildren() }
+      dispose: () => { disposed = true; tree.replaceChildren(); footer.replaceChildren() }
     }
   }
 })

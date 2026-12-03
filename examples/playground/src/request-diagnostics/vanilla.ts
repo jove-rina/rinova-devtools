@@ -3,7 +3,7 @@ import {
   MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Segmented, Select, Splitter, StatusBar, Switch, Table, Tabs, Tag, Textarea, Tooltip,
   mount, section, toolbar, type ComponentDef
 } from '@rinova/devtools'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions } from './data'
 import { startGallery } from './page'
 
 startGallery('Native', (category, container, ctx) => {
@@ -84,7 +84,11 @@ startGallery('Native', (category, container, ctx) => {
       control(Input, { clearable: true, prefixIcon: 'search', size: 'sm', placeholder: '可清除筛选', ariaLabel: '可清除筛选', defaultValue: 'demo' }).el,
       control(Tag, { text: '稳定', tone: 'ok' }).el,
       control(Tag, { text: '滞后', tone: 'warn' }).el,
-      control(Segmented, { ariaLabel: '视图', items: [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }], defaultValue: 'json' }).el
+      control(Segmented, { ariaLabel: '视图', items: [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }], defaultValue: 'json' }).el,
+      control(Input, { ariaLabel: '只读标题', defaultValue: '只读内容', readonly: true }).el,
+      control(Input, { ariaLabel: '禁用输入', defaultValue: '不可编辑', disabled: true }).el,
+      control(Select, { ariaLabel: '只读状态', options: statusOptions, defaultValue: 'all', readonly: true }).el,
+      control(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true }).el
     )
     return control(ScrollArea, { ariaLabel: '表单组件', content: form, maxHeight: 340 }).el
     }
@@ -97,9 +101,15 @@ startGallery('Native', (category, container, ctx) => {
       control(Tooltip, { label: '查看提示', text: '悬停或聚焦显示提示' }).el,
       control(Popover, { label: '查看属性', content: control(KeyValue, { items: galleryMetadata, compact: true }).el }).el,
       control(ContextMenu, { label: '操作菜单', items: galleryMenu, onSelect: (value) => action.setProps({ status: value }) }).el,
-      control(DatePicker, { ariaLabel: '选择日期范围', range: true }).el
+      control(DatePicker, { ariaLabel: '选择日期', defaultValue: '2020-01-10', min: '2020-01-05', max: '2020-01-20' }).el,
+      control(DatePicker, { ariaLabel: '选择日期范围', range: true }).el,
+      control(Button, { label: '危险操作', confirm: true, onClick: () => action.setProps({ status: '已确认执行' }) }).el
     )
-    overlays.append(floating, action.el, control(CodeEditor, { code: galleryCode, language: 'json' }).el,
+    overlays.append(floating, action.el,
+      control(JsonView, { value: pagedDemo, depth: 1 }).el,
+      control(JsonView, { value: { error: stackError }, depth: 2 }).el,
+      control(CodeEditor, { code: galleryCode, language: 'json' }).el,
+      control(CodeEditor, { code: longSource, language: 'js', ariaLabel: '长代码' }).el,
       control(Empty, { text: '没有待处理任务', icon: 'check' }).el,
       control(Empty, { text: '紧凑空状态', icon: 'search', compact: true }).el)
 

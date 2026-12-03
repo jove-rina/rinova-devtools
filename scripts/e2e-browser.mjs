@@ -995,17 +995,17 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(sortMark)
       && !header.textContent.includes("↑")
       && !header.textContent.includes("↓")
-    const table = view.querySelector(".rdt-table")
-    const tableScroll = table.scrollHeight > table.clientHeight
+    const scroller = view.querySelector(".rdt-table__scroller") || view.querySelector(".rdt-table")
+    const tableScroll = scroller.scrollHeight > scroller.clientHeight
       && getComputedStyle(header).position === "sticky"
     const body = s.querySelector(".rdt-content__body")
     const bar = s.querySelector(".rdt-statusbar")
     const footerClip = getComputedStyle(body).overflow !== "visible"
       && Number(getComputedStyle(bar).zIndex) >= 1
       && Math.round(body.getBoundingClientRect().bottom) <= Math.round(bar.getBoundingClientRect().top) + 1
-    view.querySelector("th:last-child button").click()
+    view.querySelector('th button[data-sort-key="duration"]').click()
     await until(() => rows()[0] === "/api/summary")
-    const sorted = view.querySelector("th:last-child .rdt-table__sort")?.getAttribute("data-dir")
+    const sorted = view.querySelector('th button[data-sort-key="duration"] .rdt-table__sort')?.getAttribute("data-dir")
     view.querySelector(".rdt-select-trigger").click()
     ;[...s.querySelectorAll('.rdt-select-popup [role="option"]')].find((option) => option.textContent === "失败").click()
     await until(() => rows().length === 1 && rows()[0] === "/api/quotes")
@@ -1062,8 +1062,152 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(overlays.querySelector("pre code"))
       && Boolean(popover?.textContent.includes("本地示例数据"))
   })()`, true)
-}
 
+  await check(`${name} DevTools 组件页：第二批组件能力`, page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (condition) => {
+      for (let i = 0; i < 40 && !condition(); i++) await frame()
+      if (!condition()) throw new Error("第二批组件案例未更新到预期状态")
+    }
+    const plugin = (category) => s.querySelector('.rdt-plugin-view[data-plugin="components-' + category + '"]')
+    const rail = (category) => s.querySelector('.rdt-rail__item[data-plugin="components-' + category + '"]')
+
+    rail("diagnostics").click()
+    const view = plugin("diagnostics")
+    await until(() => view.classList.contains("is-active") && view.querySelector("tbody tr"))
+    const pathHeader = [...view.querySelectorAll("th")].find((header) => header.textContent.includes("请求路径"))
+    const keyColReadable = pathHeader.getBoundingClientRect().width >= 150
+    const settings = [...view.querySelectorAll("button")].find((button) => button.textContent.includes("列设置"))
+    settings.click()
+    await until(() => s.querySelector(".rdt-table__column-menu"))
+    const menu = s.querySelector(".rdt-table__column-menu")
+    const statusBox = [...menu.querySelectorAll("input[type=checkbox]")].find((box) => (box.closest("label")?.textContent || box.getAttribute("aria-label") || "").includes("状态码"))
+    statusBox.click()
+    await until(() => ![...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "状态码"))
+    const hiddenOk = ![...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "状态码")
+      && [...view.querySelectorAll("thead .rdt-table__title")].some((title) => title.textContent === "请求路径")
+    const resizer = pathHeader.querySelector(".rdt-table__resizer")
+    const startWidth = pathHeader.getBoundingClientRect().width
+    const startX = resizer.getBoundingClientRect().x
+    resizer.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: startX, clientY: 0 }))
+    window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: startX + 80, clientY: 0 }))
+    window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: startX + 80, clientY: 0 }))
+    await frame()
+    const resized = pathHeader.getBoundingClientRect().width >= startWidth + 40
+    settings.click()
+
+    rail("form").click()
+    const form = plugin("form")
+    await until(() => form.classList.contains("is-active") && form.querySelector('[aria-label="只读标题"]'))
+    const readonlyInput = form.querySelector('[aria-label="只读标题"]')
+    const disabledInput = form.querySelector('[aria-label="禁用输入"]')
+    const readonlySwitch = form.querySelector('[aria-label="只读开关"]')
+    const beforeSwitch = readonlySwitch.getAttribute("aria-checked")
+    readonlySwitch.click()
+    const formLock = readonlyInput.readOnly && !readonlyInput.disabled
+      && disabledInput.disabled
+      && readonlySwitch.getAttribute("aria-checked") === beforeSwitch
+    const readonlySelect = form.querySelector('[aria-label="只读状态"], [aria-label^="只读状态:"]')
+    const beforeSelect = readonlySelect.textContent
+    readonlySelect.click()
+    await until(() => s.querySelector('.rdt-select-popup [role="option"]'))
+    ;[...s.querySelectorAll('.rdt-select-popup [role="option"]')].find((option) => option.textContent === "失败").click()
+    await frame()
+    const selectLocked = readonlySelect.getAttribute("aria-expanded") === "true"
+      && readonlySelect.textContent === beforeSelect
+    readonlySelect.click()
+
+    rail("overlays").click()
+    const overlays = plugin("overlays")
+    await until(() => overlays.classList.contains("is-active") && overlays.querySelector(".rdt-date-trigger"))
+    const dayPicker = [...overlays.querySelectorAll(".rdt-date-trigger")].find((el) => {
+      const label = el.getAttribute("aria-label") || ""
+      return label.startsWith("选择日期") && !label.includes("范围")
+    })
+    dayPicker.click()
+    await until(() => s.querySelector(".rdt-calendar [data-date]"))
+    const blocked = s.querySelector('[data-date="2020-01-04"]').disabled
+      && s.querySelector('[data-date="2020-01-21"]').disabled
+      && !s.querySelector('[data-date="2020-01-10"]').disabled
+    s.querySelector(".rdt-calendar__title").click()
+    await until(() => s.querySelector("[data-month]"))
+    s.querySelector(".rdt-calendar__title").click()
+    await until(() => s.querySelector("[data-year]"))
+    const yearBlocked = s.querySelector('[data-year="2019"]').disabled
+    s.querySelector('[data-year="2020"]').click()
+    await until(() => s.querySelector("[data-month]"))
+    s.querySelector('[data-month="0"]').click()
+    await until(() => s.querySelector('[data-date="2020-01-12"]'))
+    s.querySelector('[data-date="2020-01-12"]').click()
+    await until(() => dayPicker.getAttribute("aria-expanded") === "false")
+    const picked = (dayPicker.getAttribute("aria-label") || "").includes("2020-01-12")
+      && dayPicker.getAttribute("aria-expanded") === "false"
+
+    const json = [...overlays.querySelectorAll(".rdt-json-view")].find((el) => el.classList.contains("is-paged"))
+      || [...overlays.querySelectorAll(".rdt-json-view")].find((el) => el.querySelector(".rdt-json-view__footer .rdt-json-view__pager"))
+    if (json && !json.classList.contains("is-paged")) {
+      const branch = json.querySelector("details")
+      if (branch && !branch.open) {
+        branch.open = true
+        branch.dispatchEvent(new Event("toggle"))
+        await frame()
+      }
+    }
+    const pagedView = [...overlays.querySelectorAll(".rdt-json-view")].find((el) => el.classList.contains("is-paged"))
+    const footer = pagedView.querySelector(".rdt-json-view__footer")
+    const jsonBox = pagedView.getBoundingClientRect()
+    const footBox = footer.getBoundingClientRect()
+    const pagerVisible = !footer.hidden
+      && footBox.height > 0
+      && footBox.top >= jsonBox.top - 1
+      && footBox.bottom <= jsonBox.bottom + 2
+    const valueBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "复制值" || button.getAttribute("aria-label") === "复制值")
+    const pathBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "复制路径" || button.getAttribute("aria-label") === "复制路径")
+    const labeled = Boolean(valueBtn && pathBtn && valueBtn !== pathBtn)
+    const copied = []
+    const originalCopy = navigator.clipboard.writeText
+    navigator.clipboard.writeText = async (text) => { copied.push(text) }
+    valueBtn.click()
+    pathBtn.click()
+    await frame()
+    const copiedOk = copied.length === 2 && copied[0] !== copied[1]
+    const folded = overlays.querySelector(".rdt-json-view__text.is-folded")
+    const longFolded = Boolean(folded) && folded.getBoundingClientRect().height > 0
+      && folded.getBoundingClientRect().height < 80
+      && folded.getBoundingClientRect().height < jsonBox.height
+
+    const confirmBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "危险操作")
+    confirmBtn.click()
+    await frame()
+    const armed = confirmBtn.dataset.armed === "true" && confirmBtn.textContent.includes("确认执行？")
+      && !overlays.textContent.includes("已确认执行")
+    confirmBtn.click()
+    await until(() => overlays.textContent.includes("已确认执行"))
+
+    const editor = overlays.querySelector('[aria-label="长代码"]').closest(".rdt-code-editor")
+    const notice = editor.querySelector(".rdt-code-editor__notice")
+    const search = editor.querySelector("input")
+    const copyBtn = [...editor.querySelectorAll("button")].find((button) => button.textContent.includes("复制代码"))
+    const prevBtn = editor.querySelector('[aria-label="上一个结果"]')
+    const copyH = copyBtn.getBoundingClientRect().height
+    const prevH = prevBtn.getBoundingClientRect().height
+    const wrapH = (search.closest(".rdt-input-wrap") || search).getBoundingClientRect().height
+    const toolbarEven = Math.abs(copyH - prevH) <= 2 && Math.abs(wrapH - copyH) <= 4
+    const beforeCopy = copied.length
+    copyBtn.click()
+    await frame()
+    navigator.clipboard.writeText = originalCopy
+    const editorReady = notice && !notice.hidden && notice.textContent.includes("内容较大，已用纯文本展示")
+      && !search.hidden && !search.disabled && copied.length === beforeCopy + 1 && toolbarEven
+
+    return keyColReadable && hiddenOk && resized && formLock && selectLocked
+      && blocked && yearBlocked && picked
+      && labeled && copiedOk && pagerVisible && longFolded
+      && armed && overlays.textContent.includes("已确认执行")
+      && editorReady
+  })()`, true)
+}
 
 {
   const page = await openPage(`${origin}/flow-clip.html`)

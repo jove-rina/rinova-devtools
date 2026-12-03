@@ -266,6 +266,11 @@ describe('插件注册', () => {
     expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['配置', '网络'])
   })
 
+  it('builtinPlugins 书写顺序决定内置插件顺序', () => {
+    mountDevtools({ storagePrefix: 'plugin-order', builtinPlugins: ['network', 'config'] })
+    expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).toEqual(['网络', '配置'])
+  })
+
   it('builtinPlugins=false 且无业务插件时显示空态', () => {
     const devtools = mountDevtools({ storagePrefix: 'plugin-empty', builtinPlugins: false })
     devtools.open()

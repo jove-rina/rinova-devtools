@@ -152,7 +152,8 @@ const devtools = createDevtools({
           content: '缩小后面板应收起，对话框保持打开。',
           onClose: (result) => ctx.toast(result === 'confirm' ? '面板级已确认' : '面板级已取消')
         }, advanced)
-        const date = mount(DatePicker, { ariaLabel: '选择日期范围', range: true }, advanced)
+        const date = mount(DatePicker, { ariaLabel: '选择日期' }, advanced)
+        const dateRange = mount(DatePicker, { ariaLabel: '选择日期范围', range: true }, advanced)
         const code = mount(CodeEditor, { language: 'json', code: JSON.stringify(requests, null, 2) }, advanced)
         const tabs = mount(Tabs, {
           ariaLabel: '数据展示示例',
@@ -173,6 +174,7 @@ const devtools = createDevtools({
           panelDialog.dispose()
           dialogSelect.dispose()
           date.dispose()
+          dateRange.dispose()
           code.dispose()
           tabs.dispose()
         })

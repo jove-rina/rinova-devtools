@@ -46,12 +46,12 @@ handle.dispose()
 - 没有命令式 `openAt({ x, y })`
 - `Table` 没有 `defaultSelectedKeys`
 - Vue 未改造成泛型 `wrap()`；`RdtKeyValue` 仍不渲染框架节点
-- `DatePicker` 没有区间悬停预览、今日标记、`min` / `max` 或跨年跳转
+- `DatePicker` 没有区间悬停预览、今日标记（`min` / `max` 与年 / 月快选已提供）
 
 
 ### 1.4 面板壳与文档流内容
 
-面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
+面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；出现分页时改为「上树下分页」，在自身默认高度内就能看到分页条，仍不会被压成 0 高。只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
 
 ## 2. 组件 API
 
@@ -93,16 +93,19 @@ handle.dispose()
 | `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
 | `activeRowKey` / `onRowClick` | 当前行与点击 |
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
+| `columnSettings` | 默认开启。表头末列提供「列设置」，用于显隐列；至少保留一列 |
+| `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
+| `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。可拖拽表头分隔条，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 
 ### 2.3 Select 与 DatePicker
 
-**Select / MultiSelect** 共用：`ariaLabel`、`options`（含 `group`）、`placeholder`、`disabled`、`searchable`、`searchPlaceholder`、`clearable`、`onOpen` / `onClose`。
+**Select / MultiSelect** 共用：`ariaLabel`、`options`（含 `group`）、`placeholder`、`disabled`、`readonly`、`searchable`、`searchPlaceholder`、`clearable`、`onOpen` / `onClose`。只读时可打开列表查看，但不能改选或清除。
 
 - 单选 `value` 为 `string | null`。清空会同时触发 `onClear` 与 `onChange(null)`。
 - 多选 `value` 为 `string[]`。选中超过 1 项时触发器展示「已选 N 项」。
 - 非连续的同名 `group` 会归并到一起。
 
-**DatePicker**：`ariaLabel`（必填）、`range`、`value` / `defaultValue`（单日为 `YYYY-MM-DD`，区间为 `[start, end]`，可空）、`disabled`、`placeholder`、`clearable`、`onChange`。已有日历图标和起止 / 区间高亮。
+**DatePicker**：`ariaLabel`（必填）、`range`（不传则为单日：点选即关闭）、`value` / `defaultValue`（单日为 `YYYY-MM-DD`，区间为 `[start, end]`，可空）、`min` / `max`、`disabled`、`readonly`、`placeholder`（缺省时单日为「选择日期」，区间为「开始日期 – 结束日期」）、`clearable`、`onChange`。已有日历图标和起止 / 区间高亮。点击月标题可切到月列表，再点年份切到年列表；上 / 下一个按当前层级移动；选定年或月后回到日网格。`min` / `max` 之外的日、月、年不可选。只读时可打开查看，但不能改选或清除。
 
 ### 2.4 Field 与表单控件
 
@@ -117,12 +120,12 @@ handle.dispose()
 
 其它表单控件的 props 与类型导出一致：
 
-- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`。小号高度使用 `var(--rdt-control-h-sm)`。
+- **Button**：`tone`、`size`（`'sm' | 'md'`）、`loading`、`icon`、`confirm`（`true` 或自定义文案）。`confirm` 开启两段式确认：第一次点击进入待确认（默认文案「确认执行？」，`data-armed`，倒计时 `BUTTON_CONFIRM_MS` 为 2600ms），第二次才触发 `onClick`。该能力只在官方 `Button` 上，不在底层 `button()` 工厂。小号高度使用 `var(--rdt-control-h-sm)`。按钮没有 `readonly`。
 - **Input**：`clearable`、`mono`、`prefixIcon`、`size`（`'sm' | 'md'`）。`type="search"` 会隐藏浏览器自带的清除按钮，并在未指定 `prefixIcon` 时使用搜索图标；未指定 `clearable` 时同样可清除。组件根节点是 `.rdt-input-wrap`，`class` / `style` 写在包装节点上；工厂函数 `input()` 仍返回内部的 `HTMLInputElement`。
 - **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
 - **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。
-- **Segmented**（`RdtSegmented`）：受控或非受控的 `items` / `value` / `defaultValue`、`ariaLabel`、`disabled`、`onChange`。L1 `segmented()` 仍可用，但不能就地更新。
-- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致。
+- **Segmented**（`RdtSegmented`）：受控或非受控的 `items` / `value` / `defaultValue`、`ariaLabel`、`disabled`、`readonly`、`onChange`。L1 `segmented()` 仍可用，但不能就地更新。
+- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致，均支持 `disabled` / `readonly`。禁用时不可操作且外观禁用；只读时仍可聚焦阅读（选择类可打开查看），但不能改值或清除，也不再降低透明度。
 
 ### 2.5 布局与其它
 
@@ -132,14 +135,14 @@ handle.dispose()
 - **ScrollArea**：`content`、`ariaLabel`、`maxHeight`
 - **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。分割条是 8px 命中区、中间 1px 视觉线和微手柄；双击手柄会回到 `defaultSize`（缺省 50）。React 额外接受旧名 `secondPane`。
 - **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
-- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，`Date` / `RegExp` 作为叶子展示。悬停或聚焦时提供「复制值 / 复制路径」（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时按页展开，带「上一页 / 下一页」和 `start–end / total` 状态；普通对象不分页。
+- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，并用与键名分开的弱徽章标记类型。`Date` 展示类型标记和可读的 `YYYY-MM-DD HH:mm:ss UTC`，不是带引号的 ISO 字符串。悬停或聚焦时提供文案为「复制值」「复制路径」的两个按钮（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时采用「上树下分页」，分页条在页脚，默认高度下首屏可见；普通对象不分页。含换行或超过 96 字的长文本默认折叠为 3 行，提供「展开 / 收起」。
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
-- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
+- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，并在工具栏给出「内容较大，已用纯文本展示」。组件仍是只读查看器，降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
 - **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`collapsed`、`maximized`、`onDblClick`。左侧是探针、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下探针、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`collapsed`、`maximized` 以及 `onMinimize` / `onExpand` / `onToggleMaximize` / `onClose`。按钮文案是「缩小 / 展开」「放大 / 还原」「关闭」。缩小落到 `defaultCorner`（默认左下角）并与悬浮球错开；展开恢复缩小前的位置、尺寸和形态。拖动缩小胶囊不会改写展开目标。缩小态单击胶囊非按钮区域（页名、应用名、空白）视为展开，拖过位移阈值仍只移动胶囊。缩小态单击悬浮球同样恢复展开，不关闭面板、不打开快捷入口。缩小胶囊按稿只保留展开和关闭，不显示放大。
 - **SideNav**：`items`、`footer`、`expanded`、`expandable`、`indicator`、`onToggleExpand`。中、大档为显式展开 / 收起，不悬停自动展开；默认收起，会话内记住 `railExpanded`。收起时只有图标，页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
-- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
+- **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置，并可拖拽列宽；标题列默认不截断。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
 ## 3. Vue 3 使用说明
 
@@ -240,26 +243,26 @@ const dialog = mount(Dialog, {
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
-| `Button` | `label`、`icon`、`tone`、`size`（`sm` / `md`）、`disabled`、`loading`、`title`、`ariaLabel` | `onClick`。小号高度使用 `--rdt-control-h-sm` |
+| `Button` | `label`、`icon`、`tone`、`size`（`sm` / `md`）、`disabled`、`loading`、`confirm`、`title`、`ariaLabel` | `onClick`。`confirm` 为两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`）。小号高度使用 `--rdt-control-h-sm` |
 | `Input` | `value` / `defaultValue`、`type`、`placeholder`、`disabled`、`readonly`、`clearable`、`mono`、`prefixIcon`、`size`、`ariaLabel` | `onInput` / `onChange` / `onEnter`。根节点是 `.rdt-input-wrap`；`input()` 返回内部 input。`type="search"` 默认带搜索图标且可清除，并隐藏 UA 清除按钮 |
 | `Textarea` | `value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel` | `onInput` / `onChange`。Vue `v-model` 绑定 `value` |
 | `Tag` | `text`、`tone`（`neutral` / `ok` / `warn` / `error` / `info`） | L1 `tag()` 不可就地更新，L2 `Tag` 可以 |
-| `Segmented` | `items`（`value` / `label` / `icon`）、`value` / `defaultValue`、`ariaLabel`、`disabled` | `onChange`。Vue `v-model` 绑定 `value`。L1 `segmented()` 仍可用 |
-| `Switch` | `ariaLabel`、`value` / `defaultValue`、`disabled` | `onChange` |
-| `Checkbox` / `Radio` | `label`、`checked` / `defaultChecked`、`disabled`、`name`、`value`；Checkbox 另有 `indeterminate` | `onChange` |
-| `CheckboxGroup` / `RadioGroup` | `label`、`options`、`value` / `defaultValue`、`disabled`、`name`、`orientation` | `onChange` |
-| `Select` / `MultiSelect` | `options`、`value` / `defaultValue`、`ariaLabel`、`searchable`、`clearable`、`disabled`、`placeholder` | `onChange`；Select 另有 `onClear` |
-| `DatePicker` | `value` / `defaultValue`、`range`、`placeholder`、`clearable`、`disabled`、`ariaLabel` | `onChange` |
+| `Segmented` | `items`（`value` / `label` / `icon`）、`value` / `defaultValue`、`ariaLabel`、`disabled`、`readonly` | `onChange`。Vue `v-model` 绑定 `value`。L1 `segmented()` 仍可用 |
+| `Switch` | `ariaLabel`、`value` / `defaultValue`、`disabled`、`readonly` | `onChange` |
+| `Checkbox` / `Radio` | `label`、`checked` / `defaultChecked`、`disabled`、`readonly`、`name`、`value`；Checkbox 另有 `indeterminate` | `onChange` |
+| `CheckboxGroup` / `RadioGroup` | `label`、`options`、`value` / `defaultValue`、`disabled`、`readonly`、`name`、`orientation` | `onChange` |
+| `Select` / `MultiSelect` | `options`、`value` / `defaultValue`、`ariaLabel`、`searchable`、`clearable`、`disabled`、`readonly`、`placeholder` | `onChange`；Select 另有 `onClear`。只读可打开查看，不可改选或清除 |
+| `DatePicker` | `value` / `defaultValue`、`range`、`min` / `max`、`placeholder`、`clearable`、`disabled`、`readonly`、`ariaLabel` | `onChange`。默认单日点选即关闭；支持年 / 月快选 |
 | `Field` | `label`、`control`、`hint`、`error`、`layout`（`vertical` / `horizontal`） | 默认插槽为控件。点击标签会聚焦或切换关联的可聚焦控件 |
 
 ### 数据与展示
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
-| `Table` | `columns`、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty` | `onSortChange`、`onRowClick`、选择变更。排序箭头预留宽度，不写入标题文本 |
-| `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；支持 `Error` / `Map` / `Set` / `Date` / `RegExp`；悬停复制值或路径；刷新保留展开路径和当前页。数组超过 `JSON_VIEW_PAGE_SIZE`（100）项按页展开 |
+| `Table` | `columns`、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths` | `onSortChange`、`onRowClick`、选择变更、`onColumnVisibilityChange`、`onColumnWidthChange`。默认开启列设置并可拖拽列宽；关键列默认至少 160px |
+| `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；`Error` / `Map` / `Set` 用弱徽章，`Date` 为可读 UTC 时间；「复制值」与「复制路径」可区分；数组超过 `JSON_VIEW_PAGE_SIZE`（100）项时上树下分页，默认高度首屏可见；长文本默认折叠 |
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
-| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。语法色走 `--rdt-syn-*`，可跨行注释，搜索标记命中词。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行时降级为纯文本，仍可阅读、搜索和复制 |
+| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`ariaLabel` | `onCopy`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行时降级为纯文本，工具栏提示「内容较大，已用纯文本展示」，仍可阅读、搜索和复制 |
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
 
@@ -625,7 +628,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 原生插件通过 `mount()` 使用 `Dialog`、`DatePicker`、`CodeEditor`；Vue / React 从对应适配器导入 `RdtDialog`、`RdtDatePicker`、`RdtCodeEditor`。
 
 - `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，缩小后面板内仍保持打开，拖拽夹在面板内并跟随面板；页面级对话框不用 `showModal()` 锁整页，不进入缩小胶囊，也不随面板关闭，打开时仍可操作窗口按钮；遮罩挖空只紧紧包住真实、可点的标题栏，面板关闭后去掉挖空。Dialog 有合理最小宽度，短文案时不会收成窄条。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
-- `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；`range: true` 时选择两个日期后返回 `[start, end]`。`value` 用于受控模式，`defaultValue` 用于指定初值。
+- `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；不传 `range` 时为单日，点选即关闭。`range: true` 时选择两个日期后返回 `[start, end]`。可用 `min` / `max` 限制可选范围，并通过月标题做年 / 月快选。`value` 用于受控模式，`defaultValue` 用于指定初值。`readonly` 时可打开查看，但不能改选。
 - `CodeEditor` 是只读查看器，支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
 
 `RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
@@ -960,10 +963,11 @@ createDevtools({
 
 ## 内置面板
 
-内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个。界面已改用官方 L2 组件搭建：`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`。配置里 `select + allowCustom` 仍是自定义组合输入（输入框 + 预设菜单），因为官方 `Select` 不支持自由输入；其余选择类字段使用官方 `Select`。测试依赖的选择器（如 `.rdt-setting[data-setting]`、`.rdt-combo`、`.rdt-group__title`、`.rdt-action__run .rdt-btn`）保持不变。
+内置面板是六个第一方插件，与业务插件同构；可通过 `builtinPlugins` 只保留需要的那几个；传入数组时按书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在内置插件后面。界面已改用官方 L2 组件搭建：`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`。配置里 `select + allowCustom` 仍是自定义组合输入（输入框 + 预设菜单），因为官方 `Select` 不支持自由输入；其余选择类字段使用官方 `Select`。测试依赖的选择器（如 `.rdt-setting[data-setting]`、`.rdt-combo`、`.rdt-group__title`、`.rdt-action__run .rdt-btn`）保持不变。
 
 ```ts
-createDevtools({ builtinPlugins: ['config', 'network'] }) // 数组 = 白名单
+createDevtools({ builtinPlugins: ['config', 'network'] }) // 数组 = 白名单，书写顺序即侧栏顺序
+createDevtools({ builtinPlugins: ['network', 'config'] }) // 先「网络」再「配置」
 createDevtools({ builtinPlugins: false })                 // 全部关闭
 ```
 

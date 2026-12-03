@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { CheckboxGroup, Input, RadioGroup, Segmented, Tag, Textarea, button, checkbox, mount, radio, radioGroup, segmented, switchControl, textarea } from '../src/index'
+import { CheckboxGroup, Input, RadioGroup, Segmented, Select, Switch, Tag, Textarea, button, checkbox, mount, radio, radioGroup, segmented, switchControl, textarea } from '../src/index'
 import { click, press, type } from './helpers'
 
 it('updates an input in place and stops dispatching after disposal', () => {
@@ -213,4 +213,31 @@ it('updates Textarea, Tag and a controlled Segmented in place', () => {
   const legacy = segmented(items, 'json', onChange, { ariaLabel: '视图' })
   expect(legacy.classList.contains('rdt-segmented')).toBe(true)
   group.dispose()
+})
+
+it('keeps Select and Switch readable but unchanged when readonly', () => {
+  const selectChange = vi.fn()
+  const switchChange = vi.fn()
+  const select = mount(Select, {
+    ariaLabel: '状态',
+    options: [{ value: 'all', label: '全部' }, { value: 'fail', label: '失败' }],
+    defaultValue: 'all',
+    clearable: true,
+    readonly: true,
+    onChange: selectChange
+  }, document.body)
+  const toggle = mount(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true, onChange: switchChange })
+  try {
+    expect(select.el.getAttribute('aria-readonly')).toBe('true')
+    select.el.click()
+    const option = [...document.querySelectorAll('[role="option"]')].find((item) => item.textContent === '失败')
+    option?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(selectChange).not.toHaveBeenCalled()
+    toggle.el.click()
+    expect(switchChange).not.toHaveBeenCalled()
+    expect(toggle.el.getAttribute('aria-checked')).toBe('true')
+  } finally {
+    select.dispose()
+    toggle.dispose()
+  }
 })

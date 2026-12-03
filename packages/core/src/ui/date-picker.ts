@@ -4,6 +4,7 @@ import { createPopup } from './popup'
 
 export type DateRange = readonly [start: string, end: string]
 export type DatePickerValue = string | DateRange | null
+type CalendarLevel = 'day' | 'month' | 'year'
 
 export interface DatePickerProps {
   ariaLabel: string
@@ -11,10 +12,16 @@ export interface DatePickerProps {
   value?: DatePickerValue
   defaultValue?: DatePickerValue
   disabled?: boolean
+  readonly?: boolean
+  min?: string
+  max?: string
   placeholder?: string
   clearable?: boolean
   onChange?: (value: DatePickerValue) => void
 }
+
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+const YEAR_SPAN = 12
 
 function iso(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -40,6 +47,35 @@ function normalize(value: DatePickerValue | undefined, range?: boolean): DatePic
     : null
 }
 
+function yearStart(year: number): number {
+  return Math.floor(year / YEAR_SPAN) * YEAR_SPAN
+}
+
+function monthStart(year: number, month: number): string {
+  return iso(new Date(Date.UTC(year, month, 1)))
+}
+
+function monthEnd(year: number, month: number): string {
+  return iso(new Date(Date.UTC(year, month + 1, 0)))
+}
+
+function yearBounds(year: number): readonly [string, string] {
+  return [monthStart(year, 0), monthEnd(year, 11)]
+}
+
+function blocked(key: string, min?: string, max?: string): boolean {
+  return Boolean((min && valid(min) && key < min) || (max && valid(max) && key > max))
+}
+
+function monthBlocked(year: number, month: number, min?: string, max?: string): boolean {
+  return blocked(monthEnd(year, month), min, undefined) || blocked(monthStart(year, month), undefined, max)
+}
+
+function yearBlocked(year: number, min?: string, max?: string): boolean {
+  const [start, end] = yearBounds(year)
+  return blocked(end, min, undefined) || blocked(start, undefined, max)
+}
+
 let nextId = 0
 
 export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerValue }>({
@@ -47,6 +83,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
   create(props, emit) {
     let value = normalize(props.value === undefined ? props.defaultValue : props.value, props.range)
     let pending: string | undefined
+    let level: CalendarLevel = 'day'
     const captionText = h('span', { class: 'rdt-date-trigger__label' })
     const clear = h('span', {
       class: 'rdt-date-clear',
@@ -60,8 +97,10 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     trigger.replaceChildren(icon('calendar', 'sm'), captionText, clear)
     const id = `rdt-calendar-${++nextId}`
     const calendar = h('div', { id, role: 'dialog', class: 'rdt-calendar' })
-    const heading = h('strong', { 'aria-live': 'polite' })
-    const days = h('div', { class: 'rdt-calendar__grid' })
+    const heading = button('')
+    heading.className = 'rdt-calendar__title'
+    heading.setAttribute('aria-live', 'polite')
+    const days = h('div', { class: 'rdt-calendar__grid', dataset: { level: 'day' } })
     const previous = button('‹', { ariaLabel: '上个月', size: 'sm' })
     const next = button('›', { ariaLabel: '下个月', size: 'sm' })
     calendar.append(h('div', { class: 'rdt-calendar__heading' }, [previous, heading, next]), days)
@@ -71,23 +110,31 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     const popup = createPopup(trigger, calendar, {
       onClose(reason) {
         pending = undefined
+        level = 'day'
         trigger.setAttribute('aria-expanded', 'false')
         trigger.removeAttribute('aria-controls')
         if (reason === 'escape') trigger.focus()
       }
     })
+    const locked = () => Boolean(props.disabled || props.readonly)
+    function emptyLabel() {
+      return props.placeholder ?? (props.range ? '开始日期 – 结束日期' : '选择日期')
+    }
     function display() {
       return typeof value === 'string' ? value : value ? `${value[0]} – ${value[1]}` : ''
     }
     function caption() {
       const text = display()
-      captionText.textContent = text || (props.placeholder ?? props.ariaLabel)
+      captionText.textContent = text || emptyLabel()
       trigger.title = text || props.placeholder || props.ariaLabel
       trigger.setAttribute('aria-label', text ? `${props.ariaLabel}: ${text}` : props.ariaLabel)
       trigger.classList.toggle('is-empty', !text)
-      clear.hidden = !props.clearable || !text || Boolean(props.disabled)
+      trigger.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+      trigger.setAttribute('aria-readonly', String(Boolean(props.readonly)))
+      clear.hidden = !props.clearable || !text || locked()
     }
     function commit(result: DatePickerValue, close = true) {
+      if (locked()) return
       if (props.value === undefined) value = result
       caption()
       if (close) {
@@ -98,6 +145,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       emit('change', result)
     }
     function choose(day: string) {
+      if (locked() || blocked(day, props.min, props.max)) return
       if (props.range && !pending) {
         pending = day
         render(day)
@@ -106,27 +154,49 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       const result: DatePickerValue = pending ? (pending <= day ? [pending, day] : [day, pending]) : day
       commit(result)
     }
-    function render(focus?: string) {
+    function paintChrome() {
       const year = month.getUTCFullYear()
       const index = month.getUTCMonth()
-      heading.textContent = `${year}年 ${index + 1}月`
-      const first = new Date(month)
-      first.setUTCDate(1)
-      const last = new Date(first)
-      last.setUTCMonth(index + 1, 0)
+      const start = yearStart(year)
+      days.dataset.level = level
+      days.classList.toggle('is-months', level === 'month')
+      days.classList.toggle('is-years', level === 'year')
+      if (level === 'day') {
+        heading.textContent = `${year}年 ${index + 1}月`
+        heading.setAttribute('aria-label', `选择月份，当前 ${year}年 ${index + 1}月`)
+        previous.setAttribute('aria-label', '上个月')
+        next.setAttribute('aria-label', '下个月')
+      } else if (level === 'month') {
+        heading.textContent = `${year}年`
+        heading.setAttribute('aria-label', `选择年份，当前 ${year}年`)
+        previous.setAttribute('aria-label', '上一年')
+        next.setAttribute('aria-label', '下一年')
+      } else {
+        heading.textContent = `${start} – ${start + YEAR_SPAN - 1}`
+        heading.setAttribute('aria-label', `当前年段 ${start} 至 ${start + YEAR_SPAN - 1}`)
+        previous.setAttribute('aria-label', '上一年段')
+        next.setAttribute('aria-label', '下一年段')
+      }
+      heading.disabled = level === 'year'
+    }
+    function renderDays(focus?: string) {
+      const year = month.getUTCFullYear()
+      const index = month.getUTCMonth()
+      const first = new Date(Date.UTC(year, index, 1))
+      const last = new Date(Date.UTC(year, index + 1, 0))
       const tabDate = focus ?? iso(first)
       const start = pending ?? (Array.isArray(value) ? value[0] : typeof value === 'string' ? value : undefined)
       const end = pending ? undefined : Array.isArray(value) ? value[1] : typeof value === 'string' ? value : undefined
       days.replaceChildren(...['日', '一', '二', '三', '四', '五', '六'].map((text) => h('span', { text })))
       for (let i = 0; i < first.getUTCDay(); i++) days.append(h('span', { 'aria-hidden': 'true' }))
       for (let day = 1; day <= last.getUTCDate(); day++) {
-        const date = new Date(first)
-        date.setUTCDate(day)
+        const date = new Date(Date.UTC(year, index, day))
         const key = iso(date)
         const isStart = key === start
         const isEnd = Boolean(end) && key === end
         const inRange = Boolean(start && end && start < key && key < end)
         const selected = isStart || isEnd
+        const unavailable = blocked(key, props.min, props.max)
         const classes = [
           selected ? 'is-selected' : '',
           isStart ? 'is-range-start' : '',
@@ -137,20 +207,95 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
         days.append(h('button', {
           type: 'button', text: String(day), 'aria-label': key, dataset: { date: key }, tabIndex: key === tabDate ? 0 : -1,
           class: classes || undefined,
+          disabled: unavailable,
           'aria-pressed': String(selected),
           onClick: () => choose(key)
         }))
       }
-      if (focus) (days.querySelector<HTMLElement>(`[data-date="${focus}"]`) ?? days.querySelector('button'))?.focus()
+      if (focus) (days.querySelector<HTMLElement>(`[data-date="${focus}"]`) ?? days.querySelector('button:not([disabled])'))?.focus()
     }
-    const shiftMonth = (delta: number) => { month.setUTCMonth(month.getUTCMonth() + delta, 1); render() }
-    previous.onclick = () => shiftMonth(-1)
-    next.onclick = () => shiftMonth(1)
+    function renderMonths() {
+      const year = month.getUTCFullYear()
+      const current = month.getUTCMonth()
+      const selectedMonth = typeof value === 'string' ? value : value?.[0]
+      days.replaceChildren(...MONTHS.map((label, index) => {
+        const unavailable = monthBlocked(year, index, props.min, props.max)
+        const key = `${year}-${String(index + 1).padStart(2, '0')}`
+        const selected = selectedMonth?.startsWith(key)
+        return h('button', {
+          type: 'button',
+          text: label,
+          dataset: { month: String(index) },
+          'aria-label': `${year}年${label}`,
+          'aria-pressed': String(Boolean(selected)),
+          class: [index === current ? 'is-current' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ') || undefined,
+          disabled: unavailable,
+          tabIndex: index === current ? 0 : -1,
+          onClick: () => {
+            if (unavailable) return
+            month = new Date(Date.UTC(year, index, 1))
+            level = 'day'
+            render()
+          }
+        })
+      }))
+      days.querySelector<HTMLElement>('button.is-current:not([disabled]), button:not([disabled])')?.focus()
+    }
+    function renderYears() {
+      const start = yearStart(month.getUTCFullYear())
+      const selectedYear = typeof value === 'string' ? value : value?.[0]
+      days.replaceChildren(...Array.from({ length: YEAR_SPAN }, (_, offset) => {
+        const year = start + offset
+        const unavailable = yearBlocked(year, props.min, props.max)
+        const selected = selectedYear?.startsWith(`${year}-`)
+        const current = year === month.getUTCFullYear()
+        return h('button', {
+          type: 'button',
+          text: String(year),
+          dataset: { year: String(year) },
+          'aria-label': `${year}年`,
+          'aria-pressed': String(Boolean(selected)),
+          class: [current ? 'is-current' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ') || undefined,
+          disabled: unavailable,
+          tabIndex: current ? 0 : -1,
+          onClick: () => {
+            if (unavailable) return
+            month = new Date(Date.UTC(year, month.getUTCMonth(), 1))
+            level = 'month'
+            render()
+          }
+        })
+      }))
+      days.querySelector<HTMLElement>('button.is-current:not([disabled]), button:not([disabled])')?.focus()
+    }
+    function render(focus?: string) {
+      paintChrome()
+      if (level === 'month') renderMonths()
+      else if (level === 'year') renderYears()
+      else renderDays(focus)
+    }
+    const shift = (delta: number) => {
+      if (level === 'day') month.setUTCMonth(month.getUTCMonth() + delta, 1)
+      else if (level === 'month') month.setUTCFullYear(month.getUTCFullYear() + delta, month.getUTCMonth(), 1)
+      else month.setUTCFullYear(month.getUTCFullYear() + delta * YEAR_SPAN, month.getUTCMonth(), 1)
+      render()
+    }
+    previous.onclick = () => shift(-1)
+    next.onclick = () => shift(1)
+    heading.onclick = () => {
+      if (level === 'day') level = 'month'
+      else if (level === 'month') level = 'year'
+      else return
+      render()
+    }
     trigger.onclick = (event) => {
       if ((event.target as HTMLElement | null)?.closest('.rdt-date-clear')) return
+      if (props.disabled) return
       if (popup.isOpen()) { popup.close(); return }
       const initial = typeof value === 'string' ? value : value?.[0]
       month = initial ? new Date(`${initial}T00:00:00Z`) : today()
+      level = 'day'
+      pending = undefined
       render()
       if (!popup.open()) return
       trigger.setAttribute('aria-expanded', 'true')
@@ -160,11 +305,12 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     clear.addEventListener('click', (event) => {
       event.preventDefault()
       event.stopPropagation()
-      if (!props.clearable || props.disabled || !value) return
+      if (!props.clearable || locked() || !value) return
       pending = undefined
       commit(null, popup.isOpen())
     })
     days.onkeydown = (event) => {
+      if (level !== 'day') return
       const key = (event.target as HTMLElement).dataset.date
       const delta = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[event.key]
       if (!key || !delta) return
@@ -172,6 +318,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       const date = new Date(`${key}T00:00:00Z`)
       date.setUTCDate(date.getUTCDate() + delta)
       month = date
+      level = 'day'
       render(iso(date))
     }
     const update = (nextProps: DatePickerProps) => {
@@ -182,12 +329,15 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       calendar.setAttribute('aria-label', props.ariaLabel)
       caption()
       if (props.disabled) popup.close()
-      else if (popup.isOpen()) render((calendar.getRootNode() as ShadowRoot).activeElement?.getAttribute('data-date') ?? undefined)
+      else if (popup.isOpen()) {
+        const active = (calendar.getRootNode() as ShadowRoot).activeElement as HTMLElement | null
+        render(active?.getAttribute('data-date') ?? undefined)
+      }
     }
     update(props)
     return { el: trigger, update, dispose() {
       popup.dispose()
-      trigger.onclick = previous.onclick = next.onclick = days.onkeydown = null
+      trigger.onclick = previous.onclick = next.onclick = heading.onclick = days.onkeydown = null
       days.replaceChildren()
     } }
   }

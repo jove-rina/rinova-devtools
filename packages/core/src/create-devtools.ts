@@ -1,5 +1,4 @@
 import type {
-  BuiltinPluginId,
   ConfigField,
   ConfigValue,
   DevtoolsAction,
@@ -277,10 +276,14 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     const map = new Map<string, DevtoolsPlugin>()
     if (allowedBuiltins !== false) {
       const builtins = createBuiltinPlugins(runtime)
-      for (const plugin of builtins) {
-        if (!allowedBuiltins || allowedBuiltins.includes(plugin.id as BuiltinPluginId)) {
-          map.set(plugin.id, plugin)
+      if (allowedBuiltins) {
+        const byId = new Map(builtins.map((plugin) => [plugin.id, plugin]))
+        for (const id of allowedBuiltins) {
+          const plugin = byId.get(id)
+          if (plugin) map.set(plugin.id, plugin)
         }
+      } else {
+        for (const plugin of builtins) map.set(plugin.id, plugin)
       }
     }
     for (const plugin of options.plugins ?? []) map.set(plugin.id, plugin)

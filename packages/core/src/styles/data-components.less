@@ -1,11 +1,19 @@
 .rdt-table {
-  overflow: auto;
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-sm);
 }
 
-.rdt-table table {
+.rdt-table__scroller {
+  overflow: auto;
+  max-height: inherit;
   width: 100%;
+}
+
+.rdt-table table {
+  width: max-content;
+  min-width: 100%;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -14,9 +22,12 @@
 .rdt-table :is(th, td) {
   padding: var(--rdt-space-2) var(--rdt-space-3);
   border-bottom: 1px solid var(--rdt-border);
+  white-space: nowrap;
+}
+
+.rdt-table td {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .rdt-table.is-dense :is(th, td) {
@@ -36,8 +47,6 @@
 
 .rdt-table__title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -99,6 +108,55 @@
 .rdt-table__select {
   width: 1%;
   white-space: nowrap;
+}
+
+.rdt-table__settings {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rdt-table__settings .rdt-btn {
+  margin: 0;
+}
+
+.rdt-table__resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  z-index: 2;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+}
+
+.rdt-table.is-resizing,
+.rdt-table.is-resizing * {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.rdt-table__resize-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 1px;
+  background: var(--rdt-accent);
+  pointer-events: none;
+}
+
+.rdt-table__column-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rdt-space-1);
+  min-width: 10rem;
+  padding: var(--rdt-space-2);
+}
+
+.rdt-table__column-menu .rdt-choice {
+  min-height: var(--rdt-row-h, var(--rdt-control-h));
+  align-items: center;
 }
 
 .rdt-table tbody tr:hover {
@@ -179,6 +237,60 @@
   overflow-wrap: anywhere;
 }
 
+.rdt-json-view.is-paged {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 12rem;
+  max-height: 20rem;
+}
+
+.rdt-json-view.is-paged .rdt-json-view__tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.rdt-json-view.is-paged .rdt-json-view__footer {
+  flex: none;
+  background: var(--rdt-surface);
+  border-top: 1px solid var(--rdt-border);
+}
+
+.rdt-json-view__tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--rdt-tag-h);
+  padding: 0 var(--rdt-space-1);
+  margin-inline-start: var(--rdt-space-2);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-surface-2);
+  color: var(--rdt-text-secondary);
+  font-family: var(--rdt-font-sans);
+  font-size: var(--rdt-text-xs);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.rdt-json-view__date {
+  color: var(--rdt-syn-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdt-json-view__text {
+  display: inline;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+.rdt-json-view__text.is-folded {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .rdt-json-view summary,
 .rdt-json-view__leaf {
   display: flex;
@@ -201,8 +313,17 @@
 
 .rdt-json-view__actions {
   display: inline-flex;
+  align-items: center;
+  gap: var(--rdt-space-1);
   opacity: 0;
   pointer-events: none;
+  font-family: var(--rdt-font-sans);
+}
+
+.rdt-json-view__actions .rdt-btn {
+  height: var(--rdt-control-h-sm);
+  min-height: var(--rdt-control-h-sm);
+  margin-inline-start: 0;
 }
 
 .rdt-json-view__leaf:hover .rdt-json-view__actions,
@@ -224,7 +345,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--rdt-space-2);
-  margin-block: var(--rdt-space-2);
+  margin: 0;
+  padding: var(--rdt-space-2);
   font-family: var(--rdt-font-sans);
   font-size: var(--rdt-text-sm);
   color: var(--rdt-text-muted);

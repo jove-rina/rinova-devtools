@@ -2,25 +2,73 @@ import { defineComponent } from './component'
 import { button, h, icon, paintButton, type ButtonOptions } from './dom'
 import type { IconName } from '../types'
 
+/** 两段式确认倒计时，与快捷操作一致 */
+export const BUTTON_CONFIRM_MS = 2600
+const DEFAULT_CONFIRM_LABEL = '确认执行？'
+
 export interface ButtonProps extends ButtonOptions {
   label: string
+  /** 为 true 时使用默认文案；为字符串时使用自定义确认文案 */
+  confirm?: boolean | string
 }
 
 export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLButtonElement>({
   name: 'Button',
   create(props, emit) {
     const el = h('button', { type: 'button' })
+    let armed = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const confirmLabel = () => typeof props.confirm === 'string' && props.confirm.trim()
+      ? props.confirm
+      : DEFAULT_CONFIRM_LABEL
+    const disarm = () => {
+      armed = false
+      if (timer) {
+        clearTimeout(timer)
+        timer = undefined
+      }
+    }
+    const paint = () => {
+      const confirming = armed && Boolean(props.confirm)
+      paintButton(el, confirming ? confirmLabel() : props.label, {
+        ...props,
+        tone: confirming ? 'danger' : props.tone
+      })
+      el.dataset.armed = String(confirming)
+    }
     const click = (event: MouseEvent) => {
+      if (el.disabled) return
+      if (props.confirm) {
+        if (!armed) {
+          event.preventDefault()
+          event.stopPropagation()
+          armed = true
+          paint()
+          timer = setTimeout(() => {
+            timer = undefined
+            armed = false
+            paint()
+          }, BUTTON_CONFIRM_MS)
+          return
+        }
+        disarm()
+        paint()
+      }
       props.onClick?.(event)
       emit('click', event)
     }
     el.addEventListener('click', click)
     const update = (next: ButtonProps) => {
+      const keepArmed = armed && Boolean(next.confirm) && !next.disabled && !next.loading
       props = next
-      paintButton(el, props.label, props)
+      if (!keepArmed) disarm()
+      paint()
     }
     update(props)
-    return { el, update, dispose: () => el.removeEventListener('click', click) }
+    return { el, update, dispose: () => {
+      disarm()
+      el.removeEventListener('click', click)
+    } }
   }
 })
 
@@ -53,7 +101,7 @@ export const Input = defineComponent<InputProps, InputEvents, HTMLElement>({
   create(props, emit) {
     const field = h('input', { class: 'rdt-input' })
     const prefix = h('span', { class: 'rdt-input-wrap__prefix', 'aria-hidden': 'true' })
-    const clear = button('', { icon: 'x', tone: 'ghost', size: 'sm', ariaLabel: '清除' })
+    const clear = button('', { icon: 'x', tone: 'ghost', ariaLabel: '清除' })
     const el = h('span', { class: 'rdt-input-wrap' }, [prefix, field, clear])
     field.value = props.value ?? props.defaultValue ?? ''
     const assign = (value: string, event: 'input' | 'change') => {
@@ -84,6 +132,7 @@ export const Input = defineComponent<InputProps, InputEvents, HTMLElement>({
       prefix.hidden = !iconName
       const showClear = Boolean(props.clearable ?? type === 'search') && Boolean(field.value) && !field.disabled && !field.readOnly
       clear.hidden = !showClear
+      paintButton(clear, '', { icon: 'x', tone: 'ghost', size: props.size === 'sm' ? 'sm' : 'md', ariaLabel: '清除' })
       el.classList.toggle('has-prefix', Boolean(iconName))
       el.classList.toggle('has-clear', showClear)
       el.classList.toggle('has-sm', props.size === 'sm')
@@ -207,6 +256,7 @@ export interface SegmentedProps<T extends string = string> {
   defaultValue?: T
   ariaLabel?: string
   disabled?: boolean
+  readonly?: boolean
   onChange?: (value: T) => void
 }
 
@@ -222,12 +272,13 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
         const isSelected = item === selected
         item.classList.toggle('is-active', isSelected)
         item.setAttribute('aria-checked', String(isSelected))
-        item.tabIndex = isSelected ? 0 : -1
+        item.tabIndex = props.disabled ? -1 : isSelected ? 0 : -1
         item.disabled = Boolean(props.disabled)
+        item.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       })
     }
     const activate = (value: string) => {
-      if (props.disabled) return
+      if (props.disabled || props.readonly) return
       if (props.value === undefined) {
         current = value
         paint()
@@ -271,6 +322,8 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
       }
       if (props.ariaLabel) el.setAttribute('aria-label', props.ariaLabel)
       else el.removeAttribute('aria-label')
+      el.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+      el.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       paint()
     }
     update(props)
@@ -285,6 +338,7 @@ export interface SwitchProps {
   value?: boolean
   defaultValue?: boolean
   disabled?: boolean
+  readonly?: boolean
   onChange?: (value: boolean) => void
 }
 
@@ -298,11 +352,13 @@ export const Switch = defineComponent<SwitchProps, BooleanEvent, HTMLButtonEleme
       props = next
       checked = props.value ?? checked
       el.disabled = Boolean(props.disabled)
+      el.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+      el.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       setLabel(el, props.ariaLabel)
       paint()
     }
     const click = () => {
-      if (el.disabled) return
+      if (el.disabled || props.readonly) return
       const next = !checked
       if (props.value === undefined) {
         checked = next
@@ -322,6 +378,7 @@ interface ChoiceProps {
   checked?: boolean
   defaultChecked?: boolean
   disabled?: boolean
+  readonly?: boolean
   name?: string
   value?: string
   onChange?: (checked: boolean) => void
@@ -349,10 +406,18 @@ function choice<P extends CheckboxProps>(type: 'checkbox' | 'radio', name: strin
         control.name = props.name ?? ''
         control.value = props.value ?? 'on'
         control.disabled = Boolean(props.disabled)
+        el.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+        if (props.readonly) control.setAttribute('aria-readonly', 'true')
+        else control.removeAttribute('aria-readonly')
         if (props.checked !== undefined) control.checked = props.checked
         if (type === 'checkbox') control.indeterminate = Boolean(props.indeterminate)
       }
       const change = () => {
+        if (props.readonly) {
+          control.checked = Boolean(props.checked ?? props.defaultChecked ?? false)
+          if (type === 'checkbox') control.indeterminate = Boolean(props.indeterminate)
+          return
+        }
         const checked = control.checked
         props.onChange?.(checked)
         emit('change', checked)

@@ -5,7 +5,7 @@ import {
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
   RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSegmented, RdtSplitter, RdtSwitch, RdtTabs, RdtTag, RdtTextarea, RdtTooltip
 } from '@rinova/devtools-react'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, requestCount, requestDetail, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions } from './data'
 import { startGallery, type GalleryCategory } from './page'
 
 function RequestDiagnostics() {
@@ -53,6 +53,10 @@ function FormControls() {
           <RdtTag text="稳定" tone="ok" />
           <RdtTag text="滞后" tone="warn" />
           <RdtSegmented ariaLabel="视图" items={[{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]} defaultValue="json" />
+          <RdtInput ariaLabel="只读标题" defaultValue="只读内容" readonly />
+          <RdtInput ariaLabel="禁用输入" defaultValue="不可编辑" disabled />
+          <RdtSelect ariaLabel="只读状态" options={statusOptions} defaultValue="all" readonly />
+          <RdtSwitch ariaLabel="只读开关" defaultValue={true} readonly />
         </RdtSection>
       </RdtScrollArea>
   )
@@ -67,10 +71,15 @@ function Overlays() {
             <RdtTooltip label="查看提示" text="悬停或聚焦显示提示" />
             <RdtPopover label="查看属性"><RdtKeyValue items={galleryMetadata} compact /></RdtPopover>
             <RdtContextMenu label="操作菜单" items={galleryMenu} onSelect={setAction} />
+            <RdtDatePicker ariaLabel="选择日期" defaultValue="2020-01-10" min="2020-01-05" max="2020-01-20" />
             <RdtDatePicker ariaLabel="选择日期范围" range />
+            <RdtButton label="危险操作" confirm onClick={() => setAction('已确认执行')} />
           </RdtToolbar>
           <RdtStatusBar status={action} />
+          <RdtJsonView value={pagedDemo} depth={1} />
+          <RdtJsonView value={{ error: stackError }} depth={2} />
           <RdtCodeEditor code={galleryCode} language="json" />
+          <RdtCodeEditor code={longSource} language="js" ariaLabel="长代码" />
           <RdtEmpty text="没有待处理任务" icon="check" />
           <RdtEmpty text="紧凑空状态" icon="search" compact />
         </RdtSection>

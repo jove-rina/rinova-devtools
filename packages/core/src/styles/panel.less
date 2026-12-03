@@ -734,6 +734,22 @@
   min-height: 0;
 }
 
+.rdt-plugin-view > .rdt-json-view.is-paged,
+.rdt-plugin-view > .rdt-layout-section .rdt-json-view.is-paged {
+  flex: 0 0 auto;
+  overflow: hidden;
+  min-height: 12rem;
+  max-height: 20rem;
+}
+
+.rdt-plugin-view .rdt-splitter__pane .rdt-json-view.is-paged,
+.rdt-plugin-view .rdt-layout-scroll .rdt-json-view.is-paged {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
 .rdt-plugin-view > .rdt-btn {
   flex: 0 0 auto;
   min-height: var(--rdt-control-h);

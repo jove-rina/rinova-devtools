@@ -57,3 +57,11 @@ export function requestDetail(row?: DiagnosticRequest | null) {
     { key: 'ID', value: row.id }
   ]
 }
+
+export const pagedDemo = Array.from({ length: 101 }, (_, index) => index)
+
+export const stackError = Object.assign(new Error('boom'), {
+  stack: ['Error: boom', ...Array.from({ length: 16 }, (_, index) => `    at frame${index} (demo.js:${index + 1})`)].join('\n')
+})
+
+export const longSource = Array.from({ length: 501 }, (_, index) => `const n${index} = ${index}`).join('\n')

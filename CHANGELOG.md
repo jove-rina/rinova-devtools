@@ -34,6 +34,16 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - `CodeEditor` skips syntax highlighting when the document exceeds `CODE_EDITOR_HIGHLIGHT_MAX_LINES` (500), rendering plain text and line numbers with an `is-plain` class on the root. It remains a read-only viewer: search and copy still work after the downgrade.
 - Built-in panels (config, actions, network, console, storage, settings) now compose official L2 components (`Field`, `Input`, `Textarea`, `Switch`, `Select`, `Segmented`, `Tag`, `Toolbar`, `ScrollArea`, `Section`, `Empty`). Config `select + allowCustom` still uses the existing combo field, because official `Select` has no free-text entry.
 
+### Changed
+
+- `DatePicker` now selects a single day by default (click to close) and supports year / month jumping, plus `min` / `max` and `readonly`.
+- `Table` adds a default column-settings menu (at least one column stays visible) and resizable columns, with `hiddenKeys` / `columnWidths` and related callbacks. Key columns such as title / path default to at least 160px so they stay readable at the default width.
+- `JsonView` labels copy-value and copy-path as distinct text buttons, moves pagination into a footer that stays visible at the default height, marks `Error` / `Map` / `Set` with a weak badge, renders `Date` as a readable UTC timestamp, and folds long text by default.
+- Official `Button` adds two-step `confirm` (default label “确认执行？”, timeout `BUTTON_CONFIRM_MS`).
+- `createDevtools({ builtinPlugins })` uses the array’s writing order for built-in plugin order; unlisted built-ins are hidden, and business plugins still come after.
+- `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` and the choice groups now share consistent `disabled` / `readonly` behavior on Native, Vue, and React: readonly can be inspected but not changed, and is not dimmed.
+- `CodeEditor` shows “内容较大，已用纯文本展示” after the highlight downgrade, uses the official medium `Input` for search, and keeps toolbar controls the same height. Official e2e coverage follows section 4 of the interaction draft for this batch.
+
 ### Fixed
 
 - Clicking a non-button area of the minimized capsule expands the panel; dragging past a movement threshold still only moves it. Clicking the launcher while minimized restores the previous position, size, and form, without closing the panel or opening the quick-entry pill.

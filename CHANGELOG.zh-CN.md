@@ -33,6 +33,16 @@
 - `CodeEditor` 在行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`。组件仍是只读查看器，降级后仍可阅读、搜索和复制。
 - 六个内置面板（配置、快捷操作、网络、日志、存储、设置）改用官方 L2 组件搭建界面（`Field`、`Input`、`Textarea`、`Switch`、`Select`、`Segmented`、`Tag`、`Toolbar`、`ScrollArea`、`Section`、`Empty`）。配置里 `select + allowCustom` 仍使用原有组合输入，因为官方 `Select` 不支持自由输入。
 
+### 变更
+
+- `DatePicker` 默认单日点选即关闭，并支持年 / 月快选；新增 `min` / `max` 与 `readonly`。
+- `Table` 默认提供「列设置」显隐列（至少保留一列），可拖拽列宽；新增 `hiddenKeys` / `columnWidths` 等受控接口。标题 / 路径等关键列默认至少 160px，保证默认宽度下可读。
+- `JsonView` 的「复制值」与「复制路径」改为可区分的文字按钮；分页改为上树下分页，默认高度下首屏可见；`Error` / `Map` / `Set` 使用弱徽章，`Date` 展示可读的 UTC 时间；长文本默认折叠并可展开。
+- 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`）。
+- `createDevtools({ builtinPlugins })` 按数组书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在后面。
+- `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` 及其分组在 Native、Vue、React 上补齐一致的 `disabled` / `readonly`：只读可查看、不可改选，且不降低透明度。
+- `CodeEditor` 降级后在工具栏给出「内容较大，已用纯文本展示」，搜索改用官方中号 `Input`，工具栏控件齐高。官方 e2e 按交互稿第 4 节补齐了本批对应用例。
+
 ### 修复
 
 - 缩小态单击胶囊非按钮区域展开，拖过位移阈值仍只移动；单击悬浮球恢复缩小前的位置、尺寸和形态，不关闭面板、不打开快捷入口。

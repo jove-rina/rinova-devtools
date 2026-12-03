@@ -1,5 +1,7 @@
-import { defineComponent } from './component'
-import { h } from './dom'
+import { defineComponent, mount, type ComponentHandle } from './component'
+import { button, h } from './dom'
+import { Checkbox, type CheckboxProps } from './form-controls'
+import { createPopup } from './popup'
 import { previewValue } from '../utils/format'
 
 export type TableRowKey = string | number
@@ -32,10 +34,20 @@ export interface TableProps<Row extends object = object> {
   dense?: boolean
   maxHeight?: number
   empty?: string
+  hiddenKeys?: readonly string[]
+  defaultHiddenKeys?: readonly string[]
+  columnWidths?: Readonly<Record<string, number>>
+  defaultColumnWidths?: Readonly<Record<string, number>>
+  columnSettings?: boolean
   onSortChange?: (sort: TableSort | null) => void
   onSelectionChange?: (keys: TableRowKey[]) => void
   onRowClick?: (key: TableRowKey, row: Row) => void
+  onColumnVisibilityChange?: (hiddenKeys: string[]) => void
+  onColumnWidthChange?: (widths: Record<string, number>) => void
 }
+
+const MIN_COL_WIDTH = 64
+const KEY_COL_MIN = 160
 
 const read = (row: object, key: string) => (row as Record<string, unknown>)[key]
 
@@ -49,28 +61,76 @@ function compare(a: unknown, b: unknown): number {
   return text(a).localeCompare(text(b), undefined, { numeric: true })
 }
 
+function isKeyColumn<Row extends object>(column: TableColumn<Row>): boolean {
+  return /标题|路径|title|path|url|name/i.test(`${column.key} ${column.title}`)
+}
+
+function parseWidth(width?: string): number | undefined {
+  if (!width) return undefined
+  const value = Number.parseFloat(width)
+  return Number.isFinite(value) ? value : undefined
+}
+
+function defaultWidth<Row extends object>(column: TableColumn<Row>): number {
+  const parsed = parseWidth(column.width)
+  if (parsed !== undefined) return Math.max(MIN_COL_WIDTH, parsed)
+  if (isKeyColumn(column)) return Math.max(KEY_COL_MIN, column.title.length * 14 + 40)
+  return Math.max(MIN_COL_WIDTH, Math.min(240, column.title.length * 14 + 40))
+}
+
 export function defineTable<Row extends object = object>() {
   return defineComponent<TableProps<Row>, {
     sort: TableSort | null
     selection: TableRowKey[]
     rowClick: { key: TableRowKey; row: Row }
+    columnVisibility: string[]
+    columnWidth: Record<string, number>
   }>({
     name: 'Table',
     create(props, emit) {
       let localSort = props.defaultSort
       const selected = new Set<TableRowKey>()
       let localActive: TableRowKey | undefined
+      let localHidden = [...(props.defaultHiddenKeys ?? [])]
+      const localWidths: Record<string, number> = { ...(props.defaultColumnWidths ?? {}) }
       const el = h('div', { class: 'rdt-table' })
+      const scroller = h('div', { class: 'rdt-table__scroller' })
+      const colgroup = h('colgroup')
       const head = h('thead')
       const body = h('tbody')
-      const table = h('table', null, [head, body])
-      el.append(table)
+      const table = h('table', null, [colgroup, head, body])
+      scroller.append(table)
+      el.append(scroller)
+      const settingsButton = button('列设置', { tone: 'ghost', size: 'sm', icon: 'settings', ariaLabel: '列设置' })
+      const settingsHeader = h('th', { scope: 'col', class: 'rdt-table__settings' }, settingsButton)
+      const settingsPanel = h('div', { class: 'rdt-table__column-menu', role: 'group', 'aria-label': '列设置' })
+      const popup = createPopup(settingsButton, settingsPanel, { placement: 'bottom' })
+      const optionHandles = new Map<string, ComponentHandle<CheckboxProps, { change: boolean }, HTMLLabelElement>>()
+      let dragging: { key: string; startX: number; startWidth: number } | null = null
+      const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
+      el.append(guide)
+
       const keyOf = (row: Row, index: number) => {
         const key = typeof props.rowKey === 'function' ? props.rowKey(row) : read(row, props.rowKey ?? 'id')
         return typeof key === 'number' || typeof key === 'string' ? key : index
       }
       const selectionOf = () => props.selectedKeys === undefined ? selected : new Set(props.selectedKeys)
       const activeOf = () => props.activeRowKey === undefined ? localActive : props.activeRowKey ?? undefined
+      const hiddenOf = () => new Set(props.hiddenKeys === undefined ? localHidden : props.hiddenKeys)
+      const showSettings = () => props.columnSettings !== false
+
+      function widthOf(column: TableColumn<Row>): number {
+        const controlled = props.columnWidths?.[column.key]
+        if (controlled !== undefined) return Math.max(MIN_COL_WIDTH, controlled)
+        if (localWidths[column.key] !== undefined) return Math.max(MIN_COL_WIDTH, localWidths[column.key])
+        return defaultWidth(column)
+      }
+
+      function visibleColumns(): TableColumn<Row>[] {
+        const hidden = hiddenOf()
+        const visible = props.columns.filter((column) => !hidden.has(column.key))
+        return visible.length ? visible : props.columns.slice(0, 1)
+      }
 
       function commitSelection(keys: TableRowKey[]) {
         if (props.selectedKeys === undefined) {
@@ -82,13 +142,130 @@ export function defineTable<Row extends object = object>() {
         render()
       }
 
+      function commitHidden(keys: string[]) {
+        const allowed = new Set(props.columns.map((column) => column.key))
+        let next = keys.filter((key) => allowed.has(key))
+        if (next.length >= props.columns.length) next = next.slice(0, Math.max(0, props.columns.length - 1))
+        if (props.hiddenKeys === undefined) localHidden = next
+        props.onColumnVisibilityChange?.(next)
+        emit('columnVisibility', next)
+        render()
+        paintSettings()
+      }
+
+      function commitWidths(key: string, width: number) {
+        const next = { ...collectWidths(), [key]: Math.max(MIN_COL_WIDTH, Math.round(width)) }
+        if (props.columnWidths === undefined) Object.assign(localWidths, next)
+        props.onColumnWidthChange?.(next)
+        emit('columnWidth', next)
+        applyWidths(visibleColumns())
+      }
+
+      function collectWidths(): Record<string, number> {
+        const next: Record<string, number> = {}
+        for (const column of props.columns) next[column.key] = widthOf(column)
+        return next
+      }
+
+      function applyWidths(columns: TableColumn<Row>[]) {
+        const cols = [...colgroup.children] as HTMLElement[]
+        let index = 0
+        if (props.selectable) {
+          cols[index]?.style.setProperty('width', '2.5rem')
+          index += 1
+        }
+        for (const column of columns) {
+          const width = `${widthOf(column)}px`
+          cols[index]?.style.setProperty('width', width)
+          index += 1
+        }
+        if (showSettings()) cols[index]?.style.setProperty('width', '6.5rem')
+      }
+
+      function paintSettings() {
+        const hidden = hiddenOf()
+        const visibleCount = props.columns.filter((column) => !hidden.has(column.key)).length
+        const keys = new Set(props.columns.map((column) => column.key))
+        for (const [key, handle] of optionHandles) {
+          if (!keys.has(key)) {
+            handle.dispose()
+            optionHandles.delete(key)
+          }
+        }
+        const nodes: Node[] = []
+        for (const column of props.columns) {
+          let handle = optionHandles.get(column.key)
+          const checked = !hidden.has(column.key)
+          const disabled = checked && visibleCount <= 1
+          const option: CheckboxProps = {
+            label: column.title,
+            checked,
+            disabled,
+            onChange: (value) => {
+              const next = hiddenOf()
+              if (value) next.delete(column.key)
+              else {
+                if (visibleCount <= 1) return
+                next.add(column.key)
+              }
+              commitHidden([...next])
+            }
+          }
+          if (!handle) {
+            handle = mount(Checkbox, option)
+            optionHandles.set(column.key, handle)
+          } else {
+            handle.setProps(option)
+          }
+          nodes.push(handle.el)
+        }
+        settingsPanel.replaceChildren(...nodes)
+      }
+
+      const startResize = (event: PointerEvent, column: TableColumn<Row>) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        event.stopPropagation()
+        dragging = { key: column.key, startX: event.clientX, startWidth: widthOf(column) }
+        el.classList.add('is-resizing')
+        guide.hidden = false
+        moveGuide(event.clientX)
+      }
+
+      const moveGuide = (x: number) => {
+        const box = el.getBoundingClientRect()
+        guide.style.left = `${Math.min(box.width, Math.max(0, x - box.left))}px`
+      }
+
+      const onPointerMove = (event: PointerEvent) => {
+        if (!dragging) return
+        const width = Math.max(MIN_COL_WIDTH, dragging.startWidth + (event.clientX - dragging.startX))
+        if (props.columnWidths === undefined) localWidths[dragging.key] = width
+        applyWidths(visibleColumns())
+        moveGuide(event.clientX)
+      }
+
+      const onPointerUp = (event: PointerEvent) => {
+        if (!dragging) return
+        const width = Math.max(MIN_COL_WIDTH, dragging.startWidth + (event.clientX - dragging.startX))
+        const key = dragging.key
+        dragging = null
+        el.classList.remove('is-resizing')
+        guide.hidden = true
+        commitWidths(key, width)
+      }
+
+      window.addEventListener('pointermove', onPointerMove)
+      window.addEventListener('pointerup', onPointerUp)
+
       function render() {
         const focused = (el.getRootNode() as Document | ShadowRoot).activeElement
         const focusedKey = focused && head.contains(focused)
           ? (focused as HTMLElement).dataset.sortKey : undefined
         const focusedSelectAll = focused instanceof HTMLInputElement && focused.closest('th') === head.querySelector('th')
         const sort = props.sort === undefined ? localSort : props.sort ?? undefined
-        const column = props.columns.find((item) => item.key === sort?.key && (item.sortable || item.compare))
+        const columns = visibleColumns()
+        const column = columns.find((item) => item.key === sort?.key && (item.sortable || item.compare))
         const rows = props.rows.map((row, index) => ({ row, key: keyOf(row, index) }))
         if (column && sort) {
           const order = sort.direction === 'asc' ? 1 : -1
@@ -100,31 +277,47 @@ export function defineTable<Row extends object = object>() {
         const active = activeOf()
         const clickable = Boolean(props.onRowClick) || props.activeRowKey !== undefined
 
-        const headers = props.columns.map((item) => {
+        const cols: HTMLElement[] = []
+        if (props.selectable) cols.push(h('col', { class: 'rdt-table__select-col' }))
+        for (const item of columns) cols.push(h('col', { dataset: { key: item.key } }))
+        if (showSettings()) cols.push(h('col', { class: 'rdt-table__settings-col' }))
+        colgroup.replaceChildren(...cols)
+        applyWidths(columns)
+
+        const headers = columns.map((item) => {
           const sortable = Boolean(item.sortable || item.compare)
           const direction = item === column ? sort?.direction : undefined
+          const resizer = h('span', {
+            class: 'rdt-table__resizer',
+            dataset: { key: item.key },
+            onPointerDown: (event: PointerEvent) => startResize(event, item)
+          })
+          const title = h('span', { class: 'rdt-table__title', text: item.title })
           const header = h('th', {
             scope: 'col',
             'aria-sort': direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined,
-            style: { width: item.width ?? '', textAlign: item.align ?? 'left' }
-          }, sortable ? h('button', {
-            type: 'button',
-            dataset: { sortKey: item.key },
-            onClick: () => {
-              const next: TableSort | null = direction === 'asc'
-                ? { key: item.key, direction: 'desc' }
-                : direction === 'desc' ? null : { key: item.key, direction: 'asc' }
-              if (props.sort === undefined) {
-                localSort = next ?? undefined
-                render()
-              }
-              props.onSortChange?.(next)
-              emit('sort', next)
-            }
+            style: { textAlign: item.align ?? 'left', minWidth: `${widthOf(item)}px` }
           }, [
-            h('span', { class: 'rdt-table__title', text: item.title }),
-            h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } })
-          ]) : item.title)
+            sortable ? h('button', {
+              type: 'button',
+              dataset: { sortKey: item.key },
+              onClick: () => {
+                const next: TableSort | null = direction === 'asc'
+                  ? { key: item.key, direction: 'desc' }
+                  : direction === 'desc' ? null : { key: item.key, direction: 'asc' }
+                if (props.sort === undefined) {
+                  localSort = next ?? undefined
+                  render()
+                }
+                props.onSortChange?.(next)
+                emit('sort', next)
+              }
+            }, [
+              title,
+              h('span', { class: 'rdt-table__sort', 'aria-hidden': 'true', dataset: { dir: direction ?? '' } })
+            ]) : title,
+            resizer
+          ])
           return header
         })
         if (props.selectable) {
@@ -140,6 +333,7 @@ export function defineTable<Row extends object = object>() {
           headerCheck.indeterminate = checkedCount > 0 && !all
           headers.unshift(h('th', { scope: 'col', 'aria-label': '选择', class: 'rdt-table__select' }, headerCheck))
         }
+        if (showSettings()) headers.push(settingsHeader)
         head.replaceChildren(h('tr', null, headers))
         if (focusedKey !== undefined) {
           Array.from(head.querySelectorAll('button')).find((control) => control.dataset.sortKey === focusedKey)?.focus()
@@ -148,12 +342,13 @@ export function defineTable<Row extends object = object>() {
         }
         if (!rows.length) {
           body.replaceChildren(h('tr', null, h('td', { colspan: Math.max(1, headers.length), text: props.empty ?? '暂无数据' })))
+          paintSettings()
           return
         }
         body.replaceChildren(...rows.map(({ row, key }) => {
-          const cells = props.columns.map((item) => {
+          const cells = columns.map((item) => {
             const value = read(row, item.key)
-            return h('td', { style: { textAlign: item.align ?? 'left' } }, item.render?.(value, row) ?? text(value))
+            return h('td', { style: { textAlign: item.align ?? 'left', minWidth: `${widthOf(item)}px` } }, item.render?.(value, row) ?? text(value))
           })
           if (props.selectable) {
             const check = h('input', {
@@ -170,6 +365,7 @@ export function defineTable<Row extends object = object>() {
             })
             cells.unshift(h('td', { class: 'rdt-table__select' }, check))
           }
+          if (showSettings()) cells.push(h('td', { class: 'rdt-table__settings' }))
           return h('tr', {
             class: [key === active ? 'is-active' : '', clickable ? 'is-clickable' : ''].filter(Boolean).join(' ') || undefined,
             dataset: { rowKey: String(key) },
@@ -183,13 +379,21 @@ export function defineTable<Row extends object = object>() {
             }
           }, cells)
         }))
+        paintSettings()
       }
+      settingsButton.addEventListener('click', () => {
+        paintSettings()
+        if (popup.isOpen()) popup.close()
+        else popup.open()
+      })
       const update = (next: TableProps<Row>) => {
         props = next
         const available = new Set(props.rows.map(keyOf))
         if (props.selectedKeys === undefined) {
           for (const key of selected) if (!props.selectable || !available.has(key)) selected.delete(key)
         }
+        const allowed = new Set(props.columns.map((column) => column.key))
+        if (props.hiddenKeys === undefined) localHidden = localHidden.filter((key) => allowed.has(key))
         el.classList.toggle('is-dense', Boolean(props.dense))
         el.classList.toggle('is-interactive', Boolean(props.onRowClick) || props.activeRowKey !== undefined)
         el.style.maxHeight = props.maxHeight === undefined ? '' : `${Math.max(0, props.maxHeight)}px`
@@ -198,7 +402,15 @@ export function defineTable<Row extends object = object>() {
         render()
       }
       update(props)
-      return { el, update, dispose: () => { head.replaceChildren(); body.replaceChildren() } }
+      return { el, update, dispose: () => {
+        window.removeEventListener('pointermove', onPointerMove)
+        window.removeEventListener('pointerup', onPointerUp)
+        popup.dispose()
+        for (const handle of optionHandles.values()) handle.dispose()
+        optionHandles.clear()
+        head.replaceChildren()
+        body.replaceChildren()
+      } }
     }
   })
 }

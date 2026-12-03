@@ -145,6 +145,7 @@ it('keeps a downgraded CodeEditor readable, searchable and copyable without turn
 
   try {
     expect(editor.el.classList.contains('is-plain')).toBe(true)
+    expect(editor.el.querySelector('.rdt-code-editor__notice')?.textContent).toBe('内容较大，已用纯文本展示')
     expect(editor.el.querySelector('.rdt-code-token--keyword')).toBeNull()
     expect(editor.el.querySelector('textarea')).toBeNull()
     expect(editor.el.querySelector('[contenteditable]')).toBeNull()

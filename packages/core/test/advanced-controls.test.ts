@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { CODE_EDITOR_HIGHLIGHT_MAX_LINES, CodeEditor, DatePicker, Dialog, mount } from '../src/index'
+import { BUTTON_CONFIRM_MS, Button, CODE_EDITOR_HIGHLIGHT_MAX_LINES, CodeEditor, DatePicker, Dialog, mount } from '../src/index'
 import { mountDevtools, press, q, shadow } from './helpers'
 
 it('confirms and cancels a native dialog, restoring focus without closing DevTools', () => {
@@ -537,5 +537,107 @@ it('面板级对话框在锚点从文档卸载后关闭', () => {
     component.dispose()
     host.remove()
     raf.mockRestore()
+  }
+})
+
+it('selects a single day, jumps year and month, and blocks days outside min and max', () => {
+  mountDevtools().open()
+  const changed = vi.fn()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Day',
+    defaultValue: '2024-02-10',
+    min: '2024-02-05',
+    max: '2024-02-20',
+    onChange: changed
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(picker.el.textContent).toContain('2024-02-10')
+    picker.el.click()
+    expect(q<HTMLButtonElement>('[data-date="2024-02-04"]').disabled).toBe(true)
+    expect(q<HTMLButtonElement>('[data-date="2024-02-21"]').disabled).toBe(true)
+    const title = q<HTMLButtonElement>('.rdt-calendar__title')
+    title.click()
+    expect(q('[data-month="1"]')).not.toBeNull()
+    title.click()
+    expect(q('[data-year="2024"]')).not.toBeNull()
+    expect(q<HTMLButtonElement>('[data-year="2023"]').disabled).toBe(true)
+    q<HTMLButtonElement>('[data-year="2024"]').click()
+    q<HTMLButtonElement>('[data-month="1"]').click()
+    q<HTMLButtonElement>('[data-date="2024-02-12"]').click()
+    expect(changed).toHaveBeenCalledWith('2024-02-12')
+    expect(picker.el.getAttribute('aria-expanded')).toBe('false')
+  } finally {
+    picker.dispose()
+  }
+})
+
+it('keeps a readonly DatePicker openable but unchanged', () => {
+  mountDevtools().open()
+  const changed = vi.fn()
+  const picker = mount(DatePicker, {
+    ariaLabel: 'Day',
+    defaultValue: '2024-02-10',
+    clearable: true,
+    readonly: true,
+    onChange: changed
+  }, q<HTMLElement>('.rdt-root'))
+  const rect = new DOMRect(30, 30, 100, 24)
+  vi.spyOn(picker.el, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList)
+  vi.spyOn(picker.el, 'getBoundingClientRect').mockReturnValue(rect)
+  try {
+    expect(picker.el.getAttribute('aria-readonly')).toBe('true')
+    expect(picker.el.querySelector('.rdt-date-clear')?.hasAttribute('hidden')).toBe(true)
+    picker.el.click()
+    expect(picker.el.getAttribute('aria-expanded')).toBe('true')
+    q<HTMLButtonElement>('[data-date="2024-02-12"]').click()
+    expect(changed).not.toHaveBeenCalled()
+    expect(picker.el.getAttribute('aria-expanded')).toBe('true')
+  } finally {
+    picker.dispose()
+  }
+})
+
+it('arms an official Button confirm and only runs on the second click', () => {
+  vi.useFakeTimers()
+  const clicked = vi.fn()
+  const button = mount(Button, { label: '删除', confirm: true, onClick: clicked })
+  try {
+    button.el.click()
+    expect(clicked).not.toHaveBeenCalled()
+    expect(button.el.dataset.armed).toBe('true')
+    expect(button.el.textContent).toContain('确认执行？')
+    vi.advanceTimersByTime(BUTTON_CONFIRM_MS)
+    expect(button.el.dataset.armed).toBe('false')
+    expect(button.el.textContent).toContain('删除')
+    button.el.click()
+    button.el.click()
+    expect(clicked).toHaveBeenCalledTimes(1)
+  } finally {
+    button.dispose()
+    vi.useRealTimers()
+  }
+})
+
+it('shows a CodeEditor downgrade notice and keeps toolbar controls the same height', () => {
+  const short = 'const ok = 1'
+  const long = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1 }, (_, index) => `const n${index} = ${index}`).join('\n')
+  const editor = mount(CodeEditor, { language: 'js', code: short })
+  try {
+    expect(editor.el.querySelector('.rdt-code-editor__notice')?.hasAttribute('hidden')).toBe(true)
+    editor.setProps({ language: 'js', code: long })
+    const notice = editor.el.querySelector<HTMLElement>('.rdt-code-editor__notice')
+    expect(notice?.hidden).toBe(false)
+    expect(notice?.textContent).toBe('内容较大，已用纯文本展示')
+    const search = editor.el.querySelector('input')!
+    const copy = [...editor.el.querySelectorAll('button')].find((item) => item.textContent?.includes('复制代码'))!
+    expect(search.hidden).toBe(false)
+    // jsdom layout is often 0, so compare the intended control size class rather than pixels when needed
+    expect(copy.className).toMatch(/rdt-btn/)
+    expect(copy.className).not.toMatch(/rdt-btn--sm/)
+  } finally {
+    editor.dispose()
   }
 })
