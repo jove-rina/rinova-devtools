@@ -130,9 +130,8 @@ describe('readonly：可读、可聚焦、不改值、不触发 onChange', () =>
     }
   })
 
-  // 已知缺陷 FT-M2-B2-D2：只读 RadioGroup / Radio 点击未选中项后，原本选中的那一项被浏览器取消勾选，且没有被回写，
-  // 结果整组一个都没选中。期望：保持 [true, false, false]。修复后本用例会「意外通过」，届时把 it.fails 改回 it。
-  it.fails('只读 RadioGroup 点击其他项后，原选中项应保持选中（已知缺陷 FT-M2-B2-D2）', () => {
+  // FT-M2-B2-D2（已修复）：只读时在 click 阶段 preventDefault，浏览器不会取消同名原选中项。
+  it('只读 RadioGroup 点击其他项后，原选中项应保持选中（FT-M2-B2-D2）', () => {
     const onChange = vi.fn()
     const handle = mount(RadioGroup, { label: '单选', options, defaultValue: 'a', readonly: true, onChange }, document.body)
     try {
@@ -145,7 +144,7 @@ describe('readonly：可读、可聚焦、不改值、不触发 onChange', () =>
     }
   })
 
-  it.fails('只读独立 Radio 同名成对时，点击另一枚后原选中项应保持选中（已知缺陷 FT-M2-B2-D2）', () => {
+  it('只读独立 Radio 同名成对时，点击另一枚后原选中项应保持选中（FT-M2-B2-D2）', () => {
     const a = mount(Radio, { label: 'A', name: 'ro-pair', value: 'a', checked: true, readonly: true }, document.body)
     const b = mount(Radio, { label: 'B', name: 'ro-pair', value: 'b', checked: false, readonly: true }, document.body)
     try {

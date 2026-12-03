@@ -213,9 +213,8 @@ describe('DatePicker 键盘操作', () => {
     }
   })
 
-  // 已知缺陷 FT-M2-B2-D1：期望的正确行为写在断言里，用 it.fails 暂时标红为「预期失败」。
-  // 修复后本用例会变成「意外通过」而报错，届时把 it.fails 改回 it 即可。
-  it.fails('方向键走到 max 之后焦点应留在日历内（已知缺陷 FT-M2-B2-D1）', () => {
+  // FT-M2-B2-D1（已修复）：越过 min / max 时保持当前焦点，不再掉到 body。
+  it('方向键走到 max 之后焦点应留在日历内（FT-M2-B2-D1）', () => {
     const picker = open({ ariaLabel: '日期', defaultValue: '2024-02-10', min: '2024-02-01', max: '2024-02-10' })
     try {
       const last = day('2024-02-10')

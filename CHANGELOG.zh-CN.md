@@ -84,6 +84,8 @@
 - `KeyValue` 空状态不再写死「状态」标签。
 - `Select` 清空会同时触发 `onChange(null)`。非连续同名分组会归并。多选超过 1 项时展示「已选 N 项」。
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
+- 只读 `Radio` / `RadioGroup` 点击其他项后，原选中项不再被取消、整组也不会变成无选中：只读时在 `click` 阶段阻止原生勾选变化，控件仍可聚焦（不是 `disabled`），不触发 `onChange`；`CheckboxGroup` / `Checkbox` 同样不会被点动。Native / Vue / React 三端一致。
+- `DatePicker` 用方向键走到 `min` / `max` 边界后再按越界方向，焦点保持在当前日期，不再因目标按钮 `disabled` 而掉到页面 `body`，之后方向键和 Escape 仍可用。
 
 ### 验证
 

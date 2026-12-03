@@ -54,7 +54,8 @@ function choiceGroup<Value extends string | null | readonly string[]>(name: stri
 
       function change(key: string, checked: boolean) {
         const option = props.options.find(({ value }) => value === key)
-        if (!option || option.disabled || props.disabled || props.readonly || (!multiple && !checked)) return
+        if (props.readonly) { paintSelection(); return }
+        if (!option || option.disabled || props.disabled || (!multiple && !checked)) return
         const previous = selected.has(key)
         const next = multiple ? new Set(selected) : new Set<string>()
         if (checked) next.add(key)

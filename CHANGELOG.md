@@ -86,6 +86,8 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - The `KeyValue` empty state no longer hardcodes a “状态” label.
 - Clearing a `Select` also fires `onChange(null)`. Non-contiguous option groups are merged. A `MultiSelect` with more than one value shows “已选 N 项”.
 - `Field` is a `div` with `<label for>` pointing at the first focusable control; `error` sets `aria-invalid` and highlights the control.
+- Clicking another item in a read-only `Radio` / `RadioGroup` no longer unchecks the original selection or leaves the group with nothing selected: while read-only, the native check change is blocked at the `click` stage, the control stays focusable (it is not `disabled`), and `onChange` is not fired. Read-only `Checkbox` / `CheckboxGroup` stay untouched too. Native, Vue and React behave the same.
+- In `DatePicker`, pressing an arrow key past the `min` / `max` boundary keeps focus on the current day instead of dropping it to `body` because the target button is `disabled`; arrow keys and Escape keep working afterwards.
 
 ### Verification
 

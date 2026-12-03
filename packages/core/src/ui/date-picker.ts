@@ -317,6 +317,8 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       event.preventDefault()
       const date = new Date(`${key}T00:00:00Z`)
       date.setUTCDate(date.getUTCDate() + delta)
+      // 越过 min / max 时目标按钮是 disabled，focus() 会静默失败；此时保持当前焦点不动。
+      if (blocked(iso(date), props.min, props.max)) return
       month = date
       level = 'day'
       render(iso(date))

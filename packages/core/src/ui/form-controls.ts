@@ -422,9 +422,12 @@ function choice<P extends CheckboxProps>(type: 'checkbox' | 'radio', name: strin
         props.onChange?.(checked)
         emit('change', checked)
       }
+      // 只读：click 阶段就阻止浏览器改勾选，避免同名单选的原选中项被取消；控件保持可聚焦（不用 disabled）。
+      const block = (event: Event) => { if (props.readonly) event.preventDefault() }
+      control.addEventListener('click', block)
       control.addEventListener('change', change)
       update(props)
-      return { el, update, dispose: () => control.removeEventListener('change', change) }
+      return { el, update, dispose: () => { control.removeEventListener('click', block); control.removeEventListener('change', change) } }
     }
   })
 }
