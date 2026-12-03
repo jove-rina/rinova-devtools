@@ -1,0 +1,2450 @@
+[
+  {
+    "name": "native-dark-s3-table-header.png",
+    "sha256": "facedbba4f6b35a4c76091b4d7bdf621ea36d8c02183af5f83fa2174d94b28a2",
+    "clip": {
+      "x": 53,
+      "y": 394,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 402,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(155, 168, 184)",
+      "bg": "rgb(29, 36, 46)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 61,
+        "y": 402,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s3-table-focus.png",
+    "sha256": "facedbba4f6b35a4c76091b4d7bdf621ea36d8c02183af5f83fa2174d94b28a2",
+    "clip": {
+      "x": 53,
+      "y": 394,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 61,
+        "y": 402,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 57.8,
+      "y": 399.5,
+      "width": 316,
+      "height": 131.70000000000005,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(148, 163, 184, 0.24)",
+          "scrollW": 380,
+          "clientW": 279,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 71.8,
+        "y": 413.5,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s2-button-idle.png",
+    "sha256": "ca91ce67ec7f8153e0f8bc7e7860c850333c1e0611797daa80304874019fc468",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s2-button-armed.png",
+    "sha256": "c532a1feca0d0b9703763ad9433ec2e1f94db5f7a3d9d2202d8995bf5b35f9cb",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s2-button-recovered.png",
+    "sha256": "97a00953353a222a9e26e6b615341fc47468492a5c5ccde2d1e6351060c6b553",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s6-page1.png",
+    "sha256": "8bd0937debdb79cdca6f5c86b8922ba42798d6d1f54adb6243198b51902474a2",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 295,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-s6-page2.png",
+    "sha256": "fec72caa09f16980c20be1cbcdfe52fadb85188eec82e219c71c0a83d3a217aa",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 295,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "native-dark-n1-jsonview-tree.png",
+    "sha256": "0fda4f41777ebf123aa8b9325f3732eb1be6eddabfdabbf9b1243b4707a08cd7",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s3-table-header.png",
+    "sha256": "40b04a2a168f99bb35d4f60f49c90c40d907c38a30db15bd41361e330caf0556",
+    "clip": {
+      "x": 53,
+      "y": 394,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 402,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(82, 96, 113)",
+      "bg": "rgb(241, 244, 248)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 61,
+        "y": 402,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s3-table-focus.png",
+    "sha256": "40b04a2a168f99bb35d4f60f49c90c40d907c38a30db15bd41361e330caf0556",
+    "clip": {
+      "x": 53,
+      "y": 394,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 61,
+        "y": 402,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 402,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "native-light-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 57.8,
+      "y": 399.5,
+      "width": 316,
+      "height": 131.70000000000005,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(15, 23, 42, 0.18)",
+          "scrollW": 380,
+          "clientW": 279,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 71.8,
+        "y": 413.5,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s2-button-idle.png",
+    "sha256": "ab4a7f038aafd19c5fafabf56c62d078b7a940bfcb75235b99a4b742c4f3d32f",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s2-button-armed.png",
+    "sha256": "e62c274560c3fb1aa36260d90eea1eb18a66e9f60820eb65bf0b98bc0c5cdeae",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s2-button-recovered.png",
+    "sha256": "6a9542485b4aab55bf467b2148ca48d672d27cd0302bcdccd26d39e62ca53785",
+    "clip": {
+      "x": 516,
+      "y": 310,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 526,
+        "y": 320,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s6-page1.png",
+    "sha256": "3625e0ddd0e42b7a6a17497e1330b950eb8a59212cf291823f16cc30e97378ed",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 295,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "native-light-s6-page2.png",
+    "sha256": "b4d6cf1530633aab0e6cbf78e7a98d9714888456fb2bbc04bca71691352ffc40",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 295,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "native-light-n1-jsonview-tree.png",
+    "sha256": "3716aee8f13e78833e1af85a0313c5c1e5bf94b2a420aafa024d381d398ad172",
+    "clip": {
+      "x": 52,
+      "y": 89,
+      "width": 586,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 60,
+        "y": 97,
+        "w": 570,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s3-table-header.png",
+    "sha256": "15d1d60f58c8dd28204ad8918769c2b16e8963d5220df62b3a3ff1de9a110d0d",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 396,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(155, 168, 184)",
+      "bg": "rgb(29, 36, 46)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s3-table-focus.png",
+    "sha256": "82f258326459977a2b8d33896782f5b93e0c6ba6de4523e5da9d9b39af2d3610",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 63.599999999999994,
+      "y": 393.8,
+      "width": 316,
+      "height": 131.7,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(148, 163, 184, 0.24)",
+          "scrollW": 380,
+          "clientW": 273,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 77.6,
+        "y": 407.8,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s2-button-idle.png",
+    "sha256": "6cac31bdbead4bc10036a60487a26061e163fe6c8289090a138ffcaf9d7220e7",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s2-button-armed.png",
+    "sha256": "9f5535868ccfc0ab7a3dbc27eb11039917ea7e04e85b3129b3f9297a0ac37095",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s2-button-recovered.png",
+    "sha256": "d4252f8d1c1ce6138adbee2344b4b0133b4a8a001db3b402eea89f9942f8f9b5",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s6-page1.png",
+    "sha256": "e5a4173272357f69aa9d14d700448d403f1febf15f18d1a72219d8d578d2d58e",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-s6-page2.png",
+    "sha256": "643cea0251248aed6856f5ab120e067c554cb7942373e09065121c40ee590aeb",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-dark-n1-jsonview-tree.png",
+    "sha256": "969ed9e68719f106f95ed449b9c3a57e91c6385e47dd52bd11a772e36e410f63",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s3-table-header.png",
+    "sha256": "ef79ac936bea3539086ec47e7e107e99b96370b14643fc608f35457e5705dde5",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 396,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(82, 96, 113)",
+      "bg": "rgb(241, 244, 248)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s3-table-focus.png",
+    "sha256": "4fd2184ff98fa264c6f63e236be92a4e911b8778c44e77c80fea898770099f89",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 63.599999999999994,
+      "y": 393.8,
+      "width": 316,
+      "height": 131.7,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(15, 23, 42, 0.18)",
+          "scrollW": 380,
+          "clientW": 273,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 77.6,
+        "y": 407.8,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s2-button-idle.png",
+    "sha256": "8fff0eb3e292bf08ebbb8b27af003e06f750d5a964242be0a9bbbcc1adbe0d7b",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s2-button-armed.png",
+    "sha256": "f6cee24a24c9b89cac3df3907a1482bbe983bbd718e70d8127fffda87317f9cc",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s2-button-recovered.png",
+    "sha256": "f2aaafddda71bcf4101dd16f46e381cfb6ab41f8d15fd2f6d09fbc141c38853c",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s6-page1.png",
+    "sha256": "8a7ffd4ba107468168ea3487751444b142b55762d60212e80e0fb03c3731be53",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-s6-page2.png",
+    "sha256": "2e93fea548b2abf19b75b47a211bd9bce39555e06f1aff1b0ec5a560ce8cd9ea",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "vue-light-n1-jsonview-tree.png",
+    "sha256": "395ea244b1d6c0624007243e8080ecbe69c2ab486bbb21e36fdc9d2263ac6ce6",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s3-table-header.png",
+    "sha256": "15d1d60f58c8dd28204ad8918769c2b16e8963d5220df62b3a3ff1de9a110d0d",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 396,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(155, 168, 184)",
+      "bg": "rgb(29, 36, 46)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s3-table-focus.png",
+    "sha256": "82f258326459977a2b8d33896782f5b93e0c6ba6de4523e5da9d9b39af2d3610",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(155, 168, 184)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "none rgb(155, 168, 184)",
+        "outline": "none rgb(155, 168, 184)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 63.599999999999994,
+      "y": 393.8,
+      "width": 316,
+      "height": 131.7,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(148, 163, 184, 0.24)",
+          "scrollW": 380,
+          "clientW": 273,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 77.6,
+        "y": 407.8,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s2-button-idle.png",
+    "sha256": "6cac31bdbead4bc10036a60487a26061e163fe6c8289090a138ffcaf9d7220e7",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s2-button-armed.png",
+    "sha256": "9f5535868ccfc0ab7a3dbc27eb11039917ea7e04e85b3129b3f9297a0ac37095",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(248, 81, 73)",
+        "bg": "rgba(248, 81, 73, 0.13)",
+        "border": "solid rgba(248, 81, 73, 0.4)",
+        "outline": "none rgb(248, 81, 73)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s2-button-recovered.png",
+    "sha256": "d4252f8d1c1ce6138adbee2344b4b0133b4a8a001db3b402eea89f9942f8f9b5",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgb(29, 36, 46)",
+        "border": "solid rgb(39, 48, 60)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s6-page1.png",
+    "sha256": "24669198c37684da486a30236ea8c7103cfcb2d8924801782da71b1d28ce56fa",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-s6-page2.png",
+    "sha256": "7b11e4f1a339e3cbaa339d5c979bd3468cba61080a06e2d98bb2afc2897754e0",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-dark-n1-jsonview-tree.png",
+    "sha256": "3b1d482a54ccb68d1154d6816e06d8b18aba81bb403f542697099364bfd6dabc",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(148, 163, 184, 0.24) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(232, 238, 245)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(232, 238, 245)",
+        "outline": "none rgb(232, 238, 245)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s3-table-header.png",
+    "sha256": "ef79ac936bea3539086ec47e7e107e99b96370b14643fc608f35457e5705dde5",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Table 表头与列设置图标按钮（未聚焦）",
+    "extra": {
+      "w": 30,
+      "h": 30,
+      "x": 310,
+      "y": 396,
+      "aria": "列设置",
+      "title": "列设置",
+      "text": "",
+      "svg": true,
+      "opacity": "1",
+      "color": "rgb(82, 96, 113)",
+      "bg": "rgb(241, 244, 248)",
+      "cursor": "pointer",
+      "tabindex": 0,
+      "haspopup": "dialog",
+      "tabTrail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ],
+      "reachedByTab": false,
+      "menuAfterEnter": null,
+      "focusBackOnButton": false
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s3-table-focus.png",
+    "sha256": "4fd2184ff98fa264c6f63e236be92a4e911b8778c44e77c80fea898770099f89",
+    "clip": {
+      "x": 59,
+      "y": 388,
+      "width": 396,
+      "height": 57,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S3：Tab 键盘落到列设置按钮的焦点样式（Tab 路径 耗时 (ms) → 调整分栏大小 → 复制 路径 → capturing → 打开数据与布局 → 打开表单控件 → 打开浮层与其他 → 打开 Rinova 开发者工具 →  → 缩小 → 放大 → 关闭）",
+    "extra": {
+      "reached": false,
+      "trail": [
+        "耗时 (ms)",
+        "调整分栏大小",
+        "复制 路径",
+        "capturing",
+        "打开数据与布局",
+        "打开表单控件",
+        "打开浮层与其他",
+        "打开 Rinova 开发者工具",
+        null,
+        "缩小",
+        "放大",
+        "关闭"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] thead",
+        "x": 67,
+        "y": 396,
+        "w": 380,
+        "h": 41,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": ""
+      },
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] button[aria-label=\"列设置\"]",
+        "x": 310,
+        "y": 396,
+        "w": 30,
+        "h": 30,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(82, 96, 113)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "none rgb(82, 96, 113)",
+        "outline": "none rgb(82, 96, 113)",
+        "cls": "rdt-table__settings"
+      }
+    ]
+  },
+  {
+    "name": "react-light-n1-table-scrollbar.png",
+    "sha256": "80ab798ff4b3ed9b60a63bf712bb3f53d1f0f886c4fc58484daff9108e8bb2c7",
+    "clip": {
+      "x": 63.599999999999994,
+      "y": 393.8,
+      "width": 316,
+      "height": 131.7,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：Table 滚动区压窄到 300px 后出现的横向滚动条（取景含滚动条）",
+    "extra": {
+      "n1": [
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+          "sw": "thin",
+          "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+          "wkW": "7px",
+          "thumbBg": "rgba(15, 23, 42, 0.18)",
+          "scrollW": 380,
+          "clientW": 273,
+          "scrollH": 139,
+          "clientH": 98
+        },
+        {
+          "s": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-layout-scroll",
+          "missing": true
+        }
+      ],
+      "n1b": {
+        "scrollW": 380,
+        "clientW": 290,
+        "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)"
+      }
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-diagnostics\"] .rdt-table__scroller",
+        "x": 77.6,
+        "y": 407.8,
+        "w": 288,
+        "h": 103.7,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-table__scroller"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s2-button-idle.png",
+    "sha256": "8fff0eb3e292bf08ebbb8b27af003e06f750d5a964242be0a9bbbcc1adbe0d7b",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 初始态",
+    "extra": {
+      "w": 98,
+      "h": 34
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s2-button-armed.png",
+    "sha256": "aa5ecc4599686cb6dbfeb290aeedb835624c52b084ebbd6de0bdf04396ebd6db",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：危险操作按钮 待确认态（点击一次后）",
+    "extra": {
+      "w": 98,
+      "h": 34,
+      "armed": "true",
+      "aria": "确认执行？",
+      "visible": [
+        "确认执行？"
+      ]
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(209, 36, 47)",
+        "bg": "rgba(209, 36, 47, 0.08)",
+        "border": "solid rgba(209, 36, 47, 0.3)",
+        "outline": "none rgb(209, 36, 47)",
+        "cls": "rdt-btn rdt-btn--danger"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s2-button-recovered.png",
+    "sha256": "f2aaafddda71bcf4101dd16f46e381cfb6ab41f8d15fd2f6d09fbc141c38853c",
+    "clip": {
+      "x": 250.10000000000002,
+      "y": 332,
+      "width": 118,
+      "height": 54,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S2：待确认超时后恢复",
+    "extra": {
+      "w": 98,
+      "armed": "false",
+      "aria": "危险操作"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] button[data-b2]",
+        "x": 260.1,
+        "y": 342,
+        "w": 98,
+        "h": 34,
+        "opacity": "1",
+        "cursor": "pointer",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgb(241, 244, 248)",
+        "border": "solid rgb(223, 228, 236)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-btn rdt-btn--default"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s6-page1.png",
+    "sha256": "e899ca52f294d1aa4b50e3da19a42faf6c267b635f24c4077ca5c8cf99cdeba2",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：分页 JsonView 第 1 页（含分页条）",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "1–100 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-light-s6-page2.png",
+    "sha256": "feb42bbe9783ebd36c522d871ae86c9b5719fec1aca5502ce8f5e4ed32caa703",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "S6：翻到第 2 页（仅 1 项）后：分页条位置应与第 1 页相同",
+    "extra": {
+      "jsonH": 320,
+      "footTop": 380,
+      "footBottom": 417,
+      "footH": 37,
+      "scrollTop": 321,
+      "scTop": 229,
+      "scBottom": 569,
+      "text": "101–101 / 101上一页下一页"
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  },
+  {
+    "name": "react-light-n1-jsonview-tree.png",
+    "sha256": "0cfa52530cb44e9e385b62fde52146cf0fd86f0920496eb4955a2691239356e4",
+    "clip": {
+      "x": 58,
+      "y": 89,
+      "width": 574,
+      "height": 336,
+      "scale": 1
+    },
+    "inViewport": true,
+    "note": "N1：分页 JsonView 树区的滚动条",
+    "extra": {
+      "sc": "rgba(15, 23, 42, 0.18) rgba(0, 0, 0, 0)",
+      "sw": "thin",
+      "wk": "7px",
+      "scrollH": 2828,
+      "clientH": 283
+    },
+    "infos": [
+      {
+        "sel": ".rdt-plugin-view[data-plugin=\"components-overlays\"] .rdt-json-view.is-paged",
+        "x": 66,
+        "y": 97,
+        "w": 558,
+        "h": 320,
+        "opacity": "1",
+        "cursor": "auto",
+        "color": "rgb(24, 32, 42)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "none rgb(24, 32, 42)",
+        "outline": "none rgb(24, 32, 42)",
+        "cls": "rdt-json-view is-paged"
+      }
+    ]
+  }
+]
