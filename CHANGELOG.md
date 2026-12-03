@@ -37,7 +37,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 ### Changed
 
 - `DatePicker` now selects a single day by default (click to close) and supports year / month jumping, plus `min` / `max` and `readonly`.
-- `Table` adds a column-settings menu opened by right-clicking the header (no extra column; at least one column stays visible) and resizable columns with an always-visible drag handle on each column edge, with `hiddenKeys` / `columnWidths` and related callbacks. Key columns such as title / path default to at least 160px so they stay readable at the default width.
+- `Table` adds a column-settings menu opened from a sticky header button, from a focused header with Shift+F10 or the menu key, or by right-clicking the header. Escape dismisses the popup and restores focus. The button takes no data column, and at least one column stays visible. `columnSettings: false` disables all entry points. The table also exposes resizable columns with an always-visible drag handle on each column edge, with `hiddenKeys` / `columnWidths` and related callbacks. Key columns such as title / path default to at least 160px so they stay readable at the default width.
 - `JsonView` labels copy-value and copy-path as distinct text buttons, moves pagination into a footer that stays visible at the default height, marks `Error` / `Map` / `Set` with a weak badge, renders `Date` as a readable UTC timestamp, and folds long text by default.
 - Official `Button` adds two-step `confirm` (default label “确认执行？”, timeout `BUTTON_CONFIRM_MS`).
 - `createDevtools({ builtinPlugins })` uses the array’s writing order for built-in plugin order; unlisted built-ins are hidden, and business plugins still come after.

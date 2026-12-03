@@ -93,7 +93,7 @@ handle.dispose()
 | `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
 | `activeRowKey` / `onRowClick` | 当前行与点击 |
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
-| `columnSettings` | 默认开启。在表头右键弹出「列设置」菜单，用于显隐列；至少保留一列。关闭后右键保持浏览器默认菜单 |
+| `columnSettings` | 默认开启。点表头右端的「列设置」按钮（Tab 聚焦后可按 Enter / Space）、在可聚焦表头按 Shift+F10 / 菜单键，或右键表头，均可显隐列，至少保留一列。Escape 关闭并还原焦点。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为 |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
 | `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。可拖拽表头分隔条，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 

@@ -361,8 +361,8 @@ it('hides table columns from settings and reports width changes', () => {
     const titleCol = table.el.querySelector('col[data-key="title"]') as HTMLElement
     expect(Number.parseFloat(titleCol.style.width)).toBeGreaterThanOrEqual(160)
     const head = table.el.querySelector('thead') as HTMLElement
-    expect(table.el.querySelector('.rdt-table__settings')).toBeNull()
-    vi.spyOn(head, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 400, height: 32 }] as unknown as DOMRectList)
+    const settings = table.el.querySelector<HTMLButtonElement>('.rdt-table__settings')!
+    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 400, height: 32 }] as unknown as DOMRectList)
     const menuEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 20 })
     head.querySelector('th')!.dispatchEvent(menuEvent)
     expect(menuEvent.defaultPrevented).toBe(true)
@@ -386,6 +386,48 @@ it('hides table columns from settings and reports width changes', () => {
     expect(next.path).toBeGreaterThan(160)
   } finally {
     table.dispose()
+  }
+})
+
+it('closes all table settings entry points when disabled and preserves focus across a visibility change', () => {
+  const root = document.createElement('div')
+  root.className = 'rdt-root'
+  document.body.append(root)
+  const table = mount(Table, {
+    rows: [{ id: 1, a: 1, b: 2 }],
+    columns: [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
+  }, root)
+  try {
+    const settings = table.el.querySelector<HTMLButtonElement>('.rdt-table__settings')!
+    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 28, height: 28 }] as unknown as DOMRectList)
+    const header = () => table.el.querySelector<HTMLButtonElement>('thead button')!
+    const menu = () => root.querySelector('.rdt-table__column-menu')
+    header().focus()
+    press('F10', { shiftKey: true }, header())
+    const [first, second] = menu()!.querySelectorAll<HTMLInputElement>('input')
+    expect(document.activeElement).toBe(first)
+    press('ArrowDown', {}, first)
+    expect(document.activeElement).toBe(second)
+    second.click()
+    expect(document.activeElement).toBe(second)
+    press('Escape', {}, second)
+    expect(document.activeElement).toBe(header())
+    expect(menu()).toBeNull()
+    const width = table.el.querySelector('table')!.style.width
+    settings.click()
+    expect(menu()).not.toBeNull()
+    table.patchProps({ columnSettings: false })
+    expect(menu()).toBeNull()
+    expect(settings.isConnected).toBe(false)
+    expect(table.el.querySelector('table')!.style.width).toBe(width)
+    press('ContextMenu', {}, header())
+    const contextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    header().dispatchEvent(contextMenu)
+    expect(contextMenu.defaultPrevented).toBe(false)
+    expect(menu()).toBeNull()
+  } finally {
+    table.dispose()
+    root.remove()
   }
 })
 

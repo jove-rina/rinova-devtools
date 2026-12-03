@@ -1063,6 +1063,73 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(popover?.textContent.includes("本地示例数据"))
   })()`, true)
 
+  await check(`${name} S3 Table 列设置按钮贴边且支持键盘和焦点还原`, page, async () => {
+    const query = (code) => evaluate(page, `(() => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const view = s.querySelector('[data-plugin="components-diagnostics"].rdt-plugin-view')
+      const button = () => view.querySelector('button[aria-label="列设置"]')
+      const sort = () => view.querySelector('thead button[data-sort-key]')
+      const menu = () => s.querySelector('.rdt-table__column-menu')
+      const option = () => menu()?.querySelector('input[type="checkbox"]')
+      ${code}
+    })()`)
+    const key = async (value, code = value, modifiers = 0) => {
+      const windowsVirtualKeyCode = { Tab: 9, Enter: 13, Space: 32, Escape: 27, F10: 121, ContextMenu: 93 }[code]
+      for (const type of ['keyDown', 'keyUp']) {
+        const text = type === 'keyDown' ? { Enter: '\r', Space: ' ' }[code] : undefined
+        await page.send('Input.dispatchKeyEvent', { type, key: value, code, modifiers, windowsVirtualKeyCode, text })
+      }
+    }
+    assert.equal(await query(`
+      s.querySelector('.rdt-rail__item[data-plugin="components-diagnostics"]').click()
+      return Boolean(button())
+    `), true, '表头有常驻的列设置按钮')
+    const geometry = JSON.parse(await query(`
+      const table = button().closest('.rdt-table')
+      const scroller = table.querySelector('.rdt-table__scroller')
+      scroller.style.width = '160px'
+      const offset = () => Math.round(button().getBoundingClientRect().right - (scroller.getBoundingClientRect().left + scroller.clientWidth))
+      const before = offset()
+      scroller.scrollLeft = scroller.scrollWidth
+      const after = offset()
+      const scroll = scroller.scrollLeft
+      const details = { before, after, scroll, position: getComputedStyle(button()).position,
+        popup: button().getAttribute('aria-haspopup'), expanded: button().getAttribute('aria-expanded'),
+        columns: table.querySelectorAll('col').length, headers: table.querySelectorAll('thead th').length }
+      scroller.scrollLeft = 0
+      scroller.style.removeProperty('width')
+      button().focus()
+      return JSON.stringify(details)
+    `))
+    assert.ok(Math.abs(geometry.before) < 2 && Math.abs(geometry.after) < 2 && geometry.scroll > 0,
+      `横滚时保持贴边：${JSON.stringify(geometry)}`)
+    assert.equal(geometry.position, 'sticky')
+    assert.equal(geometry.popup, 'dialog')
+    assert.equal(geometry.expanded, 'false')
+    assert.equal(geometry.columns, geometry.headers)
+    // Shift+Tab / Tab 真实移动焦点，避免合成 keydown 跳过浏览器默认行为。
+    await key('Tab', 'Tab', 8)
+    await key('Tab')
+    assert.equal(await query('return s.activeElement === button()'), true, 'Tab 可到达列设置按钮')
+    for (const [value, code] of [['Enter', 'Enter'], [' ', 'Space']]) {
+      await key(value, code)
+      assert.equal(await query('return s.activeElement === option() && button().getAttribute("aria-expanded") === "true"'), true, value)
+      await key('Escape')
+      assert.equal(await query('return !menu() && s.activeElement === button() && button().getAttribute("aria-expanded") === "false"'), true, 'Escape 还原按钮焦点')
+    }
+    for (const [value, modifiers] of [['F10', 8], ['ContextMenu', 0]]) {
+      await query('sort().focus()')
+      await key(value, value, modifiers)
+      assert.equal(await query('return s.activeElement === option()'), true, value)
+      await key('Escape')
+      assert.equal(await query('return !menu() && s.activeElement === sort()'), true, 'Escape 还原表头焦点')
+    }
+    await query('button().click()')
+    assert.equal(await query('return s.activeElement === option()'), true, '点击打开同一浮层')
+    await query('button().click()')
+    return await query('return !menu() && button().getAttribute("aria-expanded") === "false"')
+  }, true)
+
   await check(`${name} DevTools 组件页：第二批组件能力`, page, `(async () => {
     const s = document.querySelector("rinova-devtools").shadowRoot
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

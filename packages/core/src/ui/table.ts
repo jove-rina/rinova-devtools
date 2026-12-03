@@ -1,7 +1,7 @@
 import { defineComponent, mount, type ComponentHandle } from './component'
-import { h } from './dom'
+import { h, icon } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
-import { createPopup } from './popup'
+import { createPopup, type PopupPoint } from './popup'
 import { previewValue } from '../utils/format'
 
 export type TableRowKey = string | number
@@ -101,8 +101,23 @@ export function defineTable<Row extends object = object>() {
       const table = h('table', null, [colgroup, head, body])
       scroller.append(table)
       el.append(scroller)
-      const settingsPanel = h('div', { class: 'rdt-table__column-menu', role: 'group', 'aria-label': '列设置' })
-      const popup = createPopup(head, settingsPanel, { placement: 'bottom' })
+      const settingsButton = h('button', {
+        type: 'button', class: 'rdt-table__settings', title: '列设置',
+        'aria-label': '列设置', 'aria-haspopup': 'dialog', 'aria-expanded': 'false'
+      }, icon('settings', 'sm'))
+      const settingsSlot = h('div', { class: 'rdt-table__settings-slot' }, settingsButton)
+      const settingsPanel = h('div', {
+        class: 'rdt-table__column-menu', role: 'dialog', 'aria-label': '列设置', tabindex: -1
+      })
+      let returnFocus: (() => HTMLElement | undefined) | undefined
+      const popup = createPopup(settingsButton, settingsPanel, {
+        placement: 'bottom',
+        onClose(reason) {
+          settingsButton.setAttribute('aria-expanded', 'false')
+          if (reason === 'escape') (returnFocus?.() ?? settingsButton).focus({ preventScroll: true })
+          returnFocus = undefined
+        }
+      })
       const optionHandles = new Map<string, ComponentHandle<CheckboxProps, { change: boolean }, HTMLLabelElement>>()
       let dragging: { key: string; startX: number; startWidth: number } | null = null
       const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
@@ -148,7 +163,6 @@ export function defineTable<Row extends object = object>() {
         props.onColumnVisibilityChange?.(next)
         emit('columnVisibility', next)
         render()
-        paintSettings()
       }
 
       function commitWidths(key: string, width: number) {
@@ -182,9 +196,12 @@ export function defineTable<Row extends object = object>() {
         table.style.width = `${total}px`
       }
 
+      const settingsChoices = () => [...settingsPanel.querySelectorAll<HTMLInputElement>('input:not(:disabled)')]
+
       function paintSettings() {
-        const hidden = hiddenOf()
-        const visibleCount = props.columns.filter((column) => !hidden.has(column.key)).length
+        const visible = new Set(visibleColumns().map((column) => column.key))
+        const visibleCount = visible.size
+        const focused = (settingsPanel.getRootNode() as Document | ShadowRoot).activeElement
         const keys = new Set(props.columns.map((column) => column.key))
         for (const [key, handle] of optionHandles) {
           if (!keys.has(key)) {
@@ -195,7 +212,7 @@ export function defineTable<Row extends object = object>() {
         const nodes: Node[] = []
         for (const column of props.columns) {
           let handle = optionHandles.get(column.key)
-          const checked = !hidden.has(column.key)
+          const checked = visible.has(column.key)
           const disabled = checked && visibleCount <= 1
           const option: CheckboxProps = {
             label: column.title,
@@ -219,7 +236,13 @@ export function defineTable<Row extends object = object>() {
           }
           nodes.push(handle.el)
         }
-        settingsPanel.replaceChildren(...nodes)
+        if (nodes.length !== settingsPanel.children.length || nodes.some((node, i) => node !== settingsPanel.children[i])) {
+          settingsPanel.replaceChildren(...nodes)
+        }
+        if (focused instanceof HTMLInputElement && nodes.some((node) => node.contains(focused))) {
+          if (focused.disabled) (settingsChoices()[0] ?? settingsPanel).focus()
+          else if (focused !== (settingsPanel.getRootNode() as Document | ShadowRoot).activeElement) focused.focus()
+        }
       }
 
       const startResize = (event: PointerEvent, column: TableColumn<Row>) => {
@@ -262,7 +285,14 @@ export function defineTable<Row extends object = object>() {
         const focused = (el.getRootNode() as Document | ShadowRoot).activeElement
         const focusedKey = focused && head.contains(focused)
           ? (focused as HTMLElement).dataset.sortKey : undefined
-        const focusedSelectAll = focused instanceof HTMLInputElement && focused.closest('th') === head.querySelector('th')
+        const focusedSelectAll = focused instanceof HTMLInputElement && head.contains(focused)
+        const settingsEnabled = showSettings()
+        if (settingsEnabled && !settingsSlot.parentNode) scroller.prepend(settingsSlot)
+        if (!settingsEnabled) {
+          popup.close()
+          settingsSlot.remove()
+        }
+        el.classList.toggle('has-column-settings', settingsEnabled)
         const sort = props.sort === undefined ? localSort : props.sort ?? undefined
         const columns = visibleColumns()
         const column = columns.find((item) => item.key === sort?.key && (item.sortable || item.compare))
@@ -319,6 +349,7 @@ export function defineTable<Row extends object = object>() {
           ])
           return header
         })
+        headers.at(-1)?.classList.add('rdt-table__last-data-header')
         if (props.selectable) {
           const keys = rows.map((item) => item.key)
           const checkedCount = keys.filter((key) => currentSelection.has(key)).length
@@ -378,12 +409,49 @@ export function defineTable<Row extends object = object>() {
         }))
         paintSettings()
       }
+      function openSettings(origin: HTMLElement, point?: PopupPoint) {
+        popup.close()
+        const sortKey = origin.dataset.sortKey
+        const selectAll = head.contains(origin) && origin instanceof HTMLInputElement
+        if (!popup.open(point)) return
+        returnFocus = () => {
+          if (origin.isConnected) return origin
+          if (sortKey !== undefined) return [...head.querySelectorAll('button')].find((button) => button.dataset.sortKey === sortKey)
+          if (selectAll) return head.querySelector<HTMLInputElement>('input') ?? undefined
+          return undefined
+        }
+        settingsButton.setAttribute('aria-expanded', 'true')
+        ;(settingsChoices()[0] ?? settingsPanel).focus()
+      }
+
+      settingsButton.addEventListener('click', () => {
+        if (popup.isOpen()) popup.close()
+        else openSettings(settingsButton)
+      })
+      settingsPanel.addEventListener('keydown', (event) => {
+        const delta = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1
+          : event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : 0
+        if (!delta) return
+        const choices = settingsChoices()
+        const index = choices.indexOf(event.target as HTMLInputElement)
+        if (index < 0) return
+        event.preventDefault()
+        choices[(index + delta + choices.length) % choices.length].focus()
+      })
       head.addEventListener('contextmenu', (event) => {
         if (!showSettings()) return
         event.preventDefault()
-        paintSettings()
-        popup.close()
-        popup.open({ x: event.clientX, y: event.clientY })
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>('button, input') : null
+        openSettings(target ?? settingsButton, { x: event.clientX, y: event.clientY })
+      })
+      head.addEventListener('keydown', (event) => {
+        if (!showSettings() || (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))) return
+        const origin = event.target
+        if (!(origin instanceof HTMLElement)) return
+        event.preventDefault()
+        if (event.repeat) return
+        const { left, bottom } = origin.getBoundingClientRect()
+        openSettings(origin, { x: left, y: bottom })
       })
       const update = (next: TableProps<Row>) => {
         props = next
