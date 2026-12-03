@@ -1254,7 +1254,8 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     ['DatePicker', 'button', 'rdt-date-trigger'],
     ['Switch', 'button', 'rdt-switch'],
     ['Checkbox', 'input', 'rdt-choice__control', 'checkbox'],
-    ['Radio', 'input', 'rdt-choice__control', 'radio']
+    ['Radio', 'input', 'rdt-choice__control', 'radio'],
+    ['Segmented', 'button', 'rdt-segmented__item']
   ]) {
     await check(`${name} 禁用光标统一为 not-allowed：${label}`, page, `(async () => {
       ${statePrelude}
