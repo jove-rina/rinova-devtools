@@ -125,7 +125,7 @@ handle.dispose()
 - **Textarea**（`RdtTextarea`）：`value` / `defaultValue`、`placeholder`、`disabled`、`readonly`、`mono`、`rows`、`ariaLabel`、`onInput` / `onChange`。工厂函数 `textarea()`。
 - **Tag**（`RdtTag`）：`text`、`tone`（`'neutral' | 'ok' | 'warn' | 'error' | 'info'`）。L1 `tag()` 仍可用。
 - **Segmented**（`RdtSegmented`）：受控或非受控的 `items` / `value` / `defaultValue`、`ariaLabel`、`disabled`、`readonly`、`onChange`。L1 `segmented()` 仍可用，但不能就地更新。
-- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致，均支持 `disabled` / `readonly`。禁用会降低透明度，禁用的 Segmented 整组透明度为 0.55。支持只读的控件以虚线标识，文字色和透明度保持不变。选择和日期浮层顶部显示「只读」，可打开查看但无法改值或清除。只读单选点击其他项时原选中项保持选中。同时设置两种状态时显示禁用态。
+- **Switch**、**Checkbox**、**Radio**、**RadioGroup**、**CheckboxGroup**：与类型导出一致，均支持 `disabled` / `readonly`。禁用会降低透明度，禁用的 Segmented 整组透明度为 0.55。禁用的 Switch 整体透明度为 0.55。关闭时描边和滑块分别使用 `--rdt-switch-border-disabled`、`--rdt-switch-thumb-disabled`。浅色基准均为 `#64748b`，深色基准分别沿用 `--rdt-border-strong`、`--rdt-switch-thumb`。自定义主题按对应基准回落。支持只读的控件以虚线标识，文字色和透明度保持不变。选择和日期浮层顶部显示「只读」，可打开查看但无法改值或清除。只读单选点击其他项时原选中项保持选中。同时设置两种状态时显示禁用态。
 
 ### 2.5 布局与其它
 

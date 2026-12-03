@@ -28,6 +28,14 @@
   opacity: 0.55;
 }
 
+.rdt-switch:disabled:not([aria-checked='true']) {
+  border-color: var(--rdt-switch-border-disabled);
+}
+
+.rdt-switch:disabled:not([aria-checked='true'])::after {
+  background: var(--rdt-switch-thumb-disabled);
+}
+
 .rdt-segmented[aria-disabled='true'],
 .rdt-segmented:not([aria-disabled='true']) .rdt-segmented__item:disabled {
   opacity: 0.55;

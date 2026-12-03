@@ -1526,6 +1526,52 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     return problems.length ? problems.join(', ') : true
   })()`, true)
 
+  for (const theme of ['dark', 'light']) {
+    await check(`${name} N-A 禁用 Switch 开关外观（${theme}）`, page, `(() => {
+      const s = document.querySelector('rinova-devtools').shadowRoot
+      const root = s.querySelector('.rdt-root')
+      const initial = root.getAttribute('data-theme')
+      const off = s.querySelector('button[aria-label="禁用开关（关）"]')
+      const on = s.querySelector('button[aria-label="禁用开关（开）"]')
+      const probe = document.createElement('span')
+      const disableTransitions = document.createElement('style')
+      disableTransitions.textContent = '.rdt-switch, .rdt-switch::after { transition: none !important }'
+      s.append(disableTransitions)
+      root.append(probe)
+      const color = (value) => {
+        probe.style.color = value
+        return getComputedStyle(probe).color
+      }
+      try {
+        root.dataset.theme = ${JSON.stringify(theme)}
+        const light = root.dataset.theme === 'light'
+        const offStyle = getComputedStyle(off)
+        const onStyle = getComputedStyle(on)
+        const offThumb = getComputedStyle(off, '::after')
+        const onThumb = getComputedStyle(on, '::after')
+        const expectedBorder = color(light ? '#64748b' : 'var(--rdt-border-strong)')
+        const expectedThumb = color(light ? '#64748b' : 'var(--rdt-switch-thumb)')
+        const trackOn = color('var(--rdt-switch-track-on)')
+        const valid = off.disabled && on.disabled && off.getAttribute('aria-checked') === 'false'
+          && on.getAttribute('aria-checked') === 'true' && offStyle.opacity === '0.55' && onStyle.opacity === '0.55'
+          && offStyle.borderTopColor === expectedBorder && offThumb.backgroundColor === expectedThumb
+          && color('var(--rdt-switch-border-disabled)') === expectedBorder
+          && color('var(--rdt-switch-thumb-disabled)') === expectedThumb
+          && offStyle.backgroundColor === color('var(--rdt-switch-track)') && offThumb.transform === 'none'
+          && onStyle.backgroundColor === trackOn && onStyle.borderTopColor === trackOn
+          && onThumb.backgroundColor === color('var(--rdt-switch-thumb-on)') && onThumb.transform !== 'none'
+        return valid || JSON.stringify({ border: offStyle.borderTopColor, thumb: offThumb.backgroundColor,
+          borderToken: offStyle.getPropertyValue('--rdt-switch-border-disabled'), thumbToken: offStyle.getPropertyValue('--rdt-switch-thumb-disabled'),
+          onBorder: onStyle.borderTopColor, onThumb: onThumb.backgroundColor })
+      } finally {
+        if (initial === null) root.removeAttribute('data-theme')
+        else root.dataset.theme = initial
+        probe.remove()
+        disableTransitions.remove()
+      }
+    })()`, true)
+  }
+
   await check(`${name} N-C 禁用 Segmented 整组淡化到 0.55 且不重复淡化选项`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     const group = s.querySelector('[aria-label="禁用分段"]')

@@ -38,6 +38,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 - Component scrollbars share the ScrollArea theme tokens. Native controls and fallback scrollbars also follow the panel color scheme.
 - Readonly form controls use a dashed outline with unchanged text color. Selection and date popups show a readonly notice. Disabled Segmented groups use 0.55 opacity without dimming their options twice.
+- In light themes, disabled switches in the off position have a more visible outline and thumb. Overall opacity stays at 0.55.
 - Disabled DatePicker triggers use 0.55 opacity, including when also readonly. Disabled regular and icon buttons keep 0.45 opacity.
 - `DatePicker` now selects a single day by default (click to close) and supports year / month jumping, plus `min` / `max` and `readonly`.
 - `Table` adds a column-settings menu opened from a sticky header button, from a focused header with Shift+F10 or the menu key, or by right-clicking the header. Escape dismisses the popup and restores focus. The button takes no data column, and at least one column stays visible. `columnSettings: false` disables all entry points. The table also exposes resizable columns with an always-visible drag handle on each column edge, with `hiddenKeys` / `columnWidths` and related callbacks. Key columns such as title / path default to at least 160px so they stay readable at the default width.

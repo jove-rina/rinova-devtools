@@ -89,6 +89,8 @@ startGallery('Native', (category, container, ctx) => {
       control(Input, { ariaLabel: '禁用输入', defaultValue: '不可编辑', disabled: true }).el,
       control(Select, { ariaLabel: '只读状态', options: statusOptions, defaultValue: 'all', readonly: true }).el,
       control(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true }).el,
+      control(Field, { label: '禁用开关（关）', control: control(Switch, { ariaLabel: '禁用开关（关）', disabled: true }).el }).el,
+      control(Field, { label: '禁用开关（开）', control: control(Switch, { ariaLabel: '禁用开关（开）', defaultValue: true, disabled: true }).el }).el,
       control(Textarea, { ariaLabel: '只读备注', defaultValue: '示例备注', readonly: true }).el,
       control(MultiSelect, { ariaLabel: '只读多选', options: galleryOptions, defaultValue: ['dev'], readonly: true }).el,
       control(DatePicker, { ariaLabel: '只读日期', defaultValue: '2020-01-10', readonly: true }).el,

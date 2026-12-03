@@ -57,6 +57,8 @@ function FormControls() {
           <RdtInput ariaLabel="禁用输入" defaultValue="不可编辑" disabled />
           <RdtSelect ariaLabel="只读状态" options={statusOptions} defaultValue="all" readonly />
           <RdtSwitch ariaLabel="只读开关" defaultValue={true} readonly />
+          <RdtField label="禁用开关（关）"><RdtSwitch ariaLabel="禁用开关（关）" disabled /></RdtField>
+          <RdtField label="禁用开关（开）"><RdtSwitch ariaLabel="禁用开关（开）" defaultValue disabled /></RdtField>
           <RdtTextarea ariaLabel="只读备注" defaultValue="示例备注" readonly />
           <RdtMultiSelect ariaLabel="只读多选" options={galleryOptions} defaultValue={['dev']} readonly />
           <RdtDatePicker ariaLabel="只读日期" defaultValue="2020-01-10" readonly />
