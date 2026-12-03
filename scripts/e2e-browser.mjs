@@ -1208,6 +1208,48 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && armed && overlays.textContent.includes("已确认执行")
       && editorReady
   })()`, true)
+
+  await check(`${name} DevTools 组件页：DatePicker 范围模式与键盘操作`, page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (condition) => {
+      for (let i = 0; i < 40 && !condition(); i++) await frame()
+      if (!condition()) throw new Error("DatePicker 范围案例未更新到预期状态")
+    }
+    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+    const overlays = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"]')
+    await until(() => overlays.classList.contains("is-active") && overlays.querySelector(".rdt-date-trigger"))
+    const range = [...overlays.querySelectorAll(".rdt-date-trigger")].find((el) => (el.getAttribute("aria-label") || "").startsWith("选择日期范围"))
+    const emptyHint = range.textContent.includes("开始日期")
+    range.click()
+    await until(() => s.querySelector(".rdt-calendar [data-date]"))
+    const days = () => [...s.querySelectorAll(".rdt-calendar [data-date]")]
+    const first = days()[0].dataset.date
+    const month = first.slice(0, 7)
+    const day = (n) => s.querySelector('[data-date="' + month + "-" + String(n).padStart(2, "0") + '"]')
+    day(20).click()
+    await frame()
+    const pending = day(20).classList.contains("is-pending") && range.getAttribute("aria-expanded") === "true"
+    day(8).click()
+    await until(() => range.getAttribute("aria-expanded") === "false")
+    const label = range.getAttribute("aria-label") || ""
+    const sorted = label.includes(month + "-08") && label.includes(month + "-20") && label.indexOf("-08") < label.indexOf("-20")
+    range.click()
+    await until(() => s.querySelector(".rdt-calendar [data-date]"))
+    const painted = day(8).classList.contains("is-range-start") && day(20).classList.contains("is-range-end") && day(14).classList.contains("is-in-range")
+    day(14).focus()
+    day(14).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }))
+    await frame()
+    const moved = s.activeElement && s.activeElement.dataset.date === month + "-15"
+    const roving = days().filter((el) => el.tabIndex === 0).length === 1
+    day(15).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }))
+    await frame()
+    const down = s.activeElement && s.activeElement.dataset.date === month + "-22"
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    await until(() => range.getAttribute("aria-expanded") === "false")
+    const panelStillOpen = s.querySelector(".rdt-panel").classList.contains("is-open")
+    return emptyHint && pending && sorted && painted && moved && roving && down && panelStillOpen
+  })()`, true)
 }
 
 {
