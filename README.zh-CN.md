@@ -1,4 +1,4 @@
-# Rinova Devtools
+# Rinova DevTools
 
 [English](./README.md) | 简体中文
 

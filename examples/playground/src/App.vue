@@ -127,7 +127,7 @@ function emitLogs() {
 
 onMounted(() => {
   console.log('[demo] PoleMoment 报价工作台已启动')
-  console.info('[demo] 点击左下角悬浮球打开 Rinova Devtools')
+  console.info('[demo] 点击左下角悬浮球打开 Rinova DevTools')
 })
 </script>
 
@@ -219,7 +219,7 @@ onMounted(() => {
 
         <div class="hint">
           <span class="hint__dot" />
-          <span>Rinova Devtools 已接入本页面，按 <kbd>⌥</kbd><kbd>⇧</kbd><kbd>D</kbd> 随时呼出，或点击左下角悬浮球。</span>
+          <span>Rinova DevTools 已接入本页面，按 <kbd>⌥</kbd><kbd>⇧</kbd><kbd>D</kbd> 随时呼出，或点击左下角悬浮球。</span>
           <button class="hint__link" @click="open('network')">
             查看网络请求
             <ArrowUpRight :size="12" />
@@ -379,7 +379,7 @@ onMounted(() => {
             </div>
 
             <footer class="debug__foot">
-              <span>Rinova Devtools</span>
+              <span>Rinova DevTools</span>
               <button class="copy" @click="open('config')">
                 <Copy :size="12" />
                 打开配置面板

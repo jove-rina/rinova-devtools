@@ -79,7 +79,7 @@ function App() {
   return (
     <main>
       <span className="badge">React 19 · Provider + useDevtools</span>
-      <h1>Rinova Devtools React 示例</h1>
+      <h1>Rinova DevTools React 示例</h1>
       <p>
         这个页面只用 <code>createReactDevtools()</code> 与 <code>useDevtools()</code>，
         面板能力与 Vue / 纯 DOM 示例完全一致。当前网关：

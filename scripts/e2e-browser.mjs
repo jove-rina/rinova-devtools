@@ -942,7 +942,7 @@ await check(
 const react = await openPage(`${origin}/react.html`)
 await waitFor(react, 'document.querySelector("main h1") !== null')
 await new Promise((resolve) => setTimeout(resolve, 500))
-await check('React 示例渲染', react, 'document.querySelector("main h1").textContent', 'Rinova Devtools React 示例')
+await check('React 示例渲染', react, 'document.querySelector("main h1").textContent', 'Rinova DevTools React 示例')
 await check('React 宿主挂载', react, 'document.querySelectorAll("rinova-devtools").length', 1)
 await check(
   'React useDevtools 响应配置',

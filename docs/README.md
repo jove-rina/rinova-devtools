@@ -1,4 +1,4 @@
-# Rinova Devtools 文档
+# Rinova DevTools 文档
 
 框架无关的前端调试面板，包名 `@rinova/devtools`（内核）、`@rinova/devtools-vue`（Vue 3 适配器）与 `@rinova/devtools-react`（React 18+ 适配器）。
 
