@@ -75,11 +75,15 @@ function webStore(kind: StoreKind): Storage {
   return kind === 'local' ? window.localStorage : window.sessionStorage
 }
 
-/** 按现行删除 Cookie 的 path 规则删除一个 Cookie */
-function deleteCookie(name: string): void {
+/**
+ * 按现行删除 Cookie 的 path 规则删除一个 Cookie，并核实结果：
+ * 设在其它 path / domain 上的 Cookie 当前页面删不掉，返回 false 由调用方如实提示
+ */
+function deleteCookie(name: string): boolean {
   const encoded = encodeURIComponent(name)
   document.cookie = `${encoded}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
   document.cookie = `${encoded}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${location.pathname}`
+  return !readStore('cookie').some((item) => item.key === name)
 }
 
 const StoreTable = defineTable<StoreItem>()
@@ -103,6 +107,9 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const rowHandles = new Map<string, Array<{ dispose(): void }>>()
       const editorHandles: Array<{ dispose(): void }> = []
       const namespace = `${rt.options.storagePrefix}:`
+      /** 只看用户键：本工具命名空间数据不显示、不计数、不参与清空与空态判断 */
+      const readUser = (target: StoreKind): StoreItem[] =>
+        readStore(target).filter((item) => target === 'cookie' || !item.key.startsWith(namespace))
 
       const tabsEl = h('div', { class: 'rdt-store-tabs', role: 'tablist', 'aria-label': '存储类型' })
       const searchView = mount(Input, {
@@ -145,7 +152,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         title: CLEAR_LABEL[kind],
         ariaLabel: CLEAR_LABEL[kind],
         confirm: '再次点击确认清空',
-        disabled: readStore(kind).length === 0,
+        disabled: readUser(kind).length === 0,
         onClick: () => clearCurrent()
       })
       const clearButton: ComponentHandle<ButtonProps, { click: MouseEvent }, HTMLButtonElement> = mount(Button, clearProps())
@@ -165,8 +172,8 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const removeItem = (key: string): boolean => {
         try {
-          if (kind === 'cookie') deleteCookie(key)
-          else webStore(kind).removeItem(key)
+          if (kind === 'cookie') return deleteCookie(key)
+          webStore(kind).removeItem(key)
           return true
         } catch {
           return false
@@ -223,7 +230,8 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         rows,
         rowKey: 'key',
         dense: true,
-        activeRowKey: editing && !creating ? editing.key : lastViewedKey,
+        // 新增时列表没有高亮行（交互设计 6.4）
+        activeRowKey: creating ? undefined : editing ? editing.key : lastViewedKey,
         onRowClick: (_key, row) => openItem(row)
       })
       const table = mount(StoreTable, tableProps([]))
@@ -281,7 +289,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const index = visibleKeys.indexOf(key)
         const neighbor = visibleKeys[index + 1] ?? visibleKeys[index - 1] ?? null
         if (removeItem(key)) ctx.toast(message, 'success')
-        else ctx.toast('删除失败', 'error')
+        else ctx.toast(kind === 'cookie' ? `删除失败：Cookie ${key} 设置在其它 path 或 domain 上，当前页面无法删除` : '删除失败', 'error')
         if (lastViewedKey === key) lastViewedKey = null
         const wasEditing = editing && !creating && editing.key === key
         if (wasEditing) {
@@ -294,20 +302,17 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const clearCurrent = () => {
-        const before = readStore(kind)
+        // readUser 已排除本工具自己的命名空间数据
+        const before = readUser(kind)
         let removed = 0
-        let failed = false
+        let failed = 0
         for (const item of before) {
-          // 本工具自己的命名空间数据不清
-          if (kind !== 'cookie' && item.key.startsWith(namespace)) continue
           if (removeItem(item.key)) removed += 1
-          else failed = true
+          else failed += 1
         }
-        if (kind === 'cookie') {
-          const left = readStore('cookie').length
-          removed = Math.max(0, before.length - left)
-        }
-        if (failed) ctx.toast('清空失败', 'error')
+        if (failed && kind === 'cookie') {
+          ctx.toast(`已清空可读 Cookie（${removed} 个），${failed} 个设置在其它 path 或 domain 上，当前页面无法删除`, 'error')
+        } else if (failed) ctx.toast('清空失败', 'error')
         else if (kind === 'cookie') ctx.toast(`已清空可读 Cookie（${removed} 个），HttpOnly Cookie 不可见，未清除`, 'success')
         else ctx.toast(`已清空 ${KIND_NAME[kind]}（${removed} 项）`, 'success')
         lastViewedKey = null
@@ -324,7 +329,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const renderTabs = () => {
         clear(tabsEl)
         for (const tab of tabs) {
-          const count = readStore(tab.id).length
+          const count = readUser(tab.id).length
           tabsEl.appendChild(
             h(
               'button',
@@ -361,7 +366,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const renderList = () => {
-        items = readStore(kind)
+        items = readUser(kind)
         const rows = items.filter((item) => (query ? item.key.toLowerCase().includes(query) : true))
         const keys = new Set(rows.map((row) => row.key))
         for (const key of [...rowHandles.keys()]) if (!keys.has(key)) disposeRow(key)

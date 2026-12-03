@@ -223,6 +223,57 @@ describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5
   })
 })
 
+describe('存储：用户键过滤、Cookie 删除反馈与高亮（交互设计 6.4、6.5）', () => {
+  const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
+  const clearButton = () => q<HTMLButtonElement>('button[data-store-action="clear"]')
+  const tab = (label: string) => qa<HTMLButtonElement>('.rdt-store-tab').find((item) => item.textContent?.includes(label))!
+
+  it('只剩本工具自有键时计数为 0、清空禁用、显示空状态', () => {
+    localStorage.setItem('u1', '1')
+    const devtools = mountDevtools({ storagePrefix: 'store-own' })
+    localStorage.setItem('store-own:keep', '1')
+    devtools.open('storage')
+    click(clearButton())
+    click(clearButton())
+    expect(localStorage.getItem('store-own:keep')).toBe('1')
+    expect(tab('Local').querySelector('.rdt-store-tab__count')?.textContent).toBe('0')
+    expect(clearButton().disabled).toBe(true)
+    expect(q('.rdt-store__list .rdt-empty').textContent).toContain('这个存储空间是空的。')
+    expect(storeRows().some((row) => row.dataset.rowKey?.startsWith('store-own:'))).toBe(false)
+  })
+
+  it('Cookie 无法删除时提示失败，不报成功', () => {
+    document.cookie = 'stuck=1; path=/'
+    try {
+      const devtools = mountDevtools({ storagePrefix: 'store-cookie' })
+      devtools.open('storage')
+      click(tab('Cookie'))
+      const setter = vi.spyOn(document, 'cookie', 'set').mockImplementation(() => undefined)
+      const remove = q<HTMLButtonElement>('button[aria-label="删除 stuck"]')
+      click(remove)
+      click(remove)
+      setter.mockRestore()
+      const toasts = qa('.rdt-toast').map((toast) => toast.textContent ?? '')
+      expect(toasts.some((text) => text.includes('删除失败'))).toBe(true)
+      expect(toasts.some((text) => text.includes('已删除 Cookie stuck'))).toBe(false)
+    } finally {
+      document.cookie = 'stuck=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+    }
+  })
+
+  it('「新增」打开空白详情时列表没有高亮行', () => {
+    localStorage.setItem('k1', '1')
+    const devtools = mountDevtools({ storagePrefix: 'store-create' })
+    devtools.open('storage')
+    setWidth('.rdt-store', 700)
+    click(storeRows().find((row) => row.dataset.rowKey === 'k1')!)
+    click(q('.rdt-store .rdt-detail-bar__back'))
+    expect(storeRows().find((row) => row.dataset.rowKey === 'k1')?.classList.contains('is-active')).toBe(true)
+    click(qa<HTMLButtonElement>('.rdt-store button').find((button) => button.textContent?.includes('新增'))!)
+    expect(storeRows().some((row) => row.classList.contains('is-active'))).toBe(false)
+  })
+})
+
 describe('Escape 在插件内生效（交互设计 6.2、6.4）', () => {
   const escape = (target: Element) =>
     target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
