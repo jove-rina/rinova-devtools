@@ -337,7 +337,10 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
       footer.hidden = false
       footer.replaceChildren(paintPager(`${start}–${end} / ${total}`, page, pageCount, (nextPage) => {
         const path = active.dataset.path
-        if (path) turnPage.get(path)?.(nextPage)
+        if (path) {
+          turnPage.get(path)?.(nextPage)
+          tree.scrollTop = 0
+        }
       }))
     }
 

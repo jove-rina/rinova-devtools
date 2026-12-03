@@ -135,7 +135,7 @@ handle.dispose()
 - **ScrollArea**：`content`、`ariaLabel`、`maxHeight`
 - **Splitter**：`first` / `second`、`direction`、`size` / `defaultSize`、`minSize` / `maxSize`、`onResize`。分割条是 8px 命中区、中间 1px 视觉线和微手柄；双击手柄会回到 `defaultSize`（缺省 50）。React 额外接受旧名 `secondPane`。
 - **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
-- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，并用与键名分开的弱徽章标记类型。`Date` 展示类型标记和可读的 `YYYY-MM-DD HH:mm:ss UTC`，不是带引号的 ISO 字符串。悬停或聚焦时提供文案为「复制值」「复制路径」的两个按钮（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时采用「上树下分页」，分页条在页脚，默认高度下首屏可见；普通对象不分页。含换行或超过 96 字的长文本默认折叠为 3 行，提供「展开 / 收起」。
+- **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，并用与键名分开的弱徽章标记类型。`Date` 展示类型标记和可读的 `YYYY-MM-DD HH:mm:ss UTC`，不是带引号的 ISO 字符串。悬停或聚焦时提供文案为「复制值」「复制路径」的两个按钮（成功时走 `flashCopied`）。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时采用「上树下分页」，分页条始终贴底，分页态默认高 `20rem`，独占确定高度的分栏窗格或滚动区时填满容器。翻页后树区从顶部显示，普通对象不分页。含换行或超过 96 字的长文本默认折叠为 3 行，提供「展开 / 收起」。
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，并在工具栏给出「内容较大，已用纯文本展示」。组件仍是只读查看器，降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。

@@ -1244,14 +1244,12 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const scrollHost = pagedView.closest(".rdt-layout-scroll")
     const scrollBox = scrollHost ? scrollHost.getBoundingClientRect() : null
     const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-    const capPx = parseFloat(getComputedStyle(pagedView).maxHeight)
     const pagerVisible = !footer.hidden
       && footBox.height > 0
       && footBox.top >= jsonBox.top - 1
       && footBox.bottom <= jsonBox.bottom + 2
       // M2：自适应高度的滚动区里保留 20rem 上限，分页条不被推出可视区
-      && Number.isFinite(capPx) && capPx > 0
-      && jsonBox.height <= Math.max(capPx, 20 * remPx) + 2
+      && jsonBox.height > 0 && jsonBox.height <= 20 * remPx + 2
       // 分页条滚入后须完整落在滚动区可视范围内（见下方 pagerInScroll）
     if (scrollHost) {
       footer.scrollIntoView({ block: "nearest" })
@@ -1305,6 +1303,27 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && labeled && copiedOk && pagerVisible && pagerInScroll && longFolded
       && armed && overlays.textContent.includes("已确认执行")
       && editorReady
+  })()`, true)
+
+  await check(`${name} S6 JsonView 翻页保持分页条位置并重置树区滚动`, page, `(async () => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const view = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"]')
+    const json = view.querySelector('.rdt-json-view.is-paged')
+    const tree = json.querySelector('.rdt-json-view__tree')
+    const footer = json.querySelector('.rdt-json-view__footer')
+    const before = footer.getBoundingClientRect()
+    const height = json.getBoundingClientRect().height
+    tree.scrollTop = 60
+    if (tree.scrollTop <= 0) return '第一页树区应可滚动'
+    footer.querySelector('button:last-child').click()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const next = footer.getBoundingClientRect()
+    if (Math.abs(before.top - next.top) > 1 || Math.abs(height - json.getBoundingClientRect().height) > 1) {
+      return '翻页前后分页条或 JsonView 高度变了'
+    }
+    const reset = tree.scrollTop === 0 && footer.textContent.includes('101')
+    footer.querySelector('button:nth-last-child(2)').click()
+    return reset && tree.scrollTop === 0 && Math.abs(before.bottom - footer.getBoundingClientRect().bottom) <= 1
   })()`, true)
 
   // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。

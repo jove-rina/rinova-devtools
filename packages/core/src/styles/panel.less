@@ -734,27 +734,9 @@
   min-height: 0;
 }
 
-.rdt-plugin-view > .rdt-json-view.is-paged,
-.rdt-plugin-view > .rdt-layout-section .rdt-json-view.is-paged {
+.rdt-plugin-view .rdt-json-view.is-paged {
   flex: 0 0 auto;
-  overflow: hidden;
-  min-height: 12rem;
-  max-height: 20rem;
-}
-
-.rdt-plugin-view .rdt-splitter__pane .rdt-json-view.is-paged {
-  flex: 1 1 auto;
   min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
-}
-
-/* ScrollArea 的内容是自适应高度：max-height 的百分比不生效，会盖掉 20rem 上限，
-   分页条被推到可视区外。这里直接保留 20rem 上限；分栏窗格（定高）仍取 100%。 */
-.rdt-plugin-view .rdt-layout-scroll .rdt-json-view.is-paged {
-  flex: 0 0 auto;
-  min-height: 12rem;
-  max-height: 20rem;
   overflow: hidden;
 }
 
