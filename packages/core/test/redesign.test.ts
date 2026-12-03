@@ -172,7 +172,7 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 640px')
     expect(netRows()[0].style.height).toBe('36px')
 
-    // jsdom 无布局：给容器 600px 宽，选中后进入 Splitter 两栏（交互设计 6.4，阈值 480px）
+    // jsdom 无布局：给容器 600px 宽，选中后进入 Splitter 两栏（交互设计 6.4，阈值 584px）
     Object.defineProperty(q('.rdt-net .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 600 })
     click(netRows()[0])
     expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('split')

@@ -1,6 +1,7 @@
 // 交互设计 6.4：网络、存储 Splitter 两栏 + 官方 Table（第 1 项），以及 6.4「存储清空」与 6.5 存储删除确认
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { click, mountDevtools, press, q, qa, shadow, tick, type } from './helpers'
+import { splitRange } from '../src/plugins/master-detail'
 
 const realFetch = window.fetch
 afterEach(() => {
@@ -41,55 +42,55 @@ const separator = (scope = '.rdt-net') => shadow().querySelector<HTMLElement>(`$
 const savedUi = (prefix: string) => JSON.parse(localStorage.getItem(`${prefix}:ui`) ?? '{}')
 
 describe('网络：列表与详情两栏（交互设计 6.4）', () => {
-  it('未选中时列表占满、没有分割条；内容区 >= 480px 选中后分栏，列表默认 55%', async () => {
+  it('未选中时列表占满、没有分割条；内容区 >= 584px 选中后分栏，列表默认 67%', async () => {
     await mountNet('split-net-default', ['/api/a', '/api/b'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     expect(layout()).toBe('list')
     expect(separator()).toBeNull()
     click(netRows()[0])
     expect(layout()).toBe('split')
     const handle = separator()!
-    expect(handle.getAttribute('aria-valuenow')).toBe('55')
-    expect(handle.getAttribute('aria-valuemin')).toBe('35')
+    expect(handle.getAttribute('aria-valuenow')).toBe('67')
+    expect(handle.getAttribute('aria-valuemin')).toBe('50')
     expect(handle.getAttribute('aria-valuemax')).toBe('75')
   })
 
-  it('内容区 < 480px 选中后详情替换列表，不出现分割条', async () => {
+  it('内容区 < 584px 选中后详情替换列表，不出现分割条', async () => {
     await mountNet('split-net-narrow', ['/api/a'])
-    setWidth('.rdt-net', 479)
+    setWidth('.rdt-net', 583)
     click(netRows()[0])
     expect(layout()).toBe('detail')
     expect(separator()).toBeNull()
     expect(qa('.rdt-net__list')).toHaveLength(0)
   })
 
-  it('拖动范围夹在 35%–75%，比例按插件分别记住，重新挂载后保留，双击回 55% 并清除记忆', async () => {
+  it('760px 下拖动范围夹在 50%–75%，比例按插件分别记住，重新挂载后保留，双击回 67% 并清除记忆', async () => {
     const devtools = await mountNet('split-net-persist', ['/api/a'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows()[0])
     const handle = separator()!
     press('End', {}, handle)
     expect(handle.getAttribute('aria-valuenow')).toBe('75')
     expect(savedUi('split-net-persist').splitNetwork).toBe(75)
     press('Home', {}, handle)
-    expect(handle.getAttribute('aria-valuenow')).toBe('35')
-    expect(savedUi('split-net-persist').splitNetwork).toBe(35)
+    expect(handle.getAttribute('aria-valuenow')).toBe('50')
+    expect(savedUi('split-net-persist').splitNetwork).toBe(50)
     expect(savedUi('split-net-persist').splitStorage ?? null).toBeNull()
 
     devtools.destroy()
     await mountNet('split-net-persist', ['/api/b'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows()[0])
-    expect(separator()!.getAttribute('aria-valuenow')).toBe('35')
+    expect(separator()!.getAttribute('aria-valuenow')).toBe('50')
 
     separator()!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
-    expect(separator()!.getAttribute('aria-valuenow')).toBe('55')
+    expect(separator()!.getAttribute('aria-valuenow')).toBe('67')
     expect(savedUi('split-net-persist').splitNetwork ?? null).toBeNull()
   })
 
-  it('「清除本工具数据」后分栏比例回到 55%', async () => {
+  it('「清除本工具数据」后分栏比例回到 67%', async () => {
     const devtools = await mountNet('split-net-reset', ['/api/a'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows()[0])
     press('End', {}, separator()!)
     expect(savedUi('split-net-reset').splitNetwork).toBe(75)
@@ -100,12 +101,12 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     click(reset)
     expect(savedUi('split-net-reset').splitNetwork ?? null).toBeNull()
     devtools.open('network')
-    expect(separator()?.getAttribute('aria-valuenow') ?? '55').toBe('55')
+    expect(separator()?.getAttribute('aria-valuenow') ?? '67').toBe('67')
   })
 
   it('「返回」与 Escape 关闭详情：回到列表占满，刚看过的行仍高亮且获得焦点', async () => {
     await mountNet('split-net-back', ['/api/a', '/api/b', '/api/c'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     const target = netRows()[1]
     const key = target.dataset.rowKey
     click(target)
@@ -124,7 +125,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
 
   it('当前请求被过滤隐藏时详情保持打开，列表没有高亮行', async () => {
     await mountNet('split-net-filter', ['/api/alpha', '/api/beta'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows().find((row) => row.textContent?.includes('alpha'))!)
     type(q<HTMLInputElement>('.rdt-net .rdt-input'), 'beta')
     expect(layout()).toBe('split')
@@ -135,7 +136,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
 
   it('重放后选中新产生的请求', async () => {
     const devtools = await mountNet('split-net-replay', ['/api/a', '/api/b'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows()[0])
     const replay = [...q('.rdt-detail').querySelectorAll('button')].find((button) => button.textContent?.includes('重放'))!
     click(replay)
@@ -226,7 +227,7 @@ describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5
 describe('网络：关闭详情后回焦到未渲染的虚拟行', () => {
   it('原行已滚出虚拟窗口时，先滚回可见再聚焦', async () => {
     await mountNet('net-focus-virtual', Array.from({ length: 100 }, (_, index) => `/api/item-${index}`))
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     const first = netRows()[0]
     const key = first.dataset.rowKey!
     click(first)
@@ -296,7 +297,7 @@ describe('Escape 在插件内生效（交互设计 6.2、6.4）', () => {
 
   it('焦点在网络工具栏时 Escape 关闭详情并把焦点还给原行', async () => {
     await mountNet('esc-net-toolbar', ['/api/a', '/api/b'])
-    setWidth('.rdt-net', 600)
+    setWidth('.rdt-net', 760)
     click(netRows()[1])
     const key = netRows()[1].dataset.rowKey
     const clearBtn = q<HTMLButtonElement>('.rdt-net button[aria-label="清空记录"]')
@@ -329,5 +330,12 @@ describe('Escape 在插件内生效（交互设计 6.2、6.4）', () => {
     const close = q<HTMLButtonElement>('.rdt-window-controls__close')
     expect(close.title).toBe('关闭')
     expect(close.getAttribute('aria-label')).toBe('关闭')
+  })
+})
+
+describe('分栏范围纯函数 splitRange（交互设计 6.4）', () => {
+  it('W=584 时网络 55%–69%、存储 66%–69%', () => {
+    expect(splitRange(584, 'network')).toEqual({ min: 55, max: 69 })
+    expect(splitRange(584, 'storage')).toEqual({ min: 66, max: 69 })
   })
 })

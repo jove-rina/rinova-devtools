@@ -530,7 +530,7 @@ await check(
     netRow().click()
     await new Promise((r) => setTimeout(r, 120))
     const lgFont = getComputedStyle(root).fontSize
-    // 大档默认内容区 ≥ 480px：选中后 Splitter 分栏，列表与详情同时可见
+    // 大档标准内容区约 592px（≥ 584px）：选中后 Splitter 分栏，列表与详情同时可见
     const lgBothVisible = s.querySelector(".rdt-net .rdt-master-detail").dataset.layout === "split" && Boolean(s.querySelector(".rdt-net__list")) && Boolean(s.querySelector(".rdt-detail"))
     const lgRow = Math.round(netRow().getBoundingClientRect().height)
 

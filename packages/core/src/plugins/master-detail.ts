@@ -5,11 +5,33 @@ import { Button, type ButtonProps } from '../ui/form-controls'
 import { Tooltip, type TooltipProps } from '../ui/overlays'
 import { Splitter, type SplitterProps } from '../ui/splitter'
 
-/** 插件内容区宽度达到该值且有选中行时才分栏（交互设计 6.4） */
-export const SPLIT_MIN_WIDTH = 480
-export const SPLIT_DEFAULT = 55
-export const SPLIT_MIN = 35
+/** 插件内容区实宽 W 达到该值且详情打开时才分栏（交互设计 6.4） */
+export const SPLIT_MIN_WIDTH = 584
+/** Splitter 手柄宽度，两栏可分配宽度 A = W − 8 */
+export const SPLIT_HANDLE = 8
+/** 列表默认占 A 的百分比；双击回到该值 */
+export const SPLIT_DEFAULT = 67
+/** 列表比例的绝对下限 / 上限（%） */
+export const SPLIT_MIN = 50
 export const SPLIT_MAX = 75
+/** 详情宽度下限（px） */
+export const SPLIT_DETAIL_MIN = 176
+/** 列表宽度下限 L（px）：默认列合计 + 18px 滚动条与舍入余量 */
+export const SPLIT_LIST_MIN: Readonly<Record<SplitPlugin, number>> = { network: 314, storage: 376 }
+
+/**
+ * 按插件内容区实宽 W 计算列表比例的拖动范围（交互设计 6.4、设计规范 5.4）：
+ * A = W − 8；min = max(50, ceil(100 × L / A))；max = min(75, floor(100 × (A − 176) / A))。
+ * 窄到上下限交叉时（W 低于阈值，本不该分栏）上限取下限，保证范围非空。
+ */
+export function splitRange(width: number, plugin: SplitPlugin): { min: number; max: number } {
+  const available = width - SPLIT_HANDLE
+  if (!(available > 0)) return { min: SPLIT_MIN, max: SPLIT_MIN }
+  // 先在整数上乘 100 再除，避免 0.1 级浮点误差把整除结果多进一位
+  const min = Math.max(SPLIT_MIN, Math.ceil((100 * SPLIT_LIST_MIN[plugin]) / available))
+  const max = Math.min(SPLIT_MAX, Math.floor((100 * (available - SPLIT_DETAIL_MIN)) / available))
+  return { min, max: Math.max(min, max) }
+}
 
 export interface MasterDetail {
   /** 承载列表与详情的容器 */
@@ -69,8 +91,21 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
   let splitter: ComponentHandle<SplitterProps, { resize: number }> | null = null
   let savedTop = 0
 
+  // 已存比例原样交给 Splitter，由它按当前范围显示夹取后的值；夹取不回写记忆，变宽后恢复已存比例
   const ratio = () => rt.ui.getSplit(plugin) ?? SPLIT_DEFAULT
   const wide = () => el.clientWidth >= SPLIT_MIN_WIDTH
+  const range = () => {
+    const { min, max } = splitRange(el.clientWidth, plugin)
+    return { minSize: min, maxSize: max }
+  }
+  let lastWidth = -1
+  /** 宽度变化时只重算拖动范围与显示比例 */
+  const syncRange = () => {
+    const width = el.clientWidth
+    if (!splitter || width === lastWidth) return
+    lastWidth = width
+    splitter.patchProps({ size: ratio(), ...range() })
+  }
 
   function layout(animate: boolean) {
     const nextSplit = opened && wide()
@@ -79,6 +114,7 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     if (el.dataset.layout === nextLayout && el.childNodes.length === 1) {
       detail.classList.toggle('is-entering', animate && opened && !nextSplit)
       split = nextSplit
+      if (nextSplit) syncRange()
       return
     }
     const scroller = options.scroller()
@@ -95,8 +131,7 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
           first: listPane,
           second: detail,
           defaultSize: SPLIT_DEFAULT,
-          minSize: SPLIT_MIN,
-          maxSize: SPLIT_MAX,
+          ...range(),
           size: ratio(),
           ariaLabel: `调整列表与${options.detailLabel}宽度`,
           onResize: (size) => {
@@ -105,8 +140,10 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
           }
         })
         splitter.el.classList.add('rdt-master-detail__split')
+        lastWidth = el.clientWidth
       } else {
-        splitter.patchProps({ size: ratio() })
+        lastWidth = -1
+        syncRange()
       }
       if (el.firstChild !== splitter.el || el.childNodes.length !== 1) el.replaceChildren(splitter.el)
     } else {
@@ -145,7 +182,9 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
   escapeScope.addEventListener('keydown', onKeydown)
 
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-    if (opened && wide() !== split) layout(false)
+    if (!opened) return
+    if (wide() !== split) layout(false)
+    else if (split) syncRange()
   })
   observer?.observe(el)
   const offReset = rt.bus.on('ui:reset', () => splitter?.patchProps({ size: SPLIT_DEFAULT }))
