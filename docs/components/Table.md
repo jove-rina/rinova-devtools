@@ -26,7 +26,7 @@
 - `selectable` 时，行复选框与表头全选联动；部分选中时表头为 `indeterminate`。选择变化触发 `onSelectionChange`。
 - 点击行（若可点）触发 `onRowClick`，并可出现当前行高亮（`activeRowKey` 或非受控的本地当前行）。
 - 「列设置」打开官方弹出层，用复选框显隐列；至少保留一列。可由 `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` 受控或非受控。
-- 拖拽表头分隔条调整列宽，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px，保证默认宽度下关键列可读。列宽可由 `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` 受控或非受控。
+- 拖拽表头分隔条调整列宽，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px，保证默认宽度下关键列可读。表格总宽等于各列宽之和，列宽总和不足容器时不再按比例拉伸，拖宽增量与拖动距离一致。列宽可由 `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` 受控或非受控。
 - 表格若在组件内部滚动容器中：表体滚动、表头钉住。若在文档流中按内容撑开：滚动发生在外层插件视图，不要求表头在外层滚动时钉住。
 
 ## 4. 状态
