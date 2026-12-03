@@ -1078,8 +1078,8 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     await until(() => view.classList.contains("is-active") && view.querySelector("tbody tr"))
     const pathHeader = [...view.querySelectorAll("th")].find((header) => header.textContent.includes("请求路径"))
     const keyColReadable = pathHeader.getBoundingClientRect().width >= 150
-    const settings = [...view.querySelectorAll("button")].find((button) => button.textContent.includes("列设置"))
-    settings.click()
+    const headBox = pathHeader.getBoundingClientRect()
+    pathHeader.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: headBox.x + 10, clientY: headBox.y + 10 }))
     await until(() => s.querySelector(".rdt-table__column-menu"))
     const menu = s.querySelector(".rdt-table__column-menu")
     const statusBox = [...menu.querySelectorAll("input[type=checkbox]")].find((box) => (box.closest("label")?.textContent || box.getAttribute("aria-label") || "").includes("状态码"))
@@ -1096,7 +1096,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     await frame()
     const resized = livePath.getBoundingClientRect().width >= startWidth + 70
-    settings.click()
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
 
     rail("form").click()
     const form = plugin("form")

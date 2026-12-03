@@ -360,9 +360,12 @@ it('hides table columns from settings and reports width changes', () => {
     expect(table.el.querySelector('.rdt-table__title')?.textContent).toBe('标题')
     const titleCol = table.el.querySelector('col[data-key="title"]') as HTMLElement
     expect(Number.parseFloat(titleCol.style.width)).toBeGreaterThanOrEqual(160)
-    const settings = [...table.el.querySelectorAll('button')].find((button) => button.textContent === '列设置')!
-    vi.spyOn(settings, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 80, height: 24 }] as unknown as DOMRectList)
-    settings.click()
+    const head = table.el.querySelector('thead') as HTMLElement
+    expect(table.el.querySelector('.rdt-table__settings')).toBeNull()
+    vi.spyOn(head, 'getClientRects').mockReturnValue([{ x: 0, y: 0, width: 400, height: 32 }] as unknown as DOMRectList)
+    const menuEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 20 })
+    head.querySelector('th')!.dispatchEvent(menuEvent)
+    expect(menuEvent.defaultPrevented).toBe(true)
     const menu = document.getElementById('rdt-page-overlays')?.shadowRoot?.querySelector('.rdt-table__column-menu') as HTMLElement
     expect(menu).not.toBeNull()
     const boxes = [...menu.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]

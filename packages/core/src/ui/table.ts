@@ -1,5 +1,5 @@
 import { defineComponent, mount, type ComponentHandle } from './component'
-import { button, h } from './dom'
+import { h } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
 import { createPopup } from './popup'
 import { previewValue } from '../utils/format'
@@ -101,10 +101,8 @@ export function defineTable<Row extends object = object>() {
       const table = h('table', null, [colgroup, head, body])
       scroller.append(table)
       el.append(scroller)
-      const settingsButton = button('列设置', { tone: 'ghost', size: 'sm', icon: 'settings', ariaLabel: '列设置' })
-      const settingsHeader = h('th', { scope: 'col', class: 'rdt-table__settings' }, settingsButton)
       const settingsPanel = h('div', { class: 'rdt-table__column-menu', role: 'group', 'aria-label': '列设置' })
-      const popup = createPopup(settingsButton, settingsPanel, { placement: 'bottom' })
+      const popup = createPopup(head, settingsPanel, { placement: 'bottom' })
       const optionHandles = new Map<string, ComponentHandle<CheckboxProps, { change: boolean }, HTMLLabelElement>>()
       let dragging: { key: string; startX: number; startWidth: number } | null = null
       const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
@@ -180,10 +178,6 @@ export function defineTable<Row extends object = object>() {
           cols[index]?.style.setProperty('width', `${width}px`)
           total += width
           index += 1
-        }
-        if (showSettings()) {
-          cols[index]?.style.setProperty('width', '6.5rem')
-          total += 104
         }
         table.style.width = `${total}px`
       }
@@ -286,7 +280,6 @@ export function defineTable<Row extends object = object>() {
         const cols: HTMLElement[] = []
         if (props.selectable) cols.push(h('col', { class: 'rdt-table__select-col' }))
         for (const item of columns) cols.push(h('col', { dataset: { key: item.key } }))
-        if (showSettings()) cols.push(h('col', { class: 'rdt-table__settings-col' }))
         colgroup.replaceChildren(...cols)
         applyWidths(columns)
 
@@ -339,7 +332,6 @@ export function defineTable<Row extends object = object>() {
           headerCheck.indeterminate = checkedCount > 0 && !all
           headers.unshift(h('th', { scope: 'col', 'aria-label': '选择', class: 'rdt-table__select' }, headerCheck))
         }
-        if (showSettings()) headers.push(settingsHeader)
         head.replaceChildren(h('tr', null, headers))
         if (focusedKey !== undefined) {
           Array.from(head.querySelectorAll('button')).find((control) => control.dataset.sortKey === focusedKey)?.focus()
@@ -371,7 +363,6 @@ export function defineTable<Row extends object = object>() {
             })
             cells.unshift(h('td', { class: 'rdt-table__select' }, check))
           }
-          if (showSettings()) cells.push(h('td', { class: 'rdt-table__settings' }))
           return h('tr', {
             class: [key === active ? 'is-active' : '', clickable ? 'is-clickable' : ''].filter(Boolean).join(' ') || undefined,
             dataset: { rowKey: String(key) },
@@ -387,10 +378,12 @@ export function defineTable<Row extends object = object>() {
         }))
         paintSettings()
       }
-      settingsButton.addEventListener('click', () => {
+      head.addEventListener('contextmenu', (event) => {
+        if (!showSettings()) return
+        event.preventDefault()
         paintSettings()
-        if (popup.isOpen()) popup.close()
-        else popup.open()
+        popup.close()
+        popup.open({ x: event.clientX, y: event.clientY })
       })
       const update = (next: TableProps<Row>) => {
         props = next

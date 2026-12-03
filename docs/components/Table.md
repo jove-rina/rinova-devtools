@@ -16,7 +16,7 @@
 - 可选的全选列。
 - 表体行：单元格、可选的行选择框、当前行高亮。
 - 无数据时显示 `empty` 文案。
-- 默认在表头末列提供「列设置」按钮（可用 `columnSettings={false}` 关闭）。
+- 默认在表头右键弹出「列设置」菜单（不占单独一列，可用 `columnSettings={false}` 关闭）。
 - 列分隔处的拖拽条（`.rdt-table__resizer`），拖拽时有强调色参考线。
 - 横向滚动发生在 `.rdt-table__scroller`，表头与列对齐。
 
@@ -25,8 +25,8 @@
 - 点击可排序列表头，在升序 → 降序 → 取消（回到未排序）之间循环，触发 `onSortChange`，并用 `aria-sort` 声明当前方向。
 - `selectable` 时，行复选框与表头全选联动；部分选中时表头为 `indeterminate`。选择变化触发 `onSelectionChange`。
 - 点击行（若可点）触发 `onRowClick`，并可出现当前行高亮（`activeRowKey` 或非受控的本地当前行）。
-- 「列设置」打开官方弹出层，用复选框显隐列；至少保留一列。可由 `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` 受控或非受控。
-- 拖拽表头分隔条调整列宽，最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px，保证默认宽度下关键列可读。表格总宽等于各列宽之和，列宽总和不足容器时不再按比例拉伸，拖宽增量与拖动距离一致。列宽可由 `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` 受控或非受控。
+- 在表头右键打开「列设置」官方弹出层，用复选框显隐列；至少保留一列。可由 `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` 受控或非受控。
+- 拖拽列边界的手柄调整列宽（手柄常驻可见，悬停或拖动时高亮），最小 64px；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px，保证默认宽度下关键列可读。表格总宽等于各列宽之和，列宽总和不足容器时不再按比例拉伸，拖宽增量与拖动距离一致。列宽可由 `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` 受控或非受控。
 - 表格若在组件内部滚动容器中：表体滚动、表头钉住。若在文档流中按内容撑开：滚动发生在外层插件视图，不要求表头在外层滚动时钉住。
 
 ## 4. 状态

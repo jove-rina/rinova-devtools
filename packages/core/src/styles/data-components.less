@@ -109,24 +109,41 @@
   white-space: nowrap;
 }
 
-.rdt-table__settings {
-  width: 1%;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.rdt-table__settings .rdt-btn {
-  margin: 0;
-}
-
 .rdt-table__resizer {
   position: absolute;
   top: 0;
-  right: -3px;
+  right: -5px;
   z-index: 2;
-  width: 7px;
+  width: 11px;
   height: 100%;
   cursor: col-resize;
+  touch-action: none;
+}
+
+.rdt-table__resizer::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 50%;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--rdt-text-muted, var(--rdt-border));
+  opacity: 0.55;
+  transform: translateX(-50%);
+  transition: opacity 0.12s, background 0.12s, top 0.12s, bottom 0.12s;
+}
+
+.rdt-table th:hover .rdt-table__resizer::after {
+  opacity: 0.9;
+}
+
+.rdt-table__resizer:hover::after,
+.rdt-table.is-resizing .rdt-table__resizer::after {
+  top: 10%;
+  bottom: 10%;
+  background: var(--rdt-accent);
+  opacity: 1;
 }
 
 .rdt-table.is-resizing,

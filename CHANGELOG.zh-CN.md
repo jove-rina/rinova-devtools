@@ -36,7 +36,7 @@
 ### 变更
 
 - `DatePicker` 默认单日点选即关闭，并支持年 / 月快选；新增 `min` / `max` 与 `readonly`。
-- `Table` 默认提供「列设置」显隐列（至少保留一列），可拖拽列宽；新增 `hiddenKeys` / `columnWidths` 等受控接口。标题 / 路径等关键列默认至少 160px，保证默认宽度下可读。
+- `Table` 在表头右键打开「列设置」菜单显隐列（至少保留一列，不占单独一列），列边界常驻可见的拖拽手柄用于调整列宽；新增 `hiddenKeys` / `columnWidths` 等受控接口。标题 / 路径等关键列默认至少 160px，保证默认宽度下可读。
 - `JsonView` 的「复制值」与「复制路径」改为可区分的文字按钮；分页改为上树下分页，默认高度下首屏可见；`Error` / `Map` / `Set` 使用弱徽章，`Date` 展示可读的 UTC 时间；长文本默认折叠并可展开。
 - 官方 `Button` 增加 `confirm` 两段式确认（默认「确认执行？」，倒计时 `BUTTON_CONFIRM_MS`）。
 - `createDevtools({ builtinPlugins })` 按数组书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在后面。
