@@ -86,6 +86,8 @@
 - `Field` 改为 `<div>`，用 `<label for>` 关联首个可聚焦控件；`error` 时设置 `aria-invalid` 并高亮控件。
 - 只读 `Radio` / `RadioGroup` 点击其他项后，原选中项不再被取消、整组也不会变成无选中：只读时在 `click` 阶段阻止原生勾选变化，控件仍可聚焦（不是 `disabled`），不触发 `onChange`；`CheckboxGroup` / `Checkbox` 同样不会被点动。Native / Vue / React 三端一致。
 - `DatePicker` 用方向键走到 `min` / `max` 边界后再按越界方向，焦点保持在当前日期，不再因目标按钮 `disabled` 而掉到页面 `body`，之后方向键和 Escape 仍可用。
+- `Input` / `Textarea` 的 `disabled` 现在有明显的停用观感：透明度与 `Select` / `Switch` 同档（0.55），光标为 `not-allowed`；`readonly` 保持原有可读观感，不再比禁用更“灰”。
+- 分页 `JsonView` 放进 `ScrollArea`（`.rdt-layout-scroll`）这类自适应高度容器时，不再被 `max-height: 100%` 盖掉 20rem 上限而撑到数千像素、把分页条推出可视区；分栏窗格等定高容器仍取 100%。官方 e2e 增加了对应断言。
 
 ### 验证
 

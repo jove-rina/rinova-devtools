@@ -1106,8 +1106,23 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const readonlySwitch = form.querySelector('[aria-label="只读开关"]')
     const beforeSwitch = readonlySwitch.getAttribute("aria-checked")
     readonlySwitch.click()
+    // M1：禁用要明显停用（透明度低于 1、not-allowed），只读保持可读（透明度 1）；Textarea 共用同一套规则
+    const probe = document.createElement("textarea")
+    probe.className = "rdt-textarea"
+    probe.disabled = true
+    form.append(probe)
+    const disabledStyle = getComputedStyle(disabledInput)
+    const readonlyStyle = getComputedStyle(readonlyInput)
+    const textareaStyle = getComputedStyle(probe)
+    const disabledLook = parseFloat(disabledStyle.opacity) < 0.9
+      && disabledStyle.cursor === "not-allowed"
+      && parseFloat(readonlyStyle.opacity) === 1
+      && parseFloat(textareaStyle.opacity) < 0.9
+      && textareaStyle.cursor === "not-allowed"
+    probe.remove()
     const formLock = readonlyInput.readOnly && !readonlyInput.disabled
       && disabledInput.disabled
+      && disabledLook
       && readonlySwitch.getAttribute("aria-checked") === beforeSwitch
     const readonlySelect = form.querySelector('[aria-label="只读状态"], [aria-label^="只读状态:"]')
     const beforeSelect = readonlySelect.textContent
@@ -1159,10 +1174,26 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const footer = pagedView.querySelector(".rdt-json-view__footer")
     const jsonBox = pagedView.getBoundingClientRect()
     const footBox = footer.getBoundingClientRect()
+    const scrollHost = pagedView.closest(".rdt-layout-scroll")
+    const scrollBox = scrollHost ? scrollHost.getBoundingClientRect() : null
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const capPx = parseFloat(getComputedStyle(pagedView).maxHeight)
     const pagerVisible = !footer.hidden
       && footBox.height > 0
       && footBox.top >= jsonBox.top - 1
       && footBox.bottom <= jsonBox.bottom + 2
+      // M2：自适应高度的滚动区里保留 20rem 上限，分页条不被推出可视区
+      && Number.isFinite(capPx) && capPx > 0
+      && jsonBox.height <= Math.max(capPx, 20 * remPx) + 2
+      // 分页条滚入后须完整落在滚动区可视范围内（见下方 pagerInScroll）
+    if (scrollHost) {
+      footer.scrollIntoView({ block: "nearest" })
+      await frame()
+    }
+    const footNow = footer.getBoundingClientRect()
+    const scrollNow = scrollHost ? scrollHost.getBoundingClientRect() : null
+    const pagerInScroll = !scrollNow
+      || (footNow.top >= scrollNow.top - 1 && footNow.bottom <= scrollNow.bottom + 1)
     const valueBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "复制值" || button.getAttribute("aria-label") === "复制值")
     const pathBtn = [...overlays.querySelectorAll("button")].find((button) => button.textContent === "复制路径" || button.getAttribute("aria-label") === "复制路径")
     const labeled = Boolean(valueBtn && pathBtn && valueBtn !== pathBtn)
@@ -1204,7 +1235,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
 
     return keyColReadable && hiddenOk && resized && formLock && selectLocked
       && blocked && yearBlocked && picked
-      && labeled && copiedOk && pagerVisible && longFolded
+      && labeled && copiedOk && pagerVisible && pagerInScroll && longFolded
       && armed && overlays.textContent.includes("已确认执行")
       && editorReady
   })()`, true)

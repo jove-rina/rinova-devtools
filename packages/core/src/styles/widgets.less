@@ -159,6 +159,13 @@
   color: var(--rdt-text-secondary);
 }
 
+/* 禁用：与 Select / Switch 同档（0.55），明显停用；只读保持可读，不走这一档 */
+.rdt-input:disabled,
+.rdt-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .rdt-select {
   position: relative;
   display: block;
