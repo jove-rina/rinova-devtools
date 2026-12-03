@@ -390,6 +390,26 @@
   margin-inline-start: 0;
 }
 
+.rdt-json-view__copy-labels {
+  display: grid;
+  justify-items: center;
+}
+
+.rdt-json-view__copy-labels > .rdt-btn__label {
+  grid-area: 1 / 1;
+}
+
+.rdt-json-view__copy-labels > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.rdt-json-view__actions .rdt-btn.is-copy-failed {
+  color: var(--rdt-error);
+  border-color: var(--rdt-error-border);
+  background: var(--rdt-error-soft);
+}
+
+.rdt-json-view__actions:has(> .rdt-btn:is(.is-copied, .is-copy-failed)),
 .rdt-json-view__leaf:hover .rdt-json-view__actions,
 .rdt-json-view__leaf:focus-within .rdt-json-view__actions,
 .rdt-json-view summary:hover .rdt-json-view__actions,

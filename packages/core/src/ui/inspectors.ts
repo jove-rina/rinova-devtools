@@ -1,7 +1,7 @@
 import { copyText } from '../core/storage'
 import { previewValue } from '../utils/format'
 import { defineComponent } from './component'
-import { button, flashCopied, h } from './dom'
+import { button, COPY_FEEDBACK_MS, flashCopied, h } from './dom'
 
 export interface CopyResult {
   text: string
@@ -182,34 +182,50 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
     const el = h('div', { class: 'rdt-json-view' })
     const tree = h('div', { class: 'rdt-json-view__tree' })
     const footer = h('div', { class: 'rdt-json-view__footer', hidden: true })
-    el.append(tree, footer)
+    const status = h('span', { class: 'rdt-sr-only', role: 'status', 'aria-live': 'polite' })
+    el.append(tree, footer, status)
     let disposed = false
+    let announcementTimer: ReturnType<typeof setTimeout> | undefined
     const expandedTexts = new Set<string>()
     const turnPage = new Map<string, (next: number) => void>()
 
+    const announce = (message: string) => {
+      clearTimeout(announcementTimer)
+      status.textContent = ''
+      // Give the live region a separate update before repeating the same text.
+      announcementTimer = setTimeout(() => {
+        status.textContent = message
+        announcementTimer = setTimeout(() => { status.textContent = '' }, COPY_FEEDBACK_MS)
+      }, 50)
+    }
+
     const copyActions = (path: string, value: unknown) => {
-      const valueBtn = button('复制值', {
-        tone: 'ghost', size: 'sm',
-        title: '复制值',
-        ariaLabel: '复制值'
-      })
-      const pathBtn = button('复制路径', {
-        tone: 'ghost', size: 'sm',
-        title: `复制路径 ${path}`,
-        ariaLabel: '复制路径'
-      })
-      const run = async (event: Event, text: string, btn: HTMLButtonElement) => {
+      const successLabel = '已复制'
+      const failureLabel = '复制失败'
+      const makeCopyButton = (label: string, title: string) => {
+        const btn = button(label, { tone: 'ghost', size: 'sm', title, ariaLabel: label })
+        btn.replaceChildren(h('span', { class: 'rdt-json-view__copy-labels' }, [
+          h('span', { class: 'rdt-btn__label', text: label, dataset: { copyLabel: '' } }),
+          h('span', { class: 'rdt-btn__label', text: successLabel, dataset: { copyLabel: successLabel }, 'aria-hidden': 'true' }),
+          h('span', { class: 'rdt-btn__label', text: failureLabel, dataset: { copyLabel: failureLabel }, 'aria-hidden': 'true' })
+        ]))
+        return btn
+      }
+      const valueBtn = makeCopyButton('复制值', '复制值')
+      const pathBtn = makeCopyButton('复制路径', `复制路径 ${path}`)
+      const run = async (event: Event, text: string, btn: HTMLButtonElement, successMessage: string) => {
         event.preventDefault()
         event.stopPropagation()
         const ok = await copyText(text)
         if (disposed) return
-        if (ok) flashCopied(btn)
+        flashCopied(btn, { label: ok ? successLabel : failureLabel, ok })
+        announce(ok ? successMessage : failureLabel)
         const result = { text, ok }
         props.onCopy?.(result)
         emit('copy', result)
       }
-      valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn))
-      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn))
+      valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn, '已复制值'))
+      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn, '已复制路径'))
       return h('span', { class: 'rdt-json-view__actions' }, [valueBtn, pathBtn])
     }
 
@@ -375,7 +391,13 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         props = next
         if (changed) render(preserve)
       },
-      dispose: () => { disposed = true; tree.replaceChildren(); footer.replaceChildren() }
+      dispose: () => {
+        disposed = true
+        clearTimeout(announcementTimer)
+        status.textContent = ''
+        tree.replaceChildren()
+        footer.replaceChildren()
+      }
     }
   }
 })

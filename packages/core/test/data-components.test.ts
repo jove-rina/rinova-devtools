@@ -49,6 +49,87 @@ it('expands JSON lazily, handles cycles, and copies an escaped path', async () =
   }
 })
 
+it.each([
+  ['复制值', 'test value', '已复制', '已复制值', true],
+  ['复制路径', '$', '已复制', '已复制路径', true],
+  ['复制值', 'test value', '复制失败', '复制失败', false]
+] as const)('JsonView %s：显示 %s 的复制结果并播报（%s / %s）', async (label, text, feedback, announcement, ok) => {
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
+  const writeText = vi.fn(async () => { if (!ok) throw new Error('clipboard denied') })
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn(() => false) })
+  vi.useFakeTimers()
+  const onCopy = vi.fn()
+  const view = mount(JsonView, { value: 'test value', onCopy }, document.body)
+  try {
+    const btn = view.el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+    const shown = () => btn.querySelector('.rdt-btn__label:not([aria-hidden="true"])')?.textContent
+    const statuses = view.el.querySelectorAll('.rdt-sr-only[role="status"][aria-live="polite"]')
+    const status = statuses[0]
+
+    btn.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(shown()).toBe(feedback)
+    expect(statuses).toHaveLength(1)
+    expect(btn.getAttribute('aria-label')).toBe(label)
+    expect(btn.classList.contains(ok ? 'is-copied' : 'is-copy-failed')).toBe(true)
+    expect(writeText).toHaveBeenCalledWith(text)
+    expect(onCopy).toHaveBeenCalledWith({ text, ok })
+    await vi.advanceTimersByTimeAsync(100)
+    expect(status.textContent).toBe(announcement)
+    await vi.advanceTimersByTimeAsync(1099)
+    expect(shown()).toBe(feedback)
+    await vi.advanceTimersByTimeAsync(101)
+    expect(shown()).toBe(label)
+    expect(status.textContent).toBe('')
+  } finally {
+    view.dispose()
+    vi.useRealTimers()
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+    if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
+    else Reflect.deleteProperty(document, 'execCommand')
+  }
+})
+
+it('JsonView 重复复制重启各按钮的恢复时间并重新播报同一结果', async () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  vi.useFakeTimers()
+  const view = mount(JsonView, { value: 'test value' }, document.body)
+  try {
+    const value = view.el.querySelector<HTMLButtonElement>('button[aria-label="复制值"]')!
+    const path = view.el.querySelector<HTMLButtonElement>('button[aria-label="复制路径"]')!
+    const status = view.el.querySelector('[role="status"]')!
+    path.click()
+    await vi.advanceTimersByTimeAsync(500)
+    value.click()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(value.classList.contains('is-copied')).toBe(true)
+    expect(status?.textContent).toBe('已复制值')
+
+    value.click()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(status.textContent).toBe('')
+    await vi.advanceTimersByTimeAsync(700)
+    expect(writeText.mock.calls).toEqual([['$'], ['test value'], ['test value']])
+    expect(path.classList.contains('is-copied')).toBe(false)
+    expect(value.classList.contains('is-copied')).toBe(true)
+    expect(status.textContent).toBe('已复制值')
+    await vi.advanceTimersByTimeAsync(600)
+    expect(value.classList.contains('is-copied')).toBe(false)
+    expect(status.textContent).toBe('')
+  } finally {
+    view.dispose()
+    vi.useRealTimers()
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
 it('switches tabs with arrows while preserving DOM state in inactive panels', () => {
   const input = document.createElement('input')
   const details = mount(KeyValue, { items: [{ key: 'Status', value: 200 }] })
@@ -443,10 +524,11 @@ it('labels JsonView copy actions, folds long text, and keeps the pager in the fo
     depth: 2
   })
   try {
-    const valueBtn = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '复制值' || button.getAttribute('aria-label') === '复制值')
-    const pathBtn = [...view.el.querySelectorAll('button')].find((button) => button.textContent === '复制路径' || button.getAttribute('aria-label') === '复制路径')
-    expect(valueBtn?.textContent).toBe('复制值')
-    expect(pathBtn?.textContent).toBe('复制路径')
+    const valueBtn = view.el.querySelector('button[aria-label="复制值"]')
+    const pathBtn = view.el.querySelector('button[aria-label="复制路径"]')
+    const shownLabel = '.rdt-btn__label:not([aria-hidden="true"])'
+    expect(valueBtn?.querySelector(shownLabel)?.textContent).toBe('复制值')
+    expect(pathBtn?.querySelector(shownLabel)?.textContent).toBe('复制路径')
     expect(valueBtn?.querySelector('svg')).toBeNull()
     const error = view.el.querySelector('details[data-path$=".error"]') as HTMLDetailsElement
     error.open = true

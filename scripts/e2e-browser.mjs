@@ -1581,6 +1581,80 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
         && getComputedStyle(item).cursor === 'not-allowed' && getComputedStyle(item).opacity === '1')
   })()`, true)
 
+  for (const ok of [true, false]) {
+    await check(`${name} N-B JsonView 复制${ok ? '成功' : '失败'}文案、宽度、恢复与播报`, page, `(async () => {
+      const s = document.querySelector('rinova-devtools').shadowRoot
+      s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+      const panel = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"]')
+      for (let i = 0; i < 40 && !panel.classList.contains('is-active'); i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      }
+      const view = panel.querySelector('.rdt-json-view:not(.is-paged)')
+      const actions = view.querySelector('summary .rdt-json-view__actions')
+      const buttons = [...actions.querySelectorAll('button')]
+      const labels = ['复制值', '复制路径']
+      const width = (btn) => btn.getBoundingClientRect().width
+      const widths = buttons.map(width)
+      const visible = (btn) => [...btn.querySelectorAll('.rdt-btn__label')]
+        .filter((label) => getComputedStyle(label).visibility === 'visible').map((label) => label.textContent).join(' / ')
+      const statusNodes = view.querySelectorAll('.rdt-sr-only[role="status"][aria-live="polite"]')
+      const status = statusNodes[0]
+      const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+      const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
+      const ok = ${ok}
+      const writes = []
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => {
+        writes.push(text)
+        if (!ok) throw new Error('clipboard denied')
+      } } })
+      Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false })
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      const colorProbe = document.createElement('span')
+      view.append(colorProbe)
+      const color = (token) => {
+        colorProbe.style.color = 'var(--rdt-' + token + ')'
+        return getComputedStyle(colorProbe).color
+      }
+      try {
+        const row = actions.parentElement
+        if (row.matches(':hover, :focus-within') || getComputedStyle(actions).opacity !== '0') return '反馈开始前操作区未隐藏'
+        if (!buttons.every((btn, i) => visible(btn) === labels[i] && widths[i] > 0)) return '初始标签或宽度不符'
+        const btn = buttons[ok ? 0 : 1]
+        const errors = []
+        const verify = async (button, announcement) => {
+          button.click()
+          await wait(230)
+          const feedback = ok ? '已复制' : '复制失败'
+          const tone = ok ? 'ok' : 'error'
+          const style = getComputedStyle(button)
+          if (visible(button) !== feedback) errors.push('文案=' + visible(button))
+          if (statusNodes.length !== 1 || status?.textContent !== announcement) errors.push('播报=' + status?.textContent)
+          if (getComputedStyle(actions).opacity !== '1') errors.push('离开行后操作区不可见')
+          if (style.color !== color(tone) || style.borderTopColor !== color(tone + '-border')
+            || style.backgroundColor !== color(tone + '-soft')) errors.push('语义色不符')
+          if (!buttons.every((item, i) => width(item) === widths[i] && item.getAttribute('aria-label') === labels[i])) {
+            errors.push('宽度或无障碍名称变化')
+          }
+        }
+        await verify(btn, ok ? '已复制值' : '复制失败')
+        if (ok) await verify(buttons[1], '已复制路径')
+        if (writes.length !== (ok ? 2 : 1) || writes.at(-1) !== '$') errors.push('剪贴板调用不符')
+        await wait(1050)
+        if (status?.textContent !== '' || getComputedStyle(actions).opacity !== '0'
+          || !buttons.every((item, i) => visible(item) === labels[i] && width(item) === widths[i])) {
+          errors.push('反馈超时后未还原')
+        }
+        return errors.length ? errors.join('；') : true
+      } finally {
+        if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+        else delete navigator.clipboard
+        if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
+        else delete document.execCommand
+        colorProbe.remove()
+      }
+    })()`, true)
+  }
+
   await check(`${name} S5 CodeEditor 降级提示可同行、整句换行和句内折行`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
