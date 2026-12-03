@@ -236,9 +236,10 @@ it('reuses official components in the six built-in panels and keeps allowCustom 
   devtools.open('storage')
   const storageView = q('.rdt-plugin-view[data-plugin="storage"]')
   expect(storageView.querySelector('.rdt-layout-bar.rdt-toolbar')).not.toBeNull()
-  expect(storageView.querySelector('.rdt-scroll.rdt-layout-scroll')).not.toBeNull()
+  // 存储列表改用官方 Table + Splitter 两栏（交互设计 6.4）
+  expect(storageView.querySelector('.rdt-master-detail .rdt-table')).not.toBeNull()
   expect(storageView.querySelector('.rdt-input')).not.toBeNull()
-  const row = qa('.rdt-store-row').find((item) => item.textContent?.includes('biz-key'))
+  const row = qa('.rdt-store__list tbody tr[data-row-key]').find((item) => item.textContent?.includes('biz-key'))
   expect(row).toBeTruthy()
   click(row!)
   expect(storageView.querySelector('.rdt-field')).not.toBeNull()
@@ -263,7 +264,8 @@ it('reuses official components in the six built-in panels and keeps allowCustom 
   expect(networkView.querySelector('.rdt-layout-bar.rdt-toolbar')).not.toBeNull()
   expect(networkView.querySelector('.rdt-input')).not.toBeNull()
   expect(networkView.querySelector('.rdt-switch')).not.toBeNull()
-  expect(networkView.querySelector('.rdt-scroll.rdt-layout-scroll')).not.toBeNull()
+  // 网络列表改用官方 Table + Splitter 两栏（交互设计 6.4）
+  expect(networkView.querySelector('.rdt-master-detail .rdt-table')).not.toBeNull()
   expect(networkView.querySelector('.rdt-empty')).not.toBeNull()
 
   devtools.open('actions')

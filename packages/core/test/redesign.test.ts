@@ -153,8 +153,10 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
 
     for (let i = 0; i < 10; i++) await window.fetch(`/api/s/${i}`)
     await tick(30)
-    // 出厂默认大档 (16px) 虚拟列表行高 36px -> 360px
-    expect(q('.rdt-netlist__spacer').style.height).toBe('360px')
+    // 出厂默认大档 (16px) 虚拟表格行高 36px
+    const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+    expect(netRows()).toHaveLength(10)
+    expect(netRows()[0].style.height).toBe('36px')
 
     // 在设置面板切换为小视图 (12px · 320×360)，联动虚拟列表行高 26px -> 260px
     devtools.open('settings')
@@ -162,7 +164,7 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     devtools.open('network')
     expect(q('.rdt-panel').dataset.size).toBe('sm')
     expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 320px')
-    expect(q('.rdt-netlist__spacer').style.height).toBe('260px')
+    expect(netRows()[0].style.height).toBe('26px')
 
     // 在设置面板切换为大视图 (16px · 640×560)，联动行高 36px -> 360px，并开启双栏主从视图
     devtools.open('settings')
@@ -170,15 +172,18 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     devtools.open('network')
     expect(q('.rdt-panel').dataset.size).toBe('lg')
     expect(q('.rdt-root').getAttribute('style')).toContain('--rdt-w: 640px')
-    expect(q('.rdt-netlist__spacer').style.height).toBe('360px')
+    expect(netRows()[0].style.height).toBe('36px')
 
-    const rows = qa('.rdt-netrow')
-    click(rows[0])
-    expect(q('.rdt-net').classList.contains('has-detail')).toBe(true)
+    // jsdom 无布局：给容器 600px 宽，选中后进入 Splitter 两栏（交互设计 6.4，阈值 480px）
+    Object.defineProperty(q('.rdt-net .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 600 })
+    click(netRows()[0])
+    expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('split')
+    expect(q('.rdt-net [role="separator"]')).toBeTruthy()
     const firstUrl = q('.rdt-detail__url').textContent
-    const updatedRows = qa('.rdt-netrow')
-    click(updatedRows[1])
+    // 分栏时点另一行直接切换详情
+    click(netRows()[1])
     expect(q('.rdt-detail__url').textContent).not.toBe(firstUrl)
+    expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('split')
   }, 30_000)
 
   it('大视图 (lg) 下存储面板同样支持左键值表 + 右编辑器双栏连续点选', () => {
@@ -187,12 +192,14 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     const devtools = mountDevtools({ storagePrefix: 'lg-storage', size: 'lg' })
     devtools.open('storage')
 
-    const alphaRow = qa('.rdt-store-row').find((r) => r.textContent?.includes('k-alpha'))!
+    const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
+    Object.defineProperty(q('.rdt-store .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 600 })
+    const alphaRow = storeRows().find((r) => r.textContent?.includes('k-alpha'))!
     click(alphaRow)
-    expect(q('.rdt-store').classList.contains('has-editor')).toBe(true)
+    expect(q('.rdt-store .rdt-master-detail').dataset.layout).toBe('split')
     expect(q<HTMLTextAreaElement>('.rdt-store-edit textarea').value).toBe('111')
 
-    const betaRow = qa('.rdt-store-row').find((r) => r.textContent?.includes('k-beta'))!
+    const betaRow = storeRows().find((r) => r.textContent?.includes('k-beta'))!
     click(betaRow)
     expect(q<HTMLTextAreaElement>('.rdt-store-edit textarea').value).toBe('222')
   })

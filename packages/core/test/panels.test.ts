@@ -193,18 +193,19 @@ describe('网络面板', () => {
     await tick(30)
     devtools.open('network')
 
-    expect(qa('.rdt-netrow')).toHaveLength(2)
+    const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+    expect(netRows()).toHaveLength(2)
     expect(q('.rdt-content__subtitle').textContent).toContain('1 个异常')
 
     const errorChip = qa<HTMLButtonElement>('.rdt-chip').find((chip) =>
       chip.textContent?.includes('异常')
     ) as HTMLButtonElement
     click(errorChip)
-    expect(qa('.rdt-netrow')).toHaveLength(1)
-    expect(q('.rdt-netrow').textContent).toContain('/api/error')
+    expect(netRows()).toHaveLength(1)
+    expect(netRows()[0].textContent).toContain('/api/error')
 
-    click(q('.rdt-netrow'))
-    expect(q('.rdt-detail').style.display).toBe('')
+    click(netRows()[0])
+    expect(q('.rdt-master-detail').dataset.layout).not.toBe('list')
     expect(q('.rdt-detail').textContent).toContain('500')
     expect(q('.rdt-detail').textContent).toContain('bad')
 
@@ -228,9 +229,10 @@ describe('网络面板', () => {
 
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')
     type(search, 'beta')
-    expect(qa('.rdt-netrow')).toHaveLength(1)
+    const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+    expect(netRows()).toHaveLength(1)
 
-    click(q('.rdt-netrow'))
+    click(netRows()[0])
     const replay = [...q('.rdt-detail').querySelectorAll('button')].find((button) =>
       button.textContent?.includes('重放')
     ) as HTMLButtonElement
@@ -239,9 +241,13 @@ describe('网络面板', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(3)
     expect(devtools.network.entries()).toHaveLength(3)
 
-    const back = q('.rdt-detail .rdt-btn') as HTMLButtonElement
+    // 详情顶栏第一个元素是「返回」
+    const back = q<HTMLButtonElement>('.rdt-detail-bar__back')
+    expect(q('.rdt-detail-bar').firstElementChild).toBe(back)
+    expect(back.getAttribute('aria-label')).toBe('返回列表')
     click(back)
-    expect(q('.rdt-detail').style.display).toBe('none')
+    expect(q('.rdt-master-detail').dataset.layout).toBe('list')
+    expect(qa('.rdt-detail')).toHaveLength(0)
   })
 
   it('暂停采集与清空记录', async () => {
@@ -257,7 +263,10 @@ describe('网络面板', () => {
     await window.fetch('/api/two')
     expect(devtools.network.entries()).toHaveLength(1)
 
-    const clear = q('.rdt-toolbar button[title="清空记录"]') as HTMLButtonElement
+    const clear = q('.rdt-toolbar button[aria-label="清空记录"]') as HTMLButtonElement
+    click(clear)
+    // 二次确认：第一次只进入确认态
+    expect(devtools.network.entries()).toHaveLength(1)
     click(clear)
     expect(devtools.network.entries()).toHaveLength(0)
     expect(q('.rdt-plugin-view[data-plugin="network"] .rdt-empty').textContent).toContain('还没有请求记录')
@@ -265,12 +274,14 @@ describe('网络面板', () => {
 })
 
 describe('存储面板', () => {
+  const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
+
   it('展示、编辑、新增与删除 localStorage', () => {
     localStorage.setItem('biz-key', 'old')
     const devtools = mountDevtools({ storagePrefix: 'panel-store' })
     devtools.open('storage')
 
-    const row = qa('.rdt-store-row').find((item) => item.textContent?.includes('biz-key'))
+    const row = storeRows().find((item) => item.textContent?.includes('biz-key'))
     expect(row).toBeTruthy()
     click(row!)
     const textarea = q<HTMLTextAreaElement>('.rdt-store-edit textarea')
@@ -297,11 +308,14 @@ describe('存储面板', () => {
     click(saveNew)
     expect(localStorage.getItem('created-key')).toBe('created-value')
 
-    const createdRow = qa('.rdt-store-row').find((item) => item.textContent?.includes('created-key'))
+    const createdRow = storeRows().find((item) => item.textContent?.includes('created-key'))
     click(createdRow!)
     const remove = [...qa<HTMLButtonElement>('.rdt-store-edit .rdt-btn')].find((button) =>
       button.textContent?.includes('删除')
     ) as HTMLButtonElement
+    click(remove)
+    // 二次确认：第一次只进入确认态
+    expect(localStorage.getItem('created-key')).toBe('created-value')
     click(remove)
     expect(localStorage.getItem('created-key')).toBeNull()
   })
@@ -310,7 +324,7 @@ describe('存储面板', () => {
     localStorage.setItem('<img src=x onerror="window.__xss=1">', '<b>bold</b>')
     const devtools = mountDevtools({ storagePrefix: 'panel-store-xss' })
     devtools.open('storage')
-    const row = qa('.rdt-store-row').find((item) => item.textContent?.includes('onerror'))
+    const row = storeRows().find((item) => item.textContent?.includes('onerror'))
     expect(row).toBeTruthy()
     expect(shadow().querySelector('img')).toBeNull()
     expect(shadow().querySelector('b')).toBeNull()
@@ -320,11 +334,11 @@ describe('存储面板', () => {
   it('切回面板时读取业务新写入的存储', () => {
     const devtools = mountDevtools({ storagePrefix: 'panel-store-refresh' })
     devtools.open('storage')
-    expect(qa('.rdt-store-row').some((row) => row.textContent?.includes('late-key'))).toBe(false)
+    expect(storeRows().some((row) => row.textContent?.includes('late-key'))).toBe(false)
     localStorage.setItem('late-key', '1')
     devtools.open('config')
     devtools.open('storage')
-    expect(qa('.rdt-store-row').some((row) => row.textContent?.includes('late-key'))).toBe(true)
+    expect(storeRows().some((row) => row.textContent?.includes('late-key'))).toBe(true)
   })
 
   it('Cookie 展示与删除', () => {
@@ -335,12 +349,15 @@ describe('存储面板', () => {
       tab.textContent?.includes('Cookie')
     ) as HTMLButtonElement
     click(cookieTab)
-    const row = qa('.rdt-store-row').find((item) => item.textContent?.includes('rdt_cookie'))
+    const row = storeRows().find((item) => item.textContent?.includes('rdt_cookie'))
     expect(row).toBeTruthy()
     click(row!)
     const remove = [...qa<HTMLButtonElement>('.rdt-store-edit .rdt-btn')].find((button) =>
       button.textContent?.includes('删除 Cookie')
     ) as HTMLButtonElement
+    click(remove)
+    // 二次确认：第一次只进入确认态
+    expect(document.cookie).toContain('rdt_cookie')
     click(remove)
     expect(document.cookie).not.toContain('rdt_cookie')
   })
@@ -371,7 +388,11 @@ describe('日志面板', () => {
     type(search, 'hello')
     expect(consoleView.querySelectorAll('.rdt-logrow')).toHaveLength(1)
 
-    const clear = q<HTMLButtonElement>('.rdt-toolbar button[title="清空日志"]')
+    const clear = q<HTMLButtonElement>('.rdt-toolbar button[aria-label="清空日志"]')
+    click(clear)
+    // 二次确认：第一次只进入确认态
+    expect(clear.dataset.armed).toBe('true')
+    expect(qa('.rdt-logrow').length).toBeGreaterThan(0)
     click(clear)
     expect(qa('.rdt-logrow')).toHaveLength(0)
   })

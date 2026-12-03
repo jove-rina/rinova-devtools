@@ -1,0 +1,224 @@
+// 交互设计 6.4：网络、存储 Splitter 两栏 + 官方 Table（第 1 项），以及 6.4「存储清空」与 6.5 存储删除确认
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { click, mountDevtools, press, q, qa, shadow, tick, type } from './helpers'
+
+const realFetch = window.fetch
+afterEach(() => {
+  window.fetch = realFetch
+  vi.restoreAllMocks()
+})
+
+function fakeResponse(): Response {
+  const make = (): Response =>
+    ({
+      status: 200,
+      ok: true,
+      statusText: 'OK',
+      headers: { get: () => null, forEach: () => undefined },
+      clone: () => make(),
+      text: async () => '{}'
+    }) as unknown as Response
+  return make()
+}
+
+async function mountNet(prefix: string, urls: string[]) {
+  window.fetch = vi.fn(async () => fakeResponse()) as never
+  const devtools = mountDevtools({ storagePrefix: prefix, network: { responseBody: false } })
+  for (const url of urls) await window.fetch(url)
+  await tick(30)
+  devtools.open('network')
+  return devtools
+}
+
+/** jsdom 没有布局：给两栏容器指定内容区宽度 */
+function setWidth(scope: string, width: number) {
+  Object.defineProperty(q(`${scope} .rdt-master-detail`), 'clientWidth', { configurable: true, get: () => width })
+}
+
+const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
+const layout = (scope = '.rdt-net') => q(`${scope} .rdt-master-detail`).dataset.layout
+const separator = (scope = '.rdt-net') => shadow().querySelector<HTMLElement>(`${scope} [role="separator"]`)
+const savedUi = (prefix: string) => JSON.parse(localStorage.getItem(`${prefix}:ui`) ?? '{}')
+
+describe('网络：列表与详情两栏（交互设计 6.4）', () => {
+  it('未选中时列表占满、没有分割条；内容区 >= 480px 选中后分栏，列表默认 55%', async () => {
+    await mountNet('split-net-default', ['/api/a', '/api/b'])
+    setWidth('.rdt-net', 600)
+    expect(layout()).toBe('list')
+    expect(separator()).toBeNull()
+    click(netRows()[0])
+    expect(layout()).toBe('split')
+    const handle = separator()!
+    expect(handle.getAttribute('aria-valuenow')).toBe('55')
+    expect(handle.getAttribute('aria-valuemin')).toBe('35')
+    expect(handle.getAttribute('aria-valuemax')).toBe('75')
+  })
+
+  it('内容区 < 480px 选中后详情替换列表，不出现分割条', async () => {
+    await mountNet('split-net-narrow', ['/api/a'])
+    setWidth('.rdt-net', 479)
+    click(netRows()[0])
+    expect(layout()).toBe('detail')
+    expect(separator()).toBeNull()
+    expect(qa('.rdt-net__list')).toHaveLength(0)
+  })
+
+  it('拖动范围夹在 35%–75%，比例按插件分别记住，重新挂载后保留，双击回 55% 并清除记忆', async () => {
+    const devtools = await mountNet('split-net-persist', ['/api/a'])
+    setWidth('.rdt-net', 600)
+    click(netRows()[0])
+    const handle = separator()!
+    press('End', {}, handle)
+    expect(handle.getAttribute('aria-valuenow')).toBe('75')
+    expect(savedUi('split-net-persist').splitNetwork).toBe(75)
+    press('Home', {}, handle)
+    expect(handle.getAttribute('aria-valuenow')).toBe('35')
+    expect(savedUi('split-net-persist').splitNetwork).toBe(35)
+    expect(savedUi('split-net-persist').splitStorage ?? null).toBeNull()
+
+    devtools.destroy()
+    await mountNet('split-net-persist', ['/api/b'])
+    setWidth('.rdt-net', 600)
+    click(netRows()[0])
+    expect(separator()!.getAttribute('aria-valuenow')).toBe('35')
+
+    separator()!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+    expect(separator()!.getAttribute('aria-valuenow')).toBe('55')
+    expect(savedUi('split-net-persist').splitNetwork ?? null).toBeNull()
+  })
+
+  it('「清除本工具数据」后分栏比例回到 55%', async () => {
+    const devtools = await mountNet('split-net-reset', ['/api/a'])
+    setWidth('.rdt-net', 600)
+    click(netRows()[0])
+    press('End', {}, separator()!)
+    expect(savedUi('split-net-reset').splitNetwork).toBe(75)
+
+    devtools.open('settings')
+    const reset = qa<HTMLButtonElement>('.rdt-btn').find((button) => button.textContent?.includes('清除本工具数据'))!
+    click(reset)
+    click(reset)
+    expect(savedUi('split-net-reset').splitNetwork ?? null).toBeNull()
+    devtools.open('network')
+    expect(separator()?.getAttribute('aria-valuenow') ?? '55').toBe('55')
+  })
+
+  it('「返回」与 Escape 关闭详情：回到列表占满，刚看过的行仍高亮且获得焦点', async () => {
+    await mountNet('split-net-back', ['/api/a', '/api/b', '/api/c'])
+    setWidth('.rdt-net', 600)
+    const target = netRows()[1]
+    const key = target.dataset.rowKey
+    click(target)
+    click(q('.rdt-detail-bar__back'))
+    expect(layout()).toBe('list')
+    const row = netRows().find((item) => item.dataset.rowKey === key)!
+    expect(row.classList.contains('is-active')).toBe(true)
+    expect(shadow().activeElement).toBe(row)
+
+    click(netRows()[2])
+    expect(layout()).toBe('split')
+    q('.rdt-detail').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(layout()).toBe('list')
+    expect(shadow().activeElement).toBe(netRows()[2])
+  })
+
+  it('当前请求被过滤隐藏时详情保持打开，列表没有高亮行', async () => {
+    await mountNet('split-net-filter', ['/api/alpha', '/api/beta'])
+    setWidth('.rdt-net', 600)
+    click(netRows().find((row) => row.textContent?.includes('alpha'))!)
+    type(q<HTMLInputElement>('.rdt-net .rdt-input'), 'beta')
+    expect(layout()).toBe('split')
+    expect(q('.rdt-detail__url').textContent).toContain('alpha')
+    expect(netRows()).toHaveLength(1)
+    expect(netRows().some((row) => row.classList.contains('is-active'))).toBe(false)
+  })
+
+  it('重放后选中新产生的请求', async () => {
+    const devtools = await mountNet('split-net-replay', ['/api/a', '/api/b'])
+    setWidth('.rdt-net', 600)
+    click(netRows()[0])
+    const replay = [...q('.rdt-detail').querySelectorAll('button')].find((button) => button.textContent?.includes('重放'))!
+    click(replay)
+    await tick(40)
+    const newest = devtools.network.entries()[0]
+    expect(devtools.network.entries()).toHaveLength(3)
+    const active = netRows().find((row) => row.classList.contains('is-active'))
+    expect(active?.dataset.rowKey).toBe(newest.id)
+  })
+
+  it('默认列为方法 / 状态 / 路径 / 耗时，详情顶栏第一个元素是「返回」', async () => {
+    await mountNet('split-net-cols', ['/api/a'])
+    expect(qa('.rdt-net__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['method', 'status', 'url', 'duration'])
+    click(netRows()[0])
+    const back = q('.rdt-detail-bar').firstElementChild as HTMLElement
+    expect(back.classList.contains('rdt-detail-bar__back')).toBe(true)
+    expect(back.textContent).toContain('返回')
+  })
+})
+
+describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5）', () => {
+  const storeRows = () => qa('.rdt-store__list tbody tr[data-row-key]')
+  const clearButton = () => q<HTMLButtonElement>('button[data-store-action="clear"]')
+  const tab = (label: string) => qa<HTMLButtonElement>('.rdt-store-tab').find((item) => item.textContent?.includes(label))!
+
+  it('列为 Key / Value / 大小 / 操作，操作列不可拖宽', () => {
+    localStorage.setItem('biz', '1')
+    const devtools = mountDevtools({ storagePrefix: 'split-store-cols' })
+    devtools.open('storage')
+    expect(qa('.rdt-store__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['key', 'value', 'size', 'actions'])
+    expect(shadow().querySelector('.rdt-store__list thead th[data-key="actions"] .rdt-table__resizer')).toBeNull()
+    expect(shadow().querySelector('.rdt-store__list thead th[data-key="key"] .rdt-table__resizer')).not.toBeNull()
+  })
+
+  it('行内删除需二次确认，删除后焦点落在原位置的下一行', () => {
+    localStorage.setItem('k1', '1')
+    localStorage.setItem('k2', '2')
+    localStorage.setItem('k3', '3')
+    const devtools = mountDevtools({ storagePrefix: 'split-store-del' })
+    devtools.open('storage')
+    const row = storeRows().find((item) => item.dataset.rowKey === 'k2')!
+    const remove = row.querySelector<HTMLButtonElement>('button[aria-label="删除 k2"]')!
+    click(remove)
+    expect(localStorage.getItem('k2')).toBe('2')
+    expect(remove.dataset.armed).toBe('true')
+    click(remove)
+    expect(localStorage.getItem('k2')).toBeNull()
+    expect((shadow().activeElement as HTMLElement | null)?.dataset.rowKey).toBe('k3')
+  })
+
+  it('清空只清当前页签，二次确认，完成后显示空状态、按钮禁用、焦点到「新增」', () => {
+    sessionStorage.setItem('s1', 'x')
+    localStorage.setItem('l1', 'y')
+    const devtools = mountDevtools({ storagePrefix: 'split-store-clear' })
+    devtools.open('storage')
+    click(tab('Session'))
+    expect(clearButton().getAttribute('aria-label')).toBe('清空 sessionStorage')
+    expect(clearButton().disabled).toBe(false)
+
+    click(clearButton())
+    expect(sessionStorage.getItem('s1')).toBe('x')
+    click(clearButton())
+    expect(sessionStorage.getItem('s1')).toBeNull()
+    expect(localStorage.getItem('l1')).toBe('y')
+    expect(qa('.rdt-toast').some((toast) => toast.textContent?.includes('已清空 sessionStorage（1 项）'))).toBe(true)
+    expect(q('.rdt-store__list .rdt-empty').textContent).toContain('这个存储空间是空的。')
+    expect(clearButton().disabled).toBe(true)
+    expect(shadow().activeElement?.textContent).toContain('新增')
+  })
+
+  it('空页签清空按钮禁用；Local 清空不动本工具命名空间数据', () => {
+    localStorage.setItem('l1', 'y')
+    const devtools = mountDevtools({ storagePrefix: 'split-store-ns' })
+    localStorage.setItem('split-store-ns:keep', '1')
+    devtools.open('storage')
+    click(tab('Cookie'))
+    expect(clearButton().getAttribute('aria-label')).toBe('清空可读 Cookie')
+    expect(clearButton().disabled).toBe(true)
+
+    click(tab('Local'))
+    click(clearButton())
+    click(clearButton())
+    expect(localStorage.getItem('l1')).toBeNull()
+    expect(localStorage.getItem('split-store-ns:keep')).toBe('1')
+  })
+})

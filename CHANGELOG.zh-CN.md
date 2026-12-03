@@ -53,6 +53,9 @@
 - `createDevtools({ builtinPlugins })` 按数组书写顺序排列内置插件，未列入的内置插件不出现，业务插件仍接在后面。
 - `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` 及其分组在 Native、Vue、React 上补齐一致的 `disabled` / `readonly`：只读可查看、不可改选，且不降低透明度。
 - `CodeEditor` 降级后在工具栏给出「内容较大，已用纯文本展示」，搜索改用官方中号 `Input`，工具栏控件齐高。官方 e2e 按交互稿第 4 节补齐了本批对应用例。
+- 网络、存储列表改用官方 `Table`（网络开启虚拟滚动），选中一行后插件内容区宽 ≥ 480px 时用官方 `Splitter` 分栏（列表默认 55%，可拖 35%–75%，双击回 55%），更窄时详情替换列表。分栏比例按插件存入界面偏好 `splitNetwork` / `splitStorage`，「清除本工具数据」一并清除。详情顶栏固定，「返回」在最左。依赖旧自绘行选择器（`.rdt-netrow`、`.rdt-netlist`、`.rdt-store-row`）的脚本需改用 `.rdt-table tbody tr[data-row-key]`。
+- 网络「清空记录」、日志「清空日志」、存储行内删除、存储详情删除与「删除 Cookie」改用官方 `Button` 两段式确认（2600ms）。存储工具栏新增「清空」：只清当前页签，空页签禁用，完成后 Toast 给出条数。
+- `Table` 单元格对齐改用 `data-align` 属性加样式表，不再写内联 `text-align`。`rowClass` 换函数引用不再导致整表重建行；表头、列设置在结构不变时不重建，列设置勾选项在首次打开时才构建。
 
 ### 修复
 

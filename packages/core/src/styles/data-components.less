@@ -63,6 +63,15 @@
   text-overflow: ellipsis;
 }
 
+/* 单元格对齐用属性表达，不写内联样式（虚拟滚动时每格省一次样式解析） */
+.rdt-table td[data-align='center'] {
+  text-align: center;
+}
+
+.rdt-table td[data-align='right'] {
+  text-align: right;
+}
+
 .rdt-table.is-dense :is(th, td) {
   padding-block: var(--rdt-space-1);
 }

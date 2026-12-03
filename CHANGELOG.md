@@ -54,6 +54,9 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 - `createDevtools({ builtinPlugins })` uses the array’s writing order for built-in plugin order; unlisted built-ins are hidden, and business plugins still come after.
 - `Select` / `MultiSelect` / `DatePicker` / `Segmented` / `Switch` / `Checkbox` / `Radio` and the choice groups now share consistent `disabled` / `readonly` behavior on Native, Vue, and React: readonly can be inspected but not changed, and is not dimmed.
 - `CodeEditor` shows “内容较大，已用纯文本展示” after the highlight downgrade, uses the official medium `Input` for search, and keeps toolbar controls the same height. Official e2e coverage follows section 4 of the interaction draft for this batch.
+- The network and storage lists use the official `Table` (virtual scrolling for network). After a row is selected, a plugin area at least 480px wide splits into list and detail with the official `Splitter` (list 55% by default, 35%–75% draggable, double-click resets to 55%); narrower areas replace the list with the detail. The split ratio is stored per plugin in the UI preferences as `splitNetwork` / `splitStorage` and cleared by “清除本工具数据”. The detail header is sticky with “返回” first. Scripts that used the old row selectors (`.rdt-netrow`, `.rdt-netlist`, `.rdt-store-row`) should switch to `.rdt-table tbody tr[data-row-key]`.
+- Network “清空记录”, console “清空日志”, storage row delete, storage detail delete, and “删除 Cookie” use the official two-step `Button` confirm (2600ms). The storage toolbar adds “清空”, which clears only the current tab, is disabled when the tab is empty, and reports the count in a toast.
+- `Table` cells align via a `data-align` attribute and the stylesheet instead of inline `text-align`. Passing a new `rowClass` function no longer rebuilds every row; the header and column settings are not rebuilt when the structure is unchanged, and the column-settings checkboxes are built on first open.
 
 ### Fixed
 

@@ -161,16 +161,33 @@ export function defineTable<Row extends object = object>() {
 
       // 当前渲染状态，滚动时只重画表体
       let ordered: Array<{ row: Row; key: TableRowKey }> = []
-      let byKey = new Map<string, { row: Row; key: TableRowKey; index: number }>()
+      // 行键索引只在行点击、reveal 时用到，按需构建，避免每次刷新为千行建 Map
+      let byKeyCache: Map<string, { row: Row; key: TableRowKey; index: number }> | null = null
+      const byKey = () => {
+        if (!byKeyCache) {
+          byKeyCache = new Map()
+          ordered.forEach((item, index) => byKeyCache!.set(String(item.key), { row: item.row, key: item.key, index }))
+        }
+        return byKeyCache
+      }
       let columns: TableColumn<Row>[] = []
       let rendered = new Map<string, number>()
       let headerFocus: string | undefined
       let rowCache = new Map<string, RowEntry<Row>>()
+      const spareRows = new Map<string, RowEntry<Row>>()
       let version = 0
       let structure = ''
       let lastColumns: readonly TableColumn<Row>[] | undefined
-      let lastRowClass: TableProps<Row>['rowClass']
       let windowRange = [-1, -1]
+      // 渲染缓存：行数组、排序、行键与列定义都没变时复用顺序；表头、colgroup、列设置按签名跳过重建
+      let lastRows: readonly Row[] | undefined
+      let lastSortSig = ''
+      let lastRowKey: TableProps<Row>['rowKey']
+      let lastOrderColumns: readonly TableColumn<Row>[] | undefined
+      let colgroupSig = ''
+      let headSig = ''
+      let settingsSig = ''
+      let settingsStale = true
 
       const keyOf = (row: Row, index: number) => {
         const key = typeof props.rowKey === 'function' ? props.rowKey(row) : read(row, props.rowKey ?? 'id')
@@ -246,6 +263,31 @@ export function defineTable<Row extends object = object>() {
         applyWidths()
       }
 
+      // 布局量值缓存：由 ResizeObserver 刷新；渲染时读缓存，不在写 DOM 之后强制同步布局
+      const hasObserver = typeof ResizeObserver !== 'undefined'
+      const metrics = { width: -1, height: -1, head: -1 }
+      const measure = () => {
+        metrics.width = scroller.clientWidth
+        metrics.height = scroller.clientHeight
+        metrics.head = head.getBoundingClientRect().height
+      }
+      const containerWidth = () => {
+        if (!hasObserver) return scroller.clientWidth
+        if (metrics.width < 0) metrics.width = scroller.clientWidth
+        return metrics.width
+      }
+      function viewportOf(virtual: { rowHeight: number }): number {
+        if (!hasObserver) {
+          return Math.max(virtual.rowHeight, (scroller.clientHeight || 12 * virtual.rowHeight) - head.getBoundingClientRect().height)
+        }
+        if (metrics.height < 0) metrics.height = scroller.clientHeight
+        if (metrics.head < 0) metrics.head = head.getBoundingClientRect().height
+        return Math.max(virtual.rowHeight, (metrics.height || 12 * virtual.rowHeight) - metrics.head)
+      }
+      const setWidth = (node: HTMLElement | undefined, value: string) => {
+        if (node && node.style.width !== value) node.style.width = value
+      }
+
       /** 计算并写入各列宽；填充列分走容器剩余宽度 */
       function applyWidths() {
         const widths = new Map<string, number>()
@@ -259,7 +301,7 @@ export function defineTable<Row extends object = object>() {
         }
         if (fillers.length) {
           const base = fillers.reduce((sum, column) => sum + (widths.get(column.key) ?? 0), 0)
-          const spare = Math.floor(scroller.clientWidth - fixedTotal - base)
+          const spare = Math.floor(containerWidth() - fixedTotal - base)
           if (spare > 0) {
             const share = Math.floor(spare / fillers.length)
             fillers.forEach((column, index) => {
@@ -272,17 +314,17 @@ export function defineTable<Row extends object = object>() {
         let index = 0
         let total = 0
         if (props.selectable) {
-          cols[index]?.style.setProperty('width', `${SELECT_COL_WIDTH}px`)
+          setWidth(cols[index], `${SELECT_COL_WIDTH}px`)
           total += SELECT_COL_WIDTH
           index += 1
         }
         for (const column of columns) {
           const width = widths.get(column.key) ?? MIN_COL_WIDTH
-          cols[index]?.style.setProperty('width', `${width}px`)
+          setWidth(cols[index], `${width}px`)
           total += width
           index += 1
         }
-        table.style.width = `${total}px`
+        setWidth(table, `${total}px`)
         rendered = widths
       }
 
@@ -460,7 +502,9 @@ export function defineTable<Row extends object = object>() {
       function makeRow(row: Row, key: TableRowKey): RowEntry<Row> {
         const cells: HTMLElement[] = columns.map((item) => {
           const value = read(row, item.key)
-          return h('td', { style: { textAlign: item.align ?? 'left' } }, item.render?.(value, row) ?? text(value))
+          // 对齐走 data-align + CSS，不写内联样式（千行滚动时每格省一次样式解析）
+          const attrs = item.align && item.align !== 'left' ? { dataset: { align: item.align } } : null
+          return h('td', attrs, item.render?.(value, row) ?? text(value))
         })
         let check: HTMLInputElement | undefined
         if (props.selectable) {
@@ -482,22 +526,36 @@ export function defineTable<Row extends object = object>() {
         return { row, version, tr, check }
       }
 
+      /** 只在确有变化时写 DOM：滚动时窗口内大多数行状态不变 */
       function paintRow(entry: RowEntry<Row>, key: TableRowKey, active: TableRowKey | undefined, picked: Set<TableRowKey>, rowHeight?: number) {
-        const classes = [key === active ? 'is-active' : '', clickable() ? 'is-clickable' : '', props.rowClass?.(entry.row, key) ?? '']
-          .join(' ').split(/\s+/).filter(Boolean)
-        const next = classes.join(' ')
-        if (entry.tr.className !== next) entry.tr.className = next
-        if (!next) entry.tr.removeAttribute('class')
-        if (clickable()) entry.tr.tabIndex = 0
-        else entry.tr.removeAttribute('tabindex')
-        if (entry.check) entry.check.checked = picked.has(key)
-        if (rowHeight) entry.tr.style.height = `${rowHeight}px`
-        else entry.tr.style.removeProperty('height')
+        const canClick = clickable()
+        let next = key === active ? 'is-active' : ''
+        if (canClick) next = next ? `${next} is-clickable` : 'is-clickable'
+        const extra = props.rowClass?.(entry.row, key)?.trim()
+        if (extra) next = next ? `${next} ${extra.replace(/\s+/g, ' ')}` : extra.replace(/\s+/g, ' ')
+        if (entry.tr.className !== next) {
+          if (next) entry.tr.className = next
+          else entry.tr.removeAttribute('class')
+        }
+        if (canClick) {
+          if (entry.tr.getAttribute('tabindex') !== '0') entry.tr.tabIndex = 0
+        } else if (entry.tr.hasAttribute('tabindex')) entry.tr.removeAttribute('tabindex')
+        if (entry.check && entry.check.checked !== picked.has(key)) entry.check.checked = picked.has(key)
+        const height = rowHeight ? `${rowHeight}px` : ''
+        if (entry.tr.style.height !== height) entry.tr.style.height = height
       }
 
-      function spacer(height: number): HTMLElement {
-        const cell = h('td', { colspan: Math.max(1, columns.length + (props.selectable ? 1 : 0)) })
-        return h('tr', { class: 'rdt-table__spacer', 'aria-hidden': 'true', style: { height: `${height}px` } }, cell)
+      // 虚拟滚动上下两条占位行复用，不在每次滚动时新建
+      const makeSpacer = () => h('tr', { class: 'rdt-table__spacer', 'aria-hidden': 'true' }, h('td', null)) as HTMLTableRowElement
+      const topSpacer = makeSpacer()
+      const bottomSpacer = makeSpacer()
+      function spacer(row: HTMLTableRowElement, height: number): HTMLElement {
+        const cell = row.firstElementChild as HTMLElement
+        const span = String(Math.max(1, columns.length + (props.selectable ? 1 : 0)))
+        if (cell.getAttribute('colspan') !== span) cell.setAttribute('colspan', span)
+        const value = `${height}px`
+        if (row.style.height !== value) row.style.height = value
+        return row
       }
 
       /** 重画表体；虚拟模式下只画当前窗口，并复用窗口内已有行 */
@@ -513,6 +571,7 @@ export function defineTable<Row extends object = object>() {
         if (!ordered.length) {
           windowRange = [-1, -1]
           rowCache.clear()
+          spareRows.clear()
           body.replaceChildren(h('tr', null, h('td', {
             colspan: Math.max(1, columns.length + (props.selectable ? 1 : 0)), text: props.empty ?? '暂无数据'
           })))
@@ -521,8 +580,7 @@ export function defineTable<Row extends object = object>() {
         let start = 0
         let end = ordered.length
         if (virtual) {
-          const headHeight = head.getBoundingClientRect().height
-          const viewport = Math.max(virtual.rowHeight, (scroller.clientHeight || 12 * virtual.rowHeight) - headHeight)
+          const viewport = viewportOf(virtual)
           const count = Math.ceil(viewport / virtual.rowHeight) + virtual.overscan * 2
           const first = Math.floor(scroller.scrollTop / virtual.rowHeight) - virtual.overscan
           start = Math.max(0, Math.min(first, ordered.length - count))
@@ -532,20 +590,43 @@ export function defineTable<Row extends object = object>() {
         windowRange = [start, end]
         const nextCache = new Map<string, RowEntry<Row>>()
         const nodes: Node[] = []
-        if (virtual && start > 0) nodes.push(spacer(start * virtual.rowHeight))
+        if (virtual && start > 0) nodes.push(spacer(topSpacer, start * virtual.rowHeight))
         for (let index = start; index < end; index++) {
           const { row, key } = ordered[index]
           const id = String(key)
-          let entry = virtual ? rowCache.get(id) : undefined
+          let entry = virtual ? rowCache.get(id) ?? spareRows.get(id) : undefined
           if (!entry || entry.row !== row || entry.version !== version) entry = makeRow(row, key)
           paintRow(entry, key, active, picked, virtual?.rowHeight)
           nextCache.set(id, entry)
           nodes.push(entry.tr)
         }
-        if (virtual && end < ordered.length) nodes.push(spacer((ordered.length - end) * virtual.rowHeight))
+        if (virtual && end < ordered.length) nodes.push(spacer(bottomSpacer, (ordered.length - end) * virtual.rowHeight))
+        // 滑出窗口的行留在有界备用缓存里，来回滚动时复用，不重建单元格
+        if (virtual) {
+          for (const [id, entry] of rowCache) {
+            if (nextCache.has(id)) continue
+            spareRows.delete(id)
+            spareRows.set(id, entry)
+          }
+          for (const id of nextCache.keys()) spareRows.delete(id)
+          const limit = Math.max(64, (end - start) * 4)
+          for (const id of spareRows.keys()) {
+            if (spareRows.size <= limit) break
+            spareRows.delete(id)
+          }
+        } else spareRows.clear()
         rowCache = nextCache
-        if (nodes.length !== body.childNodes.length || nodes.some((node, i) => node !== body.childNodes[i])) {
-          body.replaceChildren(...nodes)
+        // 增量对齐表体：先移除窗口外的行，再按顺序补入新行，已在位的行不动
+        const keep = new Set(nodes)
+        for (let child = body.firstChild; child;) {
+          const following = child.nextSibling
+          if (!keep.has(child)) body.removeChild(child)
+          child = following
+        }
+        let cursor = body.firstChild
+        for (const node of nodes) {
+          if (cursor === node) cursor = cursor.nextSibling
+          else body.insertBefore(node, cursor)
         }
         if (focusedKey !== undefined) {
           const entry = rowCache.get(focusedKey)
@@ -557,40 +638,62 @@ export function defineTable<Row extends object = object>() {
         const sort = props.sort === undefined ? localSort : props.sort ?? undefined
         columns = visibleColumns()
         const sortColumn = columns.find((item) => item.key === sort?.key && (item.sortable || item.compare))
-        const rows = props.rows.map((row, index) => ({ row, key: keyOf(row, index) }))
-        if (sortColumn && sort) {
-          const order = sort.direction === 'asc' ? 1 : -1
-          rows.sort((a, b) => order * (sortColumn.compare
-            ? sortColumn.compare(a.row, b.row)
-            : compare(read(a.row, sortColumn.key), read(b.row, sortColumn.key))))
+        const sortSig = sortColumn && sort ? `${sort.key}|${sort.direction}` : ''
+        // 只改 activeRowKey 等时不必重新建键与排序
+        if (props.rows !== lastRows || sortSig !== lastSortSig || props.rowKey !== lastRowKey || props.columns !== lastOrderColumns) {
+          const rows = props.rows.map((row, index) => ({ row, key: keyOf(row, index) }))
+          if (sortColumn && sort) {
+            const order = sort.direction === 'asc' ? 1 : -1
+            rows.sort((a, b) => order * (sortColumn.compare
+              ? sortColumn.compare(a.row, b.row)
+              : compare(read(a.row, sortColumn.key), read(b.row, sortColumn.key))))
+          }
+          ordered = rows
+          byKeyCache = null
+          lastRows = props.rows
+          lastSortSig = sortSig
+          lastRowKey = props.rowKey
+          lastOrderColumns = props.columns
         }
-        ordered = rows
-        byKey = new Map(rows.map((item, index) => [String(item.key), { ...item, index }]))
-        // 列结构变化时作废行缓存
+        // 列结构变化时作废行缓存（rowClass 每次 paintRow 都会重新应用，不影响行内容，不作废缓存）
         const nextStructure = `${columns.map((column) => column.key).join('\u0000')}|${Boolean(props.selectable)}`
-        if (nextStructure !== structure || lastColumns !== props.columns || lastRowClass !== props.rowClass) {
+        if (nextStructure !== structure || lastColumns !== props.columns) {
           structure = nextStructure
           lastColumns = props.columns
-          lastRowClass = props.rowClass
           version += 1
         }
-        const cols: HTMLElement[] = []
-        if (props.selectable) cols.push(h('col', { class: 'rdt-table__select-col' }))
-        for (const item of columns) cols.push(h('col', { dataset: { key: item.key } }))
-        colgroup.replaceChildren(...cols)
+        if (colgroupSig !== nextStructure || colgroup.childElementCount === 0) {
+          colgroupSig = nextStructure
+          const cols: HTMLElement[] = []
+          if (props.selectable) cols.push(h('col', { class: 'rdt-table__select-col' }))
+          for (const item of columns) cols.push(h('col', { dataset: { key: item.key } }))
+          colgroup.replaceChildren(...cols)
+        }
         applyWidths()
-        renderHead(sort, sortColumn)
+        // 有选择列时表头全选态随数据变化，每次都画
+        const nextHeadSig = `${version}|${nextStructure}|${sortSig}|${showSettings()}`
+        if (props.selectable || nextHeadSig !== headSig || !head.firstChild) {
+          headSig = nextHeadSig
+          renderHead(sort, sortColumn)
+          // 表头重建后高度在下次需要时重读一次
+          metrics.head = -1
+        }
         renderBody(true)
-        paintSettings()
+        const nextSettingsSig = `${version}|${nextStructure}`
+        if (nextSettingsSig !== settingsSig) {
+          settingsSig = nextSettingsSig
+          // 列设置选项按需构建：弹出层打开时才挂载勾选项，首屏不付这笔开销
+          if (popup.isOpen()) paintSettings()
+          else settingsStale = true
+        }
       }
 
       /** 虚拟模式下把指定行滚进可视区 */
       function reveal(key: TableRowKey) {
         const virtual = virtualOf()
-        const item = byKey.get(String(key))
+        const item = byKey().get(String(key))
         if (!virtual || !item) return
-        const headHeight = head.getBoundingClientRect().height
-        const viewport = Math.max(virtual.rowHeight, (scroller.clientHeight || 12 * virtual.rowHeight) - headHeight)
+        const viewport = viewportOf(virtual)
         const top = item.index * virtual.rowHeight
         const bottom = top + virtual.rowHeight
         if (top < scroller.scrollTop) scroller.scrollTop = top
@@ -614,7 +717,7 @@ export function defineTable<Row extends object = object>() {
         if (!tr || !body.contains(tr)) return null
         const control = target?.closest(INTERACTIVE)
         if (control && control !== tr && tr.contains(control)) return null
-        return { tr, item: byKey.get(tr.dataset.rowKey ?? '') }
+        return { tr, item: byKey().get(tr.dataset.rowKey ?? '') }
       }
 
       body.addEventListener('click', (event) => {
@@ -634,14 +737,21 @@ export function defineTable<Row extends object = object>() {
       scroller.addEventListener('scroll', () => {
         if (virtualOf()) renderBody(false)
       })
-      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      const observer = hasObserver ? new ResizeObserver(() => {
+        measure()
         applyWidths()
         if (virtualOf()) renderBody(false)
-      })
+      }) : null
       observer?.observe(scroller)
+      // 档位或字号变化时表头高度会变，单独观察
+      observer?.observe(head)
 
       function openSettings(origin: HTMLElement, point?: PopupPoint) {
         popup.close()
+        if (settingsStale) {
+          settingsStale = false
+          paintSettings()
+        }
         if (!popup.open(point)) return
         const key = origin.dataset.key
         returnFocus = () => (origin.isConnected ? origin : headerCell(key))
@@ -706,8 +816,9 @@ export function defineTable<Row extends object = object>() {
       const update = (next: TableProps<Row>) => {
         const previousActive = props.activeRowKey
         props = next
-        const available = new Set(props.rows.map(keyOf))
-        if (props.selectedKeys === undefined) {
+        // 只有确有非受控选中项时才建键集合剪除失效项（千行刷新时省掉一次全量遍历）
+        if (props.selectedKeys === undefined && selected.size) {
+          const available = new Set(props.rows.map(keyOf))
           for (const key of selected) if (!props.selectable || !available.has(key)) selected.delete(key)
         }
         const allowed = new Set(props.columns.map((column) => column.key))
@@ -732,6 +843,7 @@ export function defineTable<Row extends object = object>() {
         for (const handle of optionHandles.values()) handle.dispose()
         optionHandles.clear()
         rowCache.clear()
+        spareRows.clear()
         head.replaceChildren()
         body.replaceChildren()
       } }

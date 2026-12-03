@@ -4,14 +4,29 @@ import { toCurl } from '../utils/curl'
 import { formatBytes, formatClock, formatDuration, isProbablyJSON, prettyJSON } from '../utils/format'
 import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Input, Switch } from '../ui/form-controls'
-import { ScrollArea, Toolbar } from '../ui/layout'
+import { Button, Input, Switch } from '../ui/form-controls'
+import { Toolbar } from '../ui/layout'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
+import { defineTable, type TableColumn, type TableProps } from '../ui/table'
+import { createCellTooltip, createMasterDetail } from './master-detail'
 
 type Filter = 'all' | 'fetch' | 'xhr' | 'error'
 
+/** 网络列表的一行（按条目内容签名缓存，内容不变时复用同一对象，表格据此复用 DOM 行） */
+interface NetRow {
+  id: string
+  method: string
+  status: number
+  url: string
+  duration: number
+  size: number
+  kind: string
+  startAt: number
+  entry: NetworkEntry
+}
+
 function statusText(entry: NetworkEntry): string {
-  if (entry.pending) return '···'
+  if (entry.pending) return '…'
   if (entry.error) return 'ERR'
   return String(entry.status || '—')
 }
@@ -22,6 +37,70 @@ function statusTone(entry: NetworkEntry): 'ok' | 'error' | 'neutral' {
   return 'ok'
 }
 
+const isFailed = (entry: NetworkEntry) => !entry.pending && (!entry.ok || Boolean(entry.error))
+
+/** URL 解析结果缓存：虚拟滚动反复建行时不必每次 new URL（有上限，超出即清空） */
+const pathCache = new Map<string, { host: string | null; path: string } | null>()
+const PATH_CACHE_LIMIT = 2000
+
+function pathLabel(url: string): HTMLElement {
+  let parts = pathCache.get(url)
+  if (parts === undefined) {
+    try {
+      const parsed = new URL(url, location.href)
+      parts = { host: parsed.origin === location.origin ? null : parsed.host, path: `${parsed.pathname}${parsed.search}` }
+    } catch {
+      parts = null
+    }
+    if (pathCache.size >= PATH_CACHE_LIMIT) pathCache.clear()
+    pathCache.set(url, parts)
+  }
+  if (!parts) return h('span', { class: 'rdt-net-url', text: url, dataset: { tip: url } })
+  return h('span', { class: 'rdt-net-url', dataset: { tip: url } }, [
+    parts.host ? h('em', { text: parts.host }) : null,
+    parts.path
+  ])
+}
+
+const NetTable = defineTable<NetRow>()
+
+/** 失败行左侧错误色竖条；稳定引用，避免每次刷新传入新函数 */
+const netRowClass = (row: NetRow) => (isFailed(row.entry) ? 'is-failed' : undefined)
+
+const statusRank = (row: NetRow) => (row.entry.pending ? 1e6 : row.entry.error ? 1e6 - 1 : row.status)
+
+/** 交互设计 6.4「网络列表」 */
+const COLUMNS: TableColumn<NetRow>[] = [
+  {
+    key: 'method', title: '方法', width: '56px',
+    render: (_value, row) => h('span', { class: 'rdt-net-method', text: row.method, dataset: { method: row.method } })
+  },
+  {
+    key: 'status', title: '状态', width: '56px', sortable: true,
+    compare: (a, b) => statusRank(a) - statusRank(b),
+    render: (_value, row) => h('span', {
+      class: 'rdt-net-status',
+      text: statusText(row.entry),
+      dataset: { error: String(isFailed(row.entry)), pending: String(row.entry.pending) }
+    })
+  },
+  { key: 'url', title: '路径', fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
+  {
+    key: 'duration', title: '耗时', width: '64px', align: 'right', sortable: true,
+    compare: (a, b) => (a.entry.pending ? Infinity : a.duration) - (b.entry.pending ? Infinity : b.duration),
+    render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.entry.pending ? '…' : formatDuration(row.duration) })
+  },
+  {
+    key: 'size', title: '大小', width: '64px', align: 'right', sortable: true,
+    render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.size ? formatBytes(row.size) : '—' })
+  },
+  { key: 'kind', title: '类型', width: '56px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
+  {
+    key: 'startAt', title: '开始时间', width: '88px', align: 'right', sortable: true,
+    render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatClock(row.startAt) })
+  }
+]
+
 export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'network',
@@ -30,17 +109,22 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     order: 40,
     subtitle: () => {
       const entries = rt.network.entries()
-      const failed = entries.filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
+      const failed = entries.filter(isFailed).length
       return `${entries.length} 条记录${failed ? ` · ${failed} 个异常` : ''}`
     },
     badge: () => {
-      const failed = rt.network.entries().filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
+      const failed = rt.network.entries().filter(isFailed).length
       return failed || null
     },
     render(container, ctx) {
       let filter: Filter = 'all'
       let query = ''
+      /** 详情里正在看的请求 */
       let selectedId: string | null = null
+      /** 关闭详情后仍高亮的「刚看过的行」 */
+      let lastViewedId: string | null = null
+      let detailSignature = ''
+      const rowCache = new Map<string, { row: NetRow; pending: boolean; error: string | undefined; ok: boolean }>()
 
       const searchView = mount(Input, {
         type: 'search',
@@ -48,69 +132,96 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         ariaLabel: '过滤请求',
         onInput: (value) => {
           query = value.trim().toLowerCase()
-          renderList(true)
+          renderList()
         }
       })
 
       const countEl = h('span', { class: 'rdt-count' })
-      const listView = mount(ScrollArea, { ariaLabel: '网络请求列表' })
-      listView.el.classList.add('rdt-netlist')
-      const listEl = listView.el
-      const listIsShown = () => listEl.style.display !== 'none' || listEl.clientHeight > 0
-      const spacerEl = h('div', { class: 'rdt-netlist__spacer' })
-      const windowEl = h('div', { class: 'rdt-netlist__window' })
-      spacerEl.appendChild(windowEl)
-      listEl.appendChild(spacerEl)
       const filterbar = h('div', { class: 'rdt-filterbar' })
-
-      /** 虚拟列表行高随视图大小三档自适应（sm: 22px, md: 26px, lg: 28px） */
-      const getRowHeight = () => PANEL_SIZE_SPECS[rt.ui.getSize()].rowHeight
-      const OVERSCAN = 6
-      let visible: NetworkEntry[] = []
-      let windowStart = -1
-      let detailSignature = ''
-      let listScrollTop = 0
 
       const captureSwitch = mount(Switch, {
         ariaLabel: '网络采集',
         defaultValue: ctx.network.capturing(),
         onChange: (next) => {
           ctx.network.setCapturing(next)
-          renderList(true)
+          renderList()
         }
       })
       captureSwitch.el.title = '暂停 / 恢复采集'
+
+      const clearButton = mount(Button, {
+        label: '',
+        icon: 'trash',
+        tone: 'ghost',
+        title: '清空记录',
+        ariaLabel: '清空记录',
+        confirm: '再次点击确认清空',
+        onClick: () => {
+          ctx.network.clear()
+          rowCache.clear()
+          lastViewedId = null
+          renderAll()
+        }
+      })
 
       const toolbar = mount(Toolbar, {
         content: [searchView.el, countEl, filterbar],
         actions: [
           h('label', { class: 'rdt-selectall' }, [h('span', { text: '采集' }), captureSwitch.el]),
-          button('', {
-            icon: 'trash',
-            title: '清空记录',
-            tone: 'ghost',
-            onClick: () => {
-              ctx.network.clear()
-              selectedId = null
-              detailSignature = ''
-              renderAll(true)
-            }
-          })
+          clearButton.el
         ]
       })
       toolbar.el.classList.add('rdt-toolbar')
 
-      const detailView = mount(ScrollArea, { ariaLabel: '请求详情' })
-      detailView.el.classList.add('rdt-detail')
-      const detailEl = detailView.el
-      const netRoot = h('div', { class: 'rdt-net' }, [
-        toolbar.el,
-        h('div', { class: 'rdt-net__body' }, [listEl, detailEl])
-      ])
+      const rowHeight = () => PANEL_SIZE_SPECS[rt.ui.getSize()].rowHeight
+      const tableProps = (rows: NetRow[]): TableProps<NetRow> => ({
+        ariaLabel: '网络请求列表',
+        columns: COLUMNS,
+        rows,
+        rowKey: 'id',
+        dense: true,
+        virtual: { rowHeight: rowHeight(), overscan: 6 },
+        defaultHiddenKeys: ['size', 'kind', 'startAt'],
+        activeRowKey: selectedId ?? lastViewedId,
+        rowClass: netRowClass,
+        onRowClick: (key) => openDetail(String(key))
+      })
+      const table = mount(NetTable, tableProps([]))
+      table.el.classList.add('rdt-netlist')
+      const scroller = () => table.el.querySelector<HTMLElement>('.rdt-table__scroller')
+      const listEl = h('div', { class: 'rdt-net__list' }, table.el)
+      let emptyEl: HTMLElement | null = null
+
+      const master = createMasterDetail({
+        rt,
+        plugin: 'network',
+        list: listEl,
+        scroller,
+        detailLabel: '请求详情',
+        onClosed: (focus) => {
+          if (selectedId) lastViewedId = selectedId
+          selectedId = null
+          detailSignature = ''
+          clear(master.content)
+          clear(master.title)
+          renderList()
+          if (focus) focusRow(lastViewedId)
+        }
+      })
+      master.el.classList.add('rdt-net__body')
+      master.content.classList.add('rdt-detail')
+
+      const netRoot = h('div', { class: 'rdt-net' }, [toolbar.el, master.el])
       container.append(netRoot)
+      const tips = createCellTooltip(netRoot)
+
+      const focusRow = (id: string | null) => {
+        if (!id) return
+        table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+      }
 
       const matches = (entry: NetworkEntry): boolean => {
-        if (filter === 'error' && (entry.pending || (!entry.error && entry.ok))) return false
+        if (filter === 'error' && !isFailed(entry)) return false
         if (filter === 'fetch' && entry.kind !== 'fetch') return false
         if (filter === 'xhr' && entry.kind !== 'xhr') return false
         if (!query) return true
@@ -121,157 +232,78 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         )
       }
 
-      const renderFilterbar = () => {
-        const entries = rt.network.entries()
+      const renderFilterbar = (entries: NetworkEntry[]) => {
         const items: Array<{ id: Filter; label: string; count: number }> = [
           { id: 'all', label: '全部', count: entries.length },
-          {
-            id: 'error',
-            label: '异常',
-            count: entries.filter((entry) => !entry.pending && (entry.error || !entry.ok)).length
-          },
+          { id: 'error', label: '异常', count: entries.filter(isFailed).length },
           { id: 'fetch', label: 'Fetch', count: entries.filter((entry) => entry.kind === 'fetch').length },
           { id: 'xhr', label: 'XHR', count: entries.filter((entry) => entry.kind === 'xhr').length }
         ]
         clear(filterbar)
         for (const item of items) {
-          const chip = h(
-            'button',
-            {
-              class: `rdt-chip${filter === item.id ? ' is-active' : ''}`,
-              type: 'button',
-              onClick: () => {
-                filter = item.id
-                renderList(true)
-              }
-            },
-            [h('span', { text: item.label }), h('span', { class: 'rdt-count', text: String(item.count) })]
-          )
-          filterbar.appendChild(chip)
-        }
-      }
-
-      const createRow = (entry: NetworkEntry, index: number) => {
-        const failed = !entry.pending && (!entry.ok || Boolean(entry.error))
-        return h(
-          'div',
-          {
-            class: `rdt-netrow${selectedId === entry.id ? ' is-active' : ''}`,
-            role: 'button',
-            tabindex: '0',
-            dataset: { index: String(index), id: entry.id, failed: String(failed) },
-            onClick: () => openDetail(entry.id),
-            onKeydown: (event: KeyboardEvent) => {
-              if (event.key === 'Enter' || event.key === ' ') openDetail(entry.id)
+          filterbar.appendChild(h('button', {
+            class: `rdt-chip${filter === item.id ? ' is-active' : ''}`,
+            type: 'button',
+            'aria-pressed': String(filter === item.id),
+            onClick: () => {
+              filter = item.id
+              renderList()
             }
-          },
-          [
-            h('span', { class: 'rdt-netrow__method', text: entry.method, dataset: { method: entry.method } }),
-            h('span', {
-              class: 'rdt-netrow__status',
-              text: statusText(entry),
-              dataset: {
-                error: String(failed),
-                pending: String(entry.pending)
-              }
-            }),
-            h('span', { class: 'rdt-netrow__url', title: entry.url }, pathLabel(entry.url)),
-            h('span', {
-              class: 'rdt-netrow__time',
-              text: entry.pending ? '…' : formatDuration(entry.duration)
-            })
-          ]
-        )
-      }
-
-      /** 只重建可视窗口内的行；滚动时不重算过滤，也不碰详情 */
-      const renderWindow = (force: boolean) => {
-        const total = visible.length
-        if (!total) return
-        const rowHeight = getRowHeight()
-        const viewport = listEl.clientHeight || 12 * rowHeight
-        const windowSize = Math.ceil(viewport / rowHeight) + OVERSCAN * 2
-        const maxStart = Math.max(0, total - windowSize)
-        const start = Math.min(maxStart, Math.max(0, Math.floor(listEl.scrollTop / rowHeight) - OVERSCAN))
-        const end = Math.min(total, start + windowSize)
-        if (!force && start === windowStart && windowEl.childElementCount === end - start) return
-        windowStart = start
-        clear(windowEl)
-        for (let index = start; index < end; index++) {
-          windowEl.appendChild(createRow(visible[index], index))
-        }
-        windowEl.style.transform = `translateY(${start * rowHeight}px)`
-      }
-
-      let emptyEl: HTMLElement | null = null
-      const clearEmpty = () => {
-        if (emptyEl) {
-          emptyEl.remove()
-          emptyEl = null
+          }, [h('span', { text: item.label }), h('span', { class: 'rdt-count', text: String(item.count) })]))
         }
       }
 
-      const renderList = (resetScroll = false, restoreScroll = false) => {
+      const viewRow = (entry: NetworkEntry): NetRow => {
+        const cached = rowCache.get(entry.id)
+        // 逐字段比较，避免每次刷新为千条记录拼接签名字符串
+        if (
+          cached && cached.row.entry === entry && cached.pending === entry.pending && cached.row.status === entry.status &&
+          cached.error === entry.error && cached.row.duration === entry.duration && cached.row.size === (entry.responseSize ?? 0) &&
+          cached.ok === entry.ok
+        ) return cached.row
+        const row: NetRow = {
+          id: entry.id,
+          method: entry.method,
+          status: entry.status,
+          url: entry.url,
+          duration: entry.duration,
+          size: entry.responseSize ?? 0,
+          kind: entry.kind,
+          startAt: entry.startAt,
+          entry
+        }
+        rowCache.set(entry.id, { row, pending: entry.pending, error: entry.error, ok: entry.ok })
+        return row
+      }
+
+      const setEmpty = (node: HTMLElement | null) => {
+        emptyEl?.remove()
+        emptyEl = node
+        table.el.hidden = Boolean(node)
+        if (node) {
+          // 清空或过滤为空后再出现数据时从顶部开始（与旧列表一致）
+          const sc = scroller()
+          if (sc && sc.scrollTop) sc.scrollTop = 0
+          listEl.append(node)
+        }
+      }
+
+      const renderList = () => {
         const entries = rt.network.entries()
-        const rowHeight = getRowHeight()
-        if (resetScroll) listScrollTop = 0
-        // A capture update can arrive before the browser dispatches the scroll event.
-        else if (!restoreScroll && listEl.clientHeight > 0) listScrollTop = listEl.scrollTop
-        clearEmpty()
-        countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
-        renderFilterbar()
-
-        if (!entries.length) {
-          visible = []
-          listScrollTop = 0
-          windowStart = -1
-          clear(windowEl)
-          spacerEl.style.height = '0px'
-          listEl.scrollTop = 0
-          emptyEl = empty('还没有请求记录。触发一次接口调用后，这里会自动出现。', 'activity')
-          listEl.appendChild(emptyEl)
-          return
+        const alive = new Set(entries.map((entry) => entry.id))
+        for (const id of rowCache.keys()) if (!alive.has(id)) rowCache.delete(id)
+        if (lastViewedId && !alive.has(lastViewedId)) lastViewedId = null
+        // 捕获顺序：新请求在下
+        const rows: NetRow[] = []
+        for (let index = entries.length - 1; index >= 0; index--) {
+          if (matches(entries[index])) rows.push(viewRow(entries[index]))
         }
-
-        visible = entries.filter(matches)
-        windowStart = -1
-        clear(windowEl)
-
-        if (!visible.length) {
-          spacerEl.style.height = '0px'
-          listScrollTop = 0
-          listEl.scrollTop = 0
-          emptyEl = empty('没有匹配当前条件的请求。', 'search')
-          listEl.appendChild(emptyEl)
-          return
-        }
-
-        spacerEl.style.height = `${visible.length * rowHeight}px`
-        if (listIsShown()) {
-          listEl.scrollTop = listScrollTop
-          listScrollTop = listEl.scrollTop
-        }
-        renderWindow(true)
-      }
-
-      listEl.addEventListener('scroll', () => {
-        if (!listIsShown()) return
-        listScrollTop = listEl.scrollTop
-        renderWindow(false)
-      })
-
-      const pathLabel = (url: string): HTMLElement => {
-        let parsed: URL
-        try {
-          parsed = new URL(url, location.href)
-        } catch {
-          return h('span', { text: url })
-        }
-        const sameOrigin = parsed.origin === location.origin
-        return h('span', {}, [
-          sameOrigin ? null : h('em', { text: parsed.host }),
-          h('span', { text: `${parsed.pathname}${parsed.search}` })
-        ])
+        countEl.textContent = `${rows.length} / ${entries.length}`
+        renderFilterbar(entries)
+        table.setProps(tableProps(rows))
+        if (!entries.length) setEmpty(empty('还没有请求记录。触发一次接口调用后，这里会自动出现。', 'activity'))
+        else if (!rows.length) setEmpty(empty('没有匹配当前条件的请求。', 'search'))
+        else setEmpty(null)
       }
 
       const copyBlock = (title: string, text: string) => {
@@ -298,63 +330,44 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         )
 
       const openDetail = (entryId: string) => {
-        if (listIsShown()) listScrollTop = listEl.scrollTop
         selectedId = entryId
-        for (const row of windowEl.querySelectorAll<HTMLElement>('.rdt-netrow')) {
-          row.classList.toggle('is-active', row.dataset.id === entryId)
-        }
+        lastViewedId = entryId
+        table.patchProps({ activeRowKey: entryId })
         renderDetail()
       }
 
       const renderDetail = () => {
-        const entry = rt.network.entries().find((item) => item.id === selectedId)
-        const signature = entry
-          ? [
-              entry.id,
-              String(entry.pending),
-              entry.status,
-              entry.statusText,
-              entry.error ?? '',
-              String(entry.requestBody?.length ?? -1),
-              String(entry.responseBody?.length ?? -1),
-              String(entry.responseSize),
-              JSON.stringify(entry.requestHeaders),
-              JSON.stringify(entry.responseHeaders)
-            ].join('|')
-          : 'none'
-        if (signature === detailSignature) return
-        detailSignature = signature
-        clear(detailEl)
+        const entry = selectedId ? rt.network.entries().find((item) => item.id === selectedId) : undefined
         if (!entry) {
-          const hadSelection = selectedId !== null
-          selectedId = null
-          netRoot.classList.remove('has-detail')
-          detailEl.style.display = 'none'
-          listEl.style.display = ''
-          if (hadSelection) renderList(false, true)
+          // 被清空或环形缓冲淘汰：回到列表占满
+          if (selectedId) {
+            selectedId = null
+            detailSignature = ''
+            master.close(false)
+          }
           return
         }
-        netRoot.classList.add('has-detail')
-        listEl.style.display = 'none'
-        detailEl.style.display = ''
-
-        const head = h('div', { class: 'rdt-detail__head' }, [
-          button('', {
-            icon: 'arrow-left',
-            tone: 'ghost',
-            title: '返回列表',
-            onClick: () => {
-              selectedId = null
-              detailSignature = ''
-              netRoot.classList.remove('has-detail')
-              detailEl.style.display = 'none'
-              listEl.style.display = ''
-              renderList(false, true)
-            }
-          }),
+        const signature = [
+          entry.id,
+          String(entry.pending),
+          entry.status,
+          entry.statusText,
+          entry.error ?? '',
+          String(entry.requestBody?.length ?? -1),
+          String(entry.responseBody?.length ?? -1),
+          String(entry.responseSize),
+          JSON.stringify(entry.requestHeaders),
+          JSON.stringify(entry.responseHeaders)
+        ].join('|')
+        if (!master.isOpen()) master.open()
+        if (signature === detailSignature) return
+        detailSignature = signature
+        const detailEl = master.content
+        clear(detailEl)
+        master.title.replaceChildren(
           h('span', { class: 'rdt-tag', text: entry.method }),
-          h('span', { class: 'rdt-detail__url', text: entry.url })
-        ])
+          h('span', { class: 'rdt-detail-bar__text rdt-detail__url', text: entry.url, dataset: { tip: entry.url } })
+        )
 
         const curlBtn = button('复制 cURL', {
           icon: 'copy',
@@ -372,6 +385,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               const replayed = await ctx.network.replay(entry.id)
               if (replayed) {
                 selectedId = replayed.id
+                lastViewedId = replayed.id
                 renderAll()
                 ctx.toast('已重放请求', 'success')
               } else {
@@ -397,7 +411,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('span', { class: 'rdt-kv__value', text: `${entry.kind} · ${formatClock(entry.startAt)}` })
         ])
 
-        detailEl.append(head, actions, meta)
+        detailEl.append(actions, meta)
 
         if (entry.error) {
           detailEl.appendChild(
@@ -450,16 +464,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailEl.appendChild(resSection)
       }
 
-      const renderAll = (resetScroll = false) => {
-        if (selectedId && rt.ui.getSize() !== 'lg') {
-          const entries = rt.network.entries()
-          countEl.textContent = `${entries.filter(matches).length} / ${entries.length}`
-          renderFilterbar()
-          renderDetail()
-          return
-        }
-        renderList(resetScroll)
+      const renderAll = () => {
         renderDetail()
+        renderList()
       }
 
       let dirty = false
@@ -476,30 +483,32 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         renderAll()
       })
       ctx.onDispose(offChange)
-      ctx.on('open', () => {
-        if (dirty && rt.ui.activePlugin() === 'network') {
+      // 打开面板时 open 与 plugin:activate 都会触发：只在有积压变化时重画一次
+      const refresh = () => {
+        if (dirty) {
           dirty = false
           renderAll()
         }
+        master.relayout()
+      }
+      ctx.on('open', () => {
+        if (rt.ui.activePlugin() === 'network') refresh()
       })
       ctx.on('plugin:activate', ({ id }: { id: string }) => {
-        if (id === 'network') {
-          dirty = false
-          renderAll()
-        }
+        if (id === 'network') refresh()
       })
+      // 行高随档位变化，必须重画
       ctx.on('ui:size', () => {
-        if (isVisible()) renderAll(false)
-        else dirty = true
+        dirty = true
+        if (isVisible()) refresh()
       })
-      const onResize = () => renderWindow(true)
-      window.addEventListener('resize', onResize)
-      ctx.onDispose(() => window.removeEventListener('resize', onResize))
       ctx.onDispose(() => {
+        tips.dispose()
+        master.dispose()
+        table.dispose()
         searchView.dispose()
-        listView.dispose()
-        detailView.dispose()
         captureSwitch.dispose()
+        clearButton.dispose()
         toolbar.dispose()
       })
     }

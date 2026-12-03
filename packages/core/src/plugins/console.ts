@@ -3,7 +3,7 @@ import type { Runtime } from '../core/runtime'
 import { formatClock } from '../utils/format'
 import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Input } from '../ui/form-controls'
+import { Button, Input } from '../ui/form-controls'
 import { ScrollArea, Toolbar } from '../ui/layout'
 
 type LevelFilter = 'all' | LogLevel
@@ -53,20 +53,22 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       })
 
+      const clearButton = mount(Button, {
+        label: '',
+        icon: 'trash',
+        tone: 'ghost',
+        title: '清空日志',
+        ariaLabel: '清空日志',
+        confirm: '再次点击确认清空',
+        onClick: () => {
+          rt.logs.clear()
+          renderAll()
+        }
+      })
+
       const toolbar = mount(Toolbar, {
         content: [searchView.el, countEl, filterbar],
-        actions: [
-          copyAllBtn,
-          button('', {
-            icon: 'trash',
-            tone: 'ghost',
-            title: '清空日志',
-            onClick: () => {
-              rt.logs.clear()
-              renderAll()
-            }
-          })
-        ]
+        actions: [copyAllBtn, clearButton.el]
       })
       toolbar.el.classList.add('rdt-toolbar')
 
@@ -161,6 +163,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.onDispose(() => {
         searchView.dispose()
         listView.dispose()
+        clearButton.dispose()
         toolbar.dispose()
       })
     }
