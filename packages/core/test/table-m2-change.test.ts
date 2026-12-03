@@ -120,6 +120,66 @@ it('Table columnSettings=false 时右键不拦截、Shift+F10 不打开，表头
   }
 })
 
+it('Table selectable 时表头仍只有一个 Tab 停靠点：全选列并入 roving，Space 全选；右键选择列不拦截', () => {
+  const table = shown(mount(Table, {
+    rows: [{ id: 1, a: 1, b: 2 }, { id: 2, a: 3, b: 4 }],
+    columns: [{ key: 'a', title: 'A' }, { key: 'b', title: 'B' }],
+    selectable: true
+  }, document.body))
+  try {
+    const stops = () => [...table.el.querySelectorAll<HTMLElement>('thead [tabindex="0"], thead input:not([tabindex="-1"]), thead button:not([tabindex="-1"])')]
+    expect(stops()).toHaveLength(1)
+    const selectTh = table.el.querySelector<HTMLElement>('thead th.rdt-table__select')!
+    const first = table.el.querySelector<HTMLElement>('thead th[data-key="a"]')!
+    first.focus()
+    press('ArrowLeft', {}, first)
+    expect(document.activeElement).toBe(table.el.querySelector('thead th.rdt-table__select'))
+    expect(stops()).toHaveLength(1)
+    press(' ', {}, document.activeElement!)
+    expect(table.el.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.checked).toBe(true)
+    press('ArrowRight', {}, document.activeElement!)
+    expect(document.activeElement).toBe(table.el.querySelector('thead th[data-key="a"]'))
+
+    const onSelect = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    table.el.querySelector('thead th.rdt-table__select')!.dispatchEvent(onSelect)
+    expect(onSelect.defaultPrevented).toBe(false)
+    expect(menu()).toBeNull()
+    expect(selectTh).toBeTruthy()
+    const onData = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+    table.el.querySelector('thead th[data-key="b"]')!.dispatchEvent(onData)
+    expect(onData.defaultPrevented).toBe(true)
+  } finally {
+    table.dispose()
+  }
+})
+
+it('Table 表头方向键移到不可见的列时横向滚入可见', () => {
+  const table = shown(mount(Table, {
+    rows: [{ id: 1, a: 1, b: 2, c: 3 }],
+    columns: [{ key: 'a', title: 'A' }, { key: 'b', title: 'B' }, { key: 'c', title: 'C' }]
+  }, document.body))
+  try {
+    const scroller = table.el.querySelector<HTMLElement>('.rdt-table__scroller')!
+    Object.defineProperty(scroller, 'clientWidth', { configurable: true, get: () => 200 })
+    const geometry = (key: string, left: number) => {
+      const th = table.el.querySelector<HTMLElement>(`thead th[data-key="${key}"]`)!
+      Object.defineProperty(th, 'offsetLeft', { configurable: true, get: () => left })
+      Object.defineProperty(th, 'offsetWidth', { configurable: true, get: () => 150 })
+    }
+    geometry('a', 0)
+    geometry('b', 150)
+    geometry('c', 300)
+    const first = table.el.querySelector<HTMLElement>('thead th[data-key="a"]')!
+    first.focus()
+    press('End', {}, first)
+    expect(scroller.scrollLeft).toBe(450 - 200)
+    press('Home', {}, document.activeElement!)
+    expect(scroller.scrollLeft).toBe(0)
+  } finally {
+    table.dispose()
+  }
+})
+
 it('Table 把柄不可聚焦；resizable:false 的列不渲染把柄；hideable:false 的列在列设置里禁用且不会被隐藏', () => {
   const hidden = vi.fn()
   const table = shown(mount(Table, {

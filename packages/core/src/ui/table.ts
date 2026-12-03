@@ -428,21 +428,37 @@ export function defineTable<Row extends object = object>() {
         emit('sort', next)
       }
 
-      const headerCells = () => [...head.querySelectorAll<HTMLElement>('th[data-key]')]
-      const headerCell = (key: string | undefined) => headerCells().find((cell) => cell.dataset.key === key)
+      // 表头整行一个 Tab 停靠点（交互设计 6.1）：selectable 时全选列也并入 roving，复选框本身不进 Tab 序列
+      const HEADER_CELL = 'th[data-key], th.rdt-table__select'
+      const SELECT_KEY = '__rdt_select__'
+      const cellKey = (cell: HTMLElement) => cell.dataset.key ?? SELECT_KEY
+      const headerCells = () => [...head.querySelectorAll<HTMLElement>(HEADER_CELL)]
+      const dataHeaderCells = () => [...head.querySelectorAll<HTMLElement>('th[data-key]')]
+      const headerCell = (key: string | undefined) => headerCells().find((cell) => cellKey(cell) === key)
 
       function setHeaderFocus(key: string | undefined) {
         headerFocus = key
-        for (const cell of headerCells()) cell.tabIndex = cell.dataset.key === key ? 0 : -1
+        for (const cell of headerCells()) cell.tabIndex = cellKey(cell) === key ? 0 : -1
+      }
+
+      /** 键盘移动到的表头单元格横向滚入可见（focus 用 preventScroll，避免纵向跳动） */
+      function revealHeaderCell(cell: HTMLElement) {
+        const left = cell.offsetLeft
+        const right = left + cell.offsetWidth
+        const view = scroller.clientWidth
+        if (!view) return
+        if (left < scroller.scrollLeft) scroller.scrollLeft = left
+        else if (right > scroller.scrollLeft + view) scroller.scrollLeft = right - view
       }
 
       function renderHead(sort: TableSort | undefined, sortColumn: TableColumn<Row> | undefined) {
         const focused = activeElement()
         const focusedCell = focused instanceof HTMLElement && head.contains(focused)
-          ? focused.closest<HTMLElement>('th[data-key]') : null
+          ? focused.closest<HTMLElement>(HEADER_CELL) : null
         const focusedButton = focused instanceof HTMLButtonElement && head.contains(focused)
         const focusedSelectAll = focused instanceof HTMLInputElement && head.contains(focused)
-        if (!columns.some((column) => column.key === headerFocus)) headerFocus = columns[0]?.key
+        const selectFocus = Boolean(props.selectable) && headerFocus === SELECT_KEY
+        if (!selectFocus && !columns.some((column) => column.key === headerFocus)) headerFocus = columns[0]?.key
         const settingsEnabled = showSettings()
         const headers = columns.map((item, index) => {
           const sortable = Boolean(item.sortable || item.compare)
@@ -481,16 +497,22 @@ export function defineTable<Row extends object = object>() {
           const all = keys.length > 0 && checkedCount === keys.length
           const headerCheck = h('input', {
             type: 'checkbox',
+            tabindex: -1,
             checked: all,
             'aria-label': '全选',
             onChange: () => commitSelection(all ? [] : keys)
           })
           headerCheck.indeterminate = checkedCount > 0 && !all
-          headers.unshift(h('th', { scope: 'col', 'aria-label': '选择', class: 'rdt-table__select' }, headerCheck))
+          headers.unshift(h('th', {
+            scope: 'col',
+            'aria-label': '选择',
+            class: 'rdt-table__select',
+            tabindex: headerFocus === SELECT_KEY ? 0 : -1
+          }, headerCheck))
         }
         head.replaceChildren(h('tr', null, headers))
-        if (focusedCell) {
-          const cell = headerCell(focusedCell.dataset.key)
+        if (focusedCell && !focusedSelectAll) {
+          const cell = headerCell(cellKey(focusedCell))
           const target = focusedButton ? cell?.querySelector('button') ?? cell : cell
           target?.focus({ preventScroll: true })
         } else if (focusedSelectAll) {
@@ -769,21 +791,24 @@ export function defineTable<Row extends object = object>() {
         choices[(index + delta + choices.length) % choices.length].focus()
       })
       head.addEventListener('focusin', (event) => {
-        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('th[data-key]') : null
-        if (cell && cell.dataset.key !== headerFocus) setHeaderFocus(cell.dataset.key)
+        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>(HEADER_CELL) : null
+        if (cell && cellKey(cell) !== headerFocus) setHeaderFocus(cellKey(cell))
       })
       head.addEventListener('contextmenu', (event) => {
         if (!showSettings()) return
+        // 只对数据列表头生效：选择列保留浏览器默认菜单
+        if (event.target instanceof Element && event.target.closest('th.rdt-table__select')) return
         event.preventDefault()
         const target = event.target instanceof Element ? event.target.closest<HTMLElement>('th[data-key]') : null
-        const origin = target ?? headerCell(headerFocus) ?? headerCells()[0]
+        const origin = target ?? dataHeaderCells().find((cell) => cell.dataset.key === headerFocus) ?? dataHeaderCells()[0]
         if (origin) openSettings(origin, { x: event.clientX, y: event.clientY })
       })
       head.addEventListener('keydown', (event) => {
-        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('th[data-key]') : null
+        const cell = event.target instanceof Element ? event.target.closest<HTMLElement>(HEADER_CELL) : null
         if (!cell || !head.contains(cell)) return
+        const isSelect = cellKey(cell) === SELECT_KEY
         if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-          if (!showSettings()) return
+          if (!showSettings() || isSelect) return
           event.preventDefault()
           if (event.repeat) return
           const { left, bottom } = cell.getBoundingClientRect()
@@ -799,8 +824,15 @@ export function defineTable<Row extends object = object>() {
         if (target !== undefined) {
           event.preventDefault()
           const next = cells[Math.max(0, Math.min(cells.length - 1, target))]
-          setHeaderFocus(next.dataset.key)
+          setHeaderFocus(cellKey(next))
           next.focus({ preventScroll: true })
+          revealHeaderCell(next)
+          return
+        }
+        if (isSelect && (event.key === 'Enter' || event.key === ' ') && event.target === cell) {
+          event.preventDefault()
+          if (event.repeat) return
+          cell.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click()
           return
         }
         if ((event.key === 'Enter' || event.key === ' ') && event.target === cell && cell.dataset.sortable === 'true') {

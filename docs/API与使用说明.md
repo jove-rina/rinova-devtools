@@ -98,7 +98,7 @@ handle.dispose()
 | `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
 | `activeRowKey` / `onRowClick` | 当前行与点击。可点行（有 `onRowClick` 或受控 `activeRowKey`）带 `tabindex="0"`，Enter / Space 同样触发；单元格内的按钮、输入框等交互控件点击或按键不触发行点击 |
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
-| `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
+| `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾，移到当前不可见的列时横向滚入可见；`selectable` 时全选列也并入同一停靠点（复选框本身不进 Tab 序列，在该单元格上按 Space / Enter 切换全选），右键选择列不拦截、保留浏览器默认菜单；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
 | `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。列边界常驻双竖线把柄（颜色 `--rdt-table-grip`，悬停所在表头 `--rdt-table-grip-hover`，悬停把柄或拖动中 `--rdt-table-grip-active`），热区 11px，把柄不可聚焦、不进 Tab 顺序，不提供键盘调列宽。最小宽度默认 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 
