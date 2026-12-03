@@ -272,6 +272,19 @@ describe('NetworkCapture / fetch', () => {
     expect(instance.entries()[0].responseBody).toBe('late body')
   })
 
+  it('Fetch 3xx 与 XHR 同口径记为成功，4xx 记为失败（交互设计 6.4）', async () => {
+    window.fetch = vi.fn(async (input: RequestInfo | URL) =>
+      fakeResponse({ status: String(input).includes('moved') ? 304 : 404, statusText: 'x' })
+    ) as never
+    const instance = start()
+    await window.fetch('/api/moved')
+    await window.fetch('/api/missing')
+    await wait()
+    const byUrl = (url: string) => instance.entries().find((entry) => entry.url === url)!
+    expect(byUrl('/api/moved').ok).toBe(true)
+    expect(byUrl('/api/missing').ok).toBe(false)
+  })
+
   it('replay 生成一条新记录', async () => {
     window.fetch = vi.fn(async () => fakeResponse({ body: '{}' })) as never
     const instance = start()

@@ -215,7 +215,8 @@ export class NetworkCapture {
         const response = await pending
         entry.status = response.status
         entry.statusText = response.statusText
-        entry.ok = response.ok
+        // 与 XHR 同口径：2xx / 3xx 为成功（交互设计 6.4「非 2xx/3xx 才算失败」），不用只认 2xx 的 response.ok
+        entry.ok = response.status >= 200 && response.status < 400
         entry.pending = false
         entry.duration = performance.now() - started
 

@@ -72,6 +72,7 @@ Local work on `master` after `0.10.0` (commits `bfac8c7`, `59b89cb`, plus later 
 
 ### Fixed
 
+- Fetch entries now set `NetworkEntry.ok` for any 2xx / 3xx status, matching XHR (previously `response.ok`, 2xx only), so visible 3xx responses are no longer shown as failed rows or counted by the “异常” filter and error badge.
 - Rail plugin icons and the theme button pass `dismiss: 'immediate'` to their Tooltips, so the name hides as soon as the pointer or focus leaves; other Tooltips keep the default 120ms delay.
 - The rail theme button's accessible name and Tooltip now state the current mode (“主题：深色” / “主题：浅色”, “主题：跟随系统（深色）” when following the system, or the custom theme's `label`) instead of the switch target; clicking still toggles.
 - Network panel: closing the detail returns focus to the original row even when it has scrolled out of the virtual window; the table reveals it first, and only falls back to the list region when the row is filtered out.

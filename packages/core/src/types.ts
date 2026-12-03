@@ -194,6 +194,7 @@ export interface NetworkEntry {
   url: string
   status: number
   statusText: string
+  /** 状态码为 2xx / 3xx 时为 true（Fetch 与 XHR 同口径）；网络错误或其它状态为 false */
   ok: boolean
   pending: boolean
   startAt: number
