@@ -42,7 +42,10 @@
 
 .rdt-table__settings:hover { color: var(--rdt-icon-hover); }
 .rdt-table__settings[aria-expanded='true'] { color: var(--rdt-accent); }
-.rdt-table__settings:focus-visible { box-shadow: inset 0 0 0 2px var(--rdt-focus-ring); }
+.rdt-table__settings:focus-visible {
+  box-shadow: var(--rdt-focus-ring);
+  outline-offset: -2px;
+}
 
 .rdt-table.has-column-settings .rdt-table__last-data-header {
   padding-right: calc(var(--rdt-space-3) + var(--rdt-iconbtn-size));
