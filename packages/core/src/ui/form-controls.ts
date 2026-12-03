@@ -335,6 +335,7 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
       else el.removeAttribute('aria-label')
       el.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
       el.setAttribute('aria-readonly', String(Boolean(props.readonly)))
+      el.setAttribute('aria-disabled', String(Boolean(props.disabled)))
       paint()
     }
     update(props)

@@ -103,7 +103,8 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     const days = h('div', { class: 'rdt-calendar__grid', dataset: { level: 'day' } })
     const previous = button('‹', { ariaLabel: '上个月', size: 'sm' })
     const next = button('›', { ariaLabel: '下个月', size: 'sm' })
-    calendar.append(h('div', { class: 'rdt-calendar__heading' }, [previous, heading, next]), days)
+    const notice = h('div', { class: 'rdt-readonly-notice', text: '只读' })
+    calendar.append(notice, h('div', { class: 'rdt-calendar__heading' }, [previous, heading, next]), days)
     trigger.setAttribute('aria-haspopup', 'dialog')
     trigger.setAttribute('aria-expanded', 'false')
     let month = today()
@@ -129,7 +130,10 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       trigger.title = text || props.placeholder || props.ariaLabel
       trigger.setAttribute('aria-label', text ? `${props.ariaLabel}: ${text}` : props.ariaLabel)
       trigger.classList.toggle('is-empty', !text)
-      trigger.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+      const readonly = Boolean(props.readonly) && !props.disabled
+      trigger.classList.toggle('is-readonly', readonly)
+      calendar.classList.toggle('is-readonly', readonly)
+      notice.hidden = !readonly
       trigger.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       clear.hidden = !props.clearable || !text || locked()
     }

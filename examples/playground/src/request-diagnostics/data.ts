@@ -65,3 +65,5 @@ export const stackError = Object.assign(new Error('boom'), {
 })
 
 export const longSource = Array.from({ length: 501 }, (_, index) => `const n${index} = ${index}`).join('\n')
+
+export const viewOptions = [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]

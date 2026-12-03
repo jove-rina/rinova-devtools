@@ -66,7 +66,8 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
     })
     const clear = h('button', { type: 'button', class: 'rdt-select-clear', text: '清空选择', tabIndex: -1 })
     const empty = h('div', { class: 'rdt-select-empty', role: 'status', text: '没有匹配的选项' })
-    const content = h('div', { class: 'rdt-select-popup' }, [search, clear, list, empty])
+    const notice = h('div', { class: 'rdt-readonly-notice', text: '只读' })
+    const content = h('div', { class: 'rdt-select-popup' }, [notice, search, clear, list, empty])
     let visible: SelectOption[] = []
     let rows: HTMLElement[] = []
     if (multiple) list.setAttribute('aria-multiselectable', 'true')
@@ -252,7 +253,10 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       props = next
       if (props.value !== undefined) selected = values(props.value)
       trigger.disabled = Boolean(props.disabled)
-      trigger.classList.toggle('is-readonly', Boolean(props.readonly) && !props.disabled)
+      const readonly = Boolean(props.readonly) && !props.disabled
+      trigger.classList.toggle('is-readonly', readonly)
+      content.classList.toggle('is-readonly', readonly)
+      notice.hidden = !readonly
       trigger.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       trigger.setAttribute('aria-label', props.ariaLabel)
       list.setAttribute('aria-label', props.ariaLabel)

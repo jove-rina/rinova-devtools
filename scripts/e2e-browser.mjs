@@ -1338,6 +1338,69 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Math.abs(button.getBoundingClientRect().width - width) < 0.5
   })()`, true)
 
+  await check(`${name} S1 只读控件轮廓、光标、透明度与文字色`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    s.querySelector('.rdt-rail__item[data-plugin="components-form"]').click()
+    const form = s.querySelector('.rdt-plugin-view[data-plugin="components-form"]')
+    const find = (selector) => form.querySelector(selector)
+    const choice = (type, readonly) => find('.rdt-choice' + (readonly ? '.is-readonly' : ':not(.is-readonly)') + ' input[type="' + type + '"]')
+    const tests = [
+      ['Input', find('[aria-label="只读标题"]'), find('[aria-label="可清除筛选"]'), 'text'],
+      ['Textarea', find('[aria-label="只读备注"]'), find('[aria-label="备注"]'), 'text'],
+      ['Select', find('[aria-label="只读状态"]'), s.querySelector('[aria-label="请求状态"]'), 'default'],
+      ['MultiSelect', find('[aria-label="只读多选"]'), find('[aria-label="选择多个环境"]'), 'default'],
+      ['DatePicker', find('[aria-label^="只读日期"]'), s.querySelector('[aria-label^="选择日期:"]'), 'default'],
+      ['Segmented', find('[aria-label="只读分段"]'), find('[aria-label="视图"]'), 'default'],
+      ['Switch', find('[aria-label="只读开关"]'), find('[aria-label="详细日志"]'), 'default'],
+      ['Checkbox', choice('checkbox', true), choice('checkbox', false), 'default'],
+      ['Radio', choice('radio', true), choice('radio', false), 'default']
+    ]
+    for (const [name, control, normal, cursor] of tests) {
+      if (!control || !normal) return name + ' 缺少真实组件实例'
+      const visual = getComputedStyle(control)
+      const colorControl = (el) => el.closest('.rdt-choice')?.lastElementChild ?? el.querySelector('.rdt-segmented__item') ?? el
+      if ((name === 'Switch' ? visual.outlineStyle : visual.borderTopStyle) !== 'dashed'
+        || visual.cursor !== cursor || visual.opacity !== '1'
+        || getComputedStyle(colorControl(control)).color !== getComputedStyle(colorControl(normal)).color) return name + ' 样式不符'
+      const row = control.closest('.rdt-choice')
+      if (row && getComputedStyle(row).cursor !== 'default') return name + ' 标签光标不符'
+    }
+    return [...find('[aria-label="只读分段"]').querySelectorAll('button')].every((item) => getComputedStyle(item).cursor === 'default')
+  })()`, true)
+
+  await check(`${name} S1 只读选择与日期面板有提示且选项不能改值`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    for (const [label, popupSelector, optionSelector] of [
+      ['只读状态', '.rdt-select-popup', '[role="option"][aria-selected="false"]'],
+      ['只读多选', '.rdt-select-popup', '[role="option"][aria-selected="false"]'],
+      ['只读日期', '.rdt-calendar', '[data-date]:not([aria-pressed="true"]):not(:disabled)']
+    ]) {
+      const trigger = s.querySelector('[aria-label^="' + label + '"]')
+      const before = trigger.textContent
+      trigger.click()
+      const popup = s.querySelector(popupSelector)
+      const entry = popup?.querySelector(optionSelector)
+      const notice = popup?.firstElementChild
+      if (!entry || notice.textContent !== '只读' || notice.hidden || getComputedStyle(entry).cursor !== 'default') {
+        trigger.click()
+        return label + ' 提示或选项样式不符'
+      }
+      entry.click()
+      if (trigger.textContent !== before || trigger.getAttribute('aria-expanded') !== 'true') return label + ' 只读仍可改值'
+      trigger.click()
+    }
+    return true
+  })()`, true)
+
+  await check(`${name} N-C 禁用 Segmented 整组淡化到 0.55 且不重复淡化选项`, page, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const group = s.querySelector('[aria-label="禁用分段"]')
+    const style = getComputedStyle(group)
+    return style.opacity === '0.55' && style.borderTopStyle !== 'dashed'
+      && [...group.querySelectorAll('button')].every((item) => item.disabled
+        && getComputedStyle(item).cursor === 'not-allowed' && getComputedStyle(item).opacity === '1')
+  })()`, true)
+
   // S7：状态观感一致。每个子项独立 check，失败时能看出是哪一项。
   const statePrelude = `const s = document.querySelector("rinova-devtools").shadowRoot
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

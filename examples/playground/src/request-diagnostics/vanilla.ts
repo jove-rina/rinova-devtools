@@ -3,7 +3,7 @@ import {
   MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Segmented, Select, Splitter, StatusBar, Switch, Table, Tabs, Tag, Textarea, Tooltip,
   mount, section, toolbar, type ComponentDef
 } from '@rinova/devtools'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions, viewOptions } from './data'
 import { startGallery } from './page'
 
 startGallery('Native', (category, container, ctx) => {
@@ -84,11 +84,18 @@ startGallery('Native', (category, container, ctx) => {
       control(Input, { clearable: true, prefixIcon: 'search', size: 'sm', placeholder: '可清除筛选', ariaLabel: '可清除筛选', defaultValue: 'demo' }).el,
       control(Tag, { text: '稳定', tone: 'ok' }).el,
       control(Tag, { text: '滞后', tone: 'warn' }).el,
-      control(Segmented, { ariaLabel: '视图', items: [{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }], defaultValue: 'json' }).el,
+      control(Segmented, { ariaLabel: '视图', items: viewOptions, defaultValue: 'json' }).el,
       control(Input, { ariaLabel: '只读标题', defaultValue: '只读内容', readonly: true }).el,
       control(Input, { ariaLabel: '禁用输入', defaultValue: '不可编辑', disabled: true }).el,
       control(Select, { ariaLabel: '只读状态', options: statusOptions, defaultValue: 'all', readonly: true }).el,
-      control(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true }).el
+      control(Switch, { ariaLabel: '只读开关', defaultValue: true, readonly: true }).el,
+      control(Textarea, { ariaLabel: '只读备注', defaultValue: '示例备注', readonly: true }).el,
+      control(MultiSelect, { ariaLabel: '只读多选', options: galleryOptions, defaultValue: ['dev'], readonly: true }).el,
+      control(DatePicker, { ariaLabel: '只读日期', defaultValue: '2020-01-10', readonly: true }).el,
+      control(Checkbox, { label: '只读复选', defaultChecked: true, readonly: true }).el,
+      control(Radio, { label: '只读单选', name: 'gallery-native-readonly', defaultChecked: true, readonly: true }).el,
+      control(Segmented, { ariaLabel: '只读分段', items: viewOptions, defaultValue: 'json', readonly: true }).el,
+      control(Segmented, { ariaLabel: '禁用分段', items: viewOptions, defaultValue: 'json', disabled: true, readonly: true }).el
     )
     return control(ScrollArea, { ariaLabel: '表单组件', content: form, maxHeight: 340 }).el
     }

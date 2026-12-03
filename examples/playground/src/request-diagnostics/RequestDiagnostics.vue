@@ -5,7 +5,7 @@ import {
   RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtEmpty, RdtField,
   RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea, RdtSegmented, RdtSplitter, RdtSwitch, RdtTabs, RdtTag, RdtTextarea, RdtTooltip
 } from '@rinova/devtools-vue'
-import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions } from './data'
+import { columns, dataTabs, filterRequests, galleryCode, galleryMenu, galleryMetadata, galleryOptions, longSource, pagedDemo, requestCount, requestDetail, stackError, statusOptions, viewOptions } from './data'
 import type { GalleryCategory } from './page'
 
 defineProps<{ category: GalleryCategory }>()
@@ -63,11 +63,18 @@ function reset() {
           <RdtInput :clearable="true" prefixIcon="search" size="sm" placeholder="可清除筛选" ariaLabel="可清除筛选" defaultValue="demo" />
           <RdtTag text="稳定" tone="ok" />
           <RdtTag text="滞后" tone="warn" />
-          <RdtSegmented ariaLabel="视图" :items="[{ value: 'json', label: 'JSON' }, { value: 'raw', label: '原始' }]" defaultValue="json" />
+          <RdtSegmented ariaLabel="视图" :items="viewOptions" defaultValue="json" />
           <RdtInput ariaLabel="只读标题" defaultValue="只读内容" readonly />
           <RdtInput ariaLabel="禁用输入" defaultValue="不可编辑" disabled />
           <RdtSelect ariaLabel="只读状态" :options="statusOptions" defaultValue="all" readonly />
           <RdtSwitch ariaLabel="只读开关" :defaultValue="true" readonly />
+          <RdtTextarea ariaLabel="只读备注" defaultValue="示例备注" readonly />
+          <RdtMultiSelect ariaLabel="只读多选" :options="galleryOptions" :defaultValue="['dev']" readonly />
+          <RdtDatePicker ariaLabel="只读日期" defaultValue="2020-01-10" readonly />
+          <RdtCheckbox label="只读复选" :defaultChecked="true" readonly />
+          <RdtRadio label="只读单选" name="gallery-vue-readonly" :defaultChecked="true" readonly />
+          <RdtSegmented ariaLabel="只读分段" :items="viewOptions" defaultValue="json" readonly />
+          <RdtSegmented ariaLabel="禁用分段" :items="viewOptions" defaultValue="json" disabled readonly />
         </RdtSection>
       </RdtScrollArea>
     </template>
