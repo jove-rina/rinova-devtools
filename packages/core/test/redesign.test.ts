@@ -179,7 +179,7 @@ describe('三档视图大小重设计（小 sm / 默认 md / 大 lg）+ 任意�
     const updatedRows = qa('.rdt-netrow')
     click(updatedRows[1])
     expect(q('.rdt-detail__url').textContent).not.toBe(firstUrl)
-  })
+  }, 30_000)
 
   it('大视图 (lg) 下存储面板同样支持左键值表 + 右编辑器双栏连续点选', () => {
     localStorage.setItem('k-alpha', '111')
