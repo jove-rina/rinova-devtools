@@ -103,6 +103,65 @@ it('covers official Vue wrappers with props, slots and events', async () => {
   expect(switchEvents).toContain(false)
 })
 
+it('N-B JsonView 复制反馈与 N-A 禁用 Switch 状态随 Vue 包装透传', async () => {
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
+  const writeText = vi.fn(async (text: string) => { if (text === 'fail') throw new Error('clipboard denied') })
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn(() => false) })
+  const copies: Array<{ text: string; ok: boolean }> = []
+  const container = mount(() => h('div', { class: 'rdt-root' }, [
+    h(RdtJsonView, { value: 'test value', onCopy: (result: { text: string; ok: boolean }) => copies.push(result) }),
+    h(RdtJsonView, { value: 'fail', onCopy: (result: { text: string; ok: boolean }) => copies.push(result) }),
+    h(RdtSwitch, { ariaLabel: '禁用开关（关）', disabled: true }),
+    h(RdtSwitch, { ariaLabel: '禁用开关（开）', defaultValue: true, disabled: true })
+  ]))
+  try {
+    await nextTick()
+    const views = [...container.querySelectorAll<HTMLElement>('.rdt-json-view')]
+    expect(views).toHaveLength(2)
+    const [success, failure] = views.map((view) => ({
+      button: view.querySelector<HTMLButtonElement>('button[aria-label="复制值"]')!,
+      label: view.querySelector<HTMLElement>('[role="status"]')!,
+      shown: (button: HTMLButtonElement) => button.querySelector('.rdt-btn__label:not([aria-hidden="true"])')?.textContent
+    }))
+    success.button.click()
+    await vi.waitFor(() => {
+      expect(success.shown(success.button)).toBe('已复制')
+      expect(success.label.textContent).toBe('已复制值')
+    }, { timeout: 2000 })
+    expect(success.button.getAttribute('aria-label')).toBe('复制值')
+    expect(success.button.classList.contains('is-copied')).toBe(true)
+    failure.button.click()
+    await vi.waitFor(() => {
+      expect(failure.shown(failure.button)).toBe('复制失败')
+      expect(failure.label.textContent).toBe('复制失败')
+    }, { timeout: 2000 })
+    expect(failure.button.classList.contains('is-copy-failed')).toBe(true)
+    expect(writeText.mock.calls).toEqual([['test value'], ['fail']])
+    expect(copies).toEqual([{ text: 'test value', ok: true }, { text: 'fail', ok: false }])
+
+    const off = container.querySelector<HTMLButtonElement>('button[aria-label="禁用开关（关）"]')!
+    const on = container.querySelector<HTMLButtonElement>('button[aria-label="禁用开关（开）"]')!
+    expect(off.disabled && on.disabled).toBe(true)
+    expect(off.getAttribute('aria-checked')).toBe('false')
+    expect(on.getAttribute('aria-checked')).toBe('true')
+    expect(on.classList.contains('is-readonly')).toBe(false)
+    expect(on.getAttribute('aria-readonly')).toBe('false')
+    expect(off.matches(':disabled:not([aria-checked="true"])')).toBe(true)
+    expect(on.matches(':disabled:not([aria-checked="true"])')).toBe(false)
+    off.click()
+    on.click()
+    expect(off.getAttribute('aria-checked')).toBe('false')
+    expect(on.getAttribute('aria-checked')).toBe('true')
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+    if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
+    else Reflect.deleteProperty(document, 'execCommand')
+  }
+})
+
 it('Table 列设置第二入口随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
   const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   const rows = [{ id: 1, a: 1, b: 2 }]

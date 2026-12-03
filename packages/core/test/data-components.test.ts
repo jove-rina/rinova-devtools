@@ -130,6 +130,63 @@ it('JsonView 重复复制重启各按钮的恢复时间并重新播报同一结�
   }
 })
 
+it('JsonView 复制反馈期间操作区、按钮名称与标签结构保持，两个按钮各自独立恢复', async () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  vi.useFakeTimers()
+  const view = mount(JsonView, { value: 'test value' }, document.body)
+  try {
+    const actions = view.el.querySelector<HTMLElement>('.rdt-json-view__actions')!
+    const buttons = () => [...actions.querySelectorAll<HTMLButtonElement>('button')]
+    const labels = ['复制值', '复制路径']
+    const shown = (button: HTMLButtonElement) => button.querySelector('.rdt-btn__label:not([aria-hidden="true"])')?.textContent
+    const visibleLabels = (button: HTMLButtonElement) =>
+      [...button.querySelectorAll('.rdt-btn__label')].filter((label) => label.getAttribute('aria-hidden') !== 'true')
+    const status = view.el.querySelector('[role="status"]')!
+    expect(actions.isConnected).toBe(true)
+    expect(actions.getAttribute('aria-hidden')).toBeNull()
+    expect(buttons()).toHaveLength(2)
+    expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(labels)
+    expect(buttons().every((button) => button.querySelectorAll('.rdt-btn__label').length === 3)).toBe(true)
+
+    buttons()[0].click()
+    await vi.advanceTimersByTimeAsync(0)
+    // 反馈期间：操作区仍在原位、两个按钮都在、无障碍名称不变，反馈只作用于被点的按钮
+    expect(actions.isConnected).toBe(true)
+    expect(actions.children).toHaveLength(2)
+    expect(actions.getAttribute('aria-hidden')).toBeNull()
+    expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(labels)
+    expect(buttons().every((button) => !button.hidden && !button.disabled)).toBe(true)
+    expect(shown(buttons()[0])).toBe('已复制')
+    expect(visibleLabels(buttons()[0])).toHaveLength(1)
+    expect(buttons()[0].classList.contains('is-copied')).toBe(true)
+    expect(shown(buttons()[1])).toBe('复制路径')
+    expect(buttons()[1].classList.contains('is-copied')).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(600)
+    buttons()[1].click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(shown(buttons()[1])).toBe('已复制')
+    // 值按钮到 1200ms 自行恢复，路径按钮的反馈不受影响
+    await vi.advanceTimersByTimeAsync(600)
+    expect(shown(buttons()[0])).toBe('复制值')
+    expect(buttons()[0].classList.contains('is-copied')).toBe(false)
+    expect(shown(buttons()[1])).toBe('已复制')
+    expect(status.textContent).toBe('已复制路径')
+    // 路径按钮随后恢复，三个标签始终留在按钮内，供隐藏占位保持宽度
+    await vi.advanceTimersByTimeAsync(600)
+    expect(shown(buttons()[1])).toBe('复制路径')
+    expect(buttons().every((button) => button.querySelectorAll('.rdt-btn__label').length === 3)).toBe(true)
+    expect(buttons().every((button) => visibleLabels(button).length === 1)).toBe(true)
+  } finally {
+    view.dispose()
+    vi.useRealTimers()
+    if (original) Object.defineProperty(navigator, 'clipboard', original)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
 it('switches tabs with arrows while preserving DOM state in inactive panels', () => {
   const input = document.createElement('input')
   const details = mount(KeyValue, { items: [{ key: 'Status', value: 200 }] })

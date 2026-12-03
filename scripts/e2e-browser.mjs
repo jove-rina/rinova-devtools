@@ -1560,6 +1560,9 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
           && offStyle.backgroundColor === color('var(--rdt-switch-track)') && offThumb.transform === 'none'
           && onStyle.backgroundColor === trackOn && onStyle.borderTopColor === trackOn
           && onThumb.backgroundColor === color('var(--rdt-switch-thumb-on)') && onThumb.transform !== 'none'
+          // 禁用关态专用规则不得渗到开态：开态边框、滑块仍用开态 Token
+          && offStyle.borderTopColor !== onStyle.borderTopColor
+          && onThumb.backgroundColor !== color('var(--rdt-switch-thumb-disabled)')
         return valid || JSON.stringify({ border: offStyle.borderTopColor, thumb: offThumb.backgroundColor,
           borderToken: offStyle.getPropertyValue('--rdt-switch-border-disabled'), thumbToken: offStyle.getPropertyValue('--rdt-switch-thumb-disabled'),
           onBorder: onStyle.borderTopColor, onThumb: onThumb.backgroundColor })
@@ -1624,9 +1627,11 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
         const verify = async (button, announcement) => {
           button.click()
           await wait(230)
+          if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur()
           const feedback = ok ? '已复制' : '复制失败'
           const tone = ok ? 'ok' : 'error'
           const style = getComputedStyle(button)
+          if (row.matches(':hover, :focus-within')) errors.push('反馈期间行仍处于 hover/focus，无法证明操作区常驻')
           if (visible(button) !== feedback) errors.push('文案=' + visible(button))
           if (statusNodes.length !== 1 || status?.textContent !== announcement) errors.push('播报=' + status?.textContent)
           if (getComputedStyle(actions).opacity !== '1') errors.push('离开行后操作区不可见')
@@ -1634,6 +1639,12 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
             || style.backgroundColor !== color(tone + '-soft')) errors.push('语义色不符')
           if (!buttons.every((item, i) => width(item) === widths[i] && item.getAttribute('aria-label') === labels[i])) {
             errors.push('宽度或无障碍名称变化')
+          }
+          // 反馈中后段仍要保持：文案、播报、操作区可见、宽度和名称不变
+          await wait(400)
+          if (getComputedStyle(actions).opacity !== '1' || visible(button) !== feedback
+            || status?.textContent !== announcement || !buttons.every((item, i) => width(item) === widths[i])) {
+            errors.push('反馈中后段未保持')
           }
         }
         await verify(btn, ok ? '已复制值' : '复制失败')
@@ -1654,6 +1665,55 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       }
     })()`, true)
   }
+
+  await check(`${name} N-B JsonView 复制反馈期间操作区常驻可见且名称不变`, page, `(async () => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+    const panel = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"]')
+    for (let i = 0; i < 40 && !panel.classList.contains('is-active'); i++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    const view = panel.querySelector('.rdt-json-view:not(.is-paged)')
+    const actions = view.querySelector('summary .rdt-json-view__actions')
+    const row = actions.parentElement
+    const buttons = [...actions.querySelectorAll('button')]
+    const labels = ['复制值', '复制路径']
+    const visible = (btn) => [...btn.querySelectorAll('.rdt-btn__label')]
+      .filter((label) => getComputedStyle(label).visibility === 'visible').map((label) => label.textContent).join(' / ')
+    const widths = buttons.map((btn) => btn.getBoundingClientRect().width)
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } })
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false })
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+    try {
+      if (row.matches(':hover, :focus-within')) return '校验前行处于 hover/focus，无法证明反馈期常驻来自复制状态'
+      buttons[0].click()
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur()
+      await wait(200)
+      const errors = []
+      if (row.matches(':hover, :focus-within')) errors.push('反馈期间行处于 hover/focus')
+      if (getComputedStyle(actions).opacity !== '1') errors.push('反馈期间操作区不可见')
+      if (!buttons.every((btn, i) => btn.getAttribute('aria-label') === labels[i])) errors.push('无障碍名称变化')
+      if (visible(buttons[0]) !== '已复制' || visible(buttons[1]) !== '复制路径') {
+        errors.push('文案=' + visible(buttons[0]) + ' / ' + visible(buttons[1]))
+      }
+      if (!buttons.every((btn, i) => Math.abs(btn.getBoundingClientRect().width - widths[i]) < 0.5)) errors.push('反馈期间宽度变化')
+      await wait(650)
+      if (getComputedStyle(actions).opacity !== '1' || visible(buttons[0]) !== '已复制') errors.push('反馈中后段未保持')
+      await wait(450)
+      if (getComputedStyle(actions).opacity !== '0') errors.push('恢复后操作区仍可见')
+      if (visible(buttons[0]) !== '复制值' || !buttons.every((btn, i) => btn.getAttribute('aria-label') === labels[i])) {
+        errors.push('恢复后文案或名称不符')
+      }
+      return errors.length ? errors.join('；') : true
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+      else delete navigator.clipboard
+      if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
+      else delete document.execCommand
+    }
+  })()`, true)
 
   await check(`${name} S5 CodeEditor 降级提示可同行、整句换行和句内折行`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot

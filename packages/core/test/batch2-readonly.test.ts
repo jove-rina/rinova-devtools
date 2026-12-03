@@ -276,3 +276,31 @@ describe('readonly：可读、可聚焦、不改值、不触发 onChange', () =>
     }
   })
 })
+
+it('N-A 禁用的开态 Switch 保持开态语义，只被禁用的关态样式条件命中', () => {
+  const changes = vi.fn()
+  const off = mount(Switch, { ariaLabel: '禁用开关（关）', disabled: true, onChange: changes }, document.body)
+  const on = mount(Switch, { ariaLabel: '禁用开关（开）', defaultValue: true, disabled: true, onChange: changes }, document.body)
+  try {
+    // 关态专用样式规则依赖 disabled 且 aria-checked 不为 true，关态必须命中
+    expect(off.el.disabled).toBe(true)
+    expect(off.el.getAttribute('aria-checked')).toBe('false')
+    expect(off.el.getAttribute('aria-readonly')).toBe('false')
+    expect(off.el.classList.contains('is-readonly')).toBe(false)
+    expect(off.el.matches(':disabled:not([aria-checked="true"])')).toBe(true)
+    // 开态禁用开关不能被关态规则命中，否则轨道、滑块和位移会被改成关态外观
+    expect(on.el.disabled).toBe(true)
+    expect(on.el.getAttribute('aria-checked')).toBe('true')
+    expect(on.el.getAttribute('aria-readonly')).toBe('false')
+    expect(on.el.classList.contains('is-readonly')).toBe(false)
+    expect(on.el.matches(':disabled:not([aria-checked="true"])')).toBe(false)
+    off.el.click()
+    on.el.click()
+    expect(changes).not.toHaveBeenCalled()
+    expect(off.el.getAttribute('aria-checked')).toBe('false')
+    expect(on.el.getAttribute('aria-checked')).toBe('true')
+  } finally {
+    off.dispose()
+    on.dispose()
+  }
+})
