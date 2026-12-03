@@ -213,11 +213,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const netRoot = h('div', { class: 'rdt-net' }, [toolbar.el, master.el])
       container.append(netRoot)
+      master.bindEscape(netRoot)
+      // 原行不存在（被过滤）时焦点落在列表区域
+      listEl.tabIndex = -1
       const tips = createCellTooltip(netRoot)
 
       const focusRow = (id: string | null) => {
-        if (!id) return
-        table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+        const row = id ? table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`) : null
+        if (row) row.focus({ preventScroll: true })
+        else listEl.focus({ preventScroll: true })
       }
 
       const matches = (entry: NetworkEntry): boolean => {

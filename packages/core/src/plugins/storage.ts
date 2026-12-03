@@ -239,12 +239,18 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         scroller,
         detailLabel: '存储详情',
         onClosed: (focus) => {
+          const wasCreating = creating
           if (editing && !creating) lastViewedKey = editing.key
           editing = null
           creating = false
           disposeEditor()
           renderList()
-          if (focus) focusKey(lastViewedKey)
+          if (!focus) return
+          // 回到原行；原行不存在（被过滤、或刚才是新增）时聚焦列表区域（交互设计 6.4）
+          const row = wasCreating || lastViewedKey === null ? null
+            : [...table.el.querySelectorAll<HTMLElement>('tbody tr[data-row-key]')].find((item) => item.dataset.rowKey === lastViewedKey)
+          if (row) row.focus({ preventScroll: false })
+          else listEl.focus({ preventScroll: true })
         }
       })
       master.el.classList.add('rdt-store__body')
@@ -252,6 +258,8 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const storeRoot = h('div', { class: 'rdt-net rdt-store' }, [tabsEl, toolbar.el, master.el])
       container.append(storeRoot)
+      master.bindEscape(storeRoot)
+      listEl.tabIndex = -1
       const tips = createCellTooltip(storeRoot)
 
       const focusKey = (key: string | null) => {

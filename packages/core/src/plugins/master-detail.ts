@@ -28,6 +28,8 @@ export interface MasterDetail {
   close(focus?: boolean): void
   /** 重新判断分栏 / 替换形态 */
   relayout(): void
+  /** 把 Escape 监听挂到插件根（含工具栏、页签与详情），焦点在其中任一处都能先关详情 */
+  bindEscape(scope: HTMLElement): void
   dispose(): void
 }
 
@@ -131,14 +133,16 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     options.onClosed(focus)
   }
 
-  // Escape 先关详情，再由壳层关面板（根目录交互设计 4.2）
+  // Escape（交互设计 6.2、6.4）：内层控件（确认态按钮、列设置、对话框等）先处理并消费；
+  // 未被消费且详情打开时只关详情并还焦点；详情未打开时不处理，面板没有全局 Escape 关闭
   const onKeydown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || event.defaultPrevented || !opened) return
     event.preventDefault()
     event.stopPropagation()
     close(true)
   }
-  el.addEventListener('keydown', onKeydown)
+  let escapeScope: HTMLElement = el
+  escapeScope.addEventListener('keydown', onKeydown)
 
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     if (opened && wide() !== split) layout(false)
@@ -161,10 +165,15 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     },
     close,
     relayout: () => layout(false),
+    bindEscape(scope) {
+      escapeScope.removeEventListener('keydown', onKeydown)
+      escapeScope = scope
+      escapeScope.addEventListener('keydown', onKeydown)
+    },
     dispose() {
       observer?.disconnect()
       offReset()
-      el.removeEventListener('keydown', onKeydown)
+      escapeScope.removeEventListener('keydown', onKeydown)
       splitter?.dispose()
       back.dispose()
     }

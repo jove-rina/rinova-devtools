@@ -18,7 +18,8 @@ export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
     const close = h('button', {
       class: 'rdt-iconbtn rdt-window-controls__close',
       type: 'button',
-      title: '关闭 (Esc)',
+      // 面板没有全局 Escape 关闭（交互设计 6.2），提示不声明快捷键
+      title: '关闭',
       'aria-label': '关闭'
     }, icon('x', 13, 2))
     const el = h('div', { class: 'rdt-header__actions rdt-window-controls' }, [maximize, close])

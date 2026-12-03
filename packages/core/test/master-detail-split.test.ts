@@ -222,3 +222,45 @@ describe('存储：Table 列表、删除确认与清空（交互设计 6.4、6.5
     expect(localStorage.getItem('split-store-ns:keep')).toBe('1')
   })
 })
+
+describe('Escape 在插件内生效（交互设计 6.2、6.4）', () => {
+  const escape = (target: Element) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+
+  it('焦点在网络工具栏时 Escape 关闭详情并把焦点还给原行', async () => {
+    await mountNet('esc-net-toolbar', ['/api/a', '/api/b'])
+    setWidth('.rdt-net', 600)
+    click(netRows()[1])
+    const key = netRows()[1].dataset.rowKey
+    const clearBtn = q<HTMLButtonElement>('.rdt-net button[aria-label="清空记录"]')
+    clearBtn.focus()
+    escape(clearBtn)
+    expect(layout()).toBe('list')
+    expect((shadow().activeElement as HTMLElement | null)?.dataset.rowKey).toBe(key)
+  })
+
+  it('焦点在存储页签时 Escape 关闭详情；新增详情关闭后焦点落在列表区域', () => {
+    localStorage.setItem('k1', '1')
+    const devtools = mountDevtools({ storagePrefix: 'esc-store-tab' })
+    devtools.open('storage')
+    click(qa('.rdt-store__list tbody tr[data-row-key]')[0])
+    const tabEl = qa<HTMLButtonElement>('.rdt-store-tab')[0]
+    escape(tabEl)
+    expect(layout('.rdt-store')).toBe('list')
+
+    click(qa<HTMLButtonElement>('.rdt-store button').find((button) => button.textContent?.includes('新增'))!)
+    expect(layout('.rdt-store')).not.toBe('list')
+    escape(q('.rdt-store .rdt-detail-pane'))
+    expect(layout('.rdt-store')).toBe('list')
+    expect(shadow().activeElement).toBe(q('.rdt-store__list'))
+  })
+
+  it('详情未打开时 Escape 不关闭面板；关闭按钮提示与名称都是「关闭」', async () => {
+    const devtools = await mountNet('esc-net-closed', ['/api/a'])
+    escape(q('.rdt-net button[aria-label="清空记录"]'))
+    expect(devtools.isOpen()).toBe(true)
+    const close = q<HTMLButtonElement>('.rdt-window-controls__close')
+    expect(close.title).toBe('关闭')
+    expect(close.getAttribute('aria-label')).toBe('关闭')
+  })
+})
