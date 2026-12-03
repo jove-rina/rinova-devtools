@@ -28,7 +28,7 @@
 
 - 几何全部使用 `--rdt-switch-w` / `--rdt-switch-h` / thumb 相关 Token，随三档视图缩放，不写死像素。
 - 关闭轨道为 `--rdt-switch-track`，打开为 `--rdt-switch-track-on`（强调色）；滑块颜色分开关态。
-- 禁用且关（`.rdt-switch:disabled:not([aria-checked='true'])`）：轨道底色不变，1px 实线描边改用 `--rdt-switch-border-disabled`，滑块改用 `--rdt-switch-thumb-disabled`，整体仍 0.55。取值：深色分别为 `var(--rdt-border-strong)`（`#384454`）和 `var(--rdt-switch-thumb)`，与现状相同；浅色均为 `#64748b`。目的是浅色主题叠透明度后轨道轮廓（对白底约 2.1:1）和滑块仍看得见，不与背景融成一片。禁用且开不变（强调色轨道与描边，`--rdt-switch-thumb-on` 滑块）。详见里程碑 2 设计规范 3.10。
+- 禁用且关（`.rdt-switch:disabled:not([aria-checked='true'])`）：轨道底色不变，1px 实线描边改用 `--rdt-switch-border-disabled`，滑块改用 `--rdt-switch-thumb-disabled`，整体仍 0.55。取值：深色分别为 `var(--rdt-border-strong)`（`#384454`）和 `var(--rdt-switch-thumb)`，与现状相同；浅色均为 `#64748b`。目的是浅色主题叠透明度后轨道轮廓（对白底约 2.1:1）和滑块（对轨道约 1.9:1）仍看得见（2026-12-03 按实现样式截图取色复核：白底上描边 2.14:1、滑块 1.92:1），不与背景融成一片。禁用且开不变（强调色轨道与描边，`--rdt-switch-thumb-on` 滑块）。详见里程碑 2 设计规范 3.10。
 - 切换动画见设计规范动效清单，减弱动态时只保留颜色变化。
 
 ## 6. 使用要点
