@@ -526,7 +526,7 @@ devtools.registerPlugin(orderPlugin)
 | `on(event, handler)` | 监听任意内核事件 |
 | `emit(event, payload)` | 自定义事件，其他插件/宿主可订阅 |
 | `storage.get/set/remove` | 以插件 id 为命名空间的持久化 |
-| `network.entries/clear/replay/capturing/setCapturing` | 网络采集 |
+| `network.entries/clear/replay/capturing/setCapturing` | 网络采集；`replay(id)` 返回本次重放产生的条目，采集暂停、URL 被忽略或源条目不存在时返回 `undefined` |
 | `toast(text, tone)` | 面板内轻提示（success / error / info / warning） |
 | `copy(text)` | 复制并自动提示，返回是否成功 |
 | `onDispose(fn)` | 注册清理函数 |

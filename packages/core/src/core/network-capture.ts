@@ -132,7 +132,13 @@ export class NetworkCapture {
     return this.ignore.some((part) => part && url.includes(part))
   }
 
+  /** replay 在调用 fetch 的同步阶段挂上，本次请求入列时交回条目（避免把并发请求误当重放结果） */
+  private replayHook: ((entry: NetworkEntry) => void) | null = null
+
   private push(entry: NetworkEntry): void {
+    const hook = this.replayHook
+    this.replayHook = null
+    hook?.(entry)
     this.list.unshift(entry)
     if (this.list.length > this.maxEntries) this.list.length = this.maxEntries
     this.scheduleChange()
@@ -369,18 +375,29 @@ export class NetworkCapture {
   async replay(entryId: string): Promise<NetworkEntry | undefined> {
     const source = this.list.find((entry) => entry.id === entryId)
     if (!source) return undefined
-    const before = this.list.length
+    // 只返回本次重放产生的条目：采集暂停或被忽略时没有条目，如实返回 undefined
+    let replayed: NetworkEntry | undefined
+    this.replayHook = (entry) => {
+      replayed = entry
+    }
+    let request: Promise<Response> | undefined
     try {
-      await window.fetch(source.url, {
+      request = window.fetch(source.url, {
         method: source.method,
         headers: source.requestHeaders,
         body: ['GET', 'HEAD'].includes(source.method) ? undefined : source.requestBody,
         credentials: 'same-origin'
       })
     } catch {
+      // 同步抛错：交给下面按是否入列判断
+    } finally {
+      this.replayHook = null
+    }
+    try {
+      await request
+    } catch {
       // 重放失败也会作为一条错误记录出现在列表里
     }
-    if (this.list.length > before) return this.list[0]
-    return this.list[0]
+    return replayed
   }
 }

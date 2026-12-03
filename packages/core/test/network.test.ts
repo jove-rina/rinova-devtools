@@ -291,6 +291,32 @@ describe('NetworkCapture / fetch', () => {
     await expect(instance.replay('missing')).resolves.toBeUndefined()
   })
 
+  it('replay 并发捕获时返回本次重放的条目而不是最新条目', async () => {
+    window.fetch = vi.fn(async () => {
+      await wait(5)
+      return fakeResponse({ body: '{}' })
+    }) as never
+    const instance = start()
+    await window.fetch('/api/source')
+    const source = instance.entries()[0]
+    const replaying = instance.replay(source.id)
+    await window.fetch('/api/other')
+    const replayed = await replaying
+    expect(instance.entries()[0].url).toBe('/api/other')
+    expect(replayed?.url).toBe('/api/source')
+    expect(replayed?.id).not.toBe(source.id)
+  })
+
+  it('replay 在采集暂停时不新增记录并返回 undefined', async () => {
+    window.fetch = vi.fn(async () => fakeResponse({ body: '{}' })) as never
+    const instance = start()
+    await window.fetch('/api/source')
+    const source = instance.entries()[0]
+    instance.setCapturing(false)
+    await expect(instance.replay(source.id)).resolves.toBeUndefined()
+    expect(instance.entries()).toHaveLength(1)
+  })
+
   it('clear 清空并通知订阅者', () => {
     const instance = new NetworkCapture()
     let count = 0
