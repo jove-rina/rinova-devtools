@@ -210,7 +210,7 @@ describe('网络面板', () => {
     expect(q('.rdt-detail').textContent).toContain('bad')
 
     const curl = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('复制 cURL')
+      button.textContent?.includes('cURL')
     ) as HTMLButtonElement
     click(curl)
     await tick()
@@ -234,9 +234,11 @@ describe('网络面板', () => {
 
     click(netRows()[0])
     const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('重放')
+      button.textContent?.includes('调试')
     ) as HTMLButtonElement
     await click(replay)
+    // 「重放」先进按当前请求预填的编辑页，点发送才真正重发
+    click([...q('.rdt-replay-edit').querySelectorAll('button')].find((button) => button.textContent === '发送')!)
     await tick(40)
     expect(fetchSpy).toHaveBeenCalledTimes(3)
     expect(devtools.network.entries()).toHaveLength(3)

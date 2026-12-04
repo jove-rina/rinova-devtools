@@ -157,7 +157,7 @@
   --rdt-icon-sm: 14px;
   --rdt-icon-md: 16px;
   --rdt-iconbtn-size: 26px;
-  --rdt-brand-mark-size: 20px;
+  --rdt-brand-mark-size: 24px;
   --rdt-row-h: 32px;
   --rdt-tab-h: 32px;
   --rdt-log-py: 4.5px;
@@ -243,6 +243,19 @@
   --rdt-launcher-badge-bg: var(--rdt-error);
   --rdt-launcher-badge-fg: var(--rdt-on-error);
   --rdt-launcher-badge-ring: #11161d;
+  --rdt-launcher-mascot-size: 32px;
+  --rdt-launcher-mascot-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
+  --rdt-launcher-ground: rgba(0, 0, 0, 0.22);
+  --rdt-launcher-ground-open: var(--rdt-accent);
+
+  /* 像素角色 Mascot 气泡配色（形象原画色写在 ui/mascot-avatars.ts，见设计规范「像素角色」） */
+  --rdt-mascot-heart: #ff5c8a;
+  --rdt-mascot-spark: #ffb020;
+  --rdt-mascot-fish: #4aa8ff;
+  --rdt-mascot-bubble: var(--rdt-accent);
+  --rdt-mascot-bubble-ink: #ffffff;
+  --rdt-mascot-alert: var(--rdt-error);
+  --rdt-mascot-zzz: var(--rdt-text-tertiary);
 
   --rdt-panel-bg: var(--rdt-bg);
   --rdt-panel-border: var(--rdt-border);
@@ -435,7 +448,7 @@
   --rdt-icon-sm: 12px;
   --rdt-icon-md: 14px;
   --rdt-iconbtn-size: 22px;
-  --rdt-brand-mark-size: 17px;
+  --rdt-brand-mark-size: 16px;
   --rdt-row-h: 26px;
   --rdt-tab-h: 28px;
   --rdt-log-py: 3px;
@@ -473,7 +486,7 @@
   --rdt-icon-sm: 16px;
   --rdt-icon-md: 18px;
   --rdt-iconbtn-size: 30px;
-  --rdt-brand-mark-size: 22px;
+  --rdt-brand-mark-size: 32px;
   --rdt-row-h: 36px;
   --rdt-tab-h: 38px;
   --rdt-log-py: 6px;
@@ -490,4 +503,126 @@
   --rdt-log-cols: 12.5ch 46px minmax(0, 1fr);
   --rdt-kv-key-w: 90px;
   --rdt-code-max-h: 320px;
+}
+
+/* ==================== 内置主题差异 Token（里程碑 3 设计规范 §2.3） ====================
+ * 5 种主题共用同一套中性表面 / 文本 / 状态色，只覆盖强调色族及其派生。
+ * 深侧取值写在 [data-theme='<id>']，浅侧写在 [data-theme='<id>'][data-theme-base='light']（更高优先级）。
+ * default 主题即上文 .rdt-root 与 [data-theme='light'] 基线，不再单独列块。
+ */
+
+/* 翠绿 emerald */
+.rdt-root[data-theme='emerald'] {
+  --rdt-accent: #10b981;
+  --rdt-accent-hover: #34d399;
+  --rdt-accent-active: #059669;
+  --rdt-accent-soft: rgba(16, 185, 129, 0.14);
+  --rdt-accent-soft-hover: rgba(16, 185, 129, 0.22);
+  --rdt-accent-border: rgba(16, 185, 129, 0.48);
+  --rdt-accent-text: #34d399;
+  --rdt-on-accent: #ffffff;
+  --rdt-selection-bg: rgba(16, 185, 129, 0.28);
+  --rdt-launcher-border-hover: rgba(52, 211, 153, 0.55);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(52, 211, 153, 0.26), transparent 62%);
+}
+
+.rdt-root[data-theme='emerald'][data-theme-base='light'] {
+  --rdt-accent: #059669;
+  --rdt-accent-hover: #047857;
+  --rdt-accent-active: #065f46;
+  --rdt-accent-soft: rgba(5, 150, 105, 0.10);
+  --rdt-accent-soft-hover: rgba(5, 150, 105, 0.16);
+  --rdt-accent-border: rgba(5, 150, 105, 0.36);
+  --rdt-accent-text: #047857;
+  --rdt-on-accent: #ffffff;
+  --rdt-selection-bg: rgba(5, 150, 105, 0.18);
+  --rdt-launcher-border-hover: rgba(5, 150, 105, 0.45);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(5, 150, 105, 0.10), transparent 62%);
+}
+
+/* 紫罗兰 violet */
+.rdt-root[data-theme='violet'] {
+  --rdt-accent: #8b5cf6;
+  --rdt-accent-hover: #a78bfa;
+  --rdt-accent-active: #7c3aed;
+  --rdt-accent-soft: rgba(139, 92, 246, 0.14);
+  --rdt-accent-soft-hover: rgba(139, 92, 246, 0.22);
+  --rdt-accent-border: rgba(139, 92, 246, 0.48);
+  --rdt-accent-text: #a78bfa;
+  --rdt-on-accent: #ffffff;
+  --rdt-selection-bg: rgba(139, 92, 246, 0.28);
+  --rdt-launcher-border-hover: rgba(167, 139, 250, 0.55);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(167, 139, 250, 0.26), transparent 62%);
+}
+
+.rdt-root[data-theme='violet'][data-theme-base='light'] {
+  --rdt-accent: #7c3aed;
+  --rdt-accent-hover: #6d28d9;
+  --rdt-accent-active: #5b21b6;
+  --rdt-accent-soft: rgba(124, 58, 237, 0.10);
+  --rdt-accent-soft-hover: rgba(124, 58, 237, 0.16);
+  --rdt-accent-border: rgba(124, 58, 237, 0.36);
+  --rdt-accent-text: #6d28d9;
+  --rdt-on-accent: #ffffff;
+  --rdt-selection-bg: rgba(124, 58, 237, 0.18);
+  --rdt-launcher-border-hover: rgba(124, 58, 237, 0.45);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(124, 58, 237, 0.10), transparent 62%);
+}
+
+/* 琥珀 amber：on-accent 两套都用深色文字（琥珀底明度高，白字不可读） */
+.rdt-root[data-theme='amber'] {
+  --rdt-accent: #f59e0b;
+  --rdt-accent-hover: #fbbf24;
+  --rdt-accent-active: #d97706;
+  --rdt-accent-soft: rgba(245, 158, 11, 0.14);
+  --rdt-accent-soft-hover: rgba(245, 158, 11, 0.22);
+  --rdt-accent-border: rgba(245, 158, 11, 0.48);
+  --rdt-accent-text: #fbbf24;
+  --rdt-on-accent: #11161c;
+  --rdt-selection-bg: rgba(245, 158, 11, 0.28);
+  --rdt-launcher-border-hover: rgba(251, 191, 36, 0.55);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(251, 191, 36, 0.26), transparent 62%);
+}
+
+.rdt-root[data-theme='amber'][data-theme-base='light'] {
+  --rdt-accent: #d97706;
+  --rdt-accent-hover: #b45309;
+  --rdt-accent-active: #92400e;
+  --rdt-accent-soft: rgba(217, 119, 6, 0.10);
+  --rdt-accent-soft-hover: rgba(217, 119, 6, 0.16);
+  --rdt-accent-border: rgba(217, 119, 6, 0.36);
+  --rdt-accent-text: #b45309;
+  --rdt-on-accent: #11161c;
+  --rdt-selection-bg: rgba(217, 119, 6, 0.18);
+  --rdt-launcher-border-hover: rgba(217, 119, 6, 0.45);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(217, 119, 6, 0.10), transparent 62%);
+}
+
+/* 岩灰 slate */
+.rdt-root[data-theme='slate'] {
+  --rdt-accent: #94a3b8;
+  --rdt-accent-hover: #b0bcc9;
+  --rdt-accent-active: #7d8fa3;
+  --rdt-accent-soft: rgba(148, 163, 184, 0.14);
+  --rdt-accent-soft-hover: rgba(148, 163, 184, 0.22);
+  --rdt-accent-border: rgba(148, 163, 184, 0.48);
+  --rdt-accent-text: #b0bcc9;
+  --rdt-on-accent: #11161c;
+  --rdt-selection-bg: rgba(148, 163, 184, 0.28);
+  --rdt-launcher-border-hover: rgba(176, 188, 201, 0.55);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(176, 188, 201, 0.26), transparent 62%);
+}
+
+.rdt-root[data-theme='slate'][data-theme-base='light'] {
+  --rdt-accent: #475569;
+  --rdt-accent-hover: #334155;
+  --rdt-accent-active: #1e293b;
+  --rdt-accent-soft: rgba(71, 85, 105, 0.10);
+  --rdt-accent-soft-hover: rgba(71, 85, 105, 0.16);
+  --rdt-accent-border: rgba(71, 85, 105, 0.36);
+  --rdt-accent-text: #334155;
+  --rdt-on-accent: #ffffff;
+  --rdt-selection-bg: rgba(71, 85, 105, 0.18);
+  --rdt-launcher-border-hover: rgba(71, 85, 105, 0.45);
+  --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(71, 85, 105, 0.10), transparent 62%);
 }

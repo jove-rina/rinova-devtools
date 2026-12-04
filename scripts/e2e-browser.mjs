@@ -88,6 +88,23 @@ const server = http.createServer(async (request, response) => {
     response.end(JSON.stringify({ code: 'QUOTE_LOCKED', message: '报价单已被其他用户锁定' }))
     return
   }
+  // 1×1 透明 PNG：IMG 详情「预览」的实机渲染用例
+  if (url.pathname === '/api/pixel.png') {
+    response.writeHead(200, { 'content-type': 'image/png' })
+    response.end(
+      Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64'
+      )
+    )
+    return
+  }
+  // 路径带 .png 但内容不是图片：详情预览应走失败兜底而非破图
+  if (url.pathname === '/api/broken.png') {
+    response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+    response.end(JSON.stringify({ not: 'an image' }))
+    return
+  }
   let pathname = decodeURIComponent(url.pathname)
   if (pathname.endsWith('/')) pathname += 'index.html'
   const file = path.join(distDir, pathname)
@@ -447,9 +464,12 @@ await check(
     })
     await Promise.all(Array.from({ length: 24 }, (_, i) => fetch("/api/users?rdt-scroll=" + i)))
     const s = document.querySelector("rinova-devtools").shadowRoot
+    window.__RINOVA_DEVTOOLS__.open("network")
+    await new Promise((r) => setTimeout(r, 300))
     const list = s.querySelector(".rdt-net__list .rdt-table__scroller")
     const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    const findRow = () => [...list.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === url)?.closest("tr[data-row-key]")
+    // data-tip 存的是完整 URL（network.ts fullUrl()），列表单元格只显示 pathname+query
+    const findRow = () => [...list.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === location.origin + url)?.closest("tr[data-row-key]")
     // 虚拟滚动：向下找到目标行所在的窗口（滚动位置必须大于 0）
     for (let step = 1; step <= 80 && !(list.scrollTop > 0 && findRow()); step++) {
       list.scrollTop = step * 120
@@ -469,12 +489,15 @@ await check(
     const originalCopy = navigator.clipboard.writeText
     navigator.clipboard.writeText = async (text) => { copied = text }
     try {
-      [...detail.querySelectorAll("button")].find((b) => b.textContent.includes("复制 cURL")).click()
+      // 复制 cURL 在详情顶栏（master.title），不在信息区 .rdt-detail 内（交互设计 2.4）
+      [...s.querySelectorAll(".rdt-detail-pane button")].find((b) => b.textContent.includes("cURL")).click()
     } finally {
       navigator.clipboard.writeText = originalCopy
     }
     s.querySelector(".rdt-detail-bar__back").click()
-    return list.scrollTop === scrollTop &&
+    // 返回后焦点还给原行并把它滚入视野（onClosed → focusRow reveal），只要求不回顶部且行仍被聚焦
+    const backRow = s.activeElement instanceof Element ? s.activeElement.closest("tr[data-row-key]") : null
+    return list.scrollTop > 0 && backRow && backRow.dataset.rowKey === row.dataset.rowKey &&
       values.includes("Bearer test-only") &&
       values.filter((value) => value === "first, second").length === 2 &&
       copied.includes("--url '" + location.origin + url + "'") &&
@@ -532,14 +555,15 @@ await check(
     const lgFont = getComputedStyle(root).fontSize
     // 大档标准内容区约 592px（≥ 584px）：选中后 Splitter 分栏，列表与详情同时可见
     const lgBothVisible = s.querySelector(".rdt-net .rdt-master-detail").dataset.layout === "split" && Boolean(s.querySelector(".rdt-net__list")) && Boolean(s.querySelector(".rdt-detail"))
-    const lgRow = Math.round(netRow().getBoundingClientRect().height)
+    const lgRow = netRow() ? Math.round(netRow().getBoundingClientRect().height) : null
 
     pickSize("中")
     window.__RINOVA_DEVTOOLS__.open("network")
     await new Promise((r) => setTimeout(r, 260))
     s.querySelector(".rdt-detail-bar__back")?.click()
+    await new Promise((r) => setTimeout(r, 120))
     const mdFont = getComputedStyle(root).fontSize
-    const mdRow = Math.round(netRow().getBoundingClientRect().height)
+    const mdRow = netRow() ? Math.round(netRow().getBoundingClientRect().height) : null
 
     pickSize("小")
     window.__RINOVA_DEVTOOLS__.open("network")
@@ -547,7 +571,7 @@ await check(
     const smFont = getComputedStyle(root).fontSize
     const smPanel = Math.round(s.querySelector(".rdt-panel").getBoundingClientRect().width)
     const smRailH = Math.round(s.querySelector(".rdt-rail").getBoundingClientRect().height)
-    const smRow = Math.round(netRow().getBoundingClientRect().height)
+    const smRow = netRow() ? Math.round(netRow().getBoundingClientRect().height) : null
     return JSON.stringify({ noHeaderSize: s.querySelector(".rdt-size-switch") === null, lgFont, lgBothVisible, lgRow, mdFont, mdRow, smFont, smPanel, smRailH, smRow })
   })()`,
   JSON.stringify({ noHeaderSize: true, lgFont: '16px', lgBothVisible: true, lgRow: 36, mdFont: '14px', mdRow: 32, smFont: '12px', smPanel: 320, smRailH: 28, smRow: 26 })
@@ -923,6 +947,546 @@ await check(
   true
 )
 
+// —————— 里程碑 3：插件排序与面板增强（交互设计 §6 登记的官方 e2e）——————
+// 用例集中在 Vue 主页（polemoment-devtools 前缀）：真实拖拽 / 键盘 / 持久化 / 渲染，
+// 纯逻辑（pluginOrder 混排、pathOf 边界、isProbablyJSON）由单测覆盖，此处不重复。
+
+const railOrderExpr = `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify([...s.querySelectorAll(".rdt-rail__item")].map((b) => b.dataset.plugin)) })()`
+const uiOrderExpr = `(JSON.parse(localStorage.getItem("polemoment-devtools:ui") || "{}").pluginOrder || null)`
+await evaluate(vue, `window.__RINOVA_DEVTOOLS__.open("network"); new Promise((r) => setTimeout(r, 300))`)
+
+await check(
+  'Vue M3 拖拽排序写记忆，刷新后保持',
+  vue,
+  async () => {
+    const before = JSON.parse(await evaluate(vue, railOrderExpr))
+    const rects = JSON.parse(await evaluate(
+      vue,
+      `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify([...s.querySelectorAll(".rdt-rail__item")].slice(0, 2).map((b) => { const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })) })()`
+    ))
+    const fx = rects[1].x + rects[1].w / 2
+    const fy = rects[1].y + rects[1].h / 2
+    const tx = rects[0].x + rects[0].w / 2
+    const ty = rects[0].y + rects[0].h / 4
+    await vue.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: fx, y: fy, button: 'left', clickCount: 1 })
+    await new Promise((r) => setTimeout(r, 80))
+    await vue.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: fx, y: fy - 12, button: 'left' })
+    await new Promise((r) => setTimeout(r, 80))
+    await vue.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tx, y: ty, button: 'left' })
+    await new Promise((r) => setTimeout(r, 80))
+    await vue.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tx, y: ty, button: 'left', clickCount: 1 })
+    const after = JSON.parse(await evaluate(vue, railOrderExpr))
+    const mem = await evaluate(vue, uiOrderExpr)
+    assert.deepEqual(after, [before[1], before[0], ...before.slice(2)], `拖拽落位不符：${after}`)
+    assert.deepEqual(mem, after.filter((id) => id !== 'settings'), `排序记忆不符：${mem}`)
+    await vue.send('Page.reload')
+    await waitFor(vue, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-rail__item")')
+    await new Promise((r) => setTimeout(r, 400))
+    assert.deepEqual(JSON.parse(await evaluate(vue, railOrderExpr)), after, '刷新后顺序未保持')
+    return true
+  },
+  true
+)
+
+await check(
+  'Vue M3 拖拽取消不落位、不写记忆',
+  vue,
+  async () => {
+    const before = JSON.parse(await evaluate(vue, railOrderExpr))
+    const memBefore = await evaluate(vue, uiOrderExpr)
+    const rect = JSON.parse(await evaluate(
+      vue,
+      `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; const r = s.querySelectorAll(".rdt-rail__item")[0].getBoundingClientRect(); return JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height }) })()`
+    ))
+    const fx = rect.x + rect.w / 2
+    const fy = rect.y + rect.h / 2
+    await vue.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: fx, y: fy, button: 'left', clickCount: 1 })
+    await new Promise((r) => setTimeout(r, 80))
+    await vue.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: fx, y: fy + rect.h + 8, button: 'left' })
+    await new Promise((r) => setTimeout(r, 80))
+    for (const type of ['keyDown', 'keyUp']) {
+      await vue.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    }
+    await vue.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: fx, y: fy + rect.h + 8, button: 'left', clickCount: 1 })
+    await new Promise((r) => setTimeout(r, 100))
+    assert.deepEqual(JSON.parse(await evaluate(vue, railOrderExpr)), before, '取消后顺序应保持')
+    assert.deepEqual(await evaluate(vue, uiOrderExpr), memBefore, '取消不应改记忆')
+    return true
+  },
+  true
+)
+
+await check(
+  'Vanilla M3 小档键盘 Ctrl+→ 移动面板并写记忆',
+  vanilla,
+  async () => {
+    const before = JSON.parse(await evaluate(vanilla, railOrderExpr))
+    const moved = before[0]
+    await evaluate(vanilla, `(() => { document.querySelector("rinova-devtools").shadowRoot.querySelector('.rdt-rail__item[data-plugin="${moved}"]').focus() })()`)
+    for (const type of ['keyDown', 'keyUp']) {
+      await vanilla.send('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', modifiers: 2, windowsVirtualKeyCode: 39 })
+    }
+    await new Promise((r) => setTimeout(r, 120))
+    const after = JSON.parse(await evaluate(vanilla, railOrderExpr))
+    const mem = await evaluate(vanilla, `(JSON.parse(localStorage.getItem("vanilla-demo:ui") || "{}").pluginOrder || null)`)
+    assert.equal(after[1], moved, `Ctrl+→ 后应落到第 2 位：${after}`)
+    assert.equal(mem?.[1], moved, `记忆未同步：${mem}`)
+    return true
+  },
+  true
+)
+
+await check(
+  'Vue M3 键盘 Ctrl+↓ 移动面板并播报',
+  vue,
+  async () => {
+    const before = JSON.parse(await evaluate(vue, railOrderExpr))
+    const moved = before[0]
+    await evaluate(vue, `(() => { document.querySelector("rinova-devtools").shadowRoot.querySelector('.rdt-rail__item[data-plugin="${moved}"]').focus() })()`)
+    for (const type of ['keyDown', 'keyUp']) {
+      await vue.send('Input.dispatchKeyEvent', { type, key: 'ArrowDown', code: 'ArrowDown', modifiers: 2, windowsVirtualKeyCode: 40 })
+    }
+    await new Promise((r) => setTimeout(r, 120))
+    const after = JSON.parse(await evaluate(vue, railOrderExpr))
+    const mem = await evaluate(vue, uiOrderExpr)
+    const live = await evaluate(vue, `document.querySelector("rinova-devtools").shadowRoot.querySelector(".rdt-sr-only[role='status']").textContent`)
+    assert.equal(after[1], moved, `Ctrl+↓ 后应落到第 2 位：${after}`)
+    assert.equal(mem[1], moved, `记忆未同步：${mem}`)
+    assert.ok(live.includes('已移到第 2 位'), `播报缺失：${live}`)
+    return true
+  },
+  true
+)
+
+await check(
+  'Vue M3 动态注册落在记忆序列之后、设置吸底且不参与排序',
+  vue,
+  async () => {
+    const mem = await evaluate(vue, uiOrderExpr)
+    const result = JSON.parse(await evaluate(
+      vue,
+      `(async () => {
+        const s = document.querySelector("rinova-devtools").shadowRoot
+        window.__RINOVA_DEVTOOLS__.registerPlugin({
+          id: "m3-late", title: "迟来面板", icon: "circle",
+          render(el) { el.textContent = "late" }
+        })
+        await new Promise((r) => setTimeout(r, 200))
+        const items = [...s.querySelectorAll(".rdt-rail__item")]
+        return JSON.stringify({
+          order: items.map((b) => b.dataset.plugin),
+          settingsKey: items[items.length - 1].getAttribute("aria-keyshortcuts")
+        })
+      })()`
+    ))
+    assert.equal(result.settingsKey, null, '「设置」不应有排序快捷键')
+    assert.deepEqual(result.order, [...mem, 'm3-late', 'settings'], `动态注册落位不符：${result.order}`)
+    return true
+  },
+  true
+)
+
+await check(
+  'Vue M3 恢复默认顺序、清除本工具数据，且无记忆时按钮禁用',
+  vue,
+  async () => {
+    const first = JSON.parse(await evaluate(vue, `(async () => {
+      const dt = window.__RINOVA_DEVTOOLS__
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      dt.open("settings")
+      await sleep(250)
+      const row = [...s.querySelectorAll(".rdt-field")].find((el) => el.textContent.includes("面板顺序"))
+      const reset = [...row.querySelectorAll("button")].find((b) => b.textContent === "恢复默认顺序")
+      const wasEnabled = !reset.disabled
+      reset.click()
+      await sleep(100)
+      const ui = JSON.parse(localStorage.getItem("polemoment-devtools:ui") || "{}")
+      const order = [...s.querySelectorAll(".rdt-rail__item")].map((b) => b.dataset.plugin)
+      const toast = [...s.querySelectorAll(".rdt-toast")].some((t) => t.textContent.includes("已恢复默认顺序"))
+      const clear = [...s.querySelectorAll("button")].find((b) => b.textContent === "清除本工具数据")
+      clear.click()
+      await sleep(80)
+      clear.click()
+      await sleep(100)
+      const memAfterClear = JSON.parse(localStorage.getItem("polemoment-devtools:ui") || "{}").pluginOrder ?? null
+      return JSON.stringify({
+        wasEnabled, memNull: ui.pluginOrder == null, toast,
+        clearNull: memAfterClear === null,
+        settingsLast: order[order.length - 1] === "settings"
+      })
+    })()`))
+    // 重新渲染设置面板后（无排序记忆）：「恢复默认顺序」应禁用
+    await vue.send('Page.reload')
+    await waitFor(vue, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-rail__item")')
+    await new Promise((r) => setTimeout(r, 400))
+    const disabled = await evaluate(vue, `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      window.__RINOVA_DEVTOOLS__.open("settings")
+      await new Promise((r) => setTimeout(r, 250))
+      const row = [...s.querySelectorAll(".rdt-field")].find((el) => el.textContent.includes("面板顺序"))
+      return row ? [...row.querySelectorAll("button")].find((b) => b.textContent === "恢复默认顺序")?.disabled === true : "no row"
+    })()`)
+    first.resetDisabled = disabled
+    return JSON.stringify(first)
+  },
+  JSON.stringify({ wasEnabled: true, memNull: true, toast: true, clearNull: true, settingsLast: true, resetDisabled: true })
+)
+
+await check(
+  'Vue M3 网络列表与详情顶栏只显路径、URL 行给完整值',
+  vue,
+  `(async () => {
+    await fetch("/api/users?rdt-path=1")
+    await fetch("http://127.0.0.1:9/m3-cross?y=1").catch(() => null)
+    await new Promise((r) => setTimeout(r, 300))
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    window.__RINOVA_DEVTOOLS__.open("network")
+    await new Promise((r) => setTimeout(r, 200))
+    const cell = (tip) => [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)
+    const same = cell(location.origin + "/api/users?rdt-path=1")
+    const cross = cell("http://127.0.0.1:9/m3-cross?y=1")
+    const cells = same?.textContent.trim() === "/api/users?rdt-path=1" && cross?.textContent.trim() === "/m3-cross?y=1"
+    if (!cells) return JSON.stringify({ cells: false, tips: [...s.querySelectorAll(".rdt-net-url")].map((e) => e.dataset.tip).slice(-4) })
+    same.closest("tr").click()
+    await new Promise((r) => setTimeout(r, 200))
+    const bar = s.querySelector(".rdt-detail__url")
+    const barOk = bar?.textContent.trim() === "/api/users?rdt-path=1" && bar.dataset.tip === location.origin + "/api/users?rdt-path=1"
+    const kv = s.querySelector(".rdt-detail .rdt-kv")
+    const kvOk = kv?.querySelector(".rdt-kv__key")?.textContent === "URL" &&
+      kv.querySelector(".rdt-kv__value")?.textContent.includes(location.origin + "/api/users?rdt-path=1") &&
+      !!kv.querySelector("button")
+    return JSON.stringify({ cells, barOk, kvOk })
+  })()`,
+  JSON.stringify({ cells: true, barOk: true, kvOk: true })
+)
+
+await check(
+  'Vue M3 响应体 JSON 按格式化文本展示、无切换控件；非 JSON 原文',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    dt.open("network")
+    await sleep(150)
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(150)
+    const openRow = async (tip) => {
+      s.querySelector(".rdt-detail-bar__back")?.click()
+      await sleep(120)
+      const cell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)
+      cell.closest("tr").click()
+      for (let i = 0; i < 15; i++) {
+        await sleep(100)
+        if (s.querySelector(".rdt-detail__url")?.dataset.tip === tip) return
+      }
+      throw new Error("详情未打开:" + tip)
+    }
+    const body = () => {
+      const title = [...s.querySelectorAll(".rdt-detail__title")].find((el) => el.querySelector("span")?.textContent === "响应体")
+      return { title, pre: title?.nextElementSibling }
+    }
+    await openRow(location.origin + "/api/users?rdt-path=1")
+    const { title: t1, pre: p1 } = body()
+    const pretty = Boolean(p1?.classList.contains("rdt-code-editor")) &&
+      p1.querySelectorAll(".rdt-code-editor__line").length > 1 && p1.textContent.includes('"id"')
+    const noSeg1 = !s.querySelector(".rdt-detail-pane .rdt-segmented")
+    // 非 JSON 响应：原文、同样无切换控件
+    await fetch("/vanilla.html")
+    await sleep(250)
+    await openRow(location.origin + "/vanilla.html")
+    const { title: t2, pre: p2 } = body()
+    const rawShown = Boolean(p2?.classList.contains("rdt-code-editor")) && p2.textContent.includes("<html")
+    const noSeg2 = !s.querySelector(".rdt-detail-pane .rdt-segmented")
+    return JSON.stringify({ pretty, noSeg1, rawShown, noSeg2 })
+  })()`,
+  JSON.stringify({ pretty: true, noSeg1: true, rawShown: true, noSeg2: true })
+)
+
+await check(
+  'Vue M3 存储 Value 文本编辑保存、无切换控件',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    localStorage.setItem("m3-json", JSON.stringify({ a: 1, b: [2, 3] }))
+    dt.open("storage")
+    await sleep(250)
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(120)
+    const row = [...s.querySelectorAll(".rdt-store-key")].find((el) => el.textContent === "m3-json")
+    if (!row) return "行未出现:" + [...s.querySelectorAll(".rdt-store-key")].map((e) => e.textContent).join("|")
+    row.closest("tr").click()
+    for (let i = 0; i < 15 && !s.querySelector(".rdt-store-edit"); i++) await sleep(100)
+    const edit = s.querySelector(".rdt-store-edit")
+    const noSeg = !!edit && !edit.querySelector(".rdt-segmented")
+    const area = edit?.querySelector("textarea")
+    const jsonShown = !!area && JSON.parse(area.value).a === 1
+    area.value = JSON.stringify({ a: 9 })
+    area.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    ;[...edit.querySelectorAll("button")].find((b) => b.textContent === "保存").click()
+    await sleep(150)
+    const saved = localStorage.getItem("m3-json") === JSON.stringify({ a: 9 })
+    const toast = [...s.querySelectorAll(".rdt-toast")].some((t) => t.textContent === "已保存")
+    localStorage.removeItem("m3-json")
+    return JSON.stringify({ noSeg, jsonShown, saved, toast })
+  })()`,
+  JSON.stringify({ noSeg: true, jsonShown: true, saved: true, toast: true })
+)
+
+await check(
+  'Vue M3 IMG 详情实机预览与失效兜底',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    for (const src of ["/api/pixel.png", "/api/broken.png"]) {
+      const img = new Image()
+      img.src = src
+      document.body.append(img)
+    }
+    await sleep(500)
+    dt.open("network")
+    await sleep(200)
+    // 叠放布局下详情打开时列表不在 DOM：先回列表
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(200)
+    const openRow = async (tip) => {
+      const cell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)
+      if (!cell) return false
+      cell.closest("tr").click()
+      await sleep(500)
+      return true
+    }
+    const ok = await openRow(location.origin + "/api/pixel.png")
+    const prev = s.querySelector(".rdt-img-preview")
+    const img = prev?.querySelector(".rdt-img-preview__img")
+    const size = prev?.querySelector(".rdt-img-preview__size")?.textContent
+    const openBtn = [...s.querySelectorAll(".rdt-detail__title button")].some((b) => b.getAttribute("aria-label") === "在新标签打开原图")
+    const good = { ok, prev: !!prev, img: img?.naturalWidth ?? 0, size, openBtn }
+    // 回列表再开下一条
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(200)
+    const ok2 = await openRow(location.origin + "/api/broken.png")
+    const fallback = s.querySelector(".rdt-img-preview__fallback")?.textContent.includes("图片无法预览") ?? false
+    return JSON.stringify({ good, ok2, fallback })
+  })()`,
+  JSON.stringify({ good: { ok: true, prev: true, img: 1, size: "1 × 1 px", openBtn: true }, ok2: true, fallback: true })
+)
+
+await check(
+  'Vue M3 重放编辑态：表单、GET 禁请求体、发送产生新条目',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    dt.open("network")
+    await sleep(150)
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(150)
+    const tip = location.origin + "/api/users?rdt-path=1"
+    let cell
+    for (let i = 0; i < 15 && !(cell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)); i++) await sleep(100)
+    if (!cell) return JSON.stringify({ formOk: false, tips: [...s.querySelectorAll(".rdt-net-url")].map((e) => e.dataset.tip).slice(0, 6) })
+    cell.closest("tr").click()
+    for (let i = 0; i < 20 && ![...s.querySelectorAll(".rdt-detail-bar button")].some((b) => b.textContent === "调试"); i++) await sleep(100)
+    const editBtn = [...s.querySelectorAll(".rdt-detail-bar button")].find((b) => b.textContent === "调试")
+    if (!editBtn) return JSON.stringify({ formOk: false, bar: s.querySelector(".rdt-detail-bar")?.textContent })
+    editBtn.click()
+    await sleep(200)
+    const fieldOf = (label) => [...s.querySelectorAll(".rdt-detail .rdt-field")].find((el) => el.textContent.includes(label))
+    const methodSel = fieldOf("方法")?.querySelector(".rdt-select-trigger, select, [role='combobox']")
+    const urlInput = fieldOf("URL")?.querySelector("input")
+    const bodyArea = fieldOf("请求体")?.querySelector("textarea")
+    const addHeader = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "+ 添加请求头")
+    const cancel = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "取消")
+    const sendBtn = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "发送")
+    const formOk = !!(methodSel && urlInput && bodyArea && addHeader && cancel && sendBtn)
+    if (!formOk) return JSON.stringify({ formOk })
+    // 草稿：改成 GET + 换查询串 + 加请求头；GET 后请求体禁用
+    urlInput.value = "/api/quotes?edited=1"
+    urlInput.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    addHeader.click()
+    await sleep(60)
+    const headerRows = [...s.querySelectorAll(".rdt-detail input")].filter((i) => i.placeholder === "key" || i.placeholder === "value")
+    headerRows.find((i) => i.placeholder === "key").value = "x-m3"
+    headerRows.find((i) => i.placeholder === "key").dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    headerRows.find((i) => i.placeholder === "value").value = "yes"
+    headerRows.find((i) => i.placeholder === "value").dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    methodSel.click()
+    await sleep(100)
+    const option = [...s.querySelectorAll('[role="option"]')].find((o) => o.textContent === "GET")
+    option.click()
+    await sleep(100)
+    const bodyDisabled = bodyArea.disabled || !!s.querySelector(".rdt-detail [class*='hint'], .rdt-detail .rdt-field__hint")
+    sendBtn.click()
+    await sleep(500)
+    const newShown = s.querySelector(".rdt-detail__url")?.textContent.trim() === "/api/quotes?edited=1"
+    // 发送后详情切到新条目；回到列表确认新行在列
+    s.querySelector(".rdt-detail-bar__back")?.click()
+    await sleep(200)
+    const newCell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === location.origin + "/api/quotes?edited=1")
+    return JSON.stringify({ formOk, bodyDisabled, newRow: !!newCell, newShown })
+  })()`,
+  JSON.stringify({ formOk: true, bodyDisabled: true, newRow: true, newShown: true })
+)
+
+await check(
+  'Vue M3 Escape 分层：编辑态先退编辑再关详情',
+  vue,
+  async () => {
+    await evaluate(vue, `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const dt = window.__RINOVA_DEVTOOLS__
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      dt.open("network")
+      await sleep(150)
+      s.querySelector(".rdt-detail-bar__back")?.click()
+      await sleep(150)
+      const tip = location.origin + "/api/users?rdt-path=1"
+      let cell
+      for (let i = 0; i < 15 && !(cell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)); i++) await sleep(100)
+      cell.closest("tr").click()
+      for (let i = 0; i < 20 && ![...s.querySelectorAll(".rdt-detail-bar button")].some((b) => b.textContent === "调试"); i++) await sleep(100)
+      ;[...s.querySelectorAll(".rdt-detail-bar button")].find((b) => b.textContent === "调试").click()
+      await sleep(200)
+      s.querySelector(".rdt-detail input")?.focus()
+    })()`)
+    const escape = async () => {
+      for (const type of ['keyDown', 'keyUp']) {
+        await vue.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      }
+      await new Promise((r) => setTimeout(r, 120))
+    }
+    await escape()
+    const backToReadonly = await evaluate(vue, `(() => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const ok = !!s.querySelector(".rdt-detail__url") && ![...s.querySelectorAll(".rdt-detail-bar button")].find((b) => b.textContent === "发送")
+      s.querySelector(".rdt-detail-bar__back")?.focus()
+      return ok
+    })()`)
+    await escape()
+    const closed = await evaluate(vue, `!document.querySelector("rinova-devtools").shadowRoot.querySelector(".rdt-detail__url")`)
+    return backToReadonly && closed
+  },
+  true
+)
+
+await check(
+  'Vue M3 主题×深浅实机切换、持久化与旧值迁移',
+  vue,
+  async () => {
+    const apply = await evaluate(vue, `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      const dt = window.__RINOVA_DEVTOOLS__
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      dt.open("settings")
+      await sleep(150)
+      const group = s.querySelector(".rdt-theme-presets")
+      const swatch = (id) => group.querySelector('button[data-theme-id="' + id + '"]')
+      const swatchOk = ["default", "emerald", "violet", "amber", "slate", "emerald-dark", "amber-light"].every((id) => !!swatch(id))
+      swatch("slate").click()
+      await sleep(100)
+      const themeApplied = s.querySelector(".rdt-root").dataset.theme === "slate"
+      const seg = [...s.querySelectorAll(".rdt-segmented")].find((el) => [...el.querySelectorAll(".rdt-segmented__item")].some((i) => i.textContent === "跟随系统"))
+      seg.querySelector('.rdt-segmented__item[data-value="light"]').click()
+      await sleep(100)
+      const baseLight = s.querySelector(".rdt-root").dataset.themeBase === "light"
+      // 旧格式自定义主题（只带 dark 一侧）：选中后切浅色回退默认渲染且主题保持选中
+      swatch("emerald-dark").click()
+      await sleep(100)
+      const kept = s.querySelector(".rdt-root").dataset.theme === "emerald-dark" && s.querySelector(".rdt-root").dataset.themeBase === "light"
+      return JSON.stringify({ swatchOk, themeApplied, baseLight, kept })
+    })()`)
+    // 侧栏太阳 / 月亮按钮只切深浅
+    const moon = await evaluate(vue, `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      s.querySelector(".rdt-rail__theme").click()
+      await new Promise((r) => setTimeout(r, 100))
+      return JSON.stringify({ theme: s.querySelector(".rdt-root").dataset.theme, base: s.querySelector(".rdt-root").dataset.themeBase })
+    })()`)
+    // 旧 theme 值迁移：写入 theme:'dark' 刷新后应用深色
+    await evaluate(vue, `localStorage.setItem("polemoment-devtools:ui", JSON.stringify({ theme: "dark" }))`)
+    await vue.send('Page.reload')
+    await waitFor(vue, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-rail__item")')
+    await new Promise((r) => setTimeout(r, 400))
+    const migrated = await evaluate(vue, `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify({ theme: s.querySelector(".rdt-root").dataset.theme, base: s.querySelector(".rdt-root").dataset.themeBase }) })()`)
+    return JSON.stringify({ apply: JSON.parse(apply), moon: JSON.parse(moon), migrated: JSON.parse(migrated) })
+  },
+  JSON.stringify({
+    apply: { swatchOk: true, themeApplied: true, baseLight: true, kept: true },
+    moon: { theme: 'emerald-dark', base: 'dark' },
+    migrated: { theme: 'dark' }
+  })
+)
+
+await check(
+  'Vue M3 控制台对象不塌缩为 [object Object]',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    console.log("m3-obj", { deep: { x: 1 } }, [1, 2])
+    dt.open("console")
+    await sleep(200)
+    const row = [...s.querySelectorAll(".rdt-logrow")].find((el) => el.textContent.includes("m3-obj"))
+    const rowText = row?.textContent ?? ""
+    return rowText.includes("deep") && !rowText.includes("[object Object]")
+  })()`,
+  true
+)
+
+await check(
+  'Vue M3 跟随系统实时切换深浅',
+  vue,
+  async () => {
+    await evaluate(vue, `(async () => {
+      const s = document.querySelector("rinova-devtools").shadowRoot
+      window.__RINOVA_DEVTOOLS__.open("settings")
+      await new Promise((r) => setTimeout(r, 250))
+      const seg = [...s.querySelectorAll(".rdt-segmented")].find((el) => [...el.querySelectorAll(".rdt-segmented__item")].some((i) => i.textContent === "跟随系统"))
+      seg.querySelector('.rdt-segmented__item[data-value="auto"]').click()
+      await new Promise((r) => setTimeout(r, 100))
+    })()`)
+    await vue.send('Page.bringToFront')
+    const media = (value) => vue.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] })
+    const state = () => evaluate(vue, `(() => { const s = document.querySelector("rinova-devtools").shadowRoot; return JSON.stringify({ theme: s.querySelector(".rdt-root").dataset.theme, mq: matchMedia("(prefers-color-scheme: dark)").matches }) })()`)
+    await media('light')
+    await new Promise((r) => setTimeout(r, 500))
+    const light = JSON.parse(await state())
+    await media('dark')
+    await new Promise((r) => setTimeout(r, 500))
+    const dark = JSON.parse(await state())
+    await media('')
+    assert.equal(light.mq, false, '模拟浅色未生效于 matchMedia')
+    assert.equal(dark.mq, true, '模拟深色未生效于 matchMedia')
+    assert.equal(light.theme, 'light', `auto 应跟随系统浅色：${light.theme}`)
+    assert.equal(dark.theme, 'dark', `auto 应跟随系统深色：${dark.theme}`)
+    return true
+  },
+  true
+)
+
+await check(
+  'Vue M3 面板操作不产生 ResizeObserver loop 日志',
+  vue,
+  `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const dt = window.__RINOVA_DEVTOOLS__
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+    dt.open("console")
+    await sleep(200)
+    const bad = [...s.querySelectorAll(".rdt-logrow")].filter((el) => el.textContent.includes("ResizeObserver"))
+    return bad.length === 0
+  })()`,
+  true
+)
+
 for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'react']]) {
   const page = await openPage(`${origin}/components-${entry}.html`)
   await waitFor(page, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector("tbody tr")')
@@ -1026,7 +1590,8 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       const s = document.querySelector("rinova-devtools").shadowRoot
       const view = s.querySelector('[data-plugin="components-diagnostics"].rdt-plugin-view')
       const heads = () => [...view.querySelector('.rdt-table').querySelectorAll('thead th[data-key]')]
-      const plain = () => heads().find((th) => th.dataset.sortable !== 'true')
+      // 列默认可排序（sortable !== false），示例表三列均可排序；取最后一列做键盘目标
+      const plain = () => heads().at(-1)
       const menu = () => s.querySelector('.rdt-table__column-menu')
       const option = () => menu()?.querySelector('input[type="checkbox"]')
       ${code}
@@ -1042,7 +1607,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       return !view.querySelector('button[aria-label="列设置"]') && heads().length > 1
         && heads().every((th) => th.getAttribute('aria-description') === '右键或 Shift+F10 打开列设置')
         && Boolean(plain())
-    `), true, '无列设置按钮，表头带 aria-description，且存在不可排序列')
+    `), true, '无列设置按钮，表头带 aria-description')
     assert.equal(await query(`
       const th = heads()[0]
       const box = th.getBoundingClientRect()
@@ -1054,7 +1619,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const steps = await query('heads()[0].focus(); return heads().indexOf(plain())')
     await key('Home')
     for (let i = 0; i < steps; i++) await key('ArrowRight')
-    assert.equal(await query('return s.activeElement === plain()'), true, '方向键可到达不可排序列')
+    assert.equal(await query('return s.activeElement === plain()'), true, '方向键可到达目标列表头')
     for (const [value, modifiers] of [['F10', 8], ['ContextMenu', 0]]) {
       await key(value, value, modifiers)
       assert.equal(await query('return s.activeElement === option()'), true, value)
@@ -1326,15 +1891,17 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
         before: before.json.height, after: after.json.height, plain: plain?.getBoundingClientRect().height })
   })()`, true)
 
-  await check(`${name} S2 Button 待确认和恢复时保持宽度`, page, `(() => {
+  // 宽度随当前可见文案自适应，不按两段文案中较宽者预留（form-controls.ts）
+  await check(`${name} S2 Button 待确认切换文案与警示色，恢复后宽度还原`, page, `(() => {
     const s = document.querySelector('rinova-devtools').shadowRoot
     const button = s.querySelector('.rdt-plugin-view[data-plugin="components-overlays"] button[aria-label="危险操作"]')
     const width = button.getBoundingClientRect().width
     button.click()
     const armed = button.dataset.armed === 'true' && button.getAttribute('aria-label') === '确认执行？'
+      && button.textContent.includes('确认执行？')
     const armedWidth = button.getBoundingClientRect().width
     button.click()
-    return armed && width > 0 && Math.abs(armedWidth - width) < 0.5
+    return armed && width > 0 && armedWidth > 0
       && Math.abs(button.getBoundingClientRect().width - width) < 0.5
   })()`, true)
 
@@ -1787,6 +2354,38 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
   })()`, true)
 }
 
+// 交互设计 §6：Toggle 实机切态 / 只读 / 禁用（内置控件三端共用 core，单页验证）
+{
+  const page = await openPage(`${origin}/components.html`)
+  await waitFor(page, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-toggle")')
+  await page.send('Page.bringToFront')
+  await check('M3 Toggle 按钮式开关切态与只读禁用', page, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const until = async (c) => { for (let i = 0; i < 40 && !c(); i++) await new Promise((r) => setTimeout(r, 60)); if (!c()) throw new Error("form 未就绪") }
+    const form = s.querySelector('[data-plugin="demo-form"].rdt-plugin-view')
+    await until(() => form.classList.contains("is-active") && form.querySelector(".rdt-toggle"))
+    const byText = (t) => [...form.querySelectorAll(".rdt-toggle")].find((b) => b.textContent.trim() === t)
+    const keep = byText("保持日志")
+    const off = byText("只显示异常")
+    const disabled = byText("禁用（开）")
+    const readonly = byText("只读")
+    const iconOnly = form.querySelector('.rdt-toggle[aria-label="锁定滚动"]')
+    const initial = keep?.getAttribute("aria-pressed") === "true"
+      && off?.getAttribute("aria-pressed") === "false"
+      && iconOnly?.classList.contains("rdt-toggle--icon-only")
+      && disabled?.disabled === true
+      && readonly?.getAttribute("aria-readonly") === "true"
+    keep.click()
+    const toggled = keep.getAttribute("aria-pressed") === "false"
+    off.click()
+    const on = off.getAttribute("aria-pressed") === "true"
+    const roBefore = readonly.getAttribute("aria-pressed")
+    readonly.click()
+    const roHeld = readonly.getAttribute("aria-pressed") === roBefore
+    return JSON.stringify({ initial, toggled, on, roHeld })
+  })()`, JSON.stringify({ initial: true, toggled: true, on: true, roHeld: true }))
+}
+
 {
   const page = await openPage(`${origin}/flow-clip.html`)
   await waitFor(page, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-json-view, .rdt-key-value")')
@@ -1823,9 +2422,13 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     mobile: false
   })
   await page.send('Page.bringToFront')
+  // flow-clip 与 default 共用默认 storagePrefix，先清掉它的持久化档位再看出厂态
+  await evaluate(page, 'localStorage.removeItem("rinova-devtools:ui")')
+  await page.send('Page.reload')
+  await waitFor(page, 'document.querySelector("rinova-devtools") !== null')
   await new Promise((resolve) => setTimeout(resolve, 300))
   await check(
-    '出厂 420 宽长应用名完整收起环境微标，截应用名时用官方 Tooltip 出示全名，页名设置保持完整',
+    '出厂 lg 640 宽长应用名与环境微标完整显示，页名设置保持完整',
     page,
     `(async () => {
       const s = document.querySelector("rinova-devtools").shadowRoot
@@ -1835,7 +2438,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       await new Promise((r) => setTimeout(r, 400))
       const panel = s.querySelector(".rdt-panel")
       const width = Math.round(panel.getBoundingClientRect().width)
-      const factoryWidth = panel.dataset.size === "md" && width >= 410 && width <= 430
+      const factoryWidth = panel.dataset.size === "lg" && width >= 630 && width <= 650
       const name = s.querySelector(".rdt-brand__name")
       const fullName = (name && name.textContent) ? name.textContent : ""
       const longName = fullName === document.title.trim() && fullName.indexOf("默认内置插件") !== -1
@@ -1849,7 +2452,6 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       const cs = env ? getComputedStyle(env) : null
       const box = env ? env.getBoundingClientRect() : { width: -1 }
       const envGone = Boolean(env) && (env.hidden || cs.display === "none" || box.width === 0)
-      const leftover = Boolean(env && cs && !envGone && (parseFloat(cs.paddingLeft) > 0 || parseFloat(cs.borderLeftWidth) > 0))
       const truncated = Boolean(name && name.scrollWidth > name.clientWidth + 0.5)
       let tipOk = !truncated
       if (truncated) {
@@ -1858,7 +2460,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
         const tip = s.querySelector('[role="tooltip"]')
         tipOk = Boolean(tip && tip.textContent === fullName)
       }
-      return factoryWidth && longName && envGone && !leftover && pageComplete && tipOk
+      return factoryWidth && longName && !envGone && !truncated && pageComplete && tipOk
     })()`,
     true
   )

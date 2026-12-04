@@ -1,8 +1,9 @@
 import type { Runtime } from '../core/runtime'
-import { formatBytes } from '../utils/format'
+import { formatBytes, isProbablyJSON, minifyJSON } from '../utils/format'
 import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount, type ComponentHandle } from '../ui/component'
-import { Button, Input, Textarea, type ButtonProps } from '../ui/form-controls'
+import { CodeEditor } from '../ui/code-editor'
+import { Button, Input, type ButtonProps } from '../ui/form-controls'
 import { Field, Toolbar } from '../ui/layout'
 import { defineTable, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
@@ -417,14 +418,18 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         })
         editorHandles.push(keyView)
         const keyInput = keyView.el.querySelector('input') as HTMLInputElement
-        const valueView = mount(Textarea, {
-          mono: true,
-          placeholder: 'value',
-          value: current.value,
-          ariaLabel: 'Value'
+        let draft = current.value
+        const valueView = mount(CodeEditor, {
+          code: draft,
+          language: isProbablyJSON(draft) ? 'json' : 'text',
+          editable: true,
+          ariaLabel: 'Value',
+          onChange: (value) => {
+            draft = value
+            valueView.patchProps({ code: value, language: isProbablyJSON(value) ? 'json' : 'text' })
+          }
         })
         editorHandles.push(valueView)
-        const valueArea = valueView.el
         const copyValue = button('', {
           icon: 'copy',
           tone: 'ghost',
@@ -432,7 +437,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ariaLabel: '复制值',
           onClick: () => {
             flashCopied(copyValue)
-            void ctx.copy(valueArea.value)
+            void ctx.copy(draft)
           }
         })
         master.title.append(copyValue)
@@ -463,7 +468,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                   return
                 }
                 try {
-                  webStore(kind).setItem(key, valueArea.value)
+                  webStore(kind).setItem(key, minifyJSON(draft))
                   ctx.toast('已保存', 'success')
                 } catch {
                   ctx.toast('写入失败（可能超出配额）', 'error')
@@ -490,6 +495,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           actions.appendChild(remove.el)
         }
 
+        // Value 为可编辑 CodeEditor，保存时 JSON 压缩后写回当前草稿（非 JSON 原样写回）
         const keyField = mount(Field, { label: 'Key', control: keyView.el })
         const valueField = mount(Field, { label: 'Value', control: valueView.el })
         editorHandles.push(keyField, valueField)

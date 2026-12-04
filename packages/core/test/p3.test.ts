@@ -240,7 +240,7 @@ it('reuses official components in the six built-in panels and keeps allowCustom 
   expect(row).toBeTruthy()
   click(row!)
   expect(storageView.querySelector('.rdt-field')).not.toBeNull()
-  expect(storageView.querySelector('.rdt-textarea')).not.toBeNull()
+  expect(storageView.querySelector('.rdt-code-editor textarea')).not.toBeNull()
 
   devtools.open('settings')
   const settingsView = q('.rdt-plugin-view[data-plugin="settings"]')

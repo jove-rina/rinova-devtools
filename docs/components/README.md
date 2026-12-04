@@ -1,10 +1,10 @@
 # 内置组件：交互与设计
 
-本文档夹是官方内置组件的交互与设计说明，由 UED 维护。每个组件一份文件，写清用途、构成、操作方式、状态和视觉约定，作为实现和走查的对照，而不是 API 全集。
+本文档夹是官方内置组件的交互与设计说明，由设计师维护。每个组件一份文件，写清用途、构成、操作方式、状态和视觉约定，作为实现和走查的对照，而不是 API 全集。
 
 - 属性、事件和框架接入以 [API 与使用说明](../API与使用说明.md) 为准。
 - 字号、色值、间距、组件几何和动效参数以 [设计规范](../设计规范.md) 为准，本文只引用 Token，不另定一套尺寸。
-- 跨组件的面板流程、悬浮球和「好用」原则见 [交互设计](../交互设计.md)。本里程碑的跨组件流程见 [1-内置组件 / 交互设计](../milestones/1-内置组件/交互设计.md)。
+- 跨组件的面板流程、悬浮球和「好用」原则见 [PRD](../PRD.md) 的「体验与交互规范」一章。历史里程碑的跨组件流程见各里程碑目录。
 
 Native / Vue / React 必须是同一张脸：除文档写明的差异外，不因框架改变流程、状态或可点范围。Vue / React 组件名为 `Rdt*`，内核从 `@rinova/devtools` 导出同名组件或工厂函数。
 
@@ -18,6 +18,7 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 - [Tag](./Tag.md)
 - [Segmented](./Segmented.md)
 - [Switch](./Switch.md)
+- [Toggle](./Toggle.md)
 - [Checkbox](./Checkbox.md)
 - [Radio](./Radio.md)
 - [CheckboxGroup](./CheckboxGroup.md)
@@ -46,6 +47,7 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 - [Section](./Section.md)
 - [ScrollArea](./ScrollArea.md)
 - [Splitter](./Splitter.md)
+- [Grid](./Grid.md)
 
 ### 浮层
 
@@ -54,7 +56,7 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 - [ContextMenu](./ContextMenu.md)
 - [Dialog](./Dialog.md)
 
-官方封装共 32 个组件。底层弹层能力由 `createPopup` 提供，不单独作为产品组件文档。
+官方封装共 34 个组件。底层弹层能力由 `createPopup` 提供，不单独作为产品组件文档。
 
 ## 文档模板
 
@@ -77,6 +79,6 @@ Native / Vue / React 必须是同一张脸：除文档写明的差异外，不�
 
 ## 维护约定
 
-- 交互或视觉有变更，先改对应组件文档和根目录 [交互设计](../交互设计.md) / [设计规范](../设计规范.md)，再落地。
+- 交互或视觉有变更，先改对应组件文档和根目录 [PRD](../PRD.md) / [设计规范](../设计规范.md)，再落地。
 - 产品验收提出的组件问题，回写到对应组件文档，不散落在验收或走查里。
-- 过程记录只写 `docs/logs/ued/`。不改他人维护的 API、产品需求和目录 README。
+- 过程记录只写 `docs/logs/designer/`。不改他人维护的 API、产品需求和目录 README。

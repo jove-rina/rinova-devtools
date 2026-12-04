@@ -1,4 +1,4 @@
-import type { NetworkCaptureOptions, NetworkEntry } from '../types'
+import type { NetworkCaptureOptions, NetworkEntry, ReplayOverrides } from '../types'
 import { id, normalizeHeaders, requestUrl } from '../utils/format'
 
 type EntryListener = (entry: NetworkEntry) => void
@@ -463,9 +463,10 @@ export class NetworkCapture {
     }
   }
 
-  async replay(entryId: string): Promise<NetworkEntry | undefined> {
+  async replay(entryId: string, overrides: ReplayOverrides = {}): Promise<NetworkEntry | undefined> {
     const source = this.list.find((entry) => entry.id === entryId)
     if (!source) return undefined
+    const method = (overrides.method ?? source.method).toUpperCase()
     // 只返回本次重放产生的条目：采集暂停或被忽略时没有条目，如实返回 undefined
     let replayed: NetworkEntry | undefined
     this.replayHook = (entry) => {
@@ -473,10 +474,10 @@ export class NetworkCapture {
     }
     let request: Promise<Response> | undefined
     try {
-      request = window.fetch(source.url, {
-        method: source.method,
-        headers: source.requestHeaders,
-        body: ['GET', 'HEAD'].includes(source.method) ? undefined : source.requestBody,
+      request = window.fetch(overrides.url ?? source.url, {
+        method,
+        headers: overrides.headers ?? source.requestHeaders,
+        body: ['GET', 'HEAD'].includes(method) ? undefined : (overrides.body ?? source.requestBody),
         credentials: 'same-origin'
       })
     } catch {

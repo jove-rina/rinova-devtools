@@ -1,8 +1,8 @@
 import { createElement, Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
   type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
   type TableProps, type TableRowKey, type TableSort, type TabsProps, type ToolbarProps, type TooltipProps
@@ -109,6 +109,7 @@ export const RdtTextarea = wrap(Textarea)
 export const RdtTag = wrap(Tag)
 export const RdtSegmented = wrap(Segmented)
 export const RdtSwitch = wrap(Switch)
+export const RdtToggle = wrap(Toggle)
 export const RdtCheckbox = wrap(Checkbox)
 export const RdtRadio = wrap(Radio)
 export const RdtRadioGroup = wrap(RadioGroup)
@@ -182,6 +183,8 @@ export const RdtToolbar = wrap<ToolbarProps, Record<never, never>, { children?: 
 export const RdtSection = withChildren(Section, 'content')
 export const RdtField = withChildren(Field, 'control')
 export const RdtScrollArea = withChildren(ScrollArea, 'content')
+export const RdtGrid = withChildren(Grid, 'content')
+export const RdtGridItem = withChildren(GridItem, 'content')
 export const RdtSplitter = wrap<SplitterProps, { resize: number }, { children?: ReactNode; second?: ReactNode; secondPane?: ReactNode }>(
   Splitter, ({ children, second, secondPane, ...props }, target) => ({
     ...props,

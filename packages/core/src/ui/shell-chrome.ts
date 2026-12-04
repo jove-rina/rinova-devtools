@@ -1,5 +1,7 @@
 import { defineComponent, mount } from './component'
 import { clear, h, icon } from './dom'
+import type { DevtoolsAvatar } from '../types'
+import { createMascot } from './mascot'
 import { Tooltip } from './overlays'
 
 type NoEvents = Record<never, never>
@@ -50,19 +52,22 @@ export interface TitleBarProps {
   pageSubtitle?: string
   actions?: Node
   maximized?: boolean
+  /** 品牌标的像素形象，默认 'prince' */
+  avatar?: DevtoolsAvatar
   onDblClick?: (event: MouseEvent) => void
 }
 
 export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
   name: 'TitleBar',
   create(props) {
+    const mascot = createMascot({ avatar: props.avatar })
     const appName = h('span', { class: 'rdt-brand__name' })
     const env = h('span', { class: 'rdt-brand__env' })
     const titleEl = h('h2', { class: 'rdt-content__title' })
     const subtitleEl = h('p', { class: 'rdt-content__subtitle' })
     const actions = h('div', { class: 'rdt-title-bar__actions' })
     const brand = h('div', { class: 'rdt-brand' }, [
-      h('span', { class: 'rdt-brand__mark' }, icon('terminal', 11, 2.3)),
+      h('span', { class: 'rdt-brand__mark' }, mascot.el),
       appName,
       env
     ])
@@ -157,6 +162,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
 
     const update = (next: TitleBarProps) => {
       current = next
+      mascot.setAvatar(next.avatar ?? 'prince')
       appName.textContent = next.appName
       env.textContent = next.envLabel
       env.dataset.local = next.envLocal ? 'true' : 'false'
@@ -180,6 +186,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       el,
       update,
       dispose: () => {
+        mascot.dispose()
         if (overflowRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(overflowRaf)
         overflowRaf = 0
         resizeObserver?.disconnect()

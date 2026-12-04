@@ -114,6 +114,7 @@ export default defineConfig({
         componentsReact: fileURLToPath(new URL('components-react.html', import.meta.url)),
         bare: fileURLToPath(new URL('bare.html', import.meta.url)),
         default: fileURLToPath(new URL('default.html', import.meta.url)),
+        gallery: fileURLToPath(new URL('gallery.html', import.meta.url)),
         flowClip: fileURLToPath(new URL('flow-clip.html', import.meta.url))
       }
     }

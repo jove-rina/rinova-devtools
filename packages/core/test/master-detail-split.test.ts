@@ -138,8 +138,10 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     const devtools = await mountNet('split-net-replay', ['/api/a', '/api/b'])
     setWidth('.rdt-net', 760)
     click(netRows()[0])
-    const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent?.includes('重放'))!
+    const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent?.includes('调试'))!
     click(replay)
+    // 「重放」先进按当前请求预填的编辑页，发送后才产生新条目
+    click([...q('.rdt-replay-edit').querySelectorAll('button')].find((button) => button.textContent === '发送')!)
     await tick(40)
     const newest = devtools.network.entries()[0]
     expect(devtools.network.entries()).toHaveLength(3)

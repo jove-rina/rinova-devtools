@@ -187,3 +187,19 @@ summary.rdt-layout-section__title {
 .rdt-splitter.is-dragging {
   user-select: none;
 }
+
+.rdt-grid {
+  display: grid;
+  min-width: 0;
+  gap: var(--rdt-space-4);
+}
+
+.rdt-grid--dense {
+  grid-auto-flow: dense;
+}
+
+.rdt-grid > *,
+.rdt-grid > .rdt-layout-contents > *,
+.rdt-grid__item {
+  min-width: 0;
+}

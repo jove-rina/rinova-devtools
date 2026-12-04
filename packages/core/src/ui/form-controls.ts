@@ -397,6 +397,86 @@ export const Switch = defineComponent<SwitchProps, BooleanEvent, HTMLButtonEleme
   }
 })
 
+export interface ToggleProps {
+  /** 可见文案；仅图标时为空并必须提供 ariaLabel */
+  label?: string
+  icon?: IconName
+  /** 受控开态；不传则内部维护，初始值用 defaultValue */
+  value?: boolean
+  defaultValue?: boolean
+  size?: 'sm' | 'md'
+  disabled?: boolean
+  readonly?: boolean
+  loading?: boolean
+  /** 仅图标时必填；有可见文案时默认以文案为无障碍名称 */
+  ariaLabel?: string
+  title?: string
+  onChange?: (value: boolean) => void
+}
+
+export const Toggle = defineComponent<ToggleProps, BooleanEvent, HTMLButtonElement>({
+  name: 'Toggle',
+  create(props, emit) {
+    let pressed = props.value ?? props.defaultValue ?? false
+    const el = h('button', { type: 'button' })
+    const indicator = h('span', { class: 'rdt-toggle__indicator', 'aria-hidden': 'true' })
+    let contentKey = ''
+    const paint = () => {
+      const label = props.label ?? ''
+      const blocked = Boolean(props.disabled || props.loading)
+      el.className = `rdt-toggle${props.size === 'sm' ? ' rdt-toggle--sm' : ''}${label ? '' : ' rdt-toggle--icon-only'}`
+      el.setAttribute('aria-pressed', String(pressed))
+      el.setAttribute('aria-label', props.ariaLabel ?? label)
+      el.title = props.title ?? props.ariaLabel ?? label
+      el.disabled = blocked
+      // 与禁用（含 loading）同设时按禁用处理，不画只读虚线
+      el.classList.toggle('is-readonly', Boolean(props.readonly) && !blocked)
+      el.setAttribute('aria-readonly', String(Boolean(props.readonly)))
+      if (props.loading) el.setAttribute('aria-busy', 'true')
+      else el.removeAttribute('aria-busy')
+      // 仅内容结构变化时重建子节点，避免受控切换 value 时中断状态指示器的形变动效
+      const nextKey = `${props.loading ? 1 : 0}|${props.icon ?? ''}|${label}`
+      if (nextKey !== contentKey) {
+        contentKey = nextKey
+        const leading = props.loading
+          ? [h('span', { class: 'rdt-spinner', 'aria-hidden': 'true' })]
+          : props.icon
+            ? [icon(props.icon, 'sm', 2)]
+            : []
+        if (label) {
+          el.replaceChildren(
+            h('span', { class: 'rdt-toggle__body' }, [
+              ...leading,
+              h('span', { class: 'rdt-toggle__label', text: label })
+            ]),
+            indicator
+          )
+        } else {
+          el.replaceChildren(...leading)
+        }
+      }
+    }
+    const click = () => {
+      if (el.disabled || props.readonly) return
+      const next = !pressed
+      if (props.value === undefined) {
+        pressed = next
+        el.setAttribute('aria-pressed', String(pressed))
+      }
+      props.onChange?.(next)
+      emit('change', next)
+    }
+    el.addEventListener('click', click)
+    const update = (next: ToggleProps) => {
+      props = next
+      pressed = props.value ?? pressed
+      paint()
+    }
+    update(props)
+    return { el, update, dispose: () => el.removeEventListener('click', click) }
+  }
+})
+
 interface ChoiceProps {
   label: string
   checked?: boolean
@@ -469,6 +549,10 @@ export function textarea(props: TextareaProps = {}): HTMLTextAreaElement {
 
 export function switchControl({ value, ...props }: SwitchProps): HTMLButtonElement {
   return Switch.create({ ...props, defaultValue: value ?? props.defaultValue }, () => {}).el
+}
+
+export function toggle({ value, ...props }: ToggleProps = {}): HTMLButtonElement {
+  return Toggle.create({ ...props, defaultValue: value ?? props.defaultValue }, () => {}).el
 }
 
 export function checkbox(props: CheckboxProps): HTMLLabelElement {

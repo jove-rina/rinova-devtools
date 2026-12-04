@@ -1,8 +1,12 @@
 import type { Runtime } from '../core/runtime'
+import type { DevtoolsThemeDefinition, DevtoolsThemeMode } from '../types'
+import { BUILTIN_THEMES, themeSwatchAccent } from '../themes'
 import { button, h } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Segmented, Switch } from '../ui/form-controls'
 import { Field, ScrollArea } from '../ui/layout'
+import { createMascot } from '../ui/mascot'
+import { AVATAR_ART } from '../ui/mascot-avatars'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
@@ -59,8 +63,11 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         const size = rt.ui.getSize()
         const theme = rt.ui.getTheme()
+        const themeMode = rt.ui.getThemeMode()
         const customThemes = rt.ui.getThemes()
+        const hasOrderMemory = Boolean(rt.ui.getPluginOrder()?.length)
         const autoTuck = rt.ui.getAutoTuck()
+        const avatar = rt.ui.getAvatar()
 
         const sizeField = setting(
           'size',
@@ -80,10 +87,38 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ).el
         )
 
-        const themeField = setting(
-          'theme',
-          '主题',
-          '跟随系统时会实时响应外观变化',
+        // 主题色板组：内置 5 种 + 已注册自定义主题（同 id 自定义覆盖内置条目），role=radiogroup（交互设计 §3）
+        const themeDefs = new Map<string, DevtoolsThemeDefinition>()
+        for (const def of BUILTIN_THEMES) themeDefs.set(def.id, def)
+        for (const def of customThemes) themeDefs.set(def.id, def)
+        const swatchGroup = h('div', { class: 'rdt-theme-presets', role: 'radiogroup', 'aria-label': '主题' })
+        for (const item of themeDefs.values()) {
+          const dot = h('span', { class: 'rdt-theme-swatch__dot' })
+          dot.style.background = item.preview
+            ? `linear-gradient(135deg, ${item.preview[0]} 50%, ${item.preview[1]} 50%)`
+            : themeSwatchAccent(item)
+          const active = theme === item.id
+          swatchGroup.appendChild(
+            h(
+              'button',
+              {
+                class: `rdt-theme-swatch${active ? ' is-active' : ''}`,
+                type: 'button',
+                role: 'radio',
+                'aria-checked': String(active),
+                dataset: { themeId: item.id },
+                onClick: () => rt.ui.setTheme(item.id)
+              },
+              [dot, h('span', { text: item.label })]
+            )
+          )
+        }
+        const themeField = setting('theme', '主题', '内置 5 种与自定义主题，每种含深浅两套色板', swatchGroup)
+
+        const modeField = setting(
+          'theme-mode',
+          '深浅模式',
+          '对当前主题生效；跟随系统随外观实时切换',
           track(
             mount(Segmented, {
               items: [
@@ -91,38 +126,53 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                 { value: 'light', label: '浅色', icon: 'sun' },
                 { value: 'auto', label: '跟随系统' }
               ],
-              value: theme === 'dark' || theme === 'light' || theme === 'auto' ? theme : 'dark',
-              ariaLabel: '主题',
-              onChange: (value) => rt.ui.setTheme(value)
+              value: themeMode,
+              ariaLabel: '深浅模式',
+              onChange: (value) => rt.ui.setThemeMode(value as DevtoolsThemeMode)
             })
           ).el
         )
 
-        const rows: Node[] = [sizeField, themeField]
-
-        if (customThemes.length > 0) {
-          const presets = h('div', { class: 'rdt-theme-presets', role: 'group', 'aria-label': '扩展主题预设' })
-          for (const item of customThemes) {
-            const dot = h('span', { class: 'rdt-theme-swatch__dot' })
-            if (item.preview) {
-              dot.style.background = `linear-gradient(135deg, ${item.preview[0]} 50%, ${item.preview[1]} 50%)`
-            } else {
-              dot.style.background = item.tokens['--rdt-accent'] ?? item.tokens.accent ?? 'var(--rdt-accent)'
-            }
-            const swatch = h(
+        // 形象：悬浮球与面板品牌标共用，每个选项带一个会呼吸眨眼的小预览，role=radiogroup
+        const avatarGroup = h('div', { class: 'rdt-avatar-presets', role: 'radiogroup', 'aria-label': '形象' })
+        for (const art of Object.values(AVATAR_ART)) {
+          const active = avatar === art.id
+          const preview = createMascot({ avatar: art.id })
+          avatarGroup.appendChild(
+            h(
               'button',
               {
-                class: `rdt-theme-swatch${theme === item.id ? ' is-active' : ''}`,
+                class: `rdt-avatar-option${active ? ' is-active' : ''}`,
                 type: 'button',
-                dataset: { themeId: item.id },
-                onClick: () => rt.ui.setTheme(item.id)
+                role: 'radio',
+                'aria-checked': String(active),
+                dataset: { avatar: art.id },
+                onClick: () => rt.ui.setAvatar(art.id)
               },
-              [dot, h('span', { text: item.label })]
+              [h('span', { class: 'rdt-avatar-option__preview' }, preview.el), h('span', { text: art.label })]
             )
-            presets.appendChild(swatch)
-          }
-          rows.push(presets)
+          )
+          handles.push(preview)
         }
+        const avatarField = setting('avatar', '形象', '悬浮球与面板左上角的像素角色', avatarGroup)
+
+        // 面板顺序行：无排序记忆时「恢复默认顺序」禁用（交互设计 1.4）
+        const orderField = setting(
+          'plugin-order',
+          '面板顺序',
+          '侧栏图标可拖拽或用 Ctrl/⌘ + ↑↓ 排序；恢复后回到代码配置顺序',
+          button('恢复默认顺序', {
+            icon: 'rotate-ccw',
+            tone: 'ghost',
+            disabled: !hasOrderMemory,
+            onClick: () => {
+              rt.ui.resetPluginOrder()
+              ctx.toast('已恢复默认顺序', 'success')
+            }
+          })
+        )
+
+        const rows: Node[] = [sizeField, themeField, modeField, avatarField, orderField]
 
         rows.push(
           setting(
@@ -182,8 +232,11 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       render()
       ctx.on('ui:size', () => render())
       ctx.on('ui:theme', () => render())
+      ctx.on('ui:theme-mode', () => render())
       ctx.on('ui:themes', () => render())
+      ctx.on('ui:plugin-order', () => render())
       ctx.on('ui:autotuck', () => render())
+      ctx.on('ui:avatar', () => render())
       ctx.onDispose(() => {
         disposeRows()
         scroll.dispose()

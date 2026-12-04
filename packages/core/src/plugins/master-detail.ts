@@ -65,6 +65,16 @@ export interface MasterDetailOptions {
   detailLabel: string
   /** 用户点「返回」或按 Escape 关闭详情后调用 */
   onClosed: (focus: boolean) => void
+  /**
+   * Escape 分层（交互设计 2.4）：未被内层控件消费且详情打开时先调用；
+   * 返回 true 表示已消费（如先退出详情内的编辑态），本次不再关详情。
+   */
+  onEscape?: () => boolean
+  /**
+   * 「返回」按钮分层：详情打开且插件内部还有可退出的状态（如编辑态）时先调用；
+   * 返回 true 表示已消费（回到只读详情），本次不回到列表。
+   */
+  onBack?: () => boolean
 }
 
 /** 网络、存储共用的「列表 + 详情」两栏：宽时官方 Splitter，窄时详情替换列表 */
@@ -77,7 +87,11 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     size: 'sm',
     title: '返回列表',
     ariaLabel: '返回列表',
-    onClick: () => close(true)
+    onClick: () => {
+      // 编辑态等内层状态先消费「返回」：回到只读详情而不是列表
+      if (options.onBack?.()) return
+      close(true)
+    }
   })
   back.el.classList.add('rdt-detail-bar__back')
   const title = h('div', { class: 'rdt-detail-bar__title' })
@@ -176,6 +190,8 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     if (event.key !== 'Escape' || event.defaultPrevented || !opened) return
     event.preventDefault()
     event.stopPropagation()
+    // 插件内部还有可退出的状态（如编辑态）时先退一层，再按 Escape 才关详情
+    if (options.onEscape?.()) return
     close(true)
   }
   let escapeScope: HTMLElement = el

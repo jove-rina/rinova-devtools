@@ -1,14 +1,16 @@
-import type { NetworkEntry } from '../types'
+import type { NetworkEntry, ReplayOverrides } from '../types'
 import type { Runtime } from '../core/runtime'
 import { toCurl } from '../utils/curl'
-import { formatBytes, formatClock, formatDuration, isProbablyJSON, prettyJSON } from '../utils/format'
-import { button, clear, empty, flashCopied, h } from '../ui/dom'
+import { displayPath, formatBytes, formatClock, formatDuration, fullUrl, isProbablyJSON, prettyJSON } from '../utils/format'
+import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Input, Switch } from '../ui/form-controls'
+import { CodeEditor } from '../ui/code-editor'
 import { Toolbar } from '../ui/layout'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
 import { defineTable, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
+import { mountReplayEditor } from './replay-edit'
 import { persistTableState } from './table-state'
 
 type Filter = 'all' | 'fetchxhr' | 'error' | 'img' | 'socket'
@@ -40,27 +42,24 @@ function statusTone(entry: NetworkEntry): 'ok' | 'error' | 'neutral' {
 
 const isFailed = (entry: NetworkEntry) => !entry.pending && (!entry.ok || Boolean(entry.error))
 
-/** URL 解析结果缓存：虚拟滚动反复建行时不必每次 new URL（有上限，超出即清空） */
-const pathCache = new Map<string, { host: string | null; path: string } | null>()
+/** URL 路径解析结果缓存：虚拟滚动反复建行时不必每次 new URL（有上限，超出即清空） */
+const pathCache = new Map<string, string>()
 const PATH_CACHE_LIMIT = 2000
 
-function pathLabel(url: string): HTMLElement {
-  let parts = pathCache.get(url)
-  if (parts === undefined) {
-    try {
-      const parsed = new URL(url, location.href)
-      parts = { host: parsed.origin === location.origin ? null : parsed.host, path: `${parsed.pathname}${parsed.search}` }
-    } catch {
-      parts = null
-    }
+/** 列表「路径」列与详情顶栏统一口径：只显 pathname + query（交互设计 2.1） */
+function pathOf(url: string): string {
+  let path = pathCache.get(url)
+  if (path === undefined) {
+    path = displayPath(url)
     if (pathCache.size >= PATH_CACHE_LIMIT) pathCache.clear()
-    pathCache.set(url, parts)
+    pathCache.set(url, path)
   }
-  if (!parts) return h('span', { class: 'rdt-net-url', text: url, dataset: { tip: url } })
-  return h('span', { class: 'rdt-net-url', dataset: { tip: url } }, [
-    parts.host ? h('em', { text: parts.host }) : null,
-    parts.path
-  ])
+  return path
+}
+
+/** 只显路径；列宽不足截断时悬停 Tooltip 仍给完整 URL */
+function pathLabel(url: string): HTMLElement {
+  return h('span', { class: 'rdt-net-url', text: pathOf(url), dataset: { tip: fullUrl(url) } })
 }
 
 const NetTable = defineTable<NetRow>()
@@ -124,7 +123,14 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let selectedId: string | null = null
       /** 关闭详情后仍高亮的「刚看过的行」 */
       let lastViewedId: string | null = null
+      /** 处于重放编辑态的条目 id；编辑态不被采集订阅打断 */
+      let editingId: string | null = null
       let detailSignature = ''
+      /** 详情内挂载的组件（编辑表单等），重建详情前统一销毁 */
+      const detailHandles: Array<{ dispose(): void }> = []
+      const disposeDetail = () => {
+        for (const handle of detailHandles.splice(0)) handle.dispose()
+      }
       const rowCache = new Map<string, { row: NetRow; pending: boolean; error: string | undefined; ok: boolean }>()
 
       const searchView = mount(Input, {
@@ -204,11 +210,25 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         onClosed: (focus) => {
           if (selectedId) lastViewedId = selectedId
           selectedId = null
+          editingId = null
           detailSignature = ''
+          disposeDetail()
           clear(master.content)
           clear(master.title)
           renderList()
           if (focus) focusRow(lastViewedId)
+        },
+        // Escape 分层：编辑态中未被输入控件消费的 Escape 先退出编辑态，再按才关详情（交互设计 2.4）
+        onEscape: () => {
+          if (!editingId) return false
+          exitEdit()
+          return true
+        },
+        // 「返回」分层：编辑态中点返回回到当前条目的只读详情，不是列表
+        onBack: () => {
+          if (!editingId) return false
+          exitEdit()
+          return true
         }
       })
       master.el.classList.add('rdt-net__body')
@@ -322,7 +342,11 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         else setEmpty(null)
       }
 
-      const copyBlock = (title: string, text: string) => {
+      /**
+       * 请求体 / 响应体区块：统一格式化文本展示——JSON pretty-print，其余原文；
+       * 标题行右侧为复制按钮，复制的是原始报文（不是格式化后的文本）。
+       */
+      const bodyBlock = (title: string, text: string): HTMLElement[] => {
         const copyBtn = button('', {
           icon: 'copy',
           tone: 'ghost',
@@ -332,7 +356,86 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             void ctx.copy(text)
           }
         })
-        return h('div', { class: 'rdt-detail__title' }, [h('span', { text: title }), copyBtn])
+        const json = isProbablyJSON(text)
+        const view = mount(CodeEditor, { code: json ? prettyJSON(text) : text, language: json ? 'json' : 'text', ariaLabel: title })
+        detailHandles.push(view)
+        return [h('div', { class: 'rdt-detail__title' }, [h('span', { text: title }), copyBtn]), view.el]
+      }
+
+      /** IMG 详情「预览」区块：直接引用 URL 渲染，失败给文字说明不出现破图（交互设计 2.3） */
+      const imgPreview = (entry: NetworkEntry) => {
+        const openOriginal = () => window.open(entry.url, '_blank', 'noopener')
+        const openBtn = button('', {
+          icon: 'external-link',
+          tone: 'ghost',
+          title: '在新标签打开原图',
+          ariaLabel: '在新标签打开原图',
+          onClick: openOriginal
+        })
+        const box = h('div', { class: 'rdt-img-preview' })
+        const fail = () => {
+          box.replaceChildren(
+            h('div', { class: 'rdt-img-preview__fallback' }, [
+              icon('eye-off', 'sm'),
+              h('span', { text: '图片无法预览（原图已失效或无法访问）' })
+            ])
+          )
+        }
+        const img = h('img', { class: 'rdt-img-preview__img', alt: '', role: 'button', 'aria-label': '在新标签打开原图' })
+        img.addEventListener('load', () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            box.append(h('div', {
+              class: 'rdt-img-preview__size',
+              text: `${img.naturalWidth} × ${img.naturalHeight} px`
+            }))
+          } else {
+            fail()
+          }
+        })
+        img.addEventListener('error', fail)
+        img.addEventListener('click', openOriginal)
+        // 先挂监听再写 src，避免命中缓存时丢失 load / error
+        img.src = entry.url
+        box.append(img)
+        return h('div', { class: 'rdt-detail__section' }, [
+          h('div', { class: 'rdt-detail__title' }, [h('span', { text: '预览' }), openBtn]),
+          box
+        ])
+      }
+
+      /** 退出重放编辑态：放弃草稿回到当前条目的只读详情（不回列表） */
+      const exitEdit = () => {
+        editingId = null
+        detailSignature = ''
+        renderDetail()
+      }
+
+      /** 进入重放编辑态：内容区换成按当前请求预填的表单，顶栏标题改为「重放」 */
+      const startEdit = (entry: NetworkEntry) => {
+        editingId = entry.id
+        disposeDetail()
+        const editor = mountReplayEditor({
+          entry,
+          send: (overrides: ReplayOverrides) => rt.network.replay(entry.id, overrides),
+          copy: (text) => ctx.copy(text),
+          toast: (text, tone) => ctx.toast(text, tone),
+          onSent: (replayed) => {
+            editingId = null
+            selectedId = replayed.id
+            lastViewedId = replayed.id
+            detailSignature = ''
+            renderAll()
+            ctx.toast('已重放请求', 'success')
+          },
+          onCancel: exitEdit
+        })
+        detailHandles.push(editor)
+        master.title.replaceChildren(
+          h('span', { class: 'rdt-detail-bar__text', text: '调试' }),
+          editor.titleAction
+        )
+        clear(master.content)
+        master.content.append(editor.el)
       }
 
       const headTitle = (title: string, hint: string, tip: string) =>
@@ -352,6 +455,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         )
 
       const openDetail = (entryId: string) => {
+        // 编辑态中点选其它行：丢弃草稿，直接看新条目的只读详情
+        if (editingId && editingId !== entryId) editingId = null
         selectedId = entryId
         lastViewedId = entryId
         table.patchProps({ activeRowKey: entryId })
@@ -364,11 +469,14 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           // 被清空或环形缓冲淘汰：回到列表占满
           if (selectedId) {
             selectedId = null
+            editingId = null
             detailSignature = ''
             master.close(false)
           }
           return
         }
+        if (!master.isOpen()) master.open()
+        if (editingId === entry.id) return
         const signature = [
           entry.id,
           String(entry.pending),
@@ -381,12 +489,12 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           JSON.stringify(entry.requestHeaders),
           JSON.stringify(entry.responseHeaders)
         ].join('|')
-        if (!master.isOpen()) master.open()
         if (signature === detailSignature) return
         detailSignature = signature
+        disposeDetail()
         const detailEl = master.content
         clear(detailEl)
-        const curlBtn = button('复制 cURL', {
+        const curlBtn = button('cURL', {
           icon: 'copy',
           onClick: () => {
             flashCopied(curlBtn)
@@ -395,27 +503,38 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         })
 
         const replayable = entry.kind === 'fetch' || entry.kind === 'xhr'
-        const replay = button('重放', {
+        // 「重放」进入按当前请求预填的编辑页，改完再发送（原「编辑并重放」并入「重放」）
+        const replay = button('调试', {
           icon: 'refresh-cw',
-          onClick: async () => {
-            const replayed = await ctx.network.replay(entry.id)
-            if (replayed) {
-              selectedId = replayed.id
-              lastViewedId = replayed.id
-              renderAll()
-              ctx.toast('已重放请求', 'success')
-            } else {
-              ctx.toast('重放失败', 'error')
-            }
-          }
+          onClick: () => startEdit(entry)
         })
+        // 顶栏与列表同口径只显路径；悬停始终给出完整 URL（交互设计 2.1）
         master.title.replaceChildren(
           h('span', { class: 'rdt-tag', text: entry.method }),
-          h('span', { class: 'rdt-detail-bar__text rdt-detail__url', text: entry.url, dataset: { tip: entry.url } }),
+          h('span', {
+            class: 'rdt-detail-bar__text rdt-detail__url',
+            text: pathOf(entry.url),
+            dataset: { tip: fullUrl(entry.url), tipAlways: 'true' }
+          }),
           ...(replayable ? [curlBtn, replay] : [])
         )
 
+        // 信息区第一行是完整 URL（可复制），其后才是状态 / 耗时 / 大小 / 类型
+        const copyUrl = button('', {
+          icon: 'copy',
+          tone: 'ghost',
+          size: 'sm',
+          title: '复制 URL',
+          ariaLabel: '复制 URL',
+          onClick: () => {
+            flashCopied(copyUrl)
+            void ctx.copy(fullUrl(entry.url))
+          }
+        })
+        copyUrl.classList.add('rdt-kv__copy')
         const meta = h('div', { class: 'rdt-kv' }, [
+          h('span', { class: 'rdt-kv__key', text: 'URL' }),
+          h('span', { class: 'rdt-kv__value' }, [h('span', { text: fullUrl(entry.url) }), copyUrl]),
           h('span', { class: 'rdt-kv__key', text: '状态' }),
           h('span', { class: 'rdt-kv__value' }, [
             h('span', {
@@ -442,19 +561,16 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         }
 
+        // IMG 详情在信息区之后、请求头之前插入「预览」区块（交互设计 2.3）
+        if (entry.kind === 'img') detailEl.appendChild(imgPreview(entry))
+
         const reqSection = h('div', { class: 'rdt-detail__section' }, [
           headTitle('请求头', '仅页面可见', 'cURL 不含浏览器自动添加的头'),
           Object.keys(entry.requestHeaders).length
             ? kv(entry.requestHeaders)
             : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
         ])
-        if (entry.requestBody) {
-          const pretty = isProbablyJSON(entry.requestBody)
-          reqSection.appendChild(copyBlock('请求体', entry.requestBody))
-          reqSection.appendChild(
-            h('pre', { class: 'rdt-code', text: pretty ? prettyJSON(entry.requestBody) : entry.requestBody })
-          )
-        }
+        if (entry.requestBody) reqSection.append(...bodyBlock('请求体', entry.requestBody))
         detailEl.appendChild(reqSection)
 
         const resSection = h('div', { class: 'rdt-detail__section' }, [
@@ -471,13 +587,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             ])
           )
         } else if (entry.responseBody) {
-          resSection.appendChild(copyBlock('响应体', entry.responseBody))
-          resSection.appendChild(
-            h('pre', {
-              class: 'rdt-code',
-              text: isProbablyJSON(entry.responseBody) ? prettyJSON(entry.responseBody) : entry.responseBody
-            })
-          )
+          resSection.append(...bodyBlock('响应体', entry.responseBody))
         }
         detailEl.appendChild(resSection)
       }
@@ -521,6 +631,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (isVisible()) refresh()
       })
       ctx.onDispose(() => {
+        disposeDetail()
         tips.dispose()
         master.dispose()
         table.dispose()
