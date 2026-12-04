@@ -4,23 +4,24 @@
  * 情绪（mood）是持续状态，反应（reaction）是叠加其上的一次性动作，结束后回到当前情绪。动效全部在 mascot.less。
  */
 import type { DevtoolsAvatar } from '../types'
-import { AVATAR_ART, type AvatarArt } from './mascot-avatars'
+import { AVATAR_ART, DEFAULT_AVATAR, type AvatarArt, type AvatarProp } from './mascot-avatars'
 
 export type MascotMood = 'idle' | 'happy' | 'surprised' | 'alert' | 'sleep'
-export type MascotReaction = 'hop' | 'nod' | 'notice' | 'talk' | 'wave' | 'cheer' | 'shock'
+export type MascotReaction = 'hop' | 'nod' | 'notice' | 'talk' | 'wave' | 'cheer' | 'shock' | 'enter'
 
 export type MascotBubble =
   | 'heart'
   | 'hearts'
   | 'heartbreak'
   | 'spark'
+  | 'diamond'
+  | 'eq'
   | 'dots'
   | 'note'
   | 'alert'
   | 'zzz'
   | 'fish'
   | 'paw'
-  | 'flower'
 type Bubble = MascotBubble
 type Eyes = 'open' | 'happy' | 'wide'
 type Mouth = 'flat' | 'smile' | 'o' | 'frown'
@@ -32,7 +33,8 @@ const GRID = 16
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const EYES: Eyes[] = ['open', 'happy', 'wide']
 const MOUTHS: Mouth[] = ['flat', 'smile', 'o', 'frown']
-const BUBBLE_KINDS: Bubble[] = ['heart', 'hearts', 'heartbreak', 'spark', 'dots', 'note', 'alert', 'zzz', 'fish', 'paw', 'flower']
+const BUBBLE_KINDS: Bubble[] = ['heart', 'hearts', 'heartbreak', 'spark', 'diamond', 'eq', 'dots', 'note', 'alert', 'zzz', 'fish', 'paw']
+const MOTE_CELLS: [number, number][] = [[0, 1], [15, 1], [1, 6], [14, 7], [0, 12], [15, 13], [3, 15], [12, 15]]
 
 const FACES: Record<MascotMood, { eyes: Eyes; mouth: Mouth; lid: Lid; bubble: Bubble | null }> = {
   idle: { eyes: 'open', mouth: 'flat', lid: 'blink', bubble: null },
@@ -50,7 +52,8 @@ const REACTIONS: Record<MascotReaction, { ms: number; rank: number; face?: Masco
   talk: { ms: 1000, rank: 2, bubble: 'dots' },
   wave: { ms: 1000, rank: 2, face: 'happy', bubble: 'heart' },
   cheer: { ms: 1000, rank: 2, face: 'happy', bubble: 'spark' },
-  shock: { ms: 900, rank: 3, face: 'surprised', bubble: 'alert' }
+  shock: { ms: 900, rank: 3, face: 'surprised', bubble: 'alert' },
+  enter: { ms: 1250, rank: 2 }
 }
 
 /** 切入这些情绪时弹跳一次 */
@@ -86,13 +89,14 @@ const BUBBLES: Record<Bubble, Px[][]> = {
     block(0, -5, ['...H.', '...HH', '..HH.', '.....'], tone)
   ],
   spark: [block(0, -6, ['..S..', '..S..', 'SS.SS', '..S..', '..S..'], tone)],
+  diamond: [block(0, -7, ['..W..', '.WCW.', 'WCCCW', '.WCW.', '..W..'], (c) => (c === 'W' ? '#ffffff' : '#6ff3ff'))],
+  eq: [0, 1, 2, 3].map((i) => block(i * 2, -5, ['C', 'C', 'C', 'C'], () => '#6ff3ff')),
   dots: [block(0, -5, ['.BBBBBBB.', 'BBDBDBDBB', '.BBBBBBB.', '.BB......'], tone)],
   note: [block(0, -6, ['..BBB', '..B.B', '..B..', 'BBB..', 'BBB..'], tone)],
   alert: [block(1, -6, ['RR', 'RR', 'RR', '..', 'RR'], tone)],
   zzz: [block(0, -7, ['ZZZ', '..Z', '.Z.', 'Z..', 'ZZZ'], tone)],
   fish: [block(0, -4, ['.FFF.F', 'FDFFFF', '.FFF.F'], tone)],
-  paw: [block(0, -5, ['.H.H.', 'H...H', '.HHH.', '.HHH.'], tone)],
-  flower: [block(0, -4, ['.H.', 'HSH', '.H.'], tone), block(4, -7, ['.H.', 'HSH', '.H.'], tone)]
+  paw: [block(0, -5, ['.H.H.', 'H...H', '.HHH.', '.HHH.'], tone)]
 }
 
 /** 在 [x, x + w) × [y, y + h) 填色 */
@@ -101,9 +105,13 @@ function fill(out: Px[], x: number, y: number, w: number, h: number, color: stri
 }
 
 function eyeCells(art: AvatarArt, kind: Eyes | 'lid' | 'wink'): Px[] {
-  const { at, w, h = 2, ink, lid, glint } = art.eyes
+  const { at, w, h = 2, ink, lid, glint, glintAt = [0, 0] } = art.eyes
   const out: Px[] = []
   at.forEach(([x, y], side) => {
+    // 形象自定义眼形给的是左眼，右眼按眼宽镜像
+    const shape = (cells: [number, number][], dy0: number) => {
+      for (const [dx, dy] of cells) out.push([side === 0 ? x + dx : x + w - 1 - dx, y + dy0 + dy, ink])
+    }
     if (kind === 'wink') {
       // 单眼眨：只盖右眼
       if (side === 1) {
@@ -113,15 +121,16 @@ function eyeCells(art: AvatarArt, kind: Eyes | 'lid' | 'wink'): Px[] {
       return
     }
     if (kind === 'open') {
-      fill(out, x, y, w, h, ink)
-      if (glint) out.push([x, y, glint])
+      if (art.eyes.open) shape(art.eyes.open, 0)
+      else fill(out, x, y, w, h, ink)
+      if (glint) out.push([side === 0 ? x + glintAt[0] : x + w - 1 - glintAt[0], y + glintAt[1], glint])
     } else if (kind === 'lid') {
-      // 眼睑：盖住上方各行，只留最下一行作闭眼线
-      fill(out, x, y, w, h - 1, lid)
-      fill(out, x, y + h - 1, w, 1, ink)
+      // 眼睑：盖住整只眼，再画闭眼线（默认是最下一行）
+      fill(out, x, y, w, h, lid)
+      if (art.eyes.closed) shape(art.eyes.closed, 0)
+      else fill(out, x, y + h - 1, w, 1, ink)
     } else if (kind === 'happy' && art.eyes.happy) {
-      // 形象自定义笑眼：给的是左眼形状，右眼按眼宽镜像
-      for (const [dx, dy] of art.eyes.happy) out.push([side === 0 ? x + dx : x + w - 1 - dx, y + h - 2 + dy, ink])
+      shape(art.eyes.happy, h - 2)
     } else if (kind === 'happy') {
       // 「^」笑眼：顶在倒数第二行，两脚落在最后一行
       fill(out, x, y + h - 2, w, 1, ink)
@@ -147,7 +156,7 @@ const MOUTH_SHAPES: Record<Mouth, [number, number][]> = {
 function mouthCells(art: AvatarArt, kind: Mouth): Px[] {
   if (!art.mouth) return []
   const { at: [x, y], ink, shapes } = art.mouth
-  return (shapes?.[kind] ?? MOUTH_SHAPES[kind]).map(([dx, dy]): Px => [x + dx, y + dy, ink])
+  return (shapes?.[kind] ?? MOUTH_SHAPES[kind]).map(([dx, dy, color]: [number, number, string?]): Px => [x + dx, y + dy, color ?? ink])
 }
 
 function layer(px: Px[], className: string): SVGGElement {
@@ -172,9 +181,34 @@ function group(parts: Px[][], className: string): SVGGElement {
   return g
 }
 
+function svgNode<K extends 'g' | 'rect' | 'ellipse'>(tag: K, attrs: Record<string, number>, className?: string): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG_NS, tag) as SVGElementTagNameMap[K]
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value))
+  if (className) node.setAttribute('class', className)
+  return node
+}
+
+function entranceFx(): SVGGElement {
+  const fx = svgNode('g', {}, 'rdt-mascot__fx')
+  const scan = svgNode('g', {}, 'rdt-mascot__scan')
+  scan.append(svgNode('rect', { x: 0, y: 0, width: GRID, height: 1 }), svgNode('rect', { x: 0, y: 1, width: GRID, height: 2 }, 'rdt-mascot__scan-trail'))
+  const motes = svgNode('g', {}, 'rdt-mascot__motes')
+  motes.append(...MOTE_CELLS.map(([x, y]) => svgNode('rect', { x, y, width: 1, height: 1 }, 'rdt-mascot__mote')))
+  fx.append(scan, svgNode('ellipse', { cx: 8, cy: 15, rx: 6, ry: 1.4 }, 'rdt-mascot__ring'), motes)
+  return fx
+}
+
 function setShown(el: Element, shown: boolean): void {
   if (shown) el.removeAttribute('hidden')
   else el.setAttribute('hidden', '')
+}
+
+/** 显隐切换；从隐藏变为显示时把其中的 CSS 动画拨回起点（隐藏期间动画可能已经跑完） */
+function reveal(el: Element, shown: boolean): void {
+  const was = !el.hasAttribute('hidden')
+  setShown(el, shown)
+  if (!shown || was) return
+  for (const animation of el.getAnimations?.({ subtree: true }) ?? []) animation.currentTime = 0
 }
 
 export interface Mascot {
@@ -186,6 +220,8 @@ export interface Mascot {
   setAvatar(avatar: DevtoolsAvatar): void
   /** 叠加一次性反应；rank 更低的反应在进行中的反应结束前被忽略 */
   react(kind: MascotReaction): void
+  /** 入场：仅声明了 entrance 的形象播放；减少动效时不播 */
+  enter(): void
   dispose(): void
 }
 
@@ -218,9 +254,9 @@ export function createMascot(options: MascotOptions = {}): Mascot {
   const bubbles = Object.fromEntries(
     BUBBLE_KINDS.map((kind) => [kind, group(BUBBLES[kind], `rdt-mascot__bubble rdt-mascot__bubble--${kind}`)])
   ) as Record<Bubble, SVGGElement>
-  svg.append(body, ...Object.values(bubbles))
+  svg.append(body, entranceFx(), ...Object.values(bubbles))
 
-  let avatar: DevtoolsAvatar = isAvatar(options.avatar) ? options.avatar : 'prince'
+  let avatar: DevtoolsAvatar = isAvatar(options.avatar) ? options.avatar : DEFAULT_AVATAR
   let current: MascotMood = options.mood ?? 'idle'
   let reaction: MascotReaction | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -228,7 +264,61 @@ export function createMascot(options: MascotOptions = {}): Mascot {
   let mouth = {} as Record<Mouth, SVGGElement>
   let lid: SVGGElement
   let wink: SVGGElement | null = null
-  let props: [SVGGElement, MascotReaction[] | undefined][] = []
+  let props: [SVGGElement, AvatarProp][] = []
+  let gaze: SVGGElement
+  let trickTimer: ReturnType<typeof setTimeout> | null = null
+  let trick: string | null = null
+  let trackAxis: 'xy' | 'x' = 'xy'
+  let trackRaf = 0
+  let pointer: [number, number] | null = null
+  let tracking = false
+
+  const reducedMotion = () =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
+  // 眼睛跟随鼠标：按指针相对角色中心的方向平移 1 格（落在角色身上时直视）
+  const followPointer = (): void => {
+    trackRaf = 0
+    if (!pointer || !svg.isConnected) return
+    const rect = svg.getBoundingClientRect()
+    if (!rect.width) return
+    const step = (d: number, dead: number) => (Math.abs(d) < dead ? 0 : Math.sign(d))
+    const dx = step(pointer[0] - (rect.left + rect.width / 2), rect.width * 0.6)
+    const dy = trackAxis === 'x' ? 0 : step(pointer[1] - (rect.top + rect.height / 2), rect.height * 0.6)
+    gaze.setAttribute('transform', `translate(${dx} ${dy})`)
+  }
+  const onPointer = (event: PointerEvent): void => {
+    pointer = [event.clientX, event.clientY]
+    if (!trackRaf) trackRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(followPointer) : 0
+  }
+  const setTracking = (on: boolean): void => {
+    if (on === tracking || typeof window === 'undefined') return
+    tracking = on
+    if (on) window.addEventListener('pointermove', onPointer, { passive: true })
+    else window.removeEventListener('pointermove', onPointer)
+  }
+
+  // 常态小把戏：隔 4–9 秒随机挑一个，只在常态且没有反应时上演
+  const scheduleTrick = (): void => {
+    if (trickTimer) clearTimeout(trickTimer)
+    trickTimer = null
+    svg.removeAttribute('data-trick')
+    if (trick) {
+      trick = null
+      apply()
+    }
+    const tricks = AVATAR_ART[avatar].tricks
+    if (!tricks || reducedMotion()) return
+    trickTimer = setTimeout(() => {
+      const names = Object.keys(tricks)
+      if (current !== 'idle' || reaction) return scheduleTrick()
+      const name = names[Math.floor(Math.random() * names.length)]
+      trick = name
+      svg.dataset.trick = name
+      apply()
+      trickTimer = setTimeout(scheduleTrick, tricks[name])
+    }, 4000 + Math.random() * 5000)
+  }
 
   const build = (): void => {
     const art = AVATAR_ART[avatar]
@@ -239,18 +329,28 @@ export function createMascot(options: MascotOptions = {}): Mascot {
       MOUTHS.map((kind) => [kind, layer(mouthCells(art, kind), `rdt-mascot__mouth rdt-mascot__mouth--${kind}`)])
     ) as Record<Mouth, SVGGElement>
     lid = layer(eyeCells(art, 'lid'), 'rdt-mascot__lid')
-    const gaze = document.createElementNS(SVG_NS, 'g')
+    gaze = document.createElementNS(SVG_NS, 'g')
     gaze.setAttribute('class', 'rdt-mascot__gaze')
     wink = art.wink ? layer(eyeCells(art, 'wink'), 'rdt-mascot__wink') : null
-    gaze.append(...Object.values(eyes), lid, ...(wink ? [wink] : []))
     const base = layer(block(0, 0, art.rows, (c) => art.palette[c]), 'rdt-mascot__base')
     props = Object.entries(art.props ?? {}).map(([name, prop]) => [
       layer(block(prop.at[0], prop.at[1], prop.rows, (c) => art.palette[c]), `rdt-mascot__prop rdt-mascot__prop--${name}`),
-      prop.when
+      prop
     ])
-    body.replaceChildren(base, ...props.map(([el]) => el), gaze, ...Object.values(mouth))
+    const overEyes = props.filter(([, prop]) => prop.over).map(([el]) => el)
+    gaze.append(...Object.values(eyes), lid, ...(wink ? [wink] : []), ...overEyes)
+    body.replaceChildren(base, ...props.filter(([, prop]) => !prop.over).map(([el]) => el), gaze, ...Object.values(mouth))
     svg.dataset.avatar = avatar
     svg.dataset.mouth = art.mouth ? 'true' : 'false'
+    trackAxis = art.track === 'x' ? 'x' : 'xy'
+    setTracking(Boolean(art.track) && !reducedMotion())
+    scheduleTrick()
+  }
+
+  const propShown = ({ when, moods, tricks }: AvatarProp): boolean => {
+    if (!when && !moods && !tricks) return true
+    if (!reaction && trick && tricks?.includes(trick)) return true
+    return reaction ? Boolean(when?.includes(reaction)) : Boolean(moods?.includes(current))
   }
 
   const apply = (): void => {
@@ -260,14 +360,15 @@ export function createMascot(options: MascotOptions = {}): Mascot {
     const face = FACES[over?.face ?? spec?.face ?? current]
     for (const kind of EYES) setShown(eyes[kind], kind === face.eyes)
     // 说话时额外叠上张嘴层，由 CSS 闪动成开合
-    for (const kind of MOUTHS) setShown(mouth[kind], kind === face.mouth || (kind === 'o' && reaction === 'talk'))
+    const mouthKind = over?.mouth ?? face.mouth
+    for (const kind of MOUTHS) setShown(mouth[kind], kind === mouthKind || (!over?.mouth && kind === 'o' && reaction === 'talk'))
     setShown(lid, face.lid !== 'none')
     lid.dataset.lid = face.lid
     if (wink) setShown(wink, face.eyes === 'open' && face.lid === 'blink')
-    for (const [el, when] of props) setShown(el, !when || (reaction !== null && when.includes(reaction)))
+    for (const [el, prop] of props) reveal(el, propShown(prop))
     const moodBubble = art.moodBubbles?.[current] ?? FACES[current].bubble
     const bubble = over && 'bubble' in over ? over.bubble : spec?.bubble ?? moodBubble
-    for (const kind of BUBBLE_KINDS) setShown(bubbles[kind], kind === bubble)
+    for (const kind of BUBBLE_KINDS) reveal(bubbles[kind], kind === bubble)
     svg.dataset.mood = current
   }
 
@@ -283,8 +384,12 @@ export function createMascot(options: MascotOptions = {}): Mascot {
     if (reaction && REACTIONS[reaction].rank > spec.rank) return
     if (timer) clearTimeout(timer)
     reaction = kind
-    // 先摘掉再加回，保证同一反应连续触发时动画重播
+    // 先摘掉再加回（气泡与部件也先藏起），保证同一反应连续触发时动画重播
     svg.removeAttribute('data-react')
+    svg.removeAttribute('data-trick')
+    trick = null
+    for (const el of Object.values(bubbles)) setShown(el, false)
+    for (const [el] of props) setShown(el, false)
     void svg.getBoundingClientRect()
     svg.dataset.react = kind
     apply()
@@ -312,9 +417,16 @@ export function createMascot(options: MascotOptions = {}): Mascot {
       apply()
     },
     react,
+    enter: () => {
+      if (AVATAR_ART[avatar].entrance && !reducedMotion()) react('enter')
+    },
     dispose: () => {
       if (timer) clearTimeout(timer)
-      timer = null
+      if (trickTimer) clearTimeout(trickTimer)
+      if (trackRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(trackRaf)
+      timer = trickTimer = null
+      trackRaf = 0
+      setTracking(false)
     }
   }
   registry.set(svg, mascot)

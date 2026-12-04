@@ -333,6 +333,8 @@ export class Shell {
     )
 
     this.root.append(this.panel, this.launcherPill, this.launcher, this.toastsEl)
+    this.mascot.enter()
+    this.titleMascot?.enter()
 
     this.lastNetTotal = this.rt.network.entries().length
     this.lastLogTotal = this.rt.logs.entries().length
@@ -371,8 +373,11 @@ export class Shell {
       rt.bus.on('ui:avatar', ({ avatar }: { avatar: DevtoolsAvatar }) => {
         this.ui.avatar = avatar
         this.mascot.setAvatar(avatar)
+        this.titleMascot?.setAvatar(avatar)
         this.syncWindowControls()
         this.react('cheer')
+        this.mascot.enter()
+        this.titleMascot?.enter()
       }),
       rt.bus.on('ui:plugin-order', ({ reset }: { order: string[] | null; reset?: boolean }) => {
         this.renderRail()

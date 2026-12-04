@@ -2,6 +2,7 @@ import { defineComponent, mount } from './component'
 import { clear, h, icon } from './dom'
 import type { DevtoolsAvatar } from '../types'
 import { createMascot } from './mascot'
+import { DEFAULT_AVATAR } from './mascot-avatars'
 import { Tooltip } from './overlays'
 
 type NoEvents = Record<never, never>
@@ -52,7 +53,7 @@ export interface TitleBarProps {
   pageSubtitle?: string
   actions?: Node
   maximized?: boolean
-  /** 品牌标的像素形象，默认 'prince' */
+  /** 品牌标的像素形象，默认 'faye' */
   avatar?: DevtoolsAvatar
   onDblClick?: (event: MouseEvent) => void
 }
@@ -162,7 +163,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
 
     const update = (next: TitleBarProps) => {
       current = next
-      mascot.setAvatar(next.avatar ?? 'prince')
+      mascot.setAvatar(next.avatar ?? DEFAULT_AVATAR)
       appName.textContent = next.appName
       env.textContent = next.envLabel
       env.dataset.local = next.envLocal ? 'true' : 'false'

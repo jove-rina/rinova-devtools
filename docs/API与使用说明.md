@@ -2,7 +2,7 @@
 
 # API 与使用说明
 
-> 状态：对应当前 `feature_milestone_3` 上的实现。包版本是 `0.11.0`；里程碑 3「插件排序与面板增强」的变更已并入本文，尚未随正式版本发布。
+> 状态：对应当前 `feature_milestone_3` 上的实现。包版本是 `0.12.0`；里程碑 3「插件排序与面板增强」的变更已并入本文，尚未随正式版本发布。
 > 关联：[架构设计](./架构设计.md) 记录选型与方案；本文记录已落地的 API 与用法。[内置组件产品需求](./milestones/1-内置组件/产品需求.md) 记录本里程碑的需求与优先级。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
@@ -147,7 +147,7 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，并在工具栏行尾给出「内容较大，已用纯文本展示」。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
-- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'prince'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'faye'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。悬浮球单击只开关面板。
 - **SideNav**：`items`、`footer`、`indicator`、`ariaLabel`。选中态为左缘 2px 中性竖条（主文字色）、图标主文字色、无底色；悬停只有中性浅底；无渐变、彩色阴影与按下缩放。主题 Token：`--rdt-nav-indicator`、`--rdt-nav-icon`、`--rdt-nav-icon-hover`、`--rdt-nav-icon-selected`、`--rdt-nav-bg-hover`、`--rdt-nav-bg-selected`、`--rdt-nav-radius`；`--rdt-rail-indicator` 保留一个版本作为 `--rdt-nav-indicator` 的别名，已弃用，自定义主题请改用新 Token。侧栏只有图标一种形态，没有展开 / 收起与名称标签；页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
@@ -777,7 +777,7 @@ actions: [
 </script>
 ```
 
-`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'prince'`（王子，默认）、`'princess'`（公主）、`'cat'`（肥猫）、`'xiaobai'`（小白）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
+`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'faye'`（Faye，默认）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
 
 ```ts
 createDevtools({ avatar: 'cat' })
@@ -1080,7 +1080,7 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 | 视图大小 | 小 / 中 / 大（`size`：`'sm' | 'md' | 'lg'`，分别为 12px / 14px / 16px 基准字号）。出厂默认「大」（`'lg'`）；用户在本地选过的档位保持不变，持久化 |
 | 主题 | 色板组（`role="radiogroup"`）：内置 5 种主题（默认 / 翠绿 / 紫罗兰 / 琥珀 / 岩灰）+ 已注册自定义主题，每枚双色圆点 + 名称；持久化为 `ui.theme` |
 | 深浅模式 | 深色 / 浅色 / 跟随系统，对当前主题生效；跟随系统随 `prefers-color-scheme` 实时切换；持久化为 `ui.themeMode` |
-| 形象 | 单选组（`role="radiogroup"`）：王子 / 公主 / 肥猫 / 小白，每项带像素预览；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
+| 形象 | 单选组（`role="radiogroup"`）：Faye / 王子 / 公主 / 肥猫，每项带像素预览；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
 | 面板顺序 | 「恢复默认顺序」清除侧栏拖拽 / 键盘排序记忆（`ui.pluginOrder`），回到代码配置顺序；无排序记忆时禁用 |
 | 面板与悬浮球位置 | 「复位位置」清除拖拽记忆与放大态，回到 `defaultCorner`（默认左下角），并与悬浮球错开 |
 | 悬浮球贴边隐匿 | 可见标签与无障碍名称一致，独立于「复位位置」，使用官方 Field + Switch |

@@ -24,7 +24,7 @@ export type DevtoolsTheme = DevtoolsBuiltinThemeId | DevtoolsThemeMode | (string
 export type PanelSize = 'sm' | 'md' | 'lg'
 
 /** 悬浮球与面板品牌标的像素形象 */
-export type DevtoolsAvatar = 'prince' | 'princess' | 'cat' | 'xiaobai'
+export type DevtoolsAvatar = 'faye' | 'prince' | 'princess' | 'cat'
 
 /** 面板与悬浮球的出厂默认角，同时约束首次展开、缩小落点、悬浮球初始位置和复位位置 */
 export type DefaultCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -385,7 +385,7 @@ export interface DevtoolsOptions {
   maxWidth?: number
   /** 悬浮球；false 表示不显示（只保留程序调用） */
   launcher?: boolean | LauncherOptions
-  /** 悬浮球与面板品牌标的出厂像素形象，默认 'prince'；用户在设置里改过后以本地记忆为准 */
+  /** 悬浮球与面板品牌标的出厂像素形象，默认 'faye'；用户在设置里改过后以本地记忆为准 */
   avatar?: DevtoolsAvatar
   /**
    * 严格 CSP 环境下的 style nonce：`style-src 'nonce-...'`。

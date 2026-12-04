@@ -23,6 +23,7 @@ import { SafeStorage, copyText } from './core/storage'
 import { createBuiltinPlugins } from './plugins'
 import { isBuiltinThemeId, isThemeMode } from './themes'
 import { isAvatar } from './ui/mascot'
+import { DEFAULT_AVATAR } from './ui/mascot-avatars'
 import { Shell, type ShellUiState } from './ui/shell'
 import { VERSION } from './version'
 
@@ -115,7 +116,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     theme: optionTheme.theme,
     themeMode: isThemeMode(options.themeMode) ? options.themeMode : optionTheme.themeMode,
     size: isPanelSize(options.size) ? options.size : 'lg',
-    avatar: isAvatar(options.avatar) ? options.avatar : 'prince',
+    avatar: isAvatar(options.avatar) ? options.avatar : DEFAULT_AVATAR,
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
 
