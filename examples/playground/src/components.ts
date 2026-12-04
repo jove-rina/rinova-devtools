@@ -1,7 +1,7 @@
 import {
-  Button, Checkbox, CheckboxGroup, CodeEditor, ContextMenu, DatePicker, Dialog, Empty, Field, Input,
+  Button, Checkbox, CheckboxGroup, CodeEditor, ContextMenu, DatePicker, Dialog, Empty, Field, Grid, GridItem, Input,
   JsonView, KeyValue, MultiSelect, Popover, Radio, RadioGroup, ScrollArea, Section, Segmented, Select,
-  SideNav, Splitter, StatusBar, Switch, Table, Tabs, Tag, Textarea, TitleBar, Toolbar, Tooltip,
+  SideNav, Splitter, StatusBar, Switch, Table, Tabs, Tag, Textarea, TitleBar, Toggle, Toolbar, Tooltip,
   WindowControls, createDevtools, definePlugin, h, mount,
   type ComponentDef, type DevtoolsPlugin, type PluginContext
 } from '@rinova/devtools'
@@ -46,6 +46,12 @@ const groups: Array<{ id: string; title: string; icon: DevtoolsPlugin['icon']; r
         control(Checkbox, { label: '包含缓存', defaultChecked: true }).el,
         control(Radio, { label: '标准模式', name: 'component-demo-mode', defaultChecked: true }).el,
         control(Radio, { label: '详细模式', name: 'component-demo-mode' }).el)
+      demo('Toggle', '按钮式开关：按下保持在开 / 关，适合工具栏与面板内的模式切换。',
+        control(Toggle, { label: '保持日志', icon: 'terminal', defaultValue: true }).el,
+        control(Toggle, { label: '只显示异常', icon: 'filter', size: 'sm' }).el,
+        control(Toggle, { icon: 'eye', ariaLabel: '锁定滚动', title: '锁定滚动' }).el,
+        control(Toggle, { label: '禁用（开）', disabled: true, defaultValue: true }).el,
+        control(Toggle, { label: '只读', readonly: true }).el)
       demo('CheckboxGroup / RadioGroup', '成组选择，生产选项禁用。',
         control(CheckboxGroup, { label: '环境多选', options: galleryOptions, defaultValue: ['dev'] }).el,
         control(RadioGroup, { label: '环境单选', options: galleryOptions, defaultValue: 'test' }).el)
@@ -88,6 +94,30 @@ const groups: Array<{ id: string; title: string; icon: DevtoolsPlugin['icon']; r
         height: 150, minSize: 25, maxSize: 75,
         first: h('p', { text: '列表区域' }), second: h('p', { text: '详情区域' })
       }).el)
+      const gridCell = (text: string, accent = false) => h('div', {
+        text,
+        style: {
+          padding: '8px', borderRadius: 'var(--rdt-radius-sm)',
+          background: accent ? 'var(--rdt-accent-soft)' : 'var(--rdt-surface-2)',
+          border: `1px solid ${accent ? 'var(--rdt-accent-border)' : 'var(--rdt-border)'}`,
+          fontSize: 'var(--rdt-text-xs)', textAlign: 'center'
+        }
+      })
+      demo('Grid / GridItem', '支持固定列数、minColumnWidth 响应式自适应，以及跨列与通栏。',
+        control(Grid, {
+          columns: 3,
+          gap: 'sm',
+          content: [
+            control(GridItem, { colSpan: 'full', content: gridCell('通栏 colSpan="full"', true) }).el,
+            control(GridItem, { colSpan: 2, content: gridCell('跨 2 列') }).el,
+            gridCell('1 列')
+          ]
+        }).el,
+        control(Grid, {
+          minColumnWidth: 96,
+          gap: 'sm',
+          content: ['指标 A', '指标 B', '指标 C'].map((text) => gridCell(text))
+        }).el)
       let maximized = false
       const controls = control(WindowControls, {
         onToggleMaximize: () => { maximized = !maximized; controls.patchProps({ maximized }); ctx.toast(maximized ? '演示：放大状态' : '演示：还原状态') },

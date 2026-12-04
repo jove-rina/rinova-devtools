@@ -22,7 +22,11 @@ export function watchLayout(
     if (!win || frame !== undefined) return
     frame = win.requestAnimationFrame(() => {
       frame = undefined
-      onChange()
+      try {
+        onChange()
+      } catch {
+        // 回调抛错不能冒到宿主 window.onerror，避免面板自身错误记为页面错误
+      }
     })
   }
 
@@ -33,6 +37,8 @@ export function watchLayout(
   viewport?.addEventListener('scroll', schedule)
   doc.addEventListener(PANEL_MOVE_EVENT, schedule)
 
+  // RO 回调只做 schedule（rAF 合帧），不在这里同步写布局，
+  // 避免 "ResizeObserver loop completed with undelivered notifications"
   const observer = win && 'ResizeObserver' in win ? new ResizeObserver(schedule) : null
   for (const node of nodes) observer?.observe(node)
 

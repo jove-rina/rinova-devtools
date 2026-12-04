@@ -1,7 +1,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
@@ -192,6 +192,10 @@ export const RdtSwitch = wrap(Switch, ['ariaLabel', 'value', 'defaultValue', 'di
   booleans: ['value', 'defaultValue', 'disabled', 'readonly'],
   model: { prop: 'value', event: 'onChange' }
 })
+export const RdtToggle = wrap(Toggle, ['label', 'icon', 'value', 'defaultValue', 'size', 'disabled', 'readonly', 'loading', 'ariaLabel', 'title', 'onChange'], {
+  booleans: ['value', 'defaultValue', 'disabled', 'readonly', 'loading'],
+  model: { prop: 'value', event: 'onChange' }
+})
 const choiceKeys = ['label', 'checked', 'defaultChecked', 'disabled', 'readonly', 'name', 'value', 'onChange'] as const
 export const RdtCheckbox = wrap(Checkbox, [...choiceKeys, 'indeterminate'], {
   booleans: ['checked', 'defaultChecked', 'disabled', 'readonly', 'indeterminate'],
@@ -273,6 +277,13 @@ export const RdtField = wrap(Field, ['label', 'control', 'hint', 'error', 'layou
 export const RdtScrollArea = wrap(ScrollArea, ['content', 'ariaLabel', 'maxHeight'], {
   project: (props, target) => ({ ...props, content: target('default') ?? props.content })
 })
+export const RdtGrid = wrap(Grid, ['columns', 'minColumnWidth', 'rows', 'gap', 'rowGap', 'columnGap', 'align', 'justify', 'dense', 'content'], {
+  booleans: ['dense'],
+  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+})
+export const RdtGridItem = wrap(GridItem, ['colSpan', 'rowSpan', 'colStart', 'rowStart', 'align', 'justify', 'content'], {
+  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+})
 export const RdtSplitter = wrap(Splitter, ['first', 'second', 'direction', 'height', 'size', 'defaultSize', 'minSize', 'maxSize', 'ariaLabel', 'onResize'], {
   model: { prop: 'size', event: 'onResize' },
   project: (props, target) => ({ ...props, first: target('default') ?? props.first, second: target('second') ?? props.second })
@@ -301,9 +312,12 @@ export const RdtDatePicker = wrap(DatePicker, [
   booleans: ['range', 'disabled', 'readonly', 'clearable'],
   model: { prop: 'value', event: 'onChange' }
 })
-export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'onCopy'], { booleans: ['lineNumbers', 'toolbar', 'searchable'] })
+export const RdtCodeEditor = wrap(CodeEditor, ['code', 'language', 'ariaLabel', 'lineNumbers', 'toolbar', 'searchable', 'editable', 'disabled', 'onChange', 'onCopy'], {
+  booleans: ['lineNumbers', 'toolbar', 'searchable', 'editable', 'disabled'],
+  model: { prop: 'code', event: 'onChange' }
+})
 export const RdtTitleBar = wrap(TitleBar, [
-  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'maximized', 'onDblClick'
+  'appName', 'envLabel', 'envLocal', 'pageTitle', 'pageSubtitle', 'actions', 'maximized', 'avatar', 'onDblClick'
 ], {
   booleans: ['envLocal', 'maximized'],
   project: (props, target) => ({ ...props, actions: target('actions') ?? props.actions })

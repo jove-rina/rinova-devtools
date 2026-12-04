@@ -1,4 +1,5 @@
 import type {
+  DevtoolsAvatar,
   ConfigField,
   ConfigValue,
   DevtoolsAction,
@@ -7,6 +8,7 @@ import type {
   DevtoolsPlugin,
   DevtoolsTheme,
   DevtoolsThemeDefinition,
+  DevtoolsThemeMode,
   PanelPosition,
   PanelSize,
   ToastTone,
@@ -19,6 +21,9 @@ import { NetworkCapture } from './core/network-capture'
 import type { ResolvedOptions, Runtime } from './core/runtime'
 import { SafeStorage, copyText } from './core/storage'
 import { createBuiltinPlugins } from './plugins'
+import { isBuiltinThemeId, isThemeMode } from './themes'
+import { isAvatar } from './ui/mascot'
+import { DEFAULT_AVATAR } from './ui/mascot-avatars'
 import { Shell, type ShellUiState } from './ui/shell'
 import { VERSION } from './version'
 
@@ -26,6 +31,9 @@ const DEFAULT_PREFIX = 'rinova-devtools'
 
 interface PersistedUi {
   theme?: DevtoolsTheme
+  themeMode?: DevtoolsThemeMode
+  /** 侧栏拖拽 / 键盘排序记忆：可排序项的完整 id 序列（不含 settings） */
+  pluginOrder?: string[]
   size?: PanelSize
   panelDimensions?: ShellUiState['panelDimensions']
   maximized?: boolean
@@ -33,16 +41,13 @@ interface PersistedUi {
   autoTuck?: boolean
   activePlugin?: string
   launcher?: PanelPosition | null
+  avatar?: DevtoolsAvatar
   splitNetwork?: number | null
   splitStorage?: number | null
 }
 
 function isSplit(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 100
-}
-
-function isBuiltinTheme(value: unknown): value is 'dark' | 'light' | 'auto' {
-  return value === 'dark' || value === 'light' || value === 'auto'
 }
 
 function isPanelSize(value: unknown): value is PanelSize {
@@ -85,8 +90,18 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
   for (const theme of options.themes ?? []) {
     if (theme && theme.id) themes.set(theme.id, theme)
   }
+  /** 合法主题 id：内置 5 种之一或已注册的自定义主题（深浅模式词不算主题 id） */
   const isValidTheme = (value: unknown): value is DevtoolsTheme =>
-    isBuiltinTheme(value) || (typeof value === 'string' && themes.has(value))
+    isBuiltinThemeId(value) || (typeof value === 'string' && themes.has(value))
+
+  // options.theme 兼容旧值：'dark' | 'light' | 'auto' → 默认主题 + 对应深浅模式；
+  // 旧格式自定义主题按其 base 定模式；其余主题 id 出厂跟随系统（交互设计 §3 旧值迁移）
+  const optionTheme = ((): { theme: DevtoolsTheme; themeMode: DevtoolsThemeMode } => {
+    const raw = options.theme
+    if (isThemeMode(raw)) return { theme: 'default', themeMode: raw }
+    if (isValidTheme(raw)) return { theme: raw, themeMode: themes.get(raw)?.base ?? 'auto' }
+    return { theme: 'default', themeMode: 'auto' }
+  })()
 
   const defaultAutoTuck =
     typeof options.launcher === 'object' ? options.launcher.autoTuck !== false : true
@@ -98,8 +113,10 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     ...options,
     appName,
     version: options.version ?? VERSION,
-    theme: isValidTheme(options.theme) ? options.theme : 'dark',
+    theme: optionTheme.theme,
+    themeMode: isThemeMode(options.themeMode) ? options.themeMode : optionTheme.themeMode,
     size: isPanelSize(options.size) ? options.size : 'lg',
+    avatar: isAvatar(options.avatar) ? options.avatar : DEFAULT_AVATAR,
     storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
   }
 
@@ -124,13 +141,45 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     logs.stop()
   }
 
+  const sanitizePluginOrder = (value: unknown): string[] | null => {
+    if (!Array.isArray(value)) return null
+    const seen = new Set<string>()
+    const ids: string[] = []
+    for (const item of value) {
+      // settings 不进排序记忆（始终吸底）；丢弃空值与重复 id
+      if (typeof item !== 'string' || !item || item === 'settings' || seen.has(item)) continue
+      seen.add(item)
+      ids.push(item)
+    }
+    return ids.length ? ids : null
+  }
+
   const persistedUi = storage.getJSON<PersistedUi>('ui', {})
-  let pendingPersistedTheme =
-    typeof persistedUi.theme === 'string' && !isValidTheme(persistedUi.theme)
-      ? persistedUi.theme
-      : null
+
+  // ui.theme 旧值迁移（交互设计 §3）：'dark'|'light'|'auto' → 默认主题 + 对应模式；
+  // 旧自定义 id → 该主题 + 按其 base 的模式；暂不识别的 id 留待 registerTheme 回填
+  let persistedTheme: DevtoolsTheme | null = null
+  let legacyMode: DevtoolsThemeMode | null = null
+  let pendingPersistedTheme: string | null = null
+  if (typeof persistedUi.theme === 'string' && persistedUi.theme) {
+    if (isThemeMode(persistedUi.theme)) {
+      persistedTheme = 'default'
+      legacyMode = persistedUi.theme
+    } else if (isValidTheme(persistedUi.theme)) {
+      persistedTheme = persistedUi.theme
+      const def = themes.get(persistedUi.theme)
+      if (def?.base) legacyMode = def.base
+    } else {
+      pendingPersistedTheme = persistedUi.theme
+    }
+  }
+
   const ui: ShellUiState = {
-    theme: isValidTheme(persistedUi.theme) ? persistedUi.theme : resolved.theme,
+    theme: persistedTheme ?? resolved.theme,
+    themeMode: isThemeMode(persistedUi.themeMode)
+      ? persistedUi.themeMode
+      : legacyMode ?? resolved.themeMode,
+    pluginOrder: sanitizePluginOrder(persistedUi.pluginOrder),
     size: isPanelSize(persistedUi.size) ? persistedUi.size : resolved.size,
     panelDimensions: isPanelDimensions(persistedUi.panelDimensions) ? persistedUi.panelDimensions : null,
     // 旧版本地记忆里的 collapsed / collapsedPos / railExpanded 不再读取（交互设计 6.2、6.3），下次写入时自然丢弃
@@ -139,6 +188,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     autoTuck: typeof persistedUi.autoTuck === 'boolean' ? persistedUi.autoTuck : defaultAutoTuck,
     activePlugin: typeof persistedUi.activePlugin === 'string' ? persistedUi.activePlugin : '',
     launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null,
+    avatar: isAvatar(persistedUi.avatar) ? persistedUi.avatar : resolved.avatar,
     splitNetwork: isSplit(persistedUi.splitNetwork) ? persistedUi.splitNetwork : null,
     splitStorage: isSplit(persistedUi.splitStorage) ? persistedUi.splitStorage : null
   }
@@ -179,17 +229,36 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     ui: {
       getTheme: () => ui.theme,
       getThemes: () => [...themes.values()],
+      getThemeMode: () => ui.themeMode,
       getSize: () => ui.size,
       getMaximized: () => ui.maximized,
       getAutoTuck: () => ui.autoTuck,
       getPanelPos: () => ui.panelPos,
+      getAvatar: () => ui.avatar,
+      setAvatar: (avatar) => {
+        if (!isAvatar(avatar) || ui.avatar === avatar) return
+        ui.avatar = avatar
+        saveUi({ avatar })
+        bus.emit('ui:avatar', { avatar })
+      },
       setTheme: (theme) => {
+        // 兼容旧调用：'dark' | 'light' | 'auto' 只切深浅模式，不动已选主题（主题与深浅正交）
+        if (isThemeMode(theme)) {
+          runtime.ui.setThemeMode(theme)
+          return
+        }
         if (!isValidTheme(theme)) return
         pendingPersistedTheme = null
         if (ui.theme === theme) return
         ui.theme = theme
         saveUi({ theme })
         bus.emit('ui:theme', { theme })
+      },
+      setThemeMode: (mode) => {
+        if (!isThemeMode(mode) || ui.themeMode === mode) return
+        ui.themeMode = mode
+        saveUi({ themeMode: mode })
+        bus.emit('ui:theme-mode', { themeMode: mode })
       },
       setSize: (size) => {
         if (!isPanelSize(size) || ui.size === size) return
@@ -215,6 +284,17 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         saveUi({ panelPos: pos })
         bus.emit('ui:pos', { pos })
       },
+      getPluginOrder: () => (ui.pluginOrder ? [...ui.pluginOrder] : null),
+      setPluginOrder: (order) => {
+        ui.pluginOrder = sanitizePluginOrder(order)
+        saveUi({ pluginOrder: ui.pluginOrder })
+        bus.emit('ui:plugin-order', { order: ui.pluginOrder })
+      },
+      resetPluginOrder: () => {
+        ui.pluginOrder = null
+        saveUi({ pluginOrder: null })
+        bus.emit('ui:plugin-order', { order: null, reset: true })
+      },
       getSplit: (plugin) => (plugin === 'network' ? ui.splitNetwork : ui.splitStorage) ?? null,
       setSplit: (plugin, size) => {
         const value = isSplit(size) ? Math.round(size) : null
@@ -229,6 +309,8 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         storage.clearNamespace()
         config.reset()
         ui.theme = resolved.theme
+        ui.themeMode = resolved.themeMode
+        ui.pluginOrder = null
         ui.size = resolved.size
         ui.panelDimensions = null
         ui.maximized = false
@@ -236,13 +318,17 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.autoTuck = defaultAutoTuck
         ui.activePlugin = ''
         ui.launcher = null
+        ui.avatar = resolved.avatar
         ui.splitNetwork = null
         ui.splitStorage = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
+        bus.emit('ui:theme-mode', { themeMode: ui.themeMode })
+        bus.emit('ui:plugin-order', { order: null })
         bus.emit('ui:size', { size: ui.size, prev: ui.size })
         bus.emit('ui:maximized', { maximized: false })
         bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
+        bus.emit('ui:avatar', { avatar: ui.avatar })
         bus.emit('ui:pos', { pos: null })
         bus.emit('ui:reset', undefined)
       },
@@ -420,20 +506,26 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       }
     },
     registerTheme(theme: DevtoolsThemeDefinition) {
-      if (!theme.id || isBuiltinTheme(theme.id)) return () => {}
+      // 深浅模式词保留为模式值，不能注册成主题 id；内置主题 id 可被同名自定义定义覆盖
+      if (!theme.id || isThemeMode(theme.id)) return () => {}
       themes.set(theme.id, theme)
       if (pendingPersistedTheme === theme.id) {
         pendingPersistedTheme = null
         ui.theme = theme.id
+        // 旧自定义 id 无 themeMode 记录时按其 base 定模式（旧值迁移口径）
+        if (!isThemeMode(persistedUi.themeMode)) ui.themeMode = theme.base ?? ui.themeMode
       }
       bus.emit('ui:themes', [...themes.values()])
       if (ui.theme === theme.id) bus.emit('ui:theme', { theme: ui.theme })
       return () => {
         themes.delete(theme.id)
         if (ui.theme === theme.id) {
-          ui.theme = theme.base
-          saveUi({ theme: ui.theme })
+          // 主题被注销：回到默认主题；旧格式按其 base 落到对应深浅侧
+          ui.theme = 'default'
+          if (theme.base) ui.themeMode = theme.base
+          saveUi({ theme: ui.theme, themeMode: ui.themeMode })
           bus.emit('ui:theme', { theme: ui.theme })
+          bus.emit('ui:theme-mode', { themeMode: ui.themeMode })
         }
         bus.emit('ui:themes', [...themes.values()])
       }
@@ -468,7 +560,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     network: {
       entries: () => network.entries(),
       clear: () => network.clear(),
-      replay: (id: string) => network.replay(id),
+      replay: (id: string, overrides?: import('./types').ReplayOverrides) => network.replay(id, overrides),
       capturing: () => network.capturing(),
       setCapturing: (value: boolean) => network.setCapturing(value)
     }

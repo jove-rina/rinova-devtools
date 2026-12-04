@@ -232,12 +232,11 @@
 .rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top-left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top'],
-.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'],
-.rdt-panel[data-maximized='true'] .rdt-panel__resize {
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'] {
   display: none;
 }
 
-/* 单行紧凑合并顶栏，可按住任意拖拽（放大态除外） */
+/* 单行紧凑合并顶栏，可按住任意拖拽（放大态下拖拽会先还原） */
 .rdt-panel__header {
   grid-row: 1;
   grid-column: 1;
@@ -276,10 +275,6 @@
   width: var(--rdt-brand-mark-size);
   height: var(--rdt-brand-mark-size);
   flex: none;
-  border-radius: var(--rdt-radius-xs);
-  color: var(--rdt-on-accent);
-  background: linear-gradient(150deg, var(--rdt-accent-hover), var(--rdt-accent));
-  box-shadow: inset 0 1px 0 var(--rdt-highlight-top);
 }
 
 .rdt-brand__name {
@@ -544,6 +539,57 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+/* ---- 侧栏拖拽排序（里程碑 3 交互设计 1.2、设计规范 §5） ---- */
+
+/* 拖拽中项：表面提升底 + 轻阴影 + 0.9 透明度，不放大不发光；跟手平移无过渡 */
+.rdt-rail__item.is-dragging {
+  position: relative;
+  z-index: 2;
+  background: var(--rdt-surface-elevated);
+  box-shadow: var(--rdt-shadow-sm);
+  opacity: 0.9;
+  cursor: grabbing;
+  touch-action: none;
+}
+
+/* 让位：其余项 transform 平移，fast + standard；拖拽全程不显示导航 Tooltip 由指针捕获保证 */
+.rdt-rail__items.is-shifting .rdt-rail__item:not(.is-dragging) {
+  transition:
+    transform var(--rdt-duration-fast) var(--rdt-ease-standard),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    color var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+/* 落点指示线：2px 强调色，出现在相邻项间隙正中（中、大档为横线） */
+.rdt-rail__drop-indicator {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 2px;
+  border-radius: var(--rdt-radius-pill);
+  background: var(--rdt-accent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 小档顶部图标条为竖线 */
+.rdt-root[data-size='sm'] .rdt-rail__drop-indicator {
+  left: 0;
+  right: auto;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  height: auto;
+}
+
+/* prefers-reduced-motion：取消让位与归位动画，直接交换位置 */
+@media (prefers-reduced-motion: reduce) {
+  .rdt-rail__items.is-shifting .rdt-rail__item:not(.is-dragging) {
+    transition: none;
+  }
 }
 
 /* 小视图 (sm: 320×360 · 12px 基准字号) 专项重设计：取消左侧垂直栏，转为 28px 顶部紧凑图标条，释放 100% 横向宽度 */

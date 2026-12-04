@@ -87,6 +87,25 @@ it('hides the CodeEditor toolbar and highlights a cross-line comment plus the ma
   editor.dispose()
 })
 
+it('formats JSON from the editable toolbar and disables it for non-JSON or view-only content', () => {
+  const changed = vi.fn()
+  const editor = mount(CodeEditor, { language: 'json', editable: true, code: '{"a":[1,2],"b":{}}', onChange: changed })
+  const format = [...editor.el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === '格式化')!
+  expect(format.hidden).toBe(false)
+  expect(format.disabled).toBe(false)
+  format.click()
+  const area = editor.el.querySelector<HTMLTextAreaElement>('textarea')!
+  expect(area.value).toBe('{\n  "a": [\n    1,\n    2\n  ],\n  "b": {}\n}')
+  expect(changed).toHaveBeenLastCalledWith(area.value)
+  format.click()
+  expect(changed).toHaveBeenCalledTimes(1)
+  editor.patchProps({ code: 'plain text' })
+  expect(format.disabled).toBe(true)
+  editor.patchProps({ code: '{"a":1}', editable: false })
+  expect(format.hidden).toBe(true)
+  editor.dispose()
+})
+
 it('supports danger confirm, view-only mode, async submit and a panel-local modal', async () => {
   const confirmed = vi.fn()
   const devtools = mountDevtools()
@@ -623,16 +642,14 @@ it('arms an official Button confirm and only runs on the second click', () => {
   }
 })
 
-it('shows a CodeEditor downgrade notice and keeps toolbar controls the same height', () => {
+it('keeps CodeEditor toolbar controls the same height after a downgrade', () => {
   const short = 'const ok = 1'
   const long = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1 }, (_, index) => `const n${index} = ${index}`).join('\n')
   const editor = mount(CodeEditor, { language: 'js', code: short })
   try {
-    expect(editor.el.querySelector('.rdt-code-editor__notice')?.hasAttribute('hidden')).toBe(true)
     editor.setProps({ language: 'js', code: long })
-    const notice = editor.el.querySelector<HTMLElement>('.rdt-code-editor__notice')
-    expect(notice?.hidden).toBe(false)
-    expect(notice?.textContent).toBe('内容较大，已用纯文本展示')
+    expect(editor.el.classList.contains('is-plain')).toBe(true)
+    expect(editor.el.querySelector('.rdt-code-editor__notice')).toBeNull()
     const search = editor.el.querySelector('input')!
     const copy = [...editor.el.querySelectorAll('button')].find((item) => item.textContent?.includes('复制代码'))!
     expect(search.hidden).toBe(false)

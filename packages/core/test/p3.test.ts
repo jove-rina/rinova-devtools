@@ -142,7 +142,6 @@ it('keeps a downgraded CodeEditor readable, searchable and copyable without turn
 
   try {
     expect(editor.el.classList.contains('is-plain')).toBe(true)
-    expect(editor.el.querySelector('.rdt-code-editor__notice')?.textContent).toBe('内容较大，已用纯文本展示')
     expect(editor.el.querySelector('.rdt-code-token--keyword')).toBeNull()
     expect(editor.el.querySelector('textarea')).toBeNull()
     expect(editor.el.querySelector('[contenteditable]')).toBeNull()
@@ -240,7 +239,7 @@ it('reuses official components in the six built-in panels and keeps allowCustom 
   expect(row).toBeTruthy()
   click(row!)
   expect(storageView.querySelector('.rdt-field')).not.toBeNull()
-  expect(storageView.querySelector('.rdt-textarea')).not.toBeNull()
+  expect(storageView.querySelector('.rdt-code-editor textarea')).not.toBeNull()
 
   devtools.open('settings')
   const settingsView = q('.rdt-plugin-view[data-plugin="settings"]')

@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools-react",
-  "version": "0.11.0",
+  "version": "0.12.5",
   "description": "@rinova/devtools 的 React 适配器：Provider、hooks 与即插即用组件",
   "type": "module",
   "license": "MIT",

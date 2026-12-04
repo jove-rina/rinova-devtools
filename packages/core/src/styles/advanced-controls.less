@@ -248,28 +248,88 @@
   min-height: var(--rdt-control-h);
 }
 
-.rdt-code-editor__notice {
-  flex: 0 0 auto;
-  max-inline-size: 100%;
-  margin-inline-start: auto;
-  overflow-wrap: anywhere;
-  color: var(--rdt-text-secondary);
-  font-size: var(--rdt-text-sm);
-}
-
-.rdt-code-editor__notice[hidden] {
-  display: none;
-}
-
 .rdt-code-editor__view {
   .rdt-scrollbars();
   position: relative;
+  display: flex;
   overflow: auto;
   max-height: var(--rdt-code-max-h);
   margin: var(--rdt-space-2) 0 0;
   padding: var(--rdt-space-2);
   border: 1px solid var(--rdt-border);
   font-family: var(--rdt-font-mono);
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.rdt-code-editor__stage {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(100%, max-content);
+  min-width: 100%;
+}
+
+.rdt-code-editor__stage > code {
+  grid-area: 1 / 1;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+}
+
+.rdt-code-editor.is-editable .rdt-code-editor__view {
+  cursor: text;
+}
+
+.rdt-code-editor.is-editable .rdt-code-editor__view:focus-within {
+  border-color: var(--rdt-accent);
+}
+
+.rdt-code-editor.is-disabled .rdt-code-editor__view {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rdt-code-editor.is-disabled .rdt-code-editor__input {
+  cursor: not-allowed;
+}
+
+.rdt-code-editor.is-editable .rdt-code-editor__stage > code {
+  pointer-events: none;
+  user-select: none;
+}
+
+.rdt-code-editor__input {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--rdt-text);
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+}
+
+.rdt-code-editor__input::selection {
+  background: var(--rdt-accent-soft);
+  color: transparent;
+}
+
+.rdt-code-editor.is-numbered .rdt-code-editor__input {
+  padding-inline-start: 4ch;
 }
 
 .rdt-code-editor__line {
@@ -281,10 +341,27 @@
 
 .rdt-code-editor__line[data-line]::before {
   display: inline-block;
-  min-width: 4ch;
+  width: 4ch;
   color: var(--rdt-text-tertiary);
   content: attr(data-line);
   user-select: none;
+}
+
+/* 纯文本模式按可视区渲染：关闭滚动锚定，避免替换行节点时浏览器自行修正 scrollTop */
+.rdt-code-editor.is-plain .rdt-code-editor__view {
+  overflow-anchor: none;
+}
+
+/* 不可见的最宽行，只用来撑开未渲染行的横向滚动范围 */
+.rdt-code-editor__probe {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.rdt-code-editor.is-numbered .rdt-code-editor__probe {
+  padding-inline-start: 4ch;
 }
 
 .rdt-code-editor__line.is-current {

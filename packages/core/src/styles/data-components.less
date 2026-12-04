@@ -570,3 +570,145 @@
   min-width: 0;
   min-height: 0;
 }
+
+/* ---------- 里程碑 3：网络 / 存储详情增强 ---------- */
+
+/* D1：详情内容里的绝对定位元素（JsonView 的 .rdt-sr-only 播报区等）包含块是
+   position:relative 的 .rdt-master-detail，静态位置落在滚动内容底部，
+   贡献进其 scrollable overflow 并沿 .rdt-net → .rdt-plugin-view 上窜成幻影滚动条
+   （幻影条吃掉内容宽，出厂 lg 档把 592 压到 581 < 584，分栏被打回堆叠）。
+   在 .rdt-detail-pane 上裁无效——泄漏元素的包含块跳过它；在 .rdt-master-detail 上
+   overflow:hidden 正好裁在其包含块处，列表 / 分栏 / 堆叠三种形态同受益。 */
+.rdt-master-detail {
+  overflow: hidden;
+}
+
+/* 详情信息区「URL」行的复制图标：悬停 / 聚焦露出，与 KeyValue copyable 同口径（交互设计 2.1） */
+.rdt-kv__copy {
+  margin-inline-start: var(--rdt-space-1);
+  vertical-align: middle;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-kv__value:hover .rdt-kv__copy,
+.rdt-kv__value:focus-within .rdt-kv__copy,
+.rdt-kv__copy.is-copied {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* IMG 详情「预览」：内凹容器居中，宽不超容器、高与代码块同档（交互设计 2.3） */
+.rdt-img-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  padding: var(--rdt-space-3);
+  border: 1px solid var(--rdt-code-border);
+  border-radius: var(--rdt-radius-md);
+  background: var(--rdt-inset);
+}
+
+.rdt-img-preview__img {
+  max-width: 100%;
+  max-height: var(--rdt-code-max-h);
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.rdt-img-preview__size {
+  color: var(--rdt-text-tertiary);
+  font-family: var(--rdt-font-mono);
+  font-size: var(--rdt-text-2xs);
+}
+
+.rdt-img-preview__fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  padding: var(--rdt-space-4) 0;
+  color: var(--rdt-text-tertiary);
+  font-size: var(--rdt-text-xs);
+}
+
+/* 「重放」编辑表单：方法 / URL / 请求头键值行 / 请求体，按当前请求预填；外层 .rdt-detail 已提供内边距 */
+.rdt-replay-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rdt-space-3);
+}
+
+.rdt-replay-edit .rdt-input-wrap {
+  width: 100%;
+}
+
+.rdt-replay-edit__head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.rdt-replay-edit__method {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.rdt-replay-edit__url {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 方法与 URL 视作一个输入组：中间不留间距，接缝处圆角归零、边框重叠一像素 */
+.rdt-replay-edit__method .rdt-select-trigger {
+  height: var(--rdt-control-h);
+  min-height: var(--rdt-control-h);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.rdt-replay-edit__url .rdt-input-wrap {
+  height: var(--rdt-control-h);
+  margin-inline-start: -1px;
+}
+
+.rdt-replay-edit__url .rdt-input-wrap .rdt-input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.rdt-replay-edit .rdt-code-editor__view {
+  min-height: 120px;
+  font-size: var(--rdt-text-xs);
+}
+
+.rdt-kv-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rdt-space-2);
+}
+
+.rdt-kv-edit__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rdt-space-2);
+  width: 100%;
+}
+
+.rdt-kv-edit__row {
+  display: flex;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  width: 100%;
+}
+
+.rdt-kv-edit__row .rdt-input-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rdt-kv-edit__row > .rdt-btn {
+  flex: none;
+}
+

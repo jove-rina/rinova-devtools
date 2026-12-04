@@ -1016,6 +1016,12 @@
   cursor: default;
 }
 
+/* 详情内的代码区与「无」占位文字与键值表同字号（--rdt-text-xs），与标题保持一致的层级 */
+.rdt-detail .rdt-code-editor__view,
+.rdt-detail__section .rdt-faint {
+  font-size: var(--rdt-text-xs);
+}
+
 .rdt-spinner {
   display: inline-block;
   width: 11px;
@@ -1083,9 +1089,8 @@
   min-width: 0;
 }
 
-.rdt-store-edit .rdt-textarea {
+.rdt-store-edit .rdt-code-editor__view {
   min-height: 130px;
-  font-family: var(--rdt-font-mono);
   font-size: var(--rdt-text-xs);
 }
 
@@ -1361,12 +1366,12 @@
   gap: var(--rdt-space-2);
 }
 
+/* 主题色板组：嵌在「主题」设置行右侧（里程碑 3），可换行 */
 .rdt-theme-presets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--rdt-space-2);
-  padding: 6px var(--rdt-panel-pad-x) 8px;
-  border-bottom: 1px solid var(--rdt-border-subtle);
+  max-width: 240px;
 }
 
 .rdt-theme-swatch {
@@ -1402,6 +1407,58 @@
   height: 8px;
   border-radius: var(--rdt-radius-full);
   border: 1px solid var(--rdt-border-strong);
+}
+
+.rdt-avatar-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rdt-space-2);
+  max-width: 280px;
+}
+
+.rdt-avatar-option {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 56px;
+  padding: 6px 6px 4px;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-sm);
+  background: var(--rdt-surface);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-2xs);
+  transition:
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-avatar-option:hover {
+  color: var(--rdt-text);
+  border-color: var(--rdt-border-strong);
+}
+
+.rdt-avatar-option.is-active {
+  border-color: var(--rdt-accent-border);
+  background: var(--rdt-accent-soft);
+  color: var(--rdt-accent-text);
+}
+
+/* 预览固定 32px（每格 2px），未选中的不动，选中的才呼吸眨眼 */
+.rdt-avatar-option__preview {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.rdt-avatar-option:not(.is-active) .rdt-mascot,
+.rdt-avatar-option:not(.is-active) .rdt-mascot * {
+  animation: none !important;
+}
+
+.rdt-avatar-option:not(.is-active) .rdt-mascot__lid[data-lid='blink'] {
+  opacity: 0;
 }
 
 .rdt-about {

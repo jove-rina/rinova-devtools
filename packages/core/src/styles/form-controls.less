@@ -198,3 +198,211 @@
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* ---------- Toggle：物理按压锁存开关（aria-pressed，IEC ○/┃ 状态符 + 键帽按压层次） ---------- */
+.rdt-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rdt-space-4);
+  height: var(--rdt-control-h);
+  padding: 0 9px 0 10px;
+  border: 1px solid var(--rdt-border-strong);
+  border-radius: var(--rdt-radius-sm);
+  background: var(--rdt-surface-2);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-text-sm);
+  font-weight: var(--rdt-weight-medium);
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 var(--rdt-highlight-top),
+    0 2px 0 var(--rdt-border);
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard),
+    transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+}
+
+.rdt-toggle__body {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  min-width: 0;
+}
+
+.rdt-toggle .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+  color: var(--rdt-icon);
+  flex: none;
+  transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+/* 开关状态符：关态为空心圆环 ○（断开），开态弹性形变为实心竖光条 ┃（接通） */
+.rdt-toggle__indicator {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.rdt-toggle__indicator::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--rdt-text-tertiary);
+  border-radius: var(--rdt-radius-pill);
+  background: transparent;
+  transition:
+    width var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
+    height var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    border-width var(--rdt-duration-fast) var(--rdt-ease-standard),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-toggle--sm {
+  gap: var(--rdt-space-3);
+  height: var(--rdt-control-h-sm);
+  padding: 0 7px 0 8px;
+  font-size: var(--rdt-text-xs);
+}
+
+.rdt-toggle--sm .rdt-toggle__indicator {
+  width: 10px;
+  height: 10px;
+}
+
+.rdt-toggle--sm .rdt-toggle__indicator::after {
+  width: 7px;
+  height: 7px;
+}
+
+/* 仅图标时为方形实体按键，右上角配微缩开关状态灯 */
+.rdt-toggle--icon-only {
+  justify-content: center;
+  width: var(--rdt-control-h);
+  padding: 0;
+}
+
+.rdt-toggle--icon-only::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--rdt-radius-full);
+  border: 1px solid var(--rdt-text-tertiary);
+  background: transparent;
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    transform var(--rdt-duration-fast) var(--rdt-ease-spring-snappy);
+}
+
+.rdt-toggle--icon-only.rdt-toggle--sm {
+  width: var(--rdt-control-h-sm);
+}
+
+.rdt-toggle--icon-only.rdt-toggle--sm::after {
+  top: 3px;
+  right: 3px;
+  width: 3.5px;
+  height: 3.5px;
+}
+
+.rdt-toggle:not(:disabled):not(.is-readonly):hover {
+  background: var(--rdt-surface-3);
+  color: var(--rdt-text);
+}
+
+.rdt-toggle:not(:disabled):not(.is-readonly):hover .rdt-icon {
+  color: var(--rdt-icon-hover);
+}
+
+.rdt-toggle:not(:disabled):not(.is-readonly):hover .rdt-toggle__indicator::after,
+.rdt-toggle--icon-only:not(:disabled):not(.is-readonly):hover::after {
+  border-color: var(--rdt-text-secondary);
+}
+
+/* 按下瞬间键帽下压 1px，消除底部投影模拟真实物理按程 */
+.rdt-toggle:not(:disabled):not(.is-readonly):active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px var(--rdt-overlay);
+}
+
+/* 开态：键帽锁存下沉 + 高饱和实心主题色通电 + 反色高对比内容 + ┃ 接通光条 */
+.rdt-toggle[aria-pressed='true'] {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+  color: var(--rdt-on-accent);
+  box-shadow:
+    inset 0 1px 0 var(--rdt-highlight-top),
+    inset 0 -1px 0 var(--rdt-overlay);
+}
+
+.rdt-toggle[aria-pressed='true'] .rdt-icon {
+  color: var(--rdt-on-accent);
+}
+
+.rdt-toggle[aria-pressed='true'] .rdt-toggle__indicator::after {
+  width: 3px;
+  height: 10px;
+  border-width: 0;
+  border-color: transparent;
+  background: var(--rdt-on-accent);
+  box-shadow: 0 0 6px var(--rdt-highlight-subtle);
+}
+
+.rdt-toggle--sm[aria-pressed='true'] .rdt-toggle__indicator::after {
+  width: 2.5px;
+  height: 8px;
+}
+
+.rdt-toggle--icon-only[aria-pressed='true']::after {
+  border-color: var(--rdt-on-accent);
+  background: var(--rdt-on-accent);
+  transform: scale(1.1);
+}
+
+.rdt-toggle[aria-pressed='true']:not(:disabled):not(.is-readonly):hover {
+  background: var(--rdt-accent-hover);
+  border-color: var(--rdt-accent-hover);
+  color: var(--rdt-on-accent);
+}
+
+.rdt-toggle[aria-pressed='true']:not(:disabled):not(.is-readonly):hover .rdt-icon {
+  color: var(--rdt-on-accent);
+}
+
+.rdt-toggle:focus-visible {
+  box-shadow:
+    var(--rdt-focus-ring),
+    inset 0 1px 0 var(--rdt-highlight-top),
+    0 2px 0 var(--rdt-border);
+}
+
+.rdt-toggle[aria-pressed='true']:focus-visible {
+  box-shadow:
+    var(--rdt-focus-ring),
+    inset 0 1px 0 var(--rdt-highlight-top),
+    inset 0 -1px 0 var(--rdt-overlay);
+}
+
+.rdt-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 只读：虚线弱标记、颜色不变、无悬停高亮；与禁用同设按禁用（不画虚线） */
+.rdt-toggle.is-readonly {
+  border-style: dashed;
+  cursor: default;
+}

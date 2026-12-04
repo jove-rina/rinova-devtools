@@ -2,18 +2,22 @@ import styles from '../styles/index.less?inline'
 import type {
   ConfigValue,
   DefaultCorner,
+  DevtoolsAvatar,
   DevtoolsPlugin,
   DevtoolsTheme,
+  DevtoolsThemeMode,
   PanelPosition,
   PanelSize,
   PluginContext,
   ToastTone,
   ValueMap
 } from '../types'
+import { themeDisplayName, themeSideTokens, isBuiltinThemeId } from '../themes'
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
 import { mount, type ComponentHandle } from './component'
 import { clear, h, icon } from './dom'
+import { createMascot, mascotOf, type Mascot, type MascotMood, type MascotReaction } from './mascot'
 import { PANEL_MOVE_EVENT } from './layout-watch'
 import { Tooltip, type TooltipProps } from './overlays'
 import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
@@ -21,6 +25,10 @@ import { MIN_PANEL_HEIGHT, MIN_PANEL_WIDTH, SAFE_GAP, maximizedRect, pickMaximiz
 
 export interface ShellUiState {
   theme: DevtoolsTheme
+  /** 深浅模式：深 / 浅 / 跟随系统，与 theme 正交（交互设计 §3） */
+  themeMode: DevtoolsThemeMode
+  /** 侧栏排序记忆：可排序项的完整 id 序列（不含 settings）；null 表示按代码配置 */
+  pluginOrder: string[] | null
   size: PanelSize
   panelDimensions: { width: number; height: number } | null
   /** 是否原位放大（交互设计 6.2） */
@@ -31,6 +39,8 @@ export interface ShellUiState {
   autoTuck: boolean
   activePlugin: string
   launcher: PanelPosition | null
+  /** 悬浮球与面板品牌标的像素形象 */
+  avatar: DevtoolsAvatar
   /** 网络列表栏占比（百分比），未拖过为 null */
   splitNetwork?: number | null
   /** 存储列表栏占比（百分比），未拖过为 null */
@@ -77,6 +87,8 @@ const LAUNCHER_SIZE = 36
 const SNAP_THRESHOLD = 46
 const IDLE_TUCK_MS = 4000
 const PULSE_THROTTLE_MS = 600
+/** 无任何操作或消息多久后角色打瞌睡 */
+const DOZE_MS = 45000
 
 export function resolveDefaultCorner(value: unknown): DefaultCorner {
   if (value === 'top-left' || value === 'top-right' || value === 'bottom-left' || value === 'bottom-right') {
@@ -104,6 +116,13 @@ export class Shell {
   private launcherStatus: HTMLElement
   private launcherBadge: HTMLElement
   private launcherPill: HTMLElement
+  private launcherHot = false
+  private mascot: Mascot
+  private titleMascot?: Mascot
+  private dozing = false
+  private dozeTimer: ReturnType<typeof setTimeout> | null = null
+  private lastLogTotal = 0
+  private readonly lastReactAt = new Map<MascotReaction, number>()
   private pillNav: HTMLElement
   private panel: HTMLElement
   private headerEl: HTMLElement
@@ -141,6 +160,12 @@ export class Shell {
   private onMediaChange = () => this.applyTheme()
   private suppressedClick = false
   private suppressedHeaderDblClick = false
+  /** 侧栏排序播报区（role=status，视觉隐藏） */
+  private railLive: HTMLElement
+  /** 拖拽落点指示线，拖拽期间临时挂到侧栏 */
+  private railDropIndicator: HTMLElement | null = null
+  /** 进行中的侧栏拖拽清理函数，dispose 时兜底释放监听 */
+  private railDragCleanup: (() => void) | null = null
   private finishPanelResize?: () => void
   /** 进入放大态时锁定的基础矩形、锚定角与档位（交互设计 6.2）；视口变化只按快照重算放大矩形 */
   private maxSnapshot: { base: PanelRect; anchor: DefaultCorner; size: PanelSize } | null = null
@@ -190,6 +215,7 @@ export class Shell {
     })
     this.launcherBadge = h('span', { class: 'rdt-launcher__badge' })
     this.launcherBadge.style.display = 'none'
+    this.mascot = createMascot({ avatar: ui.avatar })
 
     this.launcher = h(
       'button',
@@ -204,7 +230,7 @@ export class Shell {
       },
       [
         this.launcherPulse,
-        h('span', { class: 'rdt-launcher__icon' }, icon('terminal', 15, 2)),
+        h('span', { class: 'rdt-launcher__icon' }, this.mascot.el),
         this.launcherStatus,
         this.launcherBadge
       ]
@@ -248,6 +274,8 @@ export class Shell {
       }
     })
     this.toastsEl = h('div', { class: 'rdt-toasts', role: 'status', 'aria-live': 'polite' })
+    // 侧栏排序播报：每个面板一个视觉隐藏 aria-live 区（交互设计 1.3）
+    this.railLive = h('div', { class: 'rdt-sr-only', role: 'status', 'aria-live': 'polite' })
 
     this.titleBar = mount(TitleBar, {
       appName: this.rt.options.appName,
@@ -257,12 +285,14 @@ export class Shell {
       pageSubtitle: '',
       actions: this.windowControls.el,
       maximized: ui.maximized,
+      avatar: ui.avatar,
       onDblClick: () => {
         if (this.suppressedHeaderDblClick) return
         this.rt.ui.setMaximized(!this.ui.maximized)
       }
     })
     this.headerEl = this.titleBar.el
+    this.titleMascot = mascotOf(this.headerEl.querySelector('.rdt-mascot'))
     const mountedTitle = this.headerEl.querySelector('.rdt-content__title')
     const mountedSubtitle = this.headerEl.querySelector('.rdt-content__subtitle')
     if (mountedTitle instanceof HTMLElement) this.titleEl = mountedTitle
@@ -287,6 +317,7 @@ export class Shell {
           this.statusNet,
           this.statusLogs
         ]),
+        this.railLive,
         ...Object.entries(RESIZE_HANDLES).map(([edge, [horizontal, vertical]]) => {
           const handle = h('div', {
             class: 'rdt-panel__resize',
@@ -302,8 +333,11 @@ export class Shell {
     )
 
     this.root.append(this.panel, this.launcherPill, this.launcher, this.toastsEl)
+    this.mascot.enter()
+    this.titleMascot?.enter()
 
     this.lastNetTotal = this.rt.network.entries().length
+    this.lastLogTotal = this.rt.logs.entries().length
     this.lastErrorCount = this.computeErrorCount()
 
     this.applyPanelGeometry()
@@ -318,16 +352,41 @@ export class Shell {
         this.onNetworkActivity()
         this.refreshBadges()
       }),
-      rt.logs.subscribeChange(() => this.refreshBadges()),
+      rt.logs.subscribeChange(() => {
+        this.onLogActivity()
+        this.refreshBadges()
+      }),
       rt.bus.on('network:change', () => this.refreshBadges()),
       rt.bus.on('log:change', () => this.refreshBadges()),
       rt.bus.on('ui:themes', () => {
         this.syncCustomThemeStyles()
         this.applyTheme()
       }),
-      rt.bus.on('ui:theme', () => this.applyTheme()),
+      rt.bus.on('ui:theme', () => {
+        this.applyTheme()
+        this.react('cheer')
+      }),
+      rt.bus.on('ui:theme-mode', () => {
+        this.applyTheme()
+        this.react('cheer')
+      }),
+      rt.bus.on('ui:avatar', ({ avatar }: { avatar: DevtoolsAvatar }) => {
+        this.ui.avatar = avatar
+        this.mascot.setAvatar(avatar)
+        this.titleMascot?.setAvatar(avatar)
+        this.syncWindowControls()
+        this.react('cheer')
+        this.mascot.enter()
+        this.titleMascot?.enter()
+      }),
+      rt.bus.on('ui:plugin-order', ({ reset }: { order: string[] | null; reset?: boolean }) => {
+        this.renderRail()
+        // 「恢复默认顺序」由设置面板触发，播报交给这里的统一出口
+        if (reset) this.announceRail('已恢复默认顺序')
+      }),
       rt.bus.on('ui:size', ({ size, prev }: { size: PanelSize; prev: PanelSize }) => {
         this.onSizeTransition(size, prev)
+        if (size !== prev) this.react('cheer')
       }),
       rt.bus.on('ui:maximized', ({ maximized }: { maximized: boolean }) => {
         this.onMaximizedTransition(maximized)
@@ -347,6 +406,9 @@ export class Shell {
 
     this.refreshBadges(true)
     this.applyLauncherPosition()
+    // 面板里任意点按，角色点头回应；具体操作（Toast、切主题等）会用更强的反应覆盖
+    this.panel.addEventListener('pointerdown', () => this.react('nod', 400))
+    this.markActive()
   }
 
   private schedule(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
@@ -580,6 +642,7 @@ export class Shell {
       pageSubtitle: this.subtitleEl.style.display === 'none' ? '' : (this.subtitleEl.textContent ?? ''),
       actions: this.windowControls.el,
       maximized: this.ui.maximized,
+      avatar: this.ui.avatar,
       onDblClick: () => {
         if (this.suppressedHeaderDblClick) return
         this.rt.ui.setMaximized(!this.ui.maximized)
@@ -604,43 +667,50 @@ export class Shell {
     for (const theme of this.rt.themes.values()) {
       const safeId = theme.id.replace(/[^a-zA-Z0-9_-]/g, '')
       if (!safeId) continue
-      const decls: string[] = []
-      for (const [rawKey, rawVal] of Object.entries(theme.tokens)) {
-        const key = sanitizeTokenName(rawKey)
-        const val = sanitizeCssValue(rawVal)
-        if (key && val) decls.push(`  ${key}: ${val};`)
-      }
-      if (decls.length) {
-        rules.push(`.rdt-root[data-theme='${safeId}'] {\n${decls.join('\n')}\n}`)
+      // 按深浅分套注入（设计规范 §3）：未声明的一侧回落到 default 同侧
+      for (const side of ['dark', 'light'] as const) {
+        const tokens = themeSideTokens(theme, side)
+        if (!tokens) continue
+        const decls: string[] = []
+        for (const [rawKey, rawVal] of Object.entries(tokens)) {
+          const key = sanitizeTokenName(rawKey)
+          const val = sanitizeCssValue(rawVal)
+          if (key && val) decls.push(`  ${key}: ${val};`)
+        }
+        if (decls.length) {
+          rules.push(
+            `.rdt-root[data-theme='${safeId}'][data-theme-base='${side}'] {\n${decls.join('\n')}\n}`
+          )
+        }
       }
     }
     this.styleEl.textContent = rules.length ? `${styles}\n${rules.join('\n')}` : styles
   }
 
-  private resolvedBaseTheme(): 'dark' | 'light' {
-    const custom = this.rt.themes.get(this.ui.theme)
-    if (custom) return custom.base
-    if (this.ui.theme === 'dark') return 'dark'
-    if (this.ui.theme === 'light') return 'light'
+  /** 解析后的深浅：themeMode='auto' 时随 prefers-color-scheme 实时解析 */
+  private resolvedThemeBase(): 'dark' | 'light' {
+    const mode = this.ui.themeMode
+    if (mode === 'dark' || mode === 'light') return mode
     if (typeof window === 'undefined' || !window.matchMedia) return 'dark'
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
 
   private applyTheme(): void {
-    const custom = this.rt.themes.get(this.ui.theme)
-    const base = this.resolvedBaseTheme()
-    if (custom) {
-      this.root.dataset.theme = custom.id
-      this.root.dataset.themeBase = custom.base
-    } else {
+    const theme = this.ui.theme
+    const base = this.resolvedThemeBase()
+    if (theme === 'default' || (!isBuiltinThemeId(theme) && !this.rt.themes.has(theme))) {
+      // 默认主题沿用旧属性口径：data-theme='dark'|'light'，不写 data-theme-base（设计规范 §2.1）
       this.root.dataset.theme = base
       delete this.root.dataset.themeBase
+    } else {
+      this.root.dataset.theme = theme
+      this.root.dataset.themeBase = base
     }
     clear(this.themeButton)
     this.themeButton.appendChild(icon(base === 'dark' ? 'sun' : 'moon', 13, 1.9))
     this.themeButton.removeAttribute('title')
-    // 无障碍名称与 Tooltip 写当前模式（交互设计 6.3），点击切换
-    this.themeButton.setAttribute('aria-label', this.themeLabel(base))
+    // 无障碍名称与 Tooltip 写当前「主题 · 模式」（交互设计 §3），点击只切深浅
+    this.themeButton.setAttribute('aria-label', this.themeLabel())
     this.syncThemeTip()
 
     if (!this.mediaQuery && typeof window !== 'undefined' && window.matchMedia) {
@@ -649,16 +719,16 @@ export class Shell {
     }
   }
 
-  private themeLabel(base: 'dark' | 'light'): string {
-    const name = base === 'dark' ? '深色' : '浅色'
-    const custom = this.rt.themes.get(this.ui.theme)
-    if (custom) return `主题：${custom.label || custom.id}`
-    if (this.ui.theme === 'auto') return `主题：跟随系统（${name}）`
-    return `主题：${name}`
+  private themeLabel(): string {
+    const name = themeDisplayName(this.ui.theme, this.rt.themes)
+    const mode = this.ui.themeMode
+    const modeText = mode === 'auto' ? '跟随系统' : mode === 'dark' ? '深色' : '浅色'
+    return `主题：${name} · ${modeText}`
   }
 
   private toggleTheme(): void {
-    this.rt.ui.setTheme(this.resolvedBaseTheme() === 'dark' ? 'light' : 'dark')
+    // 侧栏太阳 / 月亮只切深浅：按当前解析结果取反；跟随系统时变为显式的相反档
+    this.rt.ui.setThemeMode(this.resolvedThemeBase() === 'dark' ? 'light' : 'dark')
   }
 
   // --------------------------------------------------------------- plugins
@@ -714,13 +784,27 @@ export class Shell {
         'aria-selected': 'false',
         'aria-label': plugin.title,
         dataset: { plugin: plugin.id },
-        onClick: () => this.open(plugin.id)
+        onClick: () => {
+          // 拖拽排序刚结束时抑制一次 click，避免误触发切换
+          if (this.suppressedClick) return
+          this.open(plugin.id)
+        }
       },
       [icon(plugin.icon ?? 'circle', 15, 1.85), badgeEl]
     )
 
     const entry: PluginEntry = {
       plugin, view, railButton, badgeEl, disposers: [], activateHandlers: new Set(), mounted: false
+    }
+    // 「设置」吸底：不可拖、不参与键盘排序，也不声明快捷键（交互设计 1.2、1.5）
+    if (plugin.id !== 'settings') {
+      railButton.setAttribute(
+        'aria-keyshortcuts',
+        'Control+ArrowUp Control+ArrowDown Meta+ArrowUp Meta+ArrowDown ' +
+          'Control+ArrowLeft Control+ArrowRight Meta+ArrowLeft Meta+ArrowRight'
+      )
+      railButton.addEventListener('keydown', (event) => this.onRailKeydown(event, entry))
+      railButton.addEventListener('pointerdown', (event) => this.onRailPointerDown(event, entry))
     }
     const wasEmpty = this.emptyView !== null
     this.entries.set(plugin.id, entry)
@@ -770,12 +854,250 @@ export class Shell {
     this.renderQuickPill()
   }
 
+  /**
+   * 全部已注册插件按当前生效顺序排序。
+   * 优先级（交互设计 1.4，用户已确认）：拖拽 / 键盘排序记忆 > 代码配置（pluginOrder > order + title）。
+   * 「设置」始终垫底，不参排也不进记忆。
+   */
   private sortedEntries(): PluginEntry[] {
-    return [...this.entries.values()].sort((a, b) => {
+    const all = [...this.entries.values()]
+    const settings = all.find((entry) => entry.plugin.id === 'settings')
+    const sortable = settings ? all.filter((entry) => entry !== settings) : all
+    const memorized = this.ui.pluginOrder?.length ? this.ui.pluginOrder : null
+    let ordered: PluginEntry[]
+    if (memorized) {
+      // 记忆为准：读出时丢弃已不存在的 id；未记忆项（动态注册 / 新列入白名单）按代码顺序追加在后
+      const byId = new Map(sortable.map((entry) => [entry.plugin.id, entry]))
+      const head: PluginEntry[] = []
+      for (const id of memorized) {
+        const entry = byId.get(id)
+        if (entry) {
+          head.push(entry)
+          byId.delete(id)
+        }
+      }
+      ordered = [...head, ...this.codeSorted([...byId.values()])]
+    } else {
+      ordered = this.codeSorted(sortable)
+    }
+    return settings ? [...ordered, settings] : ordered
+  }
+
+  /**
+   * 代码配置顺序：传了 options.pluginOrder 时按序列排（未注册的 id 不占位），
+   * 未列入的插件按 order（缺省 100）→ title 字典序追加在后；不传时保持 order + title 现状。
+   */
+  private codeSorted(entries: PluginEntry[]): PluginEntry[] {
+    const byOrderTitle = (a: PluginEntry, b: PluginEntry) => {
       const orderA = a.plugin.order ?? 100
       const orderB = b.plugin.order ?? 100
       return orderA === orderB ? a.plugin.title.localeCompare(b.plugin.title) : orderA - orderB
+    }
+    const configured = this.rt.options.pluginOrder
+    if (!configured?.length) return [...entries].sort(byOrderTitle)
+    const rank = new Map<string, number>()
+    configured.forEach((id, index) => {
+      if (!rank.has(id)) rank.set(id, index)
     })
+    return [...entries].sort((a, b) => {
+      const rankA = rank.get(a.plugin.id)
+      const rankB = rank.get(b.plugin.id)
+      if (rankA !== undefined && rankB !== undefined) return rankA - rankB
+      if (rankA !== undefined) return -1
+      if (rankB !== undefined) return 1
+      return byOrderTitle(a, b)
+    })
+  }
+
+  /** 当前可排序项的 id 序列（按生效顺序，不含 settings） */
+  private sortableIds(): string[] {
+    return this.sortedEntries()
+      .filter((entry) => entry.plugin.id !== 'settings')
+      .map((entry) => entry.plugin.id)
+  }
+
+  /** 侧栏排序播报：先清空再写，保证连续移动能重复播报（交互设计 1.3） */
+  private announceRail(text: string): void {
+    this.railLive.textContent = ''
+    this.railLive.textContent = text
+  }
+
+  /** 键盘排序：聚焦项上移 / 下移一位并立即写入记忆，焦点保持在被移项上 */
+  private moveRailEntry(entry: PluginEntry, delta: number): void {
+    const ids = this.sortableIds()
+    const index = ids.indexOf(entry.plugin.id)
+    const target = index + delta
+    if (index < 0 || target < 0 || target >= ids.length) return
+    ids.splice(target, 0, ...ids.splice(index, 1))
+    this.rt.ui.setPluginOrder(ids)
+    entry.railButton.focus()
+    this.announceRail(`${entry.plugin.title}已移到第 ${target + 1} 位，共 ${ids.length} 个面板`)
+  }
+
+  private onRailKeydown(event: KeyboardEvent, entry: PluginEntry): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+    // 小档顶部图标条为横向排列，用 ←/→；其余档用 ↑/↓（交互设计 1.3）
+    const horizontal = this.ui.size === 'sm'
+    const delta =
+      event.key === (horizontal ? 'ArrowLeft' : 'ArrowUp')
+        ? -1
+        : event.key === (horizontal ? 'ArrowRight' : 'ArrowDown')
+          ? 1
+          : 0
+    if (!delta) return
+    event.preventDefault()
+    this.moveRailEntry(entry, delta)
+  }
+
+  /**
+   * 侧栏拖拽排序（交互设计 1.2）：按住移动超过阈值进入拖拽；
+   * 松手按最近间隙插入并写记忆，Escape 或移出侧栏松开则取消。
+   */
+  private onRailPointerDown(event: PointerEvent, entry: PluginEntry): void {
+    if (event.button !== 0) return
+    // 兜底结束上一次未收尾的拖拽会话（多指 / 异常路径）
+    this.railDragCleanup?.()
+    const button = entry.railButton
+    const startX = event.clientX
+    const startY = event.clientY
+    const pointerId = event.pointerId
+    const horizontal = this.ui.size === 'sm'
+    let dragging = false
+    let cancelled = false
+    let fromIndex = -1
+    let targetIndex = -1
+
+    // 项距 = 项尺寸 + 间隙；取不到布局（如测试环境）时按 md 档兜底
+    const pitch = () => {
+      const size = horizontal
+        ? button.offsetWidth || button.getBoundingClientRect().width
+        : button.offsetHeight || button.getBoundingClientRect().height
+      return size > 4 ? size + 2 : 32
+    }
+
+    const cleanup = () => {
+      if (this.railDragCleanup !== cleanup) return
+      this.railDragCleanup = null
+      this.shadow.removeEventListener('pointermove', onMove as EventListener)
+      this.shadow.removeEventListener('pointerup', onEnd as EventListener)
+      this.shadow.removeEventListener('pointercancel', onEnd as EventListener)
+      window.removeEventListener('keydown', onKey, true)
+      this.rail.classList.remove('is-reordering')
+      this.rail.querySelector('.rdt-rail__items')?.classList.remove('is-shifting')
+      button.classList.remove('is-dragging')
+      for (const item of this.entries.values()) item.railButton.style.transform = ''
+      this.railDropIndicator?.remove()
+      this.railDropIndicator = null
+    }
+
+    const syncDropIndicator = (gap: number) => {
+      if (!this.railDropIndicator) return
+      const others = this.sortableIds()
+        .filter((id) => id !== entry.plugin.id)
+        .map((id) => this.entries.get(id)?.railButton)
+        .filter((el): el is HTMLButtonElement => Boolean(el))
+      const railRect = this.rail.getBoundingClientRect()
+      let offset = 0
+      if (gap < others.length) {
+        const rect = others[gap].getBoundingClientRect()
+        offset = (horizontal ? rect.left : rect.top) - (horizontal ? railRect.left : railRect.top) - 1
+      } else if (others.length) {
+        const rect = others[others.length - 1].getBoundingClientRect()
+        offset = (horizontal ? rect.right : rect.bottom) - (horizontal ? railRect.left : railRect.top) + 1
+      }
+      if (horizontal) this.railDropIndicator.style.left = `${offset}px`
+      else this.railDropIndicator.style.top = `${offset}px`
+    }
+
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) return
+      const dx = move.clientX - startX
+      const dy = move.clientY - startY
+      if (!dragging) {
+        // 不足阈值松开仍是点击切换
+        if (Math.hypot(dx, dy) <= 6) return
+        dragging = true
+        fromIndex = this.sortableIds().indexOf(entry.plugin.id)
+        targetIndex = fromIndex
+        this.rail.classList.add('is-reordering')
+        this.rail.querySelector('.rdt-rail__items')?.classList.add('is-shifting')
+        button.classList.add('is-dragging')
+        try {
+          button.setPointerCapture(pointerId)
+        } catch {
+          // 合成事件无指针捕获
+        }
+        this.railDropIndicator = h('span', { class: 'rdt-rail__drop-indicator', 'aria-hidden': 'true' })
+        this.rail.appendChild(this.railDropIndicator)
+      }
+      const delta = horizontal ? dx : dy
+      // 被拖项跟手
+      button.style.transform = horizontal ? `translateX(${delta}px)` : `translateY(${delta}px)`
+      const ids = this.sortableIds()
+      targetIndex = Math.max(0, Math.min(ids.length - 1, fromIndex + Math.round(delta / pitch())))
+      const step = pitch()
+      // 其余项平移让位
+      for (const item of this.entries.values()) {
+        if (item === entry || item.plugin.id === 'settings') continue
+        const index = ids.indexOf(item.plugin.id)
+        let shift = 0
+        if (index >= 0) {
+          if (fromIndex < targetIndex && index > fromIndex && index <= targetIndex) shift = -step
+          else if (fromIndex > targetIndex && index >= targetIndex && index < fromIndex) shift = step
+        }
+        item.railButton.style.transform = shift
+          ? horizontal
+            ? `translateX(${shift}px)`
+            : `translateY(${shift}px)`
+          : ''
+      }
+      // 落点 = 去掉被拖项后的第 targetIndex 个间隙
+      syncDropIndicator(targetIndex)
+    }
+
+    const finish = (commit: boolean) => {
+      const canCommit =
+        commit && !cancelled && fromIndex >= 0 && targetIndex >= 0 && targetIndex !== fromIndex
+      cleanup()
+      if (canCommit) {
+        const ids = this.sortableIds()
+        ids.splice(targetIndex, 0, ...ids.splice(fromIndex, 1))
+        this.rt.ui.setPluginOrder(ids)
+        this.announceRail(`${entry.plugin.title}已移到第 ${targetIndex + 1} 位，共 ${ids.length} 个面板`)
+      }
+      this.suppressedClick = true
+      this.schedule(() => {
+        this.suppressedClick = false
+      }, 0)
+    }
+
+    const onEnd = (up: PointerEvent) => {
+      if (up.pointerId !== pointerId) return
+      if (!dragging) {
+        cleanup()
+        return
+      }
+      // 指针移出侧栏后松开 → 取消；无布局信息（测试环境）时按在栏内处理
+      const rect = this.rail.getBoundingClientRect()
+      const inside =
+        !(rect.width || rect.height) ||
+        (up.clientX >= rect.left && up.clientX <= rect.right && up.clientY >= rect.top && up.clientY <= rect.bottom)
+      finish(inside)
+    }
+
+    const onKey = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key !== 'Escape') return
+      cancelled = true
+      keyEvent.preventDefault()
+      keyEvent.stopPropagation()
+      finish(false)
+    }
+
+    this.shadow.addEventListener('pointermove', onMove as EventListener)
+    this.shadow.addEventListener('pointerup', onEnd as EventListener)
+    this.shadow.addEventListener('pointercancel', onEnd as EventListener)
+    window.addEventListener('keydown', onKey, true)
+    this.railDragCleanup = cleanup
   }
 
   private renderRail(): void {
@@ -1006,6 +1328,7 @@ export class Shell {
     this.saveUi({ activePlugin: id })
     this.applyActive(id)
     this.renderRail()
+    this.react('nod')
     this.rt.bus.emit('plugin:activate', { id })
   }
 
@@ -1070,8 +1393,15 @@ export class Shell {
         void this.launcherPulse.offsetWidth
         this.launcherPulse.classList.add('is-pulsing')
       }
+      this.react('notice', PULSE_THROTTLE_MS)
     }
     this.lastNetTotal = current
+  }
+
+  private onLogActivity(): void {
+    const current = this.rt.logs.entries().length
+    if (current > this.lastLogTotal) this.react('talk', 900)
+    this.lastLogTotal = current
   }
 
   refreshBadges(silent = false): void {
@@ -1107,12 +1437,14 @@ export class Shell {
         void this.launcher.offsetWidth
         this.launcher.classList.add('is-alerting')
         this.launcherBadge.classList.add('is-popping')
+        this.react('shock')
       }
     } else {
       this.launcherBadge.style.display = 'none'
       this.launcherStatus.dataset.state = capturing ? 'capturing' : 'paused'
     }
     this.lastErrorCount = errors
+    this.syncMascot()
 
     clear(this.statusNet)
     this.statusNet.appendChild(h('span', { text: `${net.length} 请求` }))
@@ -1121,7 +1453,7 @@ export class Shell {
 
     clear(this.statusCapture)
     const dot = h('span', { class: `rdt-statusbar__dot${capturing ? '' : ' is-off'}` })
-    this.statusCapture.append(dot, h('span', { text: capturing ? 'capturing' : 'paused' }))
+    this.statusCapture.append(dot, h('span', { text: capturing ? '采集' : '暂停' }))
     this.updateSubtitle()
     this.syncQuickPillBadges()
   }
@@ -1129,6 +1461,7 @@ export class Shell {
   // ---------------------------------------------------------------- panel
 
   open(pluginId?: string): void {
+    const wasOpen = this.openState
     if (pluginId) this.activate(pluginId)
     else if (!this.activeId) {
       const first = [...this.entries.keys()][0]
@@ -1142,6 +1475,8 @@ export class Shell {
     this.panel.classList.add('is-open')
     this.launcher.dataset.open = 'true'
     this.launcher.setAttribute('aria-expanded', 'true')
+    this.syncMascot()
+    if (!wasOpen) this.react('wave')
     this.schedule(() => this.syncRailIndicator(), 20)
     this.syncPluginVisibility()
     this.rt.bus.emit('open', { plugin: this.activeId })
@@ -1155,6 +1490,8 @@ export class Shell {
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
     this.launcher.setAttribute('aria-expanded', 'false')
+    this.syncMascot()
+    this.react('nod')
     this.panel.dispatchEvent(new Event(PANEL_MOVE_EVENT, { bubbles: true, composed: true }))
     this.scheduleTuck()
     this.syncPluginVisibility()
@@ -1172,6 +1509,44 @@ export class Shell {
   }
 
   // ------------------------------------------------------------- launcher
+
+  /** 表情优先级：拖拽 > 未读错误 > 悬停 / 面板展开 > 抓包暂停（睡觉）> 常态 */
+  private syncMascot(): void {
+    const mood: MascotMood = this.launcher.classList.contains('is-dragging')
+      ? 'surprised'
+      : this.lastErrorCount > 0
+        ? 'alert'
+        : this.launcherHot || this.openState
+          ? 'happy'
+          : this.rt.network.capturing() && !this.dozing
+            ? 'idle'
+            : 'sleep'
+    this.mascot.setMood(mood)
+  }
+
+  /** 操作与消息的即时反馈：悬浮球与面板品牌标同步做一次短反应；throttleMs 内同类反应只做一次 */
+  private react(kind: MascotReaction, throttleMs = 0): void {
+    if (this.launcher.classList.contains('is-dragging')) return
+    const now = Date.now()
+    if (throttleMs && now - (this.lastReactAt.get(kind) ?? -Infinity) < throttleMs) return
+    this.lastReactAt.set(kind, now)
+    this.markActive()
+    this.mascot.react(kind)
+    this.titleMascot?.react(kind)
+  }
+
+  /** 记一次活动：重置瞌睡计时；正在打瞌睡则醒来 */
+  private markActive(): void {
+    this.dozeTimer = this.clearTimer(this.dozeTimer)
+    this.dozeTimer = this.schedule(() => {
+      this.dozeTimer = null
+      this.dozing = true
+      this.syncMascot()
+    }, DOZE_MS)
+    if (!this.dozing) return
+    this.dozing = false
+    this.syncMascot()
+  }
 
   private wakeLauncher(holdMs = IDLE_TUCK_MS): void {
     this.tuckTimer = this.clearTimer(this.tuckTimer)
@@ -1258,6 +1633,9 @@ export class Shell {
     const onEnter = () => {
       this.pillCloseTimer = this.clearTimer(this.pillCloseTimer)
       this.wakeLauncher(0)
+      this.launcherHot = true
+      this.markActive()
+      this.syncMascot()
       if (!this.pillVisible && !dragging) {
         this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
         this.pillOpenTimer = this.schedule(() => this.showPill(), 220)
@@ -1267,6 +1645,8 @@ export class Shell {
     const onLeave = () => {
       this.pillOpenTimer = this.clearTimer(this.pillOpenTimer)
       if (!dragging) this.hidePill(false)
+      this.launcherHot = false
+      this.syncMascot()
     }
 
     launcher.addEventListener('pointerenter', onEnter)
@@ -1286,6 +1666,7 @@ export class Shell {
         this.hidePill(true)
         launcher.classList.remove('is-snapping')
         launcher.classList.add('is-dragging')
+        this.syncMascot()
       }
       if (!dragging) return
       const now = performance.now()
@@ -1314,6 +1695,7 @@ export class Shell {
       this.shadow.removeEventListener('pointercancel', finish as EventListener)
       if (dragging) {
         launcher.classList.remove('is-dragging')
+        this.syncMascot()
         launcher.style.removeProperty('--rdt-drag-tilt')
         launcher.classList.add('is-snapping')
         this.schedule(() => launcher.classList.remove('is-snapping'), 300)
@@ -1435,8 +1817,10 @@ export class Shell {
     horizontal: number,
     vertical: number
   ): void {
-    if (event.button !== 0 || !this.openState || this.ui.maximized || this.finishPanelResize ||
+    if (event.button !== 0 || !this.openState || this.finishPanelResize ||
       this.panel.classList.contains('is-moving')) return
+    // 放大态下缩放：先还原，再从还原后的尺寸开始调整
+    if (this.ui.maximized) this.restoreFromMaximized(null)
     event.preventDefault()
     this.panel.classList.add('is-resizing')
 
@@ -1512,6 +1896,21 @@ export class Shell {
     }
   }
 
+  /**
+   * 放大态下开始拖拽或缩放：先还原。传入按下点时，还原后的面板保持按下点在面板内的相对位置，
+   * 不会跳到还原位置的角上；仅缩放时（pointer 为 null）只还原，尺寸从还原后的值开始调整。
+   */
+  private restoreFromMaximized(pointer: { x: number; y: number } | null): void {
+    const before = this.panel.getBoundingClientRect()
+    this.rt.ui.setMaximized(false)
+    if (!pointer) return
+    const rect = this.panel.getBoundingClientRect()
+    const offsetX = Math.min(Math.max(pointer.x - before.left, 0), rect.width)
+    const offsetY = Math.min(Math.max(pointer.y - before.top, 0), rect.height)
+    this.ui.panelPos = this.clampExpandedPos(pointer.x - offsetX, pointer.y - offsetY, this.ui.size)
+    this.applyPanelGeometry()
+  }
+
   /** 面板展开态（小/默认/大）与收起胶囊态均支持按住顶栏任意拖拽位置，松手持久化 */
   private bindPanelDrag(): void {
     let pointerActive = false
@@ -1544,6 +1943,8 @@ export class Shell {
       const dx = event.clientX - startX
       const dy = event.clientY - startY
       if (!moving && Math.hypot(dx, dy) > 3) {
+        // 只有真正开始移动才还原：单击或双击标题栏仍是放大 / 还原切换
+        if (this.ui.maximized) this.restoreFromMaximized({ x: startX, y: startY })
         moving = true
         captureCurrentOrigin()
         this.panel.classList.add('is-moving')
@@ -1579,7 +1980,7 @@ export class Shell {
     }
 
     this.headerEl.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || this.finishPanelResize || this.ui.maximized) return
+      if (event.button !== 0 || this.finishPanelResize) return
       if ((event.target as Element | null)?.closest('button')) return
       pointerActive = true
       moving = false
@@ -1635,6 +2036,7 @@ export class Shell {
   }
 
   addToast(text: string, tone: ToastTone = 'info'): void {
+    this.react(tone === 'success' ? 'cheer' : tone === 'error' ? 'shock' : tone === 'warning' ? 'notice' : 'talk')
     const el = h('div', { class: 'rdt-toast', dataset: { tone }, role: 'status' }, [
       h('span', { class: 'rdt-toast__dot' }),
       h('span', { text })
@@ -1667,7 +2069,11 @@ export class Shell {
   }
 
   dispose(): void {
+    this.mascot.dispose()
+    this.titleMascot?.dispose()
     this.finishPanelResize?.()
+    this.railDragCleanup?.()
+    this.railDragCleanup = null
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
     this.themeTip?.dispose()

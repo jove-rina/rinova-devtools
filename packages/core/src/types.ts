@@ -5,12 +5,26 @@
  * 适配器（Vue / React / 原生）只负责把宿主状态翻译成这些描述。
  */
 
-export type DevtoolsBuiltinTheme = 'dark' | 'light' | 'auto'
+/** 深浅模式：深色 / 浅色 / 跟随系统（与主题正交，里程碑 3 交互设计 §3） */
+export type DevtoolsThemeMode = 'dark' | 'light' | 'auto'
 
-export type DevtoolsTheme = DevtoolsBuiltinTheme | (string & {})
+/** @deprecated 请使用 DevtoolsThemeMode；旧语义「主题 = 深/浅/跟随系统」已拆成主题 id + 深浅模式 */
+export type DevtoolsBuiltinTheme = DevtoolsThemeMode
+
+/** 内置主题 id：5 种，每种含深浅两套色板（里程碑 3 设计规范 §2.2） */
+export type DevtoolsBuiltinThemeId = 'default' | 'emerald' | 'violet' | 'amber' | 'slate'
+
+/**
+ * 主题 id：内置主题 id 或自定义主题 id。
+ * 兼容旧值 'dark' | 'light' | 'auto'——传入选项或 setTheme 时按深浅模式解释。
+ */
+export type DevtoolsTheme = DevtoolsBuiltinThemeId | DevtoolsThemeMode | (string & {})
 
 /** 面板视图大小档位：小 (300×320) · 默认 (380×420) · 大 (580×520 双栏) */
 export type PanelSize = 'sm' | 'md' | 'lg'
+
+/** 悬浮球与面板品牌标的像素形象 */
+export type DevtoolsAvatar = 'faye' | 'prince' | 'princess' | 'cat'
 
 /** 面板与悬浮球的出厂默认角，同时约束首次展开、缩小落点、悬浮球初始位置和复位位置 */
 export type DefaultCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -31,12 +45,19 @@ export interface DevtoolsThemeDefinition {
   id: string
   /** 设置面板展示名称 */
   label: string
-  /** 继承基准：未声明的 token 自动回退到 dark 或 light */
-  base: 'dark' | 'light'
-  /** 预览色 [背景色, 强调色] */
+  /** 预览双色圆点 [背景色, 强调色]，建议取深色侧取值 */
   preview?: [string, string]
-  /** 增量覆盖的 CSS 变量表（键名可带或不带 --rdt- 前缀） */
-  tokens: Record<string, string>
+  /** 深色套增量 token（键名可带或不带 --rdt- 前缀）；未声明 token 回落到 default 深色 */
+  dark?: Record<string, string>
+  /** 浅色套增量 token；未声明 token 回落到 default 浅色。dark / light 至少声明其一 */
+  light?: Record<string, string>
+  /**
+   * @deprecated 旧格式：单基准 + 单套 tokens。兼容口径：视为只提供 base 一侧的一套，
+   * 深浅切到另一侧时按 default 该侧渲染（主题保持选中）。
+   */
+  base?: 'dark' | 'light'
+  /** @deprecated 旧格式，见 base */
+  tokens?: Record<string, string>
 }
 
 export interface LauncherOptions {
@@ -244,10 +265,18 @@ export interface DevtoolsAction {
   run(ctx: DevtoolsActionContext): void | Promise<void>
 }
 
+/** 重放覆盖：未提供的字段沿用原请求（交互设计「编辑并重放」） */
+export interface ReplayOverrides {
+  method?: string
+  url?: string
+  headers?: Record<string, string>
+  body?: string
+}
+
 export interface NetworkApi {
   entries(): NetworkEntry[]
   clear(): void
-  replay(id: string): Promise<NetworkEntry | undefined>
+  replay(id: string, overrides?: ReplayOverrides): Promise<NetworkEntry | undefined>
   capturing(): boolean
   setCapturing(value: boolean): void
 }
@@ -327,7 +356,13 @@ export interface DevtoolsOptions {
   version?: string
   /** false 时完全不挂载（生产环境常用） */
   enabled?: boolean | (() => boolean)
+  /**
+   * 主题 id：内置 'default' | 'emerald' | 'violet' | 'amber' | 'slate' 或自定义主题 id，出厂 'default'。
+   * 兼容旧值 'dark' | 'light' | 'auto'：映射为 default 主题 + 对应深浅模式。
+   */
   theme?: DevtoolsTheme
+  /** 深浅模式：深 / 浅 / 跟随系统，出厂 'auto'；与 theme 正交 */
+  themeMode?: DevtoolsThemeMode
   /** 自定义主题列表，也可在运行时通过 registerTheme 动态添加 */
   themes?: DevtoolsThemeDefinition[]
   /** 面板视图大小档位：'sm'（小）| 'md'（中）| 'lg'（大），出厂默认 'lg' */
@@ -350,6 +385,8 @@ export interface DevtoolsOptions {
   maxWidth?: number
   /** 悬浮球；false 表示不显示（只保留程序调用） */
   launcher?: boolean | LauncherOptions
+  /** 悬浮球与面板品牌标的出厂像素形象，默认 'faye'；用户在设置里改过后以本地记忆为准 */
+  avatar?: DevtoolsAvatar
   /**
    * 严格 CSP 环境下的 style nonce：`style-src 'nonce-...'`。
    * 传入函数时每次挂载重新求值（适配服务端注入的随机 nonce）。
@@ -363,6 +400,13 @@ export interface DevtoolsOptions {
   values?: ValueMap
   actions?: DevtoolsAction[]
   plugins?: DevtoolsPlugin[]
+  /**
+   * 全部插件的扁平 id 序列，书写顺序即侧栏顺序（内置与业务插件混排）。
+   * 只决定顺序不决定出现与否：builtinPlugins 仍是内置白名单，序列里未注册的 id 不占位不报错。
+   * 未列入的已注册插件按 order + title 追加在后；'settings' 写入不生效、始终吸底。
+   * 用户在侧栏拖拽 / 键盘排序出的本地记忆优先于此配置。
+   */
+  pluginOrder?: string[]
   /** 内置面板白名单，false 表示全部不装 */
   builtinPlugins?: BuiltinPluginId[] | false
   captureNetwork?: boolean

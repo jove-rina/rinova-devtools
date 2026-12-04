@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shellQuote, toCurl } from '../src/utils/curl'
-import { formatBytes, formatClock, formatDuration, id, isProbablyJSON, normalizeHeaders, prettyJSON, previewValue, requestUrl, shortUrl, truncate } from '../src/utils/format'
+import { formatBytes, formatClock, formatDateTime, formatDuration, id, isProbablyJSON, minifyJSON, normalizeHeaders, prettyJSON, previewValue, requestUrl, shortUrl, truncate } from '../src/utils/format'
 
 describe('toCurl', () => {
   it('生成带 header 与 JSON body 的 cURL', () => {
@@ -82,6 +82,7 @@ describe('format utils', () => {
     expect(formatDuration(Number.NaN)).toBe('—')
     expect(formatDuration(-1)).toBe('—')
     expect(formatClock(Date.UTC(2020, 0, 2, 3, 4, 5, 6))).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/)
+    expect(formatDateTime(new Date(2020, 0, 2, 3, 4, 5, 6).getTime())).toBe('01-02 03:04:05')
     expect(truncate('abcd', 10)).toBe('abcd')
     expect(truncate('abcdef', 3)).toBe('abc…')
     expect(previewValue(() => {})).toContain('[Function')
@@ -102,5 +103,30 @@ describe('format utils', () => {
     expect(normalizeHeaders({ 'X-Test': '1' })['x-test']).toBe('1')
     expect(normalizeHeaders(new Headers({ accept: 'ok' })).accept).toBe('ok')
     expect(normalizeHeaders([['x-a', 'b']])['x-a']).toBe('b')
+  })
+})
+
+describe('minifyJSON / prettyJSON 无损改写', () => {
+  it('压缩去掉结构间空白，字符串内空白保留', () => {
+    expect(minifyJSON('{\n  "a" : "x  y",\n  "b": [ 1, 2 ]\n}')).toBe('{"a":"x  y","b":[1,2]}')
+    expect(minifyJSON('{"s":"quote \\" and \\n kept"}')).toBe('{"s":"quote \\" and \\n kept"}')
+  })
+
+  it('压缩与格式化不改写大整数与键的书写顺序', () => {
+    const text = '{"id": 12345678901234567890, "2": 1, "1": 2, "f": 1.50e+2}'
+    expect(minifyJSON(text)).toBe('{"id":12345678901234567890,"2":1,"1":2,"f":1.50e+2}')
+    expect(prettyJSON(text)).toBe('{\n  "id": 12345678901234567890,\n  "2": 1,\n  "1": 2,\n  "f": 1.50e+2\n}')
+  })
+
+  it('格式化输出与 JSON.stringify(…, null, 2) 一致，空对象与空数组保持紧凑', () => {
+    const value = { a: [1, { b: 'c' }], d: {}, e: [], f: null, g: true }
+    expect(prettyJSON(JSON.stringify(value))).toBe(JSON.stringify(value, null, 2))
+  })
+
+  it('非 JSON 与空值原样返回', () => {
+    expect(minifyJSON('plain  text\n')).toBe('plain  text\n')
+    expect(minifyJSON('{"a":')).toBe('{"a":')
+    expect(minifyJSON('')).toBe('')
+    expect(prettyJSON('not json')).toBe('not json')
   })
 })

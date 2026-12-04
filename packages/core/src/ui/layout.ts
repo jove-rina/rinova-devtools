@@ -198,9 +198,120 @@ export const Empty = defineComponent<EmptyProps, NoEvents>({
   }
 })
 
+export type GridGapToken = 'none' | 'xs' | 'sm' | 'md' | 'lg'
+export type GridGap = GridGapToken | number | string
+export type GridAlign = 'start' | 'center' | 'end' | 'stretch'
+
+const GRID_GAP_MAP: Record<GridGapToken, string> = {
+  none: '0px',
+  xs: 'var(--rdt-space-2)',
+  sm: 'var(--rdt-space-3)',
+  md: 'var(--rdt-space-4)',
+  lg: 'var(--rdt-space-6)'
+}
+
+function resolveGridGap(value?: GridGap): string {
+  if (value === undefined) return ''
+  if (typeof value === 'number') return `${Math.max(0, value)}px`
+  return GRID_GAP_MAP[value as GridGapToken] ?? value
+}
+
+function resolveGridTrack(value?: number | string): string {
+  if (value === undefined) return ''
+  if (typeof value === 'number') return `repeat(${Math.max(1, Math.floor(value))}, minmax(0, 1fr))`
+  return value.trim()
+}
+
+function resolveSpan(start?: number, span?: number | 'full'): string {
+  if (span === 'full') return '1 / -1'
+  const s = start !== undefined ? Math.max(1, Math.floor(start)) : undefined
+  const n = span !== undefined ? Math.max(1, Math.floor(span)) : undefined
+  if (s !== undefined && n !== undefined) return `${s} / span ${n}`
+  if (s !== undefined) return String(s)
+  if (n !== undefined) return `span ${n}`
+  return ''
+}
+
+export interface GridProps {
+  /** 列数或 CSS grid-template-columns 轨道字符串；未传 minColumnWidth 时默认 1 列 */
+  columns?: number | string
+  /** 响应式最小列宽（px 数值或 CSS 长度），优先于 columns，随容器宽度自动增减列数 */
+  minColumnWidth?: number | string
+  /** 行数或 CSS grid-template-rows 轨道字符串 */
+  rows?: number | string
+  /** 行列统一间距，默认 'md'（--rdt-space-4） */
+  gap?: GridGap
+  rowGap?: GridGap
+  columnGap?: GridGap
+  align?: GridAlign
+  justify?: GridAlign
+  /** 开启 grid-auto-flow: dense，配合跨列/跨行子项自动补空 */
+  dense?: boolean
+  content?: LayoutContent
+}
+
+export const Grid = defineComponent<GridProps, NoEvents>({
+  name: 'Grid',
+  create(props) {
+    const el = h('div', { class: 'rdt-grid' })
+    const setBody = slot(el)
+    const update = (next: GridProps) => {
+      el.classList.toggle('rdt-grid--dense', Boolean(next.dense))
+      if (next.minColumnWidth !== undefined) {
+        const min = typeof next.minColumnWidth === 'number'
+          ? `${Math.max(1, next.minColumnWidth)}px`
+          : next.minColumnWidth.trim()
+        el.style.gridTemplateColumns = min ? `repeat(auto-fit, minmax(min(100%, ${min}), 1fr))` : ''
+      } else {
+        el.style.gridTemplateColumns = resolveGridTrack(next.columns ?? 1)
+      }
+      el.style.gridTemplateRows = resolveGridTrack(next.rows)
+      el.style.gap = resolveGridGap(next.gap ?? 'md')
+      if (next.rowGap !== undefined) el.style.rowGap = resolveGridGap(next.rowGap)
+      if (next.columnGap !== undefined) el.style.columnGap = resolveGridGap(next.columnGap)
+      el.style.alignItems = next.align ?? ''
+      el.style.justifyItems = next.justify ?? ''
+      setBody(next.content)
+    }
+    update(props)
+    return { el, update }
+  }
+})
+
+export interface GridItemProps {
+  /** 跨列数，或 'full' 占满整行 */
+  colSpan?: number | 'full'
+  /** 跨行数 */
+  rowSpan?: number
+  colStart?: number
+  rowStart?: number
+  align?: GridAlign
+  justify?: GridAlign
+  content?: LayoutContent
+}
+
+export const GridItem = defineComponent<GridItemProps, NoEvents>({
+  name: 'GridItem',
+  create(props) {
+    const el = h('div', { class: 'rdt-grid__item' })
+    const setBody = slot(el)
+    const update = (next: GridItemProps) => {
+      el.style.gridColumn = resolveSpan(next.colStart, next.colSpan)
+      el.style.gridRow = resolveSpan(next.rowStart, next.rowSpan)
+      el.style.alignSelf = next.align ?? ''
+      el.style.justifySelf = next.justify ?? ''
+      setBody(next.content)
+    }
+    update(props)
+    return { el, update }
+  }
+})
+
 export const toolbar = (props: ToolbarProps) => Toolbar.create(props, () => {}).el
 export const statusBar = (props: StatusBarProps) => StatusBar.create(props, () => {}).el
 export const section = (props: SectionProps) => Section.create(props, () => {}).el
 export const scrollArea = (props: ScrollAreaProps) => ScrollArea.create(props, () => {}).el
+export const grid = (props: GridProps = {}) => Grid.create(props, () => {}).el
+export const gridItem = (props: GridItemProps = {}) => GridItem.create(props, () => {}).el
 
 export { slot as createLayoutSlot }

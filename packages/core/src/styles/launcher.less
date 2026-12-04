@@ -1,4 +1,5 @@
-/* 灵动开发探针悬浮球（Smart Dev Probe）与悬停快捷胶囊 */
+/* 灵动开发探针悬浮球（Smart Dev Probe）与悬停快捷胶囊。
+ * 悬浮球本体就是像素角色，不再有底板（背景 / 边框 / 阴影），只在脚下留一道地影。 */
 
 .rdt-launcher {
   position: fixed;
@@ -11,16 +12,12 @@
   display: grid;
   place-items: center;
   border-radius: var(--rdt-launcher-radius);
-  border: 1px solid var(--rdt-launcher-border);
-  background: var(--rdt-launcher-bg);
+  border: 0;
+  background: transparent;
   color: var(--rdt-launcher-fg);
   cursor: pointer;
-  box-shadow: var(--rdt-shadow-launcher);
-  backdrop-filter: blur(var(--rdt-blur-panel));
   transition:
     transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
-    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard),
     opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
   touch-action: none;
   user-select: none;
@@ -28,28 +25,43 @@
   animation: rdt-launcher-enter var(--rdt-duration-normal) var(--rdt-ease-spring);
 }
 
-/* 顶部微光层次 */
+/* 脚下地影：让角色在任意页面背景上站得住；面板展开时变为强调色 */
 .rdt-launcher::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--rdt-launcher-glow);
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 4px;
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-launcher-ground);
   pointer-events: none;
+  transition:
+    transform var(--rdt-duration-normal) var(--rdt-ease-spring),
+    opacity var(--rdt-duration-fast) var(--rdt-ease-standard),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-launcher__icon {
   position: relative;
   display: grid;
   place-items: center;
+  width: var(--rdt-launcher-mascot-size);
+  height: var(--rdt-launcher-mascot-size);
+  filter: var(--rdt-launcher-mascot-shadow);
   transition: transform var(--rdt-duration-fast) var(--rdt-ease-spring-snappy);
+}
+
+/* 松手磁吸落地：像素角色同步挤压回弹（关键帧见 mascot.less） */
+.rdt-launcher.is-snapping .rdt-mascot {
+  animation: rdt-mascot-land var(--rdt-duration-slow) var(--rdt-ease-spring);
 }
 
 /* 左下角实时遥测状态圆点 */
 .rdt-launcher__status {
   position: absolute;
-  left: 5px;
-  bottom: 5px;
+  left: 2px;
+  bottom: 2px;
   width: 5px;
   height: 5px;
   border-radius: var(--rdt-radius-full);
@@ -69,11 +81,14 @@
   background: var(--rdt-error);
 }
 
-/* 网络请求雷达脉冲外环 */
+/* 网络请求脉冲：从脚下地影向外扩散的椭圆波纹 */
 .rdt-launcher__pulse {
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
+  left: 12%;
+  right: 12%;
+  bottom: -3px;
+  height: 10px;
+  border-radius: var(--rdt-radius-full);
   border: 1.5px solid var(--rdt-launcher-pulse-color);
   opacity: 0;
   pointer-events: none;
@@ -88,9 +103,7 @@
   opacity: var(--rdt-launcher-idle-opacity);
   transition:
     transform var(--rdt-duration-slow) var(--rdt-ease-standard),
-    opacity var(--rdt-duration-slow) var(--rdt-ease-standard),
-    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+    opacity var(--rdt-duration-slow) var(--rdt-ease-standard);
 }
 
 .rdt-launcher[data-edge='right'][data-tucked='true'] {
@@ -111,8 +124,6 @@
 .rdt-launcher.is-pill-open {
   opacity: 1;
   transform: translate3d(0, -1px, 0) scale(1.04);
-  border-color: var(--rdt-launcher-border-hover);
-  box-shadow: var(--rdt-shadow-launcher-hover);
 }
 
 .rdt-launcher:hover .rdt-launcher__icon {
@@ -134,11 +145,13 @@
   cursor: grabbing;
   opacity: 1;
   transform: scale(var(--rdt-scale-drag)) rotate(var(--rdt-drag-tilt, 0deg));
-  border-color: var(--rdt-launcher-border-hover);
-  box-shadow: var(--rdt-shadow-launcher-drag);
-  transition:
-    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard),
-    border-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+  transition: none;
+}
+
+/* 拎起来时地影缩小变淡，像离地 */
+.rdt-launcher.is-dragging::before {
+  transform: translateY(6px) scaleX(0.6);
+  opacity: 0.5;
 }
 
 /* 松手磁吸弹性回弹 */
@@ -146,13 +159,11 @@
   transition:
     left var(--rdt-duration-slow) var(--rdt-ease-spring),
     top var(--rdt-duration-slow) var(--rdt-ease-spring),
-    transform var(--rdt-duration-normal) var(--rdt-ease-spring),
-    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+    transform var(--rdt-duration-normal) var(--rdt-ease-spring);
 }
 
 /* 新增错误告警微震 */
 .rdt-launcher.is-alerting {
-  border-color: var(--rdt-error-border);
   animation: rdt-launcher-shake 220ms var(--rdt-ease-spring);
 }
 
@@ -160,9 +171,11 @@
 .rdt-launcher[data-open='true'] {
   opacity: 1;
   pointer-events: auto;
-  border-color: var(--rdt-accent-border);
-  color: var(--rdt-accent-text);
-  box-shadow: var(--rdt-shadow-launcher-hover);
+}
+
+.rdt-launcher[data-open='true']::before {
+  background: var(--rdt-launcher-ground-open);
+  opacity: 0.7;
 }
 
 /* 错误数字角标 */

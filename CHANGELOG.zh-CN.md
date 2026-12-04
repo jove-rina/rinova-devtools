@@ -4,6 +4,64 @@
 
 本文档记录项目的所有重要变更。三个包（`@rinova/devtools`、`@rinova/devtools-vue`、`@rinova/devtools-react`）统一版本号。
 
+## 0.12.5 - 2026-12-04
+
+### 新增
+
+- 导出 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）：`CodeEditor` 内容字符数超过该值时同样降级为纯文本，单行超长的压缩内容不再生成数万个高亮节点。
+
+### 变更
+
+- 网络详情与重放：请求体与参数以两个 Tab 区分，参数显示数量徽标；请求头保持独立区块；参数从 URL 解析且保留重复键。重放编辑页的 参数标签与 URL 输入框双向同步，发送与「cURL」都以 URL 为准。
+- 网络详情：请求体 / 响应体标题行不再有独立的复制按钮，复制使用文本框工具栏的「复制代码」（复制的是展示的文本，JSON 为格式化后的内容）。
+- 重放编辑页的发送按钮改为「发送请求」。
+- 状态栏的采集状态由英文改为「采集」/「暂停」。
+- 放大态的面板：拖动标题栏或缩放手柄时先还原，再开始拖动或缩放；单击或双击标题栏仍只切换放大 / 还原。
+- `CodeEditor` 大文本性能：降级为纯文本的内容只渲染可视区附近的行，滚动时按需替换；搜索在内存字符串上对全文计算，高亮模式下只改动命中有变化的行。约 1.2 MB / 4.7 万行时，搜索每次输入由约 1.5 s 降到约 10–30 ms，挂载由约 5 s 降到约 0.2 s。超过 1024 字符的行分段渲染，单段文本最多标记 1000 处命中，「格式化」的 JSON 判断只在按钮可见时进行。命中计数与上一个 / 下一个跳转作用于屏幕上展示的内容。
+- 降级内容按可视区渲染后，浏览器自带的页内查找找不到窗口外的行，请使用组件自带搜索；编辑态的文本框仍持有全文。
+
+- 只读的 `CodeEditor` 内容超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000 字符）时只展示前面一段，末尾以 `… [truncated N chars]` 标出被截断的字符数；「复制代码」仍复制全文，编辑态始终为全文，搜索范围为预览。
+
+### 修复
+
+- `CodeEditor` 反复搜索不再把高亮行的文本节点越拆越碎。
+
+## 0.12.0 - 2026-12-04
+
+里程碑 3「插件排序与面板增强」的发布版本：`pluginOrder` 统一混排内置与业务插件、侧栏拖拽 / 键盘排序并持久化；主题改为「主题 × 深浅模式」正交结构，内置 5 种主题各含深浅两套；新增按钮式 `Toggle` 组件；网络 / 存储详情收敛路径口径、JSON 格式化文本展示、IMG 预览与可编辑重放；修复 console 对象参数退化与面板自身 ResizeObserver loop 报错。组件 API 与用法见 `docs/API与使用说明.md`。
+
+### 破坏性变更
+
+- `DevtoolsThemeDefinition` 结构变化：由单 `base` + `tokens` 扩展为 `{ id, label, preview?, dark?, light? }` 深浅双套增量 token 表（`dark` / `light` 至少声明其一；未声明的 token 回落到内置 `default` 主题同侧的一套）。旧格式 `{ base, tokens }` 仍兼容但已标记 deprecated：视为只提供 `base` 一侧的一套，深浅切到另一侧时按 `default` 主题该侧渲染（主题保持选中）。
+- `options.theme` 语义变化：现在解释为**主题 id**（内置 `'default' | 'emerald' | 'violet' | 'amber' | 'slate'` 或已注册的自定义主题 id），出厂 `'default'`。旧值 `'dark' | 'light' | 'auto'` 仍接受，但不再指代主题，而是映射为「默认主题 + 对应深浅模式」。
+- 迁移方式：需要固定深色 / 浅色 / 跟随系统时改用新增的 `themeMode` 选项（`DevtoolsThemeMode`）；`rt.ui.setTheme` 与持久化 `ui.theme` 中的 `'dark' | 'light' | 'auto'` 同样只切深浅模式、不改已选主题，且这三个词不能注册成主题 id。本地 `ui.theme` 旧值自动迁移（`'dark' | 'light' | 'auto'` → 默认主题 + 对应模式；旧自定义主题 id → 按其 `base` 定模式）。`DevtoolsBuiltinTheme` 保留为 `DevtoolsThemeMode` 的 deprecated 别名。
+
+### 新增
+
+- `pluginOrder?: string[]`（`DevtoolsOptions`）：覆盖内置与业务插件的扁平 id 序列，书写顺序即侧栏顺序，可混排。只决定顺序、不决定出现与否：`builtinPlugins` 仍是内置白名单，序列里写了但未注册的 id 不占位、不报错；未列入的已注册插件按 `order`（缺省 100）+ `title` 追加在后；`'settings'` 写入不生效、始终固定吸底。
+- 侧栏拖拽排序：指针按住侧栏图标移动进入拖拽，其余项平移让位并显示落点指示线；松手按最近间隙插入，Escape 或指针移出侧栏后松开则取消。键盘排序：聚焦侧栏项后 `Ctrl`/`⌘` + `↑`/`↓`（小档顶部图标条为 `←`/`→`）移动一位，侧栏项声明 `aria-keyshortcuts`，移动经 `role="status"` 区域播报。结果持久化为 `ui.pluginOrder` 并**优先于代码配置**；「设置」、主题按钮、版本号不参与排序也不是落点；悬浮球快捷胶囊顺序与侧栏一致。设置新增「面板顺序」行的「恢复默认顺序」（无记忆时禁用）；「清除本工具数据」一并清除。
+- 主题系统：新增 `themeMode` 选项与 `ui.themeMode` 持久化，新增 `DevtoolsThemeMode`、`DevtoolsBuiltinThemeId` 类型，导出 `BUILTIN_THEMES` / `BUILTIN_THEME_IDS`。内置 5 种主题（默认 / 翠绿 / 紫罗兰 / 琥珀 / 岩灰）各含深浅两套色板。设置面板「主题」为色板组（`role="radiogroup"`，含已注册自定义主题），「深浅模式」为独立 Segmented；侧栏太阳 / 月亮按钮只切深浅（跟随系统时点击变为显式的相反档），名称与 Tooltip 为「主题：{主题名} · {模式}」。新增 `ui:theme-mode`、`ui:themes`、`ui:plugin-order` 事件。
+- `Toggle` 组件（内核 `Toggle` / `toggle()` / `ToggleProps`；Vue / React `RdtToggle`）：按钮式开关，按下保持在开 / 关并以 `aria-pressed` 暴露状态；`label` / `icon` / `value` / `defaultValue` / `size` / `disabled` / `readonly` / `loading` / `ariaLabel` / `title` / `onChange`，仅图标时 `ariaLabel` 必填，Vue 支持 `v-model`。不提供 `type: 'toggle'` 配置字段。官方组件总数变为 33 个。
+- 可编辑重放：`network.replay(id, overrides?)` 新增 `ReplayOverrides`（`method` / `url` / `headers` / `body`，未提供的字段沿用原请求）。网络详情顶栏操作为 `cURL` 与 `重放`：点「重放」进入编辑态，表单预填当前请求的方法（GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS）、URL、请求头（可增删改，空 key 行发送时忽略）、请求体（GET / HEAD 禁用），改完「发送」；编辑态内「复制 cURL」与「发送」基于当前草稿，「返回」回到当前条目详情；发送产生的新条目自动选中。
+- 网络详情「请求体」「响应体」与存储详情「Value」：内容可解析为 JSON 时按格式化文本（pretty-print）展示，非 JSON 按原文展示，不提供树形视图；存储 Value 编辑与保存仍基于文本值。
+- `kind: 'img'` 详情新增「预览」区块：按条目 URL 直接渲染图片，成功标注自然尺寸「宽 × 高 px」，点击图片或图标在新标签打开原图；加载失败只显示文字说明，不出现破图。
+- 形象：`avatar?: DevtoolsAvatar`（`DevtoolsOptions`）设置悬浮球与品牌标的出厂像素形象：`'faye'`（Faye，默认，发色随主题强调色的高冷赛博少女，戴发光耳机）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。Faye 动作克制：眼睛只左右侧目，打开面板弯起笑眼微笑，成功时甩发并闪星芒，出错保持镇定只让耳机灯闪烁，睡觉时耳机灯熄灭；挂载与切入时播放未来感入场：扫描线自下而上显影，像素粒子汇聚，脚下光环扩散，耳机灯开机；王子挥剑、举剑致意、横剑格挡，常态剑身闪光；公主比心、转圈、唱歌，出错时心碎，常态眨单眼；肥猫招财猫招手、肚皮弹、炸毛，尾巴一直摇。设置新增「形象」单选组（带预览）；选择持久化为 `ui.avatar`，派发 `ui:avatar`，「清除本工具数据」回到选项值。`TitleBar` 新增 `avatar` 属性（含 Vue `RdtTitleBar`）。
+- `CodeEditor` 在 `editable` 时工具栏新增「格式化」按钮：内容为合法 JSON 时整段格式化（2 空格缩进，不改写数字与字符串字面量），否则禁用；结果经 `onChange` 回传。
+
+### 变更
+
+- 网络列表「路径」列与详情顶栏统一只显 `pathname + query`（同源与跨域同一口径，不再带 host；截断时悬停 Tooltip 仍出完整 URL）；详情信息区首行为完整 URL（可复制），URL 无法解析时各处回退显示原文。
+- `builtinPlugins` 数组只管内置白名单（书写顺序通过 `order` 参与排序）；全部插件顺序改由 `pluginOrder` 统一配置，不传时维持 `builtinPlugins` 书写顺序优先于 `order` 的现状。
+- 持久化 `ui` 结构：新增 `themeMode`、`pluginOrder` 字段；`theme` 改存主题 id（旧值按上述规则迁移）。
+- `components.html` 组件示例覆盖全部 33 个官方组件（新增 `Toggle`）。
+- 重放请求体与存储 `Value` 在发送 / 保存时压缩：JSON 内容去掉结构间空白（不重新序列化，大整数与键序保持不变）；非 JSON 原样发送 / 保存，编辑区草稿不被改写。展示用格式化也不再经过 `JSON.parse` / `JSON.stringify`。
+- 悬浮球改为无底板的 16×16 像素角色（去掉背景、边框、阴影与毛玻璃，只在脚下留地影；状态点与错误计数保留），面板左上角品牌标使用同一角色。表情随运行态切换（拖拽 > 未读错误 > 悬停或展开 > 暂停抓包或打瞌睡 > 常态）；常态会呼吸、眨眼、左右张望，约 45 秒无任何操作与消息后打瞌睡；对 DevTools 的每次操作和每条新消息播放一次反应：面板内点按与切换面板时点头、打开面板挥手冒爱心、成功提示与切换主题 / 深浅 / 视图大小 / 形象时欢呼冒星光、新日志说话冒省略号、新请求留意、新错误受惊冒「!」；遵循 `prefers-reduced-motion`。新增 Token `--rdt-launcher-mascot-size`（32px）、`--rdt-launcher-mascot-shadow`、`--rdt-launcher-ground`、`--rdt-launcher-ground-open` 与 `--rdt-mascot-*` 气泡色；`--rdt-brand-mark-size` 改为 `24px`（紧凑 `16px`、舒适 `32px`）。悬浮球不再使用 `--rdt-launcher-bg` / `-border` / `-border-hover` / `-glow` 与 `--rdt-shadow-launcher*`。
+
+### 修复
+
+- console 采集对象参数不再退化为 `[object Object]`：`JSON.stringify` 失败时改走逐属性安全读取的兜底预览（抛错 getter / `toJSON`、异常 Proxy、revoked Proxy 均不抛错），`Error`、`Map`、`Set` 与空枚举特殊对象保留类型标注；单参数失败不拖垮整行，宿主 console 调用不被打断。
+- 面板自身不再产生 ResizeObserver loop 报错污染日志：`watchLayout` 的 `onChange` 在 rAF 内包 try/catch、不再冒到宿主 `window.onerror`；`window` `error` / `unhandledrejection` 的采集通知延后一个任务合并派发，订阅者不再在事件派发中同步写布局。宿主页面的真实 RO 错误照常记录（只晚一个任务）。
+
 ## 0.11.0 - 2026-12-03
 
 里程碑 2（面板体验与组件完善）：整个面板壳层改用官方组件，原位放大、图标侧栏 + 即时 Tooltip、网络 / 存储官方 `Splitter` 两栏布局、所有删除与清空走二次确认。组件 API 与用法见 `docs/API与使用说明.md`。

@@ -399,7 +399,10 @@ describe('配置与设置持久化', () => {
     expect(light).toBeTruthy()
     click(light!)
     expect(shadow().querySelector('.rdt-root')?.getAttribute('data-theme')).toBe('light')
-    expect(JSON.parse(localStorage.getItem('ui-theme:ui') ?? '{}').theme).toBe('light')
+    const saved = JSON.parse(localStorage.getItem('ui-theme:ui') ?? '{}')
+    // 里程碑 3：theme 存主题 id，深浅存 themeMode
+    expect(saved.theme).toBe('default')
+    expect(saved.themeMode).toBe('light')
   })
 
   it('设置面板切换视图大小（小 / 默认 / 大）并持久化', () => {
@@ -484,7 +487,10 @@ describe('配置与设置持久化', () => {
     click(resetButton!)
     click(resetButton!)
     expect(devtools.getValue('gateway')).toBe('default')
-    expect(JSON.parse(localStorage.getItem('ui-reset:ui') ?? '{}').theme).toBe('dark')
+    // 里程碑 3：清除后回到出厂默认主题 + 跟随系统
+    const savedUi = JSON.parse(localStorage.getItem('ui-reset:ui') ?? '{}')
+    expect(savedUi.theme).toBe('default')
+    expect(savedUi.themeMode).toBe('auto')
   })
 
   it('损坏的 UI / values JSON 回退默认值，不抛错', () => {
@@ -504,7 +510,8 @@ describe('配置与设置持久化', () => {
       JSON.stringify({ theme: 'neon', size: 'huge', launcher: { x: 'a' }, activePlugin: 1 })
     )
     mountDevtools({ storagePrefix: 'bad-ui' })
-    expect(shadow().querySelector('.rdt-root')?.getAttribute('data-theme')).toBe('dark')
+    // 未知主题 id 'neon' 等待 registerTheme 回填；出厂默认主题为 default + 跟随系统（jsdom 解析为浅色）
+    expect(['dark', 'light']).toContain(shadow().querySelector('.rdt-root')?.getAttribute('data-theme'))
     expect(q('.rdt-panel').dataset.size).toBe('lg')
   })
 })

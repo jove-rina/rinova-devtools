@@ -6,8 +6,8 @@ export { VERSION } from './version'
 export { h, icon, button, field, empty, tag, segmented } from './ui/dom'
 export type { ButtonOptions } from './ui/dom'
 export type { EmptyOptions, FieldOptions } from './ui/dom'
-export { Empty, Field, ScrollArea, Section, StatusBar, Toolbar, scrollArea, section, statusBar, toolbar } from './ui/layout'
-export type { EmptyProps, FieldProps, ScrollAreaProps, SectionProps, StatusBarProps, ToolbarProps } from './ui/layout'
+export { Empty, Field, Grid, GridItem, ScrollArea, Section, StatusBar, Toolbar, grid, gridItem, scrollArea, section, statusBar, toolbar } from './ui/layout'
+export type { EmptyProps, FieldProps, GridAlign, GridGap, GridGapToken, GridItemProps, GridProps, ScrollAreaProps, SectionProps, StatusBarProps, ToolbarProps } from './ui/layout'
 export { Splitter } from './ui/splitter'
 export type { SplitterProps } from './ui/splitter'
 export { Dialog } from './ui/dialog'
@@ -16,12 +16,12 @@ export { TitleBar, WindowControls, SideNav } from './ui/shell-chrome'
 export type { TitleBarProps, WindowControlsProps, SideNavProps } from './ui/shell-chrome'
 export { DatePicker } from './ui/date-picker'
 export type { DatePickerProps, DatePickerValue, DateRange } from './ui/date-picker'
-export { CodeEditor, CODE_EDITOR_HIGHLIGHT_MAX_LINES } from './ui/code-editor'
+export { CodeEditor, CODE_EDITOR_HIGHLIGHT_MAX_CHARS, CODE_EDITOR_HIGHLIGHT_MAX_LINES, CODE_EDITOR_PREVIEW_CHARS } from './ui/code-editor'
 export type { CodeEditorProps } from './ui/code-editor'
 export { defineComponent, mount } from './ui/component'
 export type { ComponentDef, ComponentHandle, ComponentView } from './ui/component'
-export { Button, BUTTON_CONFIRM_MS, Input, Textarea, Tag, Segmented, input, textarea, switchControl, checkbox, radio, Switch, Checkbox, Radio } from './ui/form-controls'
-export type { ButtonProps, InputProps, TextareaProps, TagProps, SegmentedItem, SegmentedProps, SwitchProps, CheckboxProps, RadioProps } from './ui/form-controls'
+export { Button, BUTTON_CONFIRM_MS, Input, Textarea, Tag, Segmented, input, textarea, switchControl, toggle, checkbox, radio, Switch, Toggle, Checkbox, Radio } from './ui/form-controls'
+export type { ButtonProps, InputProps, TextareaProps, TagProps, SegmentedItem, SegmentedProps, SwitchProps, ToggleProps, CheckboxProps, RadioProps } from './ui/form-controls'
 export { CheckboxGroup, RadioGroup, checkboxGroup, radioGroup } from './ui/choice-groups'
 export type { CheckboxGroupProps, RadioGroupProps, ChoiceGroupOption } from './ui/choice-groups'
 export { createPopup } from './ui/popup'
@@ -50,12 +50,15 @@ export type {
   DevtoolsAction,
   DevtoolsActionContext,
   DevtoolsBuiltinTheme,
+  DevtoolsBuiltinThemeId,
   DevtoolsDensity,
   DevtoolsInstance,
   DevtoolsOptions,
   DevtoolsPlugin,
   DevtoolsTheme,
   DevtoolsThemeDefinition,
+  DevtoolsThemeMode,
+  DevtoolsAvatar,
   DefaultCorner,
   DockSide,
   FloatRect,
@@ -69,9 +72,12 @@ export type {
   PanelPosition,
   PanelSize,
   PluginContext,
+  ReplayOverrides,
   ToastTone,
   ValueMap
 } from './types'
+
+export { BUILTIN_THEMES, BUILTIN_THEME_IDS } from './themes'
 
 /** 仅用于获得类型推断，运行时原样返回 */
 export function definePlugin(plugin: DevtoolsPlugin): DevtoolsPlugin {

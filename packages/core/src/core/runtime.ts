@@ -1,10 +1,12 @@
 import type {
   ConfigValue,
+  DevtoolsAvatar,
   DevtoolsAction,
   DevtoolsInstance,
   DevtoolsOptions,
   DevtoolsTheme,
   DevtoolsThemeDefinition,
+  DevtoolsThemeMode,
   PanelPosition,
   PanelSize,
   ToastTone,
@@ -21,7 +23,9 @@ export interface ResolvedOptions extends DevtoolsOptions {
   appName: string
   version: string
   theme: DevtoolsTheme
+  themeMode: DevtoolsThemeMode
   size: PanelSize
+  avatar: DevtoolsAvatar
   storagePrefix: string
 }
 
@@ -30,15 +34,26 @@ export type SplitPlugin = 'network' | 'storage'
 export interface RuntimeUi {
   getTheme(): DevtoolsTheme
   getThemes(): DevtoolsThemeDefinition[]
+  getThemeMode(): DevtoolsThemeMode
   getSize(): PanelSize
   getMaximized(): boolean
   getAutoTuck(): boolean
   getPanelPos(): PanelPosition | null
+  /** 悬浮球与面板品牌标的像素形象 */
+  getAvatar(): DevtoolsAvatar
+  setAvatar(avatar: DevtoolsAvatar): void
   setTheme(theme: DevtoolsTheme): void
+  setThemeMode(mode: DevtoolsThemeMode): void
   setSize(size: PanelSize): void
   setMaximized(maximized: boolean): void
   setAutoTuck(autoTuck: boolean): void
   setPanelPos(pos: PanelPosition | null): void
+  /** 侧栏拖拽 / 键盘排序记忆（不含 settings）；null 表示无记忆、按代码配置 */
+  getPluginOrder(): string[] | null
+  /** 写入排序记忆；传 null 清除记忆回到代码配置顺序 */
+  setPluginOrder(order: string[] | null): void
+  /** 「恢复默认顺序」：清除排序记忆并广播 reset 标记（供壳层播报） */
+  resetPluginOrder(): void
   /** 网络 / 存储列表栏占比（百分比）；未记住时返回 null */
   getSplit(plugin: SplitPlugin): number | null
   setSplit(plugin: SplitPlugin, size: number | null): void
