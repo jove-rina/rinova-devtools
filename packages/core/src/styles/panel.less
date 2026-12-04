@@ -232,12 +232,11 @@
 .rdt-panel:not([data-positioned='true'])[data-corner='top-left'] .rdt-panel__resize[data-edge='top-left'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='right'],
 .rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top'],
-.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'],
-.rdt-panel[data-maximized='true'] .rdt-panel__resize {
+.rdt-panel:not([data-positioned='true'])[data-corner='top-right'] .rdt-panel__resize[data-edge='top-right'] {
   display: none;
 }
 
-/* 单行紧凑合并顶栏，可按住任意拖拽（放大态除外） */
+/* 单行紧凑合并顶栏，可按住任意拖拽（放大态下拖拽会先还原） */
 .rdt-panel__header {
   grid-row: 1;
   grid-column: 1;

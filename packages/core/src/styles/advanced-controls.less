@@ -248,19 +248,6 @@
   min-height: var(--rdt-control-h);
 }
 
-.rdt-code-editor__notice {
-  flex: 0 0 auto;
-  max-inline-size: 100%;
-  margin-inline-start: auto;
-  overflow-wrap: anywhere;
-  color: var(--rdt-text-secondary);
-  font-size: var(--rdt-text-sm);
-}
-
-.rdt-code-editor__notice[hidden] {
-  display: none;
-}
-
 .rdt-code-editor__view {
   .rdt-scrollbars();
   position: relative;
@@ -358,6 +345,23 @@
   color: var(--rdt-text-tertiary);
   content: attr(data-line);
   user-select: none;
+}
+
+/* 纯文本模式按可视区渲染：关闭滚动锚定，避免替换行节点时浏览器自行修正 scrollTop */
+.rdt-code-editor.is-plain .rdt-code-editor__view {
+  overflow-anchor: none;
+}
+
+/* 不可见的最宽行，只用来撑开未渲染行的横向滚动范围 */
+.rdt-code-editor__probe {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.rdt-code-editor.is-numbered .rdt-code-editor__probe {
+  padding-inline-start: 4ch;
 }
 
 .rdt-code-editor__line.is-current {

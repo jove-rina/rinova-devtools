@@ -1,12 +1,13 @@
 import type { NetworkEntry, ReplayOverrides } from '../types'
 import type { Runtime } from '../core/runtime'
 import { toCurl } from '../utils/curl'
-import { displayPath, formatBytes, formatClock, formatDuration, fullUrl, isProbablyJSON, prettyJSON } from '../utils/format'
+import { displayPath, formatBytes, formatClock, formatDateTime, formatDuration, fullUrl, isProbablyJSON, prettyJSON, queryEntries } from '../utils/format'
 import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Input, Switch } from '../ui/form-controls'
 import { CodeEditor } from '../ui/code-editor'
 import { Toolbar } from '../ui/layout'
+import { Tabs } from '../ui/tabs'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
 import { defineTable, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
@@ -96,8 +97,8 @@ const COLUMNS: TableColumn<NetRow>[] = [
   },
   { key: 'kind', title: '类型', width: '72px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
   {
-    key: 'startAt', title: '开始时间', width: '96px', align: 'right', sortable: true,
-    render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatClock(row.startAt) })
+    key: 'startAt', title: '开始时间', width: '120px', align: 'right', sortable: true,
+    render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatDateTime(row.startAt) })
   }
 ]
 
@@ -190,7 +191,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         dense: true,
         ...persisted,
         virtual: { rowHeight: rowHeight(), overscan: 6 },
-        defaultHiddenKeys: ['size', 'kind', 'startAt'],
+        defaultHiddenKeys: persisted.defaultHiddenKeys ?? ['size', 'kind'],
         activeRowKey: selectedId ?? lastViewedId,
         rowClass: netRowClass,
         onRowClick: (key) => openDetail(String(key))
@@ -344,23 +345,18 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       /**
        * 请求体 / 响应体区块：统一格式化文本展示——JSON pretty-print，其余原文；
-       * 标题行右侧为复制按钮，复制的是原始报文（不是格式化后的文本）。
+       * 标题行只有标题，复制由 CodeEditor 工具栏的「复制代码」完成。
        */
-      const bodyBlock = (title: string, text: string): HTMLElement[] => {
-        const copyBtn = button('', {
-          icon: 'copy',
-          tone: 'ghost',
-          title: `复制${title}`,
-          onClick: () => {
-            flashCopied(copyBtn)
-            void ctx.copy(text)
-          }
-        })
+      const bodyView = (title: string, text: string): HTMLElement => {
         const json = isProbablyJSON(text)
         const view = mount(CodeEditor, { code: json ? prettyJSON(text) : text, language: json ? 'json' : 'text', ariaLabel: title })
         detailHandles.push(view)
-        return [h('div', { class: 'rdt-detail__title' }, [h('span', { text: title }), copyBtn]), view.el]
+        return view.el
       }
+      const bodyBlock = (title: string, text: string): HTMLElement[] => [
+        h('div', { class: 'rdt-detail__title' }, [h('span', { text: title })]),
+        bodyView(title, text)
+      ]
 
       /** IMG 详情「预览」区块：直接引用 URL 渲染，失败给文字说明不出现破图（交互设计 2.3） */
       const imgPreview = (entry: NetworkEntry) => {
@@ -426,13 +422,13 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             detailSignature = ''
             renderAll()
             ctx.toast('已重放请求', 'success')
-          },
-          onCancel: exitEdit
+          }
         })
         detailHandles.push(editor)
         master.title.replaceChildren(
           h('span', { class: 'rdt-detail-bar__text', text: '调试' }),
-          editor.titleAction
+          h('div', { class: 'rdt-toolbar__spacer' }),
+          ...editor.titleActions
         )
         clear(master.content)
         master.content.append(editor.el)
@@ -444,11 +440,11 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           h('span', { class: 'rdt-detail__hint', text: hint, dataset: { tip } })
         ])
 
-      const kv = (data: Record<string, string>) =>
+      const kv = (data: Record<string, string> | Array<[string, string]>) =>
         h(
           'div',
           { class: 'rdt-kv' },
-          Object.entries(data).map(([key, value]) => [
+          (Array.isArray(data) ? data : Object.entries(data)).map(([key, value]) => [
             h('span', { class: 'rdt-kv__key', text: key }),
             h('span', { class: 'rdt-kv__value', text: value })
           ])
@@ -564,14 +560,33 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         // IMG 详情在信息区之后、请求头之前插入「预览」区块（交互设计 2.3）
         if (entry.kind === 'img') detailEl.appendChild(imgPreview(entry))
 
+        // 请求头独立成段；请求体与参数以 Tab 区分（参数从 URL 解析，保留重复键）
+        const headerNames = Object.keys(entry.requestHeaders)
+        const queryRows = queryEntries(entry.url) ?? []
         const reqSection = h('div', { class: 'rdt-detail__section' }, [
           headTitle('请求头', '仅页面可见', 'cURL 不含浏览器自动添加的头'),
-          Object.keys(entry.requestHeaders).length
-            ? kv(entry.requestHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+          headerNames.length ? kv(entry.requestHeaders) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
         ])
-        if (entry.requestBody) reqSection.append(...bodyBlock('请求体', entry.requestBody))
         detailEl.appendChild(reqSection)
+        const reqTabs = mount(Tabs, {
+          ariaLabel: '请求体与参数',
+          defaultActiveKey: 'body',
+          items: [
+            {
+              key: 'body',
+              label: '请求体',
+              content: entry.requestBody ? bodyView('请求体', entry.requestBody) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+            },
+            {
+              key: 'query',
+              label: '参数',
+              badge: queryRows.length,
+              content: queryRows.length ? kv(queryRows) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+            }
+          ]
+        })
+        detailHandles.push(reqTabs)
+        detailEl.appendChild(h('div', { class: 'rdt-detail__section' }, [reqTabs.el]))
 
         const resSection = h('div', { class: 'rdt-detail__section' }, [
           headTitle('响应头', '仅 CORS 公开', 'Set-Cookie 不对页面公开'),

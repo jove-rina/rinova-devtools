@@ -238,7 +238,7 @@ describe('网络面板', () => {
     ) as HTMLButtonElement
     await click(replay)
     // 「重放」先进按当前请求预填的编辑页，点发送才真正重发
-    click([...q('.rdt-replay-edit').querySelectorAll('button')].find((button) => button.textContent === '发送')!)
+    click([...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent === '发送请求')!)
     await tick(40)
     expect(fetchSpy).toHaveBeenCalledTimes(3)
     expect(devtools.network.entries()).toHaveLength(3)

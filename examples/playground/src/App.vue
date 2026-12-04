@@ -101,6 +101,8 @@ async function request(label: string, input: string, init?: RequestInit) {
 
 const loadSummary = () => request('读取汇总', '/api/summary')
 const slowRequest = () => request('慢请求', '/api/slow')
+const largeRequest = () => request('大响应', '/api/large')
+const searchRequest = () => request('带参搜索', '/api/search?keyword=PM-2411&status=PASS&page=1&pageSize=20')
 const failRequest = () => request('模拟 500', '/api/error')
 const createQuote = () =>
   request('提交报价', '/api/quotes', {
@@ -248,6 +250,7 @@ onMounted(() => {
           <a class="btn btn--ghost" href="./components-native.html">原生组件</a>
           <a class="btn btn--ghost" href="./components-vue.html">Vue 组件</a>
           <a class="btn btn--ghost" href="./components-react.html">React 组件</a>
+          <a class="btn btn--ghost" href="./large-code.html">大文本 CodeEditor</a>
         </nav>
 
         <div class="hint">
@@ -358,6 +361,14 @@ onMounted(() => {
               <button class="dbg" @click="slowRequest">
                 <Zap :size="15" />
                 <span>慢请求 1.2s</span>
+              </button>
+              <button class="dbg" @click="largeRequest">
+                <FileText :size="15" />
+                <span>大响应 ~6MB</span>
+              </button>
+              <button class="dbg" @click="searchRequest">
+                <Activity :size="15" />
+                <span>带参搜索 GET</span>
               </button>
               <button class="dbg dbg--danger" @click="failRequest">
                 <Terminal :size="15" />

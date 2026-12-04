@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shellQuote, toCurl } from '../src/utils/curl'
-import { formatBytes, formatClock, formatDuration, id, isProbablyJSON, minifyJSON, normalizeHeaders, prettyJSON, previewValue, requestUrl, shortUrl, truncate } from '../src/utils/format'
+import { formatBytes, formatClock, formatDateTime, formatDuration, id, isProbablyJSON, minifyJSON, normalizeHeaders, prettyJSON, previewValue, requestUrl, shortUrl, truncate } from '../src/utils/format'
 
 describe('toCurl', () => {
   it('生成带 header 与 JSON body 的 cURL', () => {
@@ -82,6 +82,7 @@ describe('format utils', () => {
     expect(formatDuration(Number.NaN)).toBe('—')
     expect(formatDuration(-1)).toBe('—')
     expect(formatClock(Date.UTC(2020, 0, 2, 3, 4, 5, 6))).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/)
+    expect(formatDateTime(new Date(2020, 0, 2, 3, 4, 5, 6).getTime())).toBe('01-02 03:04:05')
     expect(truncate('abcd', 10)).toBe('abcd')
     expect(truncate('abcdef', 3)).toBe('abc…')
     expect(previewValue(() => {})).toContain('[Function')

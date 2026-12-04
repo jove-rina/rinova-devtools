@@ -5,6 +5,28 @@ English | [简体中文](./CHANGELOG.zh-CN.md)
 All notable changes to this project are documented here. The three packages
 (`@rinova/devtools`, `@rinova/devtools-vue`, `@rinova/devtools-react`) are versioned together.
 
+## 0.12.5 - 2026-12-04
+
+### Added
+
+- `CODE_EDITOR_HIGHLIGHT_MAX_CHARS` (50 000) export: `CodeEditor` content longer than this also falls back to plain text, so one huge minified line no longer produces tens of thousands of highlight nodes.
+
+### Changed
+
+- Network details and replay: request body and Params are split into two tabs with a count badge on Params; request headers stay in their own section. Params is parsed from the URL and keeps duplicate keys. The replay editor's Params tab is two-way synced with the URL field, and sending and「cURL」use the URL.
+- Network details: the request-body and response-body title rows no longer have a separate copy button; copy through the「复制代码」button in the text box toolbar, which copies the displayed (pretty-printed for JSON) text.
+- Replay editor: the send button is labelled「发送请求」.
+- Status bar: the capture state reads「采集」/「暂停」 instead of "capturing" / "paused".
+- Maximized panel: dragging the header or a resize handle now restores the panel first and then drags or resizes it. A single or double click on the header still toggles maximize / restore.
+- `CodeEditor` performance on large content: plain-text (downgraded) documents now render only the lines near the viewport and swap them while scrolling; search runs on in-memory strings across the whole document, and highlight-mode search only touches the lines whose hits changed. At ~1.2 MB / 47k lines a search keystroke drops from ~1.5 s to ~10–30 ms and mounting from ~5 s to ~0.2 s. Lines longer than 1024 characters are rendered in chunks, at most 1000 hits are marked per text segment, and the「格式化」JSON check only runs when the button is visible. Hit counts and previous / next navigation apply to the content on screen.
+- Because downgraded content is windowed, the browser's own find-in-page no longer sees lines outside the window; use the editor search. The editable textarea still holds the full text.
+
+- Read-only `CodeEditor` content longer than `CODE_EDITOR_PREVIEW_CHARS` (20 000) shows only a preview ending with `… [truncated N chars]`; the「复制代码」button still copies the full text, editable mode always shows the full text, and search covers the preview.
+
+### Fixed
+
+- Repeated `CodeEditor` searches no longer fragment highlighted lines into ever more text nodes.
+
 ## 0.12.0 - 2026-12-04
 
 Milestone 3 (plugin ordering and panel enhancements): `pluginOrder` mixes built-in and business plugins in one flat id sequence, and the side nav can be reordered by drag or keyboard with persistence; theming becomes "theme id × dark/light mode" with 5 built-in themes that each ship dark and light token sets; a new button-style `Toggle` component; network and storage details now show `pathname + query` only, offer a text / JSON-tree switch, an IMG preview, and an editable replay; fixes for console object arguments degrading to `[object Object]` and the panel's own ResizeObserver loop errors. Component APIs and usage are documented in `docs/API与使用说明.md`.

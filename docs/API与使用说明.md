@@ -2,7 +2,7 @@
 
 # API 与使用说明
 
-> 状态：对应当前 `feature_milestone_3` 上的实现。包版本是 `0.12.0`；里程碑 3「插件排序与面板增强」的变更已并入本文，尚未随正式版本发布。
+> 状态：对应当前 `feature_milestone_3` 上的实现。包版本是 `0.12.5`；里程碑 3「插件排序与面板增强」的变更已并入本文，尚未随正式版本发布。
 > 关联：[架构设计](./架构设计.md) 记录选型与方案；本文记录已落地的 API 与用法。[内置组件产品需求](./milestones/1-内置组件/产品需求.md) 记录本里程碑的需求与优先级。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
@@ -145,10 +145,10 @@ handle.dispose()
 - **Tabs**：`items`、`activeKey` / `defaultActiveKey`、`placement`（`'top' | 'left'`）、`onChange`
 - **JsonView**：用 `--rdt-syn-*` 区分键和值类型；可展开 `Error` / `Map` / `Set`，并用与键名分开的弱徽章标记类型。`Date` 展示类型标记和可读的 `YYYY-MM-DD HH:mm:ss UTC`，不是带引号的 ISO 字符串。悬停或聚焦时显示「复制值」和「复制路径」。成功显示「已复制」，失败显示「复制失败」，均在 1200ms 后还原。期间再次点击会重新复制并重启该按钮的计时。反馈期间保持该行复制按钮可见，按钮宽度和无障碍名称保持不变。每个 JsonView 通过一个实时状态区播报「已复制值」「已复制路径」或「复制失败」。`onCopy` 继续接收 `{ text, ok }`。刷新数据时会尽量保留已展开路径和当前页。数组长度超过 `JSON_VIEW_PAGE_SIZE`（100）时采用「上树下分页」，分页条始终贴底，分页态默认高 `20rem`，独占确定高度的分栏窗格或滚动区时填满容器。翻页后树区从顶部显示，普通对象不分页。含换行或超过 96 字的长文本默认折叠为 3 行，提供「展开 / 收起」。
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
-- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，并在工具栏行尾给出「内容较大，已用纯文本展示」。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
+- **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，工具栏不再给出额外说明。只读且内容超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000 字符）时只展示前面一段，末尾以 `… [truncated N chars]` 标出被截断的字符数，「复制代码」仍复制全文；编辑态（`editable`）始终是全文。降级后只渲染可视区附近的行（滚动时按需替换），搜索只作用于展示的内容（即预览）。单段文本最多标记 1000 处命中，超长行分段渲染。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
 - **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'faye'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
-- **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。悬浮球单击只开关面板。
+- **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。放大态下拖动标题栏或拖动缩放手柄会先还原，再开始拖动或缩放（拖动标题栏时面板保持按下点在面板内的相对位置）；单击或双击标题栏仍只切换放大 / 还原。悬浮球单击只开关面板。
 - **SideNav**：`items`、`footer`、`indicator`、`ariaLabel`。选中态为左缘 2px 中性竖条（主文字色）、图标主文字色、无底色；悬停只有中性浅底；无渐变、彩色阴影与按下缩放。主题 Token：`--rdt-nav-indicator`、`--rdt-nav-icon`、`--rdt-nav-icon-hover`、`--rdt-nav-icon-selected`、`--rdt-nav-bg-hover`、`--rdt-nav-bg-selected`、`--rdt-nav-radius`；`--rdt-rail-indicator` 保留一个版本作为 `--rdt-nav-indicator` 的别名，已弃用，自定义主题请改用新 Token。侧栏只有图标一种形态，没有展开 / 收起与名称标签；页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
@@ -271,7 +271,7 @@ const dialog = mount(Dialog, {
 | `Table` | `columns`（列 `fill` / `minWidth` / `resizable` / `hideable`）、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths`、`virtual`、`rowClass` | `onSortChange`、`onRowClick`（含行上 Enter / Space）、选择变更、`onColumnVisibilityChange`、`onColumnWidthChange`。列设置经右键或表头 Shift+F10 打开；关键列默认至少 160px |
 | `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；`Error` / `Map` / `Set` 用弱徽章，`Date` 为可读 UTC 时间；「复制值」与「复制路径」可区分；数组超过 `JSON_VIEW_PAGE_SIZE`（100）项时上树下分页，默认高度首屏可见；长文本默认折叠 |
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
-| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`editable`、`ariaLabel` | `onChange(code)`（`editable` 时每次输入触发）、`onCopy`。Vue 下 `RdtCodeEditor` 的 `editable` 可配合 `v-model` 绑定 `code`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行时降级为纯文本，工具栏提示「内容较大，已用纯文本展示」，仍可阅读、搜索和复制 |
+| `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`editable`、`ariaLabel` | `onChange(code)`（`editable` 时每次输入触发）、`onCopy`。Vue 下 `RdtCodeEditor` 的 `editable` 可配合 `v-model` 绑定 `code`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行或 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）字符时降级为纯文本并按可视区渲染；只读且超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000）字符时只展示截断预览，复制仍为全文 |
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
 
@@ -645,7 +645,7 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 
 - `Dialog` 是原生模态对话框，`content` 接受文本或原生 DOM 节点，`onClose(result)` 区分 `'confirm'` 和 `'cancel'`。如需禁止点击遮罩取消，设置 `closeOnBackdrop: false`。`mask` 默认 `true`，与 `modal` 独立；无遮罩时不能靠点击背景关闭。可按住对话框自己的标题栏拖动。面板级对话框随面板关闭而关闭，放大 / 还原时保持打开，拖拽夹在面板内并跟随面板；页面级对话框不用 `showModal()` 锁整页，也不随面板关闭，打开时仍可操作窗口按钮；遮罩挖空只紧紧包住真实、可点的标题栏，面板关闭后去掉挖空。Dialog 有合理最小宽度，短文案时不会收成窄条。对话框内的 `Select`、`DatePicker` 等定位浮层会挂到当前对话框内；`Esc` 先关闭内层浮层，再取消对话框。
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；不传 `range` 时为单日，点选即关闭。`range: true` 时选择两个日期后返回 `[start, end]`。可用 `min` / `max` 限制可选范围，并通过月标题做年 / 月快选。`value` 用于受控模式，`defaultValue` 用于指定初值。`readonly` 时可打开查看，但不能改选。
-- `CodeEditor` 默认只读查看，设置 `editable` 后可直接编辑（编辑结果经 `onChange` 回传）；支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制。
+- `CodeEditor` 默认只读查看，设置 `editable` 后可直接编辑（编辑结果经 `onChange` 回传）；支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（默认 50 000）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制（只读超大内容的搜索范围是预览）。降级内容只把可视区附近的行放进 DOM，因此浏览器自带的页内查找（Ctrl+F）找不到未渲染的行，请使用组件自带搜索；编辑态的文本框仍持有全文。
 
 `RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
 
@@ -1034,8 +1034,8 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 - 详情顶栏固定在最上方，第一个元素是「返回」（无障碍名称「返回列表」），其后为方法标签与路径（与列表同口径只显 `pathname + query`，悬停出完整 URL）；`cURL`、`重放` 在同行的右侧，仅 `fetch` / `xhr` 显示（IMG、Socket 不显示）。「返回」或 Escape 回到列表占满，刚看过的行保持高亮并获得焦点；原行不存在（被过滤或刚才是新增）时列表区域获得焦点。Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，内层控件（确认态按钮、浮层、对话框、重放编辑态）先处理——编辑态中未被输入控件消费的 Escape 先退出编辑态，再按才关详情；详情未打开时不关闭面板，面板没有全局 Escape 关闭，窗口「关闭」按钮的提示与名称都是「关闭」。
 - 信息区首行为完整 URL（协议 + 域名 + 端口 + 路径 + query，可复制），其后是状态、耗时、大小、类型（含开始时间）。URL 无法解析时，列表、顶栏与「URL」行都回退显示原文。
 - `kind: 'img'` 的详情在信息区之后、请求头之前有「预览」区块：按条目 URL 直接渲染图片，加载成功在图下标注自然尺寸「宽 × 高 px」，点击图片或标题行图标在新标签打开原图；加载失败只显示一行文字说明，不出现破图。
-- 请求头 / 响应头键值表以带边框卡片展示；长说明改为标题旁短标签，悬停显示完整说明；请求体 / 响应体可解析为 JSON 时以格式化文本（pretty-print）展示，非 JSON 按原文展示，不提供树形视图。复制按钮位置不变。
-- 操作：`cURL`（按原始记录复制）、`重放`（进入编辑态：详情内容区换成表单，预填当前请求的方法 `Select`、URL `Input`、请求头键值行可增删改、请求体 `Textarea`，顶栏标题变为「重放」；编辑态内「复制 cURL」与「发送」都基于当前草稿，「返回」回到当前条目详情而非列表）。URL 为空或无法解析时「发送」禁用；key 为空的请求头行发送时忽略；GET / HEAD 禁用请求体。发送走 `replay(id, overrides)` 按草稿重发，产生的新条目自动选中。
+- 请求头 / 响应头键值表以带边框卡片展示；长说明改为标题旁短标签，悬停显示完整说明；请求体 / 响应体可解析为 JSON 时以格式化文本（pretty-print）展示，非 JSON 按原文展示，不提供树形视图。请求体 / 响应体标题行不再提供独立复制按钮，复制使用文本框工具栏的「复制代码」（复制的是展示的格式化文本）。请求头与参数以 Tab 区分；参数从 URL 解析，保留重复键。
+- 操作：`cURL`（按原始记录复制）、`重放`（进入编辑态，顶栏右侧为「发送请求」与「cURL」：详情内容区换成表单，预填当前请求的方法 `Select`、URL `Input`、请求头独立成段；请求体与参数以 Tab 区分，参数的键值行可增删改，并与 URL 双向同步（改 参数回写 URL，改 URL 回填 参数），发送与 cURL 都以 URL 为准、请求体 `Textarea`，顶栏标题变为「重放」；编辑态内「复制 cURL」与「发送」都基于当前草稿，「返回」回到当前条目详情而非列表）。URL 为空或无法解析时「发送」禁用；key 为空的请求头行发送时忽略；GET / HEAD 禁用请求体。发送走 `replay(id, overrides)` 按草稿重发，产生的新条目自动选中。
 - 请求和响应头只显示页面脚本可采集的部分。浏览器自动追加且未公开的请求头、响应的 `Set-Cookie` 和未通过 CORS 公开的跨域响应头不在此列；需要查看实际发送的头时请使用浏览器原生网络面板。复制的 cURL 可能包含业务设置的 `Authorization`，分享前请先脱敏。
 
 **已知限制**

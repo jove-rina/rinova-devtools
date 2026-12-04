@@ -644,6 +644,39 @@
   width: 100%;
 }
 
+.rdt-replay-edit__head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.rdt-replay-edit__method {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.rdt-replay-edit__url {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 方法与 URL 视作一个输入组：中间不留间距，接缝处圆角归零、边框重叠一像素 */
+.rdt-replay-edit__method .rdt-select-trigger {
+  height: var(--rdt-control-h);
+  min-height: var(--rdt-control-h);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.rdt-replay-edit__url .rdt-input-wrap {
+  height: var(--rdt-control-h);
+  margin-inline-start: -1px;
+}
+
+.rdt-replay-edit__url .rdt-input-wrap .rdt-input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
 .rdt-replay-edit .rdt-code-editor__view {
   min-height: 120px;
   font-size: var(--rdt-text-xs);
@@ -679,9 +712,3 @@
   flex: none;
 }
 
-.rdt-replay-edit__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--rdt-space-3);
-  margin-top: var(--rdt-space-2);
-}

@@ -642,16 +642,14 @@ it('arms an official Button confirm and only runs on the second click', () => {
   }
 })
 
-it('shows a CodeEditor downgrade notice and keeps toolbar controls the same height', () => {
+it('keeps CodeEditor toolbar controls the same height after a downgrade', () => {
   const short = 'const ok = 1'
   const long = Array.from({ length: CODE_EDITOR_HIGHLIGHT_MAX_LINES + 1 }, (_, index) => `const n${index} = ${index}`).join('\n')
   const editor = mount(CodeEditor, { language: 'js', code: short })
   try {
-    expect(editor.el.querySelector('.rdt-code-editor__notice')?.hasAttribute('hidden')).toBe(true)
     editor.setProps({ language: 'js', code: long })
-    const notice = editor.el.querySelector<HTMLElement>('.rdt-code-editor__notice')
-    expect(notice?.hidden).toBe(false)
-    expect(notice?.textContent).toBe('内容较大，已用纯文本展示')
+    expect(editor.el.classList.contains('is-plain')).toBe(true)
+    expect(editor.el.querySelector('.rdt-code-editor__notice')).toBeNull()
     const search = editor.el.querySelector('input')!
     const copy = [...editor.el.querySelectorAll('button')].find((item) => item.textContent?.includes('复制代码'))!
     expect(search.hidden).toBe(false)

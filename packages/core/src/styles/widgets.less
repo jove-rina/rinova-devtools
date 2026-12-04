@@ -1016,6 +1016,12 @@
   cursor: default;
 }
 
+/* 详情内的代码区与「无」占位文字与键值表同字号（--rdt-text-xs），与标题保持一致的层级 */
+.rdt-detail .rdt-code-editor__view,
+.rdt-detail__section .rdt-faint {
+  font-size: var(--rdt-text-xs);
+}
+
 .rdt-spinner {
   display: inline-block;
   width: 11px;

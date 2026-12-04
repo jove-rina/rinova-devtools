@@ -488,7 +488,7 @@ mount(JsonView, {
         variant('两列 compact', mount(KeyValue, {
           columns: 2, compact: true,
           items: [
-            { key: '版本', value: '0.12.0' },
+            { key: '版本', value: '0.12.5' },
             { key: '主题', value: 'emerald' },
             { key: '密度', value: 'md' },
             { key: '端口', value: 5178, copyable: true }

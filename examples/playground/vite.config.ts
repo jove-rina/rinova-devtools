@@ -5,9 +5,49 @@ import vue from '@vitejs/plugin-vue'
 
 const CRLF = String.fromCharCode(13, 10)
 
+/** 大响应：形态接近真实审批 / 报价接口，格式化后约 1.2 MB、数万行，首次请求时生成并缓存 */
+let largePayload: unknown
+function buildLargePayload(): unknown {
+  largePayload ??= {
+    code: '200',
+    msg: 'success',
+    data: {
+      records: Array.from({ length: 4000 }, (_, index) => ({
+        id: 417 - index,
+        code: `PR26120301${String(index).padStart(4, '0')}`,
+        custCode: 'CN26090100397',
+        item: `F2026120${index % 10}`,
+        status: index % 3 ? 3 : 0,
+        extValues: { 'creator.name': '超级管理员', 'custCode.name': 'APG-SC', 'prdTypeCode.name': '背带裤', 'verifystate.name': '审批中' },
+        bomList: Array.from({ length: 4 }, (_, j) => ({
+          id: index * 10 + j,
+          mtrType: '面料',
+          mtrCode: 'BF261132700002',
+          part: `面料${j}`,
+          col: ['咖啡色', '湖蓝'],
+          nestingConsp: 0,
+          purUnit: 'MI',
+          commonLossRate: 3,
+          isDeleted: 0,
+          createTime: '2026-12-03T17:59:53.000+08:00'
+        })),
+        qtyColList: Array.from({ length: 3 }, (_, j) => ({
+          id: j,
+          gcChina: '奶白',
+          gcEng: 'white',
+          prdQty: 20000,
+          qtyMdls: [{ mdl: '40', prdQty: 10000 }, { mdl: '42', prdQty: 10000 }]
+        }))
+      }))
+    }
+  }
+  return largePayload
+}
+
 /** 演示用 API：真实 fetch 请求，便于 DevTools 网络面板采集 */
 function mockApi(): Plugin {
   const routes: Record<string, (body: string) => { status?: number; json: unknown; delay?: number }> = {
+    '/api/large': () => ({ delay: 300, json: buildLargePayload() }),
     '/api/summary': () => ({
       json: {
         quotes: 42,
@@ -63,6 +103,12 @@ function mockApi(): Plugin {
       })
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
+        if (url.pathname === '/api/search') {
+          const query = Object.fromEntries(url.searchParams)
+          res.setHeader('content-type', 'application/json; charset=utf-8')
+          res.end(JSON.stringify({ query, total: 3, items: [{ id: 'PM-2411-042', status: query.status }, { id: 'PM-2411-041', status: query.status }, { id: 'PM-2411-038', status: query.status }] }))
+          return
+        }
         if (url.pathname === '/api/image' || url.pathname === '/api/image-missing') {
           const missing = url.pathname === '/api/image-missing'
           res.statusCode = missing ? 404 : 200
@@ -115,7 +161,8 @@ export default defineConfig({
         bare: fileURLToPath(new URL('bare.html', import.meta.url)),
         default: fileURLToPath(new URL('default.html', import.meta.url)),
         gallery: fileURLToPath(new URL('gallery.html', import.meta.url)),
-        flowClip: fileURLToPath(new URL('flow-clip.html', import.meta.url))
+        flowClip: fileURLToPath(new URL('flow-clip.html', import.meta.url)),
+        largeCode: fileURLToPath(new URL('large-code.html', import.meta.url))
       }
     }
   }

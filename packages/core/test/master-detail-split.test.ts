@@ -141,7 +141,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent?.includes('调试'))!
     click(replay)
     // 「重放」先进按当前请求预填的编辑页，发送后才产生新条目
-    click([...q('.rdt-replay-edit').querySelectorAll('button')].find((button) => button.textContent === '发送')!)
+    click([...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent === '发送请求')!)
     await tick(40)
     const newest = devtools.network.entries()[0]
     expect(devtools.network.entries()).toHaveLength(3)
@@ -149,9 +149,9 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     expect(active?.dataset.rowKey).toBe(newest.id)
   })
 
-  it('默认列为路径 / 方法 / 状态 / 耗时，详情顶栏第一个元素是「返回」', async () => {
+  it('默认列为路径 / 方法 / 状态 / 耗时 / 开始时间，详情顶栏第一个元素是「返回」', async () => {
     await mountNet('split-net-cols', ['/api/a'])
-    expect(qa('.rdt-net__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['url', 'method', 'status', 'duration'])
+    expect(qa('.rdt-net__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['url', 'method', 'status', 'duration', 'startAt'])
     click(netRows()[0])
     const back = q('.rdt-detail-bar').firstElementChild as HTMLElement
     expect(back.classList.contains('rdt-detail-bar__back')).toBe(true)

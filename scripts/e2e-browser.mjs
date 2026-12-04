@@ -1304,7 +1304,7 @@ await check(
     const bodyArea = fieldOf("请求体")?.querySelector("textarea")
     const addHeader = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "+ 添加请求头")
     const cancel = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "取消")
-    const sendBtn = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "发送")
+    const sendBtn = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "发送请求")
     const formOk = !!(methodSel && urlInput && bodyArea && addHeader && cancel && sendBtn)
     if (!formOk) return JSON.stringify({ formOk })
     // 草稿：改成 GET + 换查询串 + 加请求头；GET 后请求体禁用
@@ -1365,7 +1365,7 @@ await check(
     await escape()
     const backToReadonly = await evaluate(vue, `(() => {
       const s = document.querySelector("rinova-devtools").shadowRoot
-      const ok = !!s.querySelector(".rdt-detail__url") && ![...s.querySelectorAll(".rdt-detail-bar button")].find((b) => b.textContent === "发送")
+      const ok = !!s.querySelector(".rdt-detail__url") && ![...s.querySelectorAll(".rdt-detail-bar button")].find((b) => b.textContent === "发送请求")
       s.querySelector(".rdt-detail-bar__back")?.focus()
       return ok
     })()`)
@@ -1782,7 +1782,6 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     await until(() => overlays.textContent.includes("已确认执行"))
 
     const editor = overlays.querySelector('[aria-label="长代码"]').closest(".rdt-code-editor")
-    const notice = editor.querySelector(".rdt-code-editor__notice")
     const search = editor.querySelector("input")
     const copyBtn = [...editor.querySelectorAll("button")].find((button) => button.textContent.includes("复制代码"))
     const prevBtn = editor.querySelector('[aria-label="上一个结果"]')
@@ -1794,7 +1793,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     copyBtn.click()
     await frame()
     navigator.clipboard.writeText = originalCopy
-    const editorReady = notice && !notice.hidden && notice.textContent.includes("内容较大，已用纯文本展示")
+    const editorReady = editor.classList.contains("is-plain")
       && !search.hidden && !search.disabled && copied.length === beforeCopy + 1 && toolbarEven
 
     return keyColReadable && hiddenOk && resized && formLock && selectLocked
@@ -2213,30 +2212,6 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       else delete navigator.clipboard
       if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
       else delete document.execCommand
-    }
-  })()`, true)
-
-  await check(`${name} S5 CodeEditor 降级提示可同行、整句换行和句内折行`, page, `(() => {
-    const s = document.querySelector('rinova-devtools').shadowRoot
-    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
-    const editor = s.querySelector('[aria-label="长代码"]').closest('.rdt-code-editor')
-    const toolbar = editor.querySelector('.rdt-code-editor__toolbar')
-    const notice = toolbar.querySelector('.rdt-code-editor__notice')
-    const copy = toolbar.querySelector('button[aria-label="复制代码"]')
-    const box = (node) => node.getBoundingClientRect()
-    const center = (node) => (box(node).top + box(node).bottom) / 2
-    const width = (px) => toolbar.style.width = px + 'px'
-    try {
-      width(850)
-      const singleLineHeight = box(notice).height
-      const fits = Math.abs(center(notice) - center(copy)) < 1 && Math.abs(box(toolbar).right - box(notice).right) < 1
-      width(305)
-      const wraps = box(notice).top >= box(copy).bottom && Math.abs(box(notice).height - singleLineHeight) < 1
-      width(90)
-      const breaks = box(notice).width <= box(toolbar).width && box(notice).height > singleLineHeight
-      return fits && wraps && breaks ? true : JSON.stringify({ fits, wraps, breaks })
-    } finally {
-      toolbar.style.removeProperty('width')
     }
   })()`, true)
 

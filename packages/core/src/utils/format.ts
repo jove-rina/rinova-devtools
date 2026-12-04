@@ -25,6 +25,13 @@ export function formatClock(at: number): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`
 }
 
+/** 列表「开始时间」列：`MM-DD HH:mm:ss`，便于跨天排查 */
+export function formatDateTime(at: number): string {
+  const date = new Date(at)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 export function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text
 }
@@ -253,6 +260,26 @@ export function fullUrl(url: string): string {
   } catch {
     return url
   }
+}
+
+/** URL 的查询参数（保留顺序与重复键）；无法解析时返回 undefined */
+export function queryEntries(url: string): Array<[string, string]> | undefined {
+  try {
+    return Array.from(new URL(url, location.href).searchParams)
+  } catch {
+    return undefined
+  }
+}
+
+/** 用给定参数替换 URL 的查询串，保留 # 之前的基础部分与片段；参数为空时去掉 ? */
+export function withQuery(url: string, pairs: Array<[string, string]>): string {
+  const hashAt = url.indexOf('#')
+  const hash = hashAt < 0 ? '' : url.slice(hashAt)
+  const head = hashAt < 0 ? url : url.slice(0, hashAt)
+  const queryAt = head.indexOf('?')
+  const base = queryAt < 0 ? head : head.slice(0, queryAt)
+  const search = new URLSearchParams(pairs).toString()
+  return `${base}${search ? `?${search}` : ''}${hash}`
 }
 
 export function shortUrl(url: string, max = 90): string {

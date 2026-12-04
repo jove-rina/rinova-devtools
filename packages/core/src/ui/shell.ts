@@ -1453,7 +1453,7 @@ export class Shell {
 
     clear(this.statusCapture)
     const dot = h('span', { class: `rdt-statusbar__dot${capturing ? '' : ' is-off'}` })
-    this.statusCapture.append(dot, h('span', { text: capturing ? 'capturing' : 'paused' }))
+    this.statusCapture.append(dot, h('span', { text: capturing ? '采集' : '暂停' }))
     this.updateSubtitle()
     this.syncQuickPillBadges()
   }
@@ -1817,8 +1817,10 @@ export class Shell {
     horizontal: number,
     vertical: number
   ): void {
-    if (event.button !== 0 || !this.openState || this.ui.maximized || this.finishPanelResize ||
+    if (event.button !== 0 || !this.openState || this.finishPanelResize ||
       this.panel.classList.contains('is-moving')) return
+    // 放大态下缩放：先还原，再从还原后的尺寸开始调整
+    if (this.ui.maximized) this.restoreFromMaximized(null)
     event.preventDefault()
     this.panel.classList.add('is-resizing')
 
@@ -1894,6 +1896,21 @@ export class Shell {
     }
   }
 
+  /**
+   * 放大态下开始拖拽或缩放：先还原。传入按下点时，还原后的面板保持按下点在面板内的相对位置，
+   * 不会跳到还原位置的角上；仅缩放时（pointer 为 null）只还原，尺寸从还原后的值开始调整。
+   */
+  private restoreFromMaximized(pointer: { x: number; y: number } | null): void {
+    const before = this.panel.getBoundingClientRect()
+    this.rt.ui.setMaximized(false)
+    if (!pointer) return
+    const rect = this.panel.getBoundingClientRect()
+    const offsetX = Math.min(Math.max(pointer.x - before.left, 0), rect.width)
+    const offsetY = Math.min(Math.max(pointer.y - before.top, 0), rect.height)
+    this.ui.panelPos = this.clampExpandedPos(pointer.x - offsetX, pointer.y - offsetY, this.ui.size)
+    this.applyPanelGeometry()
+  }
+
   /** 面板展开态（小/默认/大）与收起胶囊态均支持按住顶栏任意拖拽位置，松手持久化 */
   private bindPanelDrag(): void {
     let pointerActive = false
@@ -1926,6 +1943,8 @@ export class Shell {
       const dx = event.clientX - startX
       const dy = event.clientY - startY
       if (!moving && Math.hypot(dx, dy) > 3) {
+        // 只有真正开始移动才还原：单击或双击标题栏仍是放大 / 还原切换
+        if (this.ui.maximized) this.restoreFromMaximized({ x: startX, y: startY })
         moving = true
         captureCurrentOrigin()
         this.panel.classList.add('is-moving')
@@ -1961,7 +1980,7 @@ export class Shell {
     }
 
     this.headerEl.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || this.finishPanelResize || this.ui.maximized) return
+      if (event.button !== 0 || this.finishPanelResize) return
       if ((event.target as Element | null)?.closest('button')) return
       pointerActive = true
       moving = false

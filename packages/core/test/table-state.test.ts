@@ -29,6 +29,17 @@ describe('表格排序与列宽持久化', () => {
     expect(state.defaultColumnWidths).toBeUndefined()
   })
 
+  it('恢复上次保存的列显隐，非法数据被忽略', () => {
+    expect(persistTableState(memoryStorage({ table: { hidden: ['size', 1, 'kind'] } })).defaultHiddenKeys).toEqual(['size', 'kind'])
+    expect(persistTableState(memoryStorage({ table: { hidden: 'bad' } })).defaultHiddenKeys).toBeUndefined()
+  })
+
+  it('列显隐变化写回存储', () => {
+    const storage = memoryStorage({ table: { widths: { url: 240 } } })
+    persistTableState(storage).onColumnVisibilityChange(['size'])
+    expect(storage.data.get('table')).toEqual({ widths: { url: 240 }, hidden: ['size'] })
+  })
+
   it('排序与列宽变化写回存储，清除排序时保存 null', () => {
     const storage = memoryStorage()
     const state = persistTableState(storage)
