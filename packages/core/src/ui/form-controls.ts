@@ -43,12 +43,26 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
         el.dataset.armed = String(confirming)
         return
       }
-      // 宽度随当前可见文案自适应，不按两段文案中较宽者预留
-      paintButton(el, confirming ? confirmation : props.label, {
-        ...props,
-        tone: confirming ? 'danger' : props.tone
-      })
-      el.dataset.armed = String(confirming)
+      if (confirmation !== undefined && Boolean(props.label)) {
+        // S2：CSS Grid 单格叠放原文案与确认文案，非当前项 visibility: hidden 占位锁宽防跳变
+        paintButton(el, '', {
+          ...props,
+          tone: confirming ? 'danger' : props.tone,
+          title: confirming ? confirmation : (props.title ?? props.label),
+          ariaLabel: confirming ? confirmation : (props.ariaLabel ?? props.label)
+        })
+        el.classList.remove('rdt-btn--icon-only')
+        el.append(
+          h('span', { class: 'rdt-btn__confirm-stack' }, [
+            h('span', { class: 'rdt-btn__label', dataset: { confirmSlot: confirming ? 'confirm' : 'idle' }, text: confirming ? confirmation : props.label }),
+            h('span', { class: 'rdt-btn__label rdt-btn__confirm-spacer', dataset: { confirmSlot: confirming ? 'idle' : 'confirm' }, 'aria-hidden': 'true', text: confirming ? props.label : confirmation })
+          ])
+        )
+        el.dataset.armed = String(confirming)
+        return
+      }
+      paintButton(el, props.label, props)
+      el.dataset.armed = 'false'
     }
     const click = (event: MouseEvent) => {
       if (el.disabled) return

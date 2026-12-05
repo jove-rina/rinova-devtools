@@ -262,6 +262,58 @@
   align-items: center;
 }
 
+/* S3：表头最右端低干扰可见「列设置」微图标按钮入口 */
+.rdt-table__settings-btn {
+  position: absolute;
+  top: calc((var(--rdt-table-head-h, 2.5em) - 20px) / 2);
+  right: var(--rdt-space-1);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--rdt-radius-xs);
+  background: transparent;
+  color: var(--rdt-icon-muted);
+  cursor: pointer;
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-table__settings-btn[hidden] {
+  display: none;
+}
+
+.rdt-table__settings-btn .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+}
+
+.rdt-table__settings-btn:hover,
+.rdt-table__settings-btn[aria-expanded='true'] {
+  background: var(--rdt-surface-3);
+  border-color: var(--rdt-border);
+  color: var(--rdt-accent-text);
+}
+
+.rdt-table__settings-btn:focus-visible {
+  outline: none;
+  background: var(--rdt-surface-3);
+  border-color: var(--rdt-accent-border);
+  color: var(--rdt-accent-text);
+  box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-table.has-column-settings th:last-child {
+  padding-inline-end: calc(var(--rdt-space-5) + 24px);
+}
+
 .rdt-table tbody tr:hover {
   background: var(--rdt-hover);
 }
@@ -560,9 +612,14 @@
   border-radius: var(--rdt-radius-xs) 0 0 var(--rdt-radius-xs);
 }
 
+.rdt-tabs__list button:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
 .rdt-tabs__list button:disabled {
   opacity: 0.55;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .rdt-tabs__content {

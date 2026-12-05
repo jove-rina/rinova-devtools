@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>组件设计稿 · Section（内容分组区块） — Rinova DevTools M5 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="led-glow" x="-40%" y="-80%" width="180%" height="260%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#3b82f6" flood-opacity="0.65"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="580" fill="#07090d"/>
+  <rect width="1080" height="580" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">组件设计稿 · Section（内容分组区块）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">布局 · 内核 Section / section() · 适配器 RdtSection · 1px 顶部高光与折叠状态</text>
+  <rect x="919" y="22" width="133" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="985.5" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">COMPONENT · LAYOUT</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">DARK MODE · 改版视觉与状态细节</text>
+  <text x="696" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">LIGHT MODE · 浅色对照与规格</text>
+  <rect x="28" y="106" width="650" height="430" rx="10" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="38" y1="106.7" x2="668" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="46" y="134" fill="#94a3b8" font-size="11" font-weight="600">1. 可折叠展开卡片（--rdt-surface + 1px 顶部微高光 + 方向箭头）</text>
+  <rect x="46" y="148" width="590" height="148" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="54" y1="148.7" x2="628" y2="148.7" stroke="rgba(255,255,255,0.09)"/>
+  <g transform="translate(60,162) scale(0.750)" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></g>
+  <text x="80" y="172" fill="#edf2f7" font-size="12" font-weight="600">外观与语言偏好</text>
+  <text x="620" y="172" fill="#60a5fa" font-size="10.5" text-anchor="end">恢复默认</text>
+  <line x1="46" y1="188" x2="636" y2="188" stroke="rgba(255,255,255,0.048)"/>
+  <text x="62" y="214" fill="#94a3b8" font-size="11">视图大小</text>
+  <text x="620" y="214" fill="#edf2f7" font-size="11" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">大 (16px)</text>
+  <text x="62" y="246" fill="#94a3b8" font-size="11">内置主题</text>
+  <text x="620" y="246" fill="#edf2f7" font-size="11" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Default · Dark</text>
+  <text x="46" y="326" fill="#94a3b8" font-size="11" font-weight="600">2. 收起态 &amp; 静态标题卡片（collapsible=false）</text>
+  <rect x="46" y="340" width="286" height="40" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="54" y1="340.7" x2="324" y2="340.7" stroke="rgba(255,255,255,0.09)"/>
+  <g transform="translate(60,354) scale(0.750)" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></g>
+  <text x="80" y="364" fill="#edf2f7" font-size="11.5" font-weight="500">高级调试开关（已收起）</text>
+  <rect x="350" y="340" width="286" height="94" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="358" y1="340.7" x2="628" y2="340.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="366" y="364" fill="#edf2f7" font-size="11.5" font-weight="600">静态响应摘要</text>
+  <text x="366" y="392" fill="#64748b" font-size="10.5">不可点击折叠，仅作内容区块分隔</text>
+  <rect x="696" y="106" width="356" height="430" rx="10" fill="#eef1f6" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="708" y="118" width="332" height="406" rx="8" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="724" y="144" fill="#111827" font-size="12" font-weight="600">Light Mode Section</text>
+  <rect x="724" y="164" width="300" height="118" rx="8" fill="#f7f8fa" stroke="#e2e6ee"/>
+  <g transform="translate(736,176) scale(0.750)" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></g>
+  <text x="756" y="186" fill="#111827" font-size="11.5" font-weight="600">网络请求标头</text>
+  <line x1="724" y1="200" x2="1024" y2="200" stroke="rgba(15,23,42,0.055)"/>
+  <text x="738" y="224" fill="#4b5563" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Content-Type: application/json</text>
+  <!-- Footer -->
+  <line x1="28" y1="546" x2="1052" y2="546" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="566" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="566" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

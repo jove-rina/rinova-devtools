@@ -807,7 +807,7 @@
 }
 
 .rdt-mascot[data-avatar='faye'][data-mood='alert'] .rdt-mascot__prop--glow path {
-  fill: #ff4d5e;
+  fill: var(--rdt-mascot-alert);
 }
 
 .rdt-mascot[data-avatar='faye'][data-mood='alert'] .rdt-mascot__prop--glow {
@@ -1120,11 +1120,11 @@
   }
   6% {
     transform: translateX(-1px);
-    filter: drop-shadow(1px 0 0 #ff3b6b) drop-shadow(-1px 0 0 #5ff0ff);
+    filter: drop-shadow(1px 0 0 var(--rdt-mascot-glitch-a)) drop-shadow(-1px 0 0 var(--rdt-mascot-glitch-b));
   }
   14% {
     transform: translateX(1px);
-    filter: drop-shadow(-1px 0 0 #ff3b6b) drop-shadow(1px 0 0 #5ff0ff);
+    filter: drop-shadow(-1px 0 0 var(--rdt-mascot-glitch-a)) drop-shadow(1px 0 0 var(--rdt-mascot-glitch-b));
   }
   22% {
     transform: none;
@@ -1132,7 +1132,7 @@
   }
   30% {
     transform: translateX(1px) skewX(-6deg);
-    filter: drop-shadow(1px 0 0 #ff3b6b) drop-shadow(-1px 0 0 #5ff0ff);
+    filter: drop-shadow(1px 0 0 var(--rdt-mascot-glitch-a)) drop-shadow(-1px 0 0 var(--rdt-mascot-glitch-b));
   }
   38% {
     transform: translateX(-1px);
@@ -1140,7 +1140,7 @@
   }
   46% {
     transform: none;
-    filter: drop-shadow(-1px 0 0 #ff3b6b);
+    filter: drop-shadow(-1px 0 0 var(--rdt-mascot-glitch-a));
   }
 }
 
@@ -1295,7 +1295,7 @@
   }
   78% {
     clip-path: inset(0% 0 0 0);
-    filter: drop-shadow(-0.6px 0 0 #ff3b6b) drop-shadow(0.6px 0 0 #5ff0ff);
+    filter: drop-shadow(-0.6px 0 0 var(--rdt-mascot-glitch-a)) drop-shadow(0.6px 0 0 var(--rdt-mascot-glitch-b));
   }
   86% {
     clip-path: inset(0% 0 0 0);
@@ -1303,7 +1303,7 @@
   }
   92% {
     clip-path: inset(0% 0 0 0);
-    filter: drop-shadow(0.5px 0 0 #ff3b6b);
+    filter: drop-shadow(0.5px 0 0 var(--rdt-mascot-glitch-a));
   }
   100% {
     clip-path: inset(0% 0 0 0);

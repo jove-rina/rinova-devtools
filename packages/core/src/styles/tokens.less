@@ -11,36 +11,36 @@
   --rdt-on-accent: #ffffff;
 
   /* 2. 中性背景与表面海拔 (Surfaces & Backgrounds) */
-  --rdt-inset: #0b0f14;
-  --rdt-inset-hover: #0f141b;
-  --rdt-bg: #11161c;
-  --rdt-bg-translucent: rgba(17, 22, 28, 0.88);
-  --rdt-surface: #161c23;
-  --rdt-surface-2: #1d242e;
-  --rdt-surface-3: #262f3b;
-  --rdt-surface-elevated: #1f2732;
+  --rdt-inset: #090b0f;
+  --rdt-inset-hover: #0c0f15;
+  --rdt-bg: #0e1117;
+  --rdt-bg-translucent: rgba(14, 17, 23, 0.84);
+  --rdt-surface: #141820;
+  --rdt-surface-2: #1b212c;
+  --rdt-surface-3: #242c3a;
+  --rdt-surface-elevated: #181d26;
   --rdt-overlay: rgba(0, 0, 0, 0.36);
   --rdt-backdrop-header: linear-gradient(180deg, var(--rdt-surface), var(--rdt-bg));
-  --rdt-highlight-top: rgba(255, 255, 255, 0.08);
+  --rdt-highlight-top: rgba(255, 255, 255, 0.09);
   --rdt-highlight-subtle: rgba(148, 184, 255, 0.18);
 
   /* 3. 边框与分割线 (Borders & Dividers) */
-  --rdt-border-subtle: rgba(255, 255, 255, 0.055);
-  --rdt-border: #27303c;
-  --rdt-border-strong: #384454;
+  --rdt-border-subtle: rgba(255, 255, 255, 0.048);
+  --rdt-border: rgba(255, 255, 255, 0.09);
+  --rdt-border-strong: rgba(255, 255, 255, 0.16);
   --rdt-border-focus: var(--rdt-accent-border);
-  --rdt-border-glass: rgba(255, 255, 255, 0.11);
+  --rdt-border-glass: rgba(255, 255, 255, 0.12);
   --rdt-divider: var(--rdt-border);
   --rdt-ring-offset: var(--rdt-surface);
 
   /* 4. 文本与图标 (Text & Icons) */
-  --rdt-text: #e8eef5;
-  --rdt-text-secondary: #9ba8b8;
-  --rdt-text-tertiary: #6e7d8f;
+  --rdt-text: #edf2f7;
+  --rdt-text-secondary: #94a3b8;
+  --rdt-text-tertiary: #64748b;
   --rdt-text-disabled: #4b5664;
   --rdt-text-inverse: #0b0f14;
-  --rdt-icon: #9ba8b8;
-  --rdt-icon-hover: #e8eef5;
+  --rdt-icon: #94a3b8;
+  --rdt-icon-hover: #edf2f7;
   --rdt-icon-active: var(--rdt-accent-text);
   --rdt-icon-muted: #5c6a7b;
   --rdt-placeholder: var(--rdt-text-tertiary);
@@ -106,10 +106,10 @@
   --rdt-hover: rgba(255, 255, 255, 0.048);
   --rdt-active: rgba(255, 255, 255, 0.085);
   --rdt-selected: var(--rdt-accent-soft);
-  --rdt-focus-ring: 0 0 0 2px var(--rdt-accent-soft);
+  --rdt-focus-ring: 0 0 0 1px var(--rdt-bg), 0 0 0 3px var(--rdt-accent-border);
   --rdt-focus-outline: var(--rdt-accent-border);
   --rdt-selection-bg: rgba(59, 130, 246, 0.28);
-  --rdt-scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --rdt-scrollbar-thumb: rgba(148, 163, 184, 0.22);
   --rdt-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
   --rdt-scrollbar-track: transparent;
   --rdt-resizer-active: var(--rdt-accent-border);
@@ -206,7 +206,7 @@
     0 18px 36px rgba(0, 0, 0, 0.5),
     0 4px 12px rgba(59, 130, 246, 0.24);
   --rdt-blur-sm: 8px;
-  --rdt-blur-panel: 12px;
+  --rdt-blur-panel: 14px;
 
   /* 12. 动效系统 (Motion) */
   --rdt-duration-instant: 80ms;
@@ -248,7 +248,7 @@
   --rdt-launcher-pill-border: var(--rdt-border-glass);
   --rdt-launcher-badge-bg: var(--rdt-error);
   --rdt-launcher-badge-fg: var(--rdt-on-error);
-  --rdt-launcher-badge-ring: #11161d;
+  --rdt-launcher-badge-ring: #0e1117;
   --rdt-launcher-mascot-size: 32px;
   --rdt-launcher-mascot-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
   --rdt-launcher-ground: rgba(0, 0, 0, 0.22);
@@ -266,9 +266,11 @@
   --rdt-mascot-hair-hi: color-mix(in srgb, var(--rdt-mascot-hair) 62%, #ffffff);
   --rdt-mascot-hair-lo: color-mix(in srgb, var(--rdt-mascot-hair) 68%, #000000);
   --rdt-mascot-scan: var(--rdt-accent);
+  --rdt-mascot-glitch-a: #ff3b6b;
+  --rdt-mascot-glitch-b: #5ff0ff;
 
   --rdt-panel-bg: var(--rdt-bg);
-  --rdt-panel-border: var(--rdt-border);
+  --rdt-panel-border: var(--rdt-border-glass);
   --rdt-panel-radius: var(--rdt-radius-lg);
 
   --rdt-rail-bg: var(--rdt-surface);
@@ -330,30 +332,30 @@
   --rdt-accent-text: #1d4ed8;
   --rdt-on-accent: #ffffff;
 
-  --rdt-inset: #f4f6f9;
-  --rdt-inset-hover: #edf0f5;
-  --rdt-bg: #f8f9fb;
-  --rdt-bg-translucent: rgba(248, 249, 251, 0.88);
+  --rdt-inset: #f1f3f7;
+  --rdt-inset-hover: #e9edf3;
+  --rdt-bg: #f7f8fa;
+  --rdt-bg-translucent: rgba(247, 248, 250, 0.86);
   --rdt-surface: #ffffff;
-  --rdt-surface-2: #f1f4f8;
-  --rdt-surface-3: #e5eaf0;
+  --rdt-surface-2: #f0f3f7;
+  --rdt-surface-3: #e5e9f0;
   --rdt-surface-elevated: #ffffff;
   --rdt-overlay: rgba(15, 23, 42, 0.16);
-  --rdt-highlight-top: rgba(255, 255, 255, 0.8);
+  --rdt-highlight-top: rgba(255, 255, 255, 0.9);
   --rdt-highlight-subtle: rgba(255, 255, 255, 0.65);
 
-  --rdt-border-subtle: rgba(15, 23, 42, 0.06);
-  --rdt-border: #dfe4ec;
-  --rdt-border-strong: #c5cedb;
-  --rdt-border-glass: rgba(15, 23, 42, 0.1);
+  --rdt-border-subtle: rgba(15, 23, 42, 0.055);
+  --rdt-border: #e2e6ee;
+  --rdt-border-strong: #c9d1de;
+  --rdt-border-glass: rgba(15, 23, 42, 0.09);
 
-  --rdt-text: #18202a;
-  --rdt-text-secondary: #526071;
-  --rdt-text-tertiary: #7d8a9a;
+  --rdt-text: #111827;
+  --rdt-text-secondary: #4b5563;
+  --rdt-text-tertiary: #7c8696;
   --rdt-text-disabled: #adb7c4;
   --rdt-text-inverse: #ffffff;
-  --rdt-icon: #526071;
-  --rdt-icon-hover: #18202a;
+  --rdt-icon: #4b5563;
+  --rdt-icon-hover: #111827;
   --rdt-icon-muted: #94a1b2;
 
   --rdt-ok: #1a7f37;
@@ -400,8 +402,8 @@
   --rdt-hover: rgba(15, 23, 42, 0.045);
   --rdt-active: rgba(15, 23, 42, 0.08);
   --rdt-selection-bg: rgba(37, 99, 235, 0.18);
-  --rdt-scrollbar-thumb: rgba(15, 23, 42, 0.18);
-  --rdt-scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+  --rdt-scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --rdt-scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
 
   --rdt-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.08);
   --rdt-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.08);
@@ -594,7 +596,7 @@
   --rdt-accent-soft-hover: rgba(245, 158, 11, 0.22);
   --rdt-accent-border: rgba(245, 158, 11, 0.48);
   --rdt-accent-text: #fbbf24;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(245, 158, 11, 0.28);
   --rdt-launcher-border-hover: rgba(251, 191, 36, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(251, 191, 36, 0.26), transparent 62%);
@@ -608,7 +610,7 @@
   --rdt-accent-soft-hover: rgba(217, 119, 6, 0.16);
   --rdt-accent-border: rgba(217, 119, 6, 0.36);
   --rdt-accent-text: #b45309;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(217, 119, 6, 0.18);
   --rdt-launcher-border-hover: rgba(217, 119, 6, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(217, 119, 6, 0.10), transparent 62%);
@@ -623,7 +625,7 @@
   --rdt-accent-soft-hover: rgba(148, 163, 184, 0.22);
   --rdt-accent-border: rgba(148, 163, 184, 0.48);
   --rdt-accent-text: #b0bcc9;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(148, 163, 184, 0.28);
   --rdt-launcher-border-hover: rgba(176, 188, 201, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(176, 188, 201, 0.26), transparent 62%);

@@ -83,7 +83,7 @@
   background: var(--rdt-surface-elevated);
   border: 1px solid var(--rdt-border-strong);
   border-radius: var(--rdt-radius-lg);
-  box-shadow: var(--rdt-shadow-lg);
+  box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-lg);
   animation: rdt-menu-in var(--rdt-duration-fast) var(--rdt-ease-enter);
 }
 
@@ -123,6 +123,7 @@
 /* ---------------------------------------------------------------- 结果区（§4.4） */
 
 .rdt-command__results {
+  .rdt-scrollbars();
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;

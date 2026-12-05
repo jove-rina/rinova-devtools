@@ -17,15 +17,17 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-it('Table 不再渲染列设置齿轮，右键任一数据列表头打开列设置，表头带 aria-description', () => {
+it('Table 渲染 M5 低干扰列设置按钮，同时支持右键任一数据列表头打开列设置且表头带 aria-description', () => {
   const table = shown(mount(Table, {
     rows: [{ id: 1, a: 1, b: 2 }],
     columns: [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   }, document.body))
   try {
     expect(table.el.querySelector('.rdt-table__settings, .rdt-table__settings-slot')).toBeNull()
-    expect(table.el.querySelector('button[aria-label="列设置"]')).toBeNull()
-    expect(table.el.classList.contains('has-column-settings')).toBe(false)
+    const btn = table.el.querySelector<HTMLButtonElement>('button.rdt-table__settings-btn[aria-label="列设置"]')
+    expect(btn).not.toBeNull()
+    expect(btn?.hidden).toBe(false)
+    expect(table.el.classList.contains('has-column-settings')).toBe(true)
     const headers = [...table.el.querySelectorAll<HTMLElement>('thead th')]
     for (const th of headers) expect(th.getAttribute('aria-description')).toBe('右键或 Shift+F10 打开列设置')
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 10 })
@@ -106,6 +108,9 @@ it('Table columnSettings=false 时右键不拦截、Shift+F10 不打开，表头
   }, document.body))
   try {
     const th = table.el.querySelector<HTMLElement>('thead th')!
+    const settingsBtn = table.el.querySelector<HTMLButtonElement>('.rdt-table__settings-btn')!
+    expect(settingsBtn.hidden).toBe(true)
+    expect(table.el.classList.contains('has-column-settings')).toBe(false)
     expect(th.hasAttribute('aria-description')).toBe(false)
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
     th.dispatchEvent(event)
@@ -331,10 +336,12 @@ it('Table 虚拟滚动在 activeRowKey 切到窗口外的行时滚到可见', ()
   }
 })
 
-it('Table 把柄样式：删除齿轮样式与 0.55 透明度，双竖线使用 --rdt-table-grip* Token 且深浅两套都有定义', () => {
+it('Table 把柄与列设置样式：删除旧版粘性占位与 0.55 透明度，保留低干扰列设置按钮与双套 --rdt-table-grip* Token', () => {
   const css = read('data-components.less')
   const tokens = read('tokens.less')
-  expect(css).not.toMatch(/rdt-table__settings|has-column-settings/)
+  expect(css).not.toMatch(/rdt-table__settings-slot/)
+  expect(css).toMatch(/\.rdt-table__settings-btn/)
+  expect(css).toMatch(/\.rdt-table\.has-column-settings/)
   const resizer = css.slice(css.indexOf('.rdt-table__resizer::after'))
   expect(resizer.slice(0, resizer.indexOf('}'))).not.toMatch(/opacity:\s*0\.55/)
   expect(css).toMatch(/var\(--rdt-table-grip\)/)

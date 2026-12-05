@@ -3,7 +3,7 @@ import { h, icon } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
 import { createPopup, type PopupPoint } from './popup'
 import { previewValue } from '../utils/format'
-import { tr as translate } from '../i18n/active'
+import { bindAttr, tr as translate, unbind } from '../i18n/active'
 
 export type TableRowKey = string | number
 
@@ -173,6 +173,7 @@ export function defineTable<Row extends object = object>() {
         placement: 'bottom',
         closeOnAnchorPress: true,
         onClose(reason) {
+          settingsBtn.setAttribute('aria-expanded', 'false')
           if (reason === 'escape') returnFocus?.()?.focus({ preventScroll: true })
           returnFocus = undefined
         }
@@ -181,7 +182,15 @@ export function defineTable<Row extends object = object>() {
       let dragging: { column: TableColumn<Row>; startX: number; startWidth: number } | null = null
       let preview: { key: string; width: number } | null = null
       const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
-      el.append(guide)
+      const settingsBtn = h('button', {
+        type: 'button',
+        class: 'rdt-table__settings-btn',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false'
+      }, [icon('sliders-horizontal', 'sm')])
+      bindAttr(settingsBtn, 'aria-label', 'component.table.columnSettings')
+      bindAttr(settingsBtn, 'title', 'component.table.columnSettings')
+      el.append(guide, settingsBtn)
       let gripMap = new Map<string, HTMLElement>()
       let hoverKey: string | undefined
 
@@ -468,7 +477,7 @@ export function defineTable<Row extends object = object>() {
         }
         // 有 ResizeObserver 时读缓存（表头尺寸变化会刷新），不在写 DOM 后强制同步布局
         const height = hasObserver ? metrics.head : head.getBoundingClientRect().height
-        if (height > 0) grips.style.setProperty('--rdt-table-head-h', `${height}px`)
+        if (height > 0) el.style.setProperty('--rdt-table-head-h', `${height}px`)
       }
 
       function markGripHover(key: string | undefined) {
@@ -861,7 +870,10 @@ export function defineTable<Row extends object = object>() {
         }
         applyWidths()
         // 有选择列时表头全选态随数据变化，每次都画
-        const nextHeadSig = `${version}|${nextStructure}|${sortSig}|${showSettings()}`
+        const enabled = showSettings()
+        settingsBtn.hidden = !enabled
+        el.classList.toggle('has-column-settings', enabled)
+        const nextHeadSig = `${version}|${nextStructure}|${sortSig}|${enabled}`
         if (props.selectable || nextHeadSig !== headSig || !head.firstChild) {
           headSig = nextHeadSig
           renderHead(sort, sortColumn)
@@ -984,10 +996,29 @@ export function defineTable<Row extends object = object>() {
           paintSettings()
         }
         if (!popup.open(point)) return
+        settingsBtn.setAttribute('aria-expanded', origin === settingsBtn ? 'true' : 'false')
         const key = origin.dataset.key
         returnFocus = () => (origin.isConnected ? origin : headerCell(key))
         ;(settingsChoices()[0] ?? settingsPanel).focus()
       }
+
+      let suppressBtnClick = false
+      settingsBtn.addEventListener('pointerdown', () => {
+        suppressBtnClick = popup.isOpen() && settingsBtn.getAttribute('aria-expanded') === 'true'
+      })
+      settingsBtn.addEventListener('click', () => {
+        if (suppressBtnClick) {
+          suppressBtnClick = false
+          return
+        }
+        if (!showSettings()) return
+        if (popup.isOpen() && settingsBtn.getAttribute('aria-expanded') === 'true') {
+          popup.close()
+          return
+        }
+        const { left, right, bottom } = settingsBtn.getBoundingClientRect()
+        openSettings(settingsBtn, { x: right || left, y: bottom })
+      })
 
       settingsPanel.addEventListener('keydown', (event) => {
         const delta = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1
@@ -1097,6 +1128,7 @@ export function defineTable<Row extends object = object>() {
       }
       update(props)
       return { el, update, dispose: () => {
+        unbind(settingsBtn)
         tableNav.delete(el)
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('pointerup', onPointerUp)

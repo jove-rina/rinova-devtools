@@ -4,7 +4,7 @@
 内核：`Toggle`  
 适配器：`RdtToggle`
 
-本文是该组件的交互与设计说明。属性全集和框架接入见 [API 与使用说明](../API与使用说明.md)；字号、色值、间距和通用动效见 [设计规范](../设计规范.md)。视觉规格见里程碑 3 [设计规范](../milestones/3-插件排序与面板增强/设计规范.md) §4。
+本文是该组件的交互与设计说明。属性全集和框架接入见 [API 与使用说明](../API与使用说明.md)；字号、色值、间距和通用动效见 [设计规范](../设计规范.md)。里程碑 5 改版定稿规格与逐态取值见里程碑 5 [设计规范](../milestones/5-设计升级与改版/设计规范.md) §3.5 及 [Toggle.svg](../milestones/5-设计升级与改版/assets/components/Toggle.svg)。
 
 ## 1. 用途
 
@@ -30,12 +30,11 @@
 
 ## 5. 设计
 
-- 走物理按压锁存开关语言，通过「键帽立体层次 + 国际开关状态符 `○ / ┃` + 高对比通电面」三重线索与普通 `Button` 拉开区分，不依赖颜色也可分辨开 / 关：
-  - **带文案形态**：利落圆角矩形（`--rdt-radius-sm`），左侧图标与文案、右侧独立状态符（`justify-content: space-between`，紧凑宽与全宽均保持对齐）；关态为浮起键帽（`--rdt-surface-2` + `--rdt-border-strong` + 顶高光 + 底部 `2px` 实体投影）配空心圆环 `○`（断开）；开态为按下锁存的实心强调面（`--rdt-accent` + `--rdt-on-accent` 高对比反色文字与图标），状态符弹性形变为发光竖条 `┃`（接通）。
-  - **仅图标形态**：方形实体按键（`--rdt-radius-sm`，宽 = 高），右上角配微型状态指示灯（关态空心环、开态实心亮灯），开态同样切换为实心强调面 + 反色图标。
-- 高度 `md` 用 `--rdt-control-h`、`sm` 用 `--rdt-control-h-sm`；全部复用现行语义与几何 Token，不新增全局 Token，逐态取值见里程碑 3 设计规范 §4。
-- 按下瞬间键帽下压 `1px` 并收起底部投影，模拟真实物理按程；开 / 关切换时状态符 `○ ↔ ┃` 走 `--rdt-ease-spring-snappy` 弹性形变。
-- `loading` 的旋转指示沿用与 `Button` 相同的 `rdt-spinner`，不新增 Token。
+- 走「硬件锁存键帽 + 开关双通道」设计语言，告别整块实心强调底，与一次性动作 `Primary Button` 彻底拉开辨识度，不依赖颜色也可分辨开 / 关：
+  - **带文案形态（锁存键帽 + 右侧内嵌微开关轨）**：高度 `md` 用 `--rdt-control-h`、`sm` 用 `--rdt-control-h-sm`，圆角 `--rdt-radius-sm`。关态为浮起键帽（`--rdt-surface-2` + `--rdt-border` + 顶 `1px --rdt-highlight-top` + 底 `2px --rdt-border-strong` 物理压边），右侧独立内嵌微型开关轨（`md` `24×13px` / `sm` `20×11px`，`--rdt-inset` 槽），中性滑块居**左**；开态为视觉下沉 `1px` 的锁存态（`--rdt-accent-soft` + `--rdt-accent-border` + 顶部极浅内阴影），图标与文字点亮为 `--rdt-accent-text`，右侧微轨通电变为 `--rdt-accent` 实心强调色、白色滑块滑至**右**端。
+  - **仅图标形态（方形锁存键 + 底部 LED 状态灯槽）**：方形按键（宽 = 高，`--rdt-radius-sm`），图标略上移 `2.5px`；正下方内嵌独立水平灯槽（`md` `14×3px` / `sm` `11×2.5px`）：关态为熄灭凹槽（`--rdt-inset`），开态点亮为 `--rdt-accent` 发光灯条，直观区分于普通 `IconButton`。
+- 受控与过程态：`readonly` 沿用统一虚线外框且滑块锁定当前开/关位（`opacity: 1`、`cursor: default`）；`loading` 仅左侧显示 `rdt-spinner`（替代图标、保留文案），右侧微滑块保持原位不抖动；`disabled` 保持 `opacity: 0.55`，开/关位置与轨道明暗仍可辨。
+- 焦点沿用双环 `--rdt-focus-ring`；动效走 `--rdt-duration-normal` + `--rdt-ease-spring-snappy`（减弱动态效果下关闭位移与弹性过渡）。逐态 Token 映射见里程碑 5 [设计规范](../milestones/5-设计升级与改版/设计规范.md) §3.5。
 
 ## 6. 使用要点
 

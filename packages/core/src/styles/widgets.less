@@ -41,10 +41,20 @@
   transform: scale(var(--rdt-scale-press));
 }
 
+.rdt-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
 .rdt-btn--primary {
   background: var(--rdt-accent);
   border-color: var(--rdt-accent);
   color: var(--rdt-on-accent);
+  box-shadow: inset 0 1px 0 var(--rdt-highlight-top);
+}
+
+.rdt-btn--primary:focus-visible {
+  box-shadow: var(--rdt-focus-ring), inset 0 1px 0 var(--rdt-highlight-top);
 }
 
 .rdt-btn--primary:hover {
@@ -88,7 +98,22 @@
   animation: rdt-pop-in var(--rdt-duration-fast) var(--rdt-ease-spring);
 }
 
-/* 二次确认按钮底部倒计时收缩条 */
+/* 二次确认按钮 CSS Grid 单格叠放防跳变 + 底部倒计时收缩条 */
+.rdt-btn__confirm-stack {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.rdt-btn__confirm-stack > .rdt-btn__label {
+  grid-area: 1 / 1;
+}
+
+.rdt-btn__confirm-stack > .rdt-btn__confirm-spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .rdt-btn[data-armed='true'] {
   border-color: var(--rdt-error-border);
   background: var(--rdt-error-soft);
@@ -160,6 +185,7 @@
 .rdt-input[readonly]:not(:disabled),
 .rdt-textarea[readonly]:not(:disabled) {
   border-style: dashed;
+  border-color: var(--rdt-border-strong);
   cursor: text;
 }
 
@@ -246,7 +272,7 @@
   border: 1px solid var(--rdt-border-strong);
   border-radius: var(--rdt-radius-md);
   background: var(--rdt-surface-elevated);
-  box-shadow: var(--rdt-shadow-md);
+  box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-md);
   max-height: 200px;
   overflow: auto;
   animation: rdt-menu-in var(--rdt-duration-fast) var(--rdt-ease-enter);
@@ -310,9 +336,16 @@
   border: 1px solid var(--rdt-border-strong);
   border-radius: var(--rdt-radius-pill);
   background: var(--rdt-switch-track);
+  box-shadow: inset 0 1px 2px var(--rdt-overlay);
   transition:
     background var(--rdt-duration-normal) var(--rdt-ease-standard),
-    border-color var(--rdt-duration-normal) var(--rdt-ease-standard);
+    border-color var(--rdt-duration-normal) var(--rdt-ease-standard),
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
 }
 
 .rdt-switch::after {
@@ -337,6 +370,11 @@
 .rdt-switch[aria-checked='true'] {
   background: var(--rdt-switch-track-on);
   border-color: var(--rdt-switch-track-on);
+  box-shadow: none;
+}
+
+.rdt-switch[aria-checked='true']:focus-visible {
+  box-shadow: var(--rdt-focus-ring);
 }
 
 .rdt-switch[aria-checked='true']::after {
@@ -354,6 +392,7 @@
   align-items: center;
   height: var(--rdt-tag-h);
   padding: 0 6px;
+  border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-xs);
   background: var(--rdt-surface-3);
   color: var(--rdt-text-secondary);
@@ -365,21 +404,25 @@
 
 .rdt-tag--ok {
   background: var(--rdt-ok-soft);
+  border-color: var(--rdt-ok-border);
   color: var(--rdt-ok);
 }
 
 .rdt-tag--warn {
   background: var(--rdt-warn-soft);
+  border-color: var(--rdt-warn-border);
   color: var(--rdt-warn);
 }
 
 .rdt-tag--error {
   background: var(--rdt-error-soft);
+  border-color: var(--rdt-error-border);
   color: var(--rdt-error);
 }
 
 .rdt-tag--info {
   background: var(--rdt-accent-soft);
+  border-color: var(--rdt-accent-border);
   color: var(--rdt-accent-text);
 }
 
@@ -453,11 +496,22 @@
 }
 
 .rdt-segmented__item.is-active {
-  background: var(--rdt-surface-3);
+  background: var(--rdt-surface-2);
   color: var(--rdt-text);
   box-shadow:
+    inset 0 1px 0 var(--rdt-highlight-top),
     inset 0 0 0 1px var(--rdt-border-strong),
     var(--rdt-shadow-xs);
+}
+
+.rdt-segmented__item:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-segmented__item.is-active:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring), inset 0 1px 0 var(--rdt-highlight-top);
 }
 
 .rdt-empty {
@@ -557,6 +611,7 @@
 }
 
 .rdt-scroll-body {
+  .rdt-scrollbars();
   height: 100%;
   overflow: auto;
 }
@@ -1515,7 +1570,7 @@
   background: var(--rdt-toast-bg);
   color: var(--rdt-text);
   font-size: var(--rdt-text-xs);
-  box-shadow: var(--rdt-shadow-toast);
+  box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-toast);
   animation: rdt-toast-in var(--rdt-duration-normal) var(--rdt-ease-enter);
   transition:
     opacity var(--rdt-duration-fast) var(--rdt-ease-exit),
