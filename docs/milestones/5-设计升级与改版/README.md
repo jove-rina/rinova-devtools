@@ -10,7 +10,7 @@
   1. **表面海拔阶梯重构**：拉开 `--rdt-inset`（`#090b0f`）→ `--rdt-bg`（`#0e1117`）→ `--rdt-surface`（`#141820`）→ `--rdt-surface-2`（`#1b212c`）→ `--rdt-surface-elevated`（`#181d26`）的光学层级，消除旧版偏灰混浊感。
   2. **1px 微高光与精制描边**：面板壳层、浮层、Section 卡片与主要按键顶部引入 `1px` 光学微高光 `--rdt-highlight-top` 与玻璃外轮廓 `--rdt-border-glass`，靠精细结构边界而非厚重阴影体现质感。
   3. **双环精确焦点系统**：采用 `1px --rdt-bg` 隔离内隙 + `2px --rdt-accent-border` 外环，确保键盘焦点在任意深浅底色与主题下锐利可辨。
-  4. **壳层与像素角色融合**：保留无底板像素角色悬浮球（`faye` / `prince` / `princess` / `cat`），升级椭圆光学地影、右上角标切割描边与悬停毛玻璃快捷胶囊；优化顶栏、Icon Rail 与底栏信息密度。
+  4. **壳层与像素角色融合**：保留无底板像素角色悬浮球，新增 **`bot`（精密悬浮探针）并设为新默认形象**（`bot` 默认 / `faye` / `prince` / `princess` / `cat` 共 5 位），升级椭圆光学地影、右上角标切割描边与悬停毛玻璃快捷胶囊；优化顶栏、Icon Rail 与底栏信息密度。
   5. **收口历史设计遗留项**：
      - **S1 / S7 只读态升级**：微凹底 + `1px dashed` 精致虚线描边 + 默认光标，保持 `opacity: 1` 高可读，下拉/日历浮层内保留「只读」弱标签。
      - **S2 Button 确认态防跳变**：原文案与确认文案网格叠层占位，按钮宽度锁死不挤动同行控件，底部 `2px` 线性倒计时条。
@@ -27,6 +27,7 @@
 | 产品需求文档（PRD） | 需求 1–8 业务规则与收口口径（定稿）；需求 8 为方案 B（极简版）Playground 重构 | [PRD.md](./PRD.md) |
 | 改版设计规范 | Token 升级表、Toggle 逐态表、视觉原则、Playground 方案 B 规范 | [设计规范.md](./设计规范.md) |
 | **框架设计规范明细** | **4 大框架**（壳层停靠、悬浮球角色、CommandPalette、ListNavigation）逐项实现规格 | [框架设计规范明细.md](./框架设计规范明细.md) |
+| **BOT 新默认形象规范** | 新增 `bot`（方案 A · 精密悬浮探针）16×16 像素原画、5 主题 LED 联动、6 态反应与默认形象变更规范 | [BOT形象设计规范.md](./BOT形象设计规范.md) · [bot-mascot-demo.html](./assets/bot-mascot-demo.html) |
 | **组件设计规范明细** | **全量 34 个内置组件**逐一 Token、高光、双环焦点、状态矩阵与收口实现规格 | [组件设计规范明细.md](./组件设计规范明细.md) |
 | 设计系统与 Token 总览 | 表面海拔、5 主题矩阵、排版阶梯、双环焦点、滚动条 | [overview-design-system.svg](./assets/overview-design-system.svg) |
 | 新版面板全景与 6 页预览 | 完整面板壳层 + 配置/网络/存储/日志/快捷操作/设置全景 | [overview-panel-pages.svg](./assets/overview-panel-pages.svg) |

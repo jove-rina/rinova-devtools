@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
   RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMascot, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
-  RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
+  RdtSection, RdtSegmented, RdtSegmentedTabs, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
   RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
 
@@ -54,6 +54,7 @@ it('covers official React wrappers with props, slots and events', () => {
       <RdtJsonView value={{ a: 1 }} />
       <RdtKeyValue items={[{ key: 'status', value: 200 }]} compact />
       <RdtTabs items={[{ key: 'one', label: 'One', content: '面板' }]} />
+      <RdtSegmentedTabs items={[{ key: 'overview', label: '概览', badge: 2 }, { key: 'headers', label: '头信息' }]} defaultActiveKey="overview" />
       <RdtToolbar title="工具">主体</RdtToolbar>
       <RdtSection title="区块">内容</RdtSection>
       <RdtField label="字段"><RdtSwitch ariaLabel="字段开关" /></RdtField>

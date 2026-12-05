@@ -61,17 +61,18 @@ async function mountNet(prefix: string, requests: Req[]) {
 
 const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
 const detailPane = () => shadow().querySelector<HTMLElement>('.rdt-detail-pane')
-const titleRow = (title: string) =>
-  qa('.rdt-detail .rdt-detail__title').find((row) => row.firstElementChild?.textContent === title)
-const sectionOf = (title: string) => titleRow(title)?.parentElement ?? undefined
 const codeOf = (section: Element) =>
   Array.from(section.querySelectorAll('.rdt-code-editor__line')).map((line) => line.textContent).join('\n')
 const kvPairs = () => {
-  const kv = q('.rdt-detail > .rdt-kv')
+  const kv = q('.rdt-detail .rdt-net-kv')
   return {
-    keys: [...kv.querySelectorAll('.rdt-kv__key')].map((el) => el.textContent),
-    values: [...kv.querySelectorAll('.rdt-kv__value')]
+    keys: [...kv.querySelectorAll('.rdt-net-kv__key')].map((el) => el.textContent),
+    values: [...kv.querySelectorAll('.rdt-net-kv__value')],
+    rows: [...kv.querySelectorAll('.rdt-net-kv__row')]
   }
+}
+const clickTab = (tab: 'overview' | 'headers' | 'payload' | 'response' | 'replay') => {
+  click(q<HTMLButtonElement>(`.rdt-segmented-tabs__tab[data-tab="${tab}"]`))
 }
 
 describe('displayPath（交互设计 2.1）', () => {
@@ -100,51 +101,45 @@ describe('网络详情：路径与完整 URL（需求 3）', () => {
     expect(titleUrl.textContent).toBe('/auth-center/login?u=1')
     expect(titleUrl.dataset.tip).toBe('https://cross.example:8081/auth-center/login?u=1')
 
-    const { keys, values } = kvPairs()
-    expect(keys).toEqual(['URL', '状态', '耗时', '大小', '类型'])
+    const { keys, values, rows } = kvPairs()
+    expect(keys).toEqual(['请求地址', '状态', '耗时', '传输大小', '请求时间'])
     expect(values[0].textContent).toContain('https://cross.example:8081/auth-center/login?u=1')
-    expect(values[0].querySelector('button[aria-label="复制 URL"]')).not.toBeNull()
+    expect(rows[0].querySelector('button[aria-label="复制 请求地址"]')).not.toBeNull()
   })
 
   it('相对 URL 同样只显路径，URL 行给解析后的完整地址', async () => {
     await mountNet('m3-path-rel', [{ url: '/api/order?id=7' }])
     click(netRows()[0])
     const { keys, values } = kvPairs()
-    expect(keys[0]).toBe('URL')
+    expect(keys[0]).toBe('请求地址')
     expect(values[0].textContent).toContain(`${location.origin}/api/order?id=7`)
     expect(q('.rdt-detail-bar__title .rdt-detail__url').textContent).toBe('/api/order?id=7')
   })
 })
 
-describe('详情体区块格式化文本（需求 4，切换已撤）', () => {
-  it('JSON 请求体 / 响应体：无切换控件无树视图，pretty-print 文本展示，标题行无独立复制按钮', async () => {
+describe('详情体区块直接使用 CodeEditor 格式化展示', () => {
+  it('JSON 请求体 / 响应体使用 CodeEditor pretty-print 文本展示', async () => {
     await mountNet('m3-json', [
       { url: '/api/json', init: { method: 'POST', body: '{"req":1}' }, responseBody: '{"res":2}' }
     ])
     click(netRows()[0])
-    const res = sectionOf('响应体')!
-    // 请求体已收进「请求体 | 参数」Tab，取详情里 aria-label 为请求体的编辑器
-    const req = qa('.rdt-detail .rdt-code-editor').find((el) => el.querySelector('.rdt-code-editor__view')?.getAttribute('aria-label') === '请求体')!
-    for (const section of [res, req]) {
-      expect(section.querySelector('.rdt-segmented')).toBeNull()
-      expect(section.querySelector('.rdt-json-view')).toBeNull()
-    }
-    expect(codeOf(res)).toBe('{\n  "res": 2\n}')
-    expect(codeOf(req)).toBe('{\n  "req": 1\n}')
-    // 标题行不再有独立复制按钮；复制由文本框工具栏的「复制代码」完成
-    expect(res.querySelector('.rdt-detail__title button')).toBeNull()
-    expect(req.querySelector('.rdt-detail__title button')).toBeNull()
-    expect(res.querySelector('.rdt-code-editor button')).not.toBeNull()
-    // 不写 bodyView 记忆键
+
+    clickTab('response')
+    expect(q('.rdt-net-code-editor .rdt-code-editor__toolbar')).not.toBeNull()
+    expect(codeOf(q('.rdt-net-code-editor'))).toBe('{\n  "res": 2\n}')
+
+    clickTab('payload')
+    expect(q('.rdt-net-code-editor .rdt-code-editor__toolbar')).not.toBeNull()
+    expect(codeOf(q('.rdt-net-code-editor'))).toBe('{\n  "req": 1\n}')
     expect(localStorage.getItem('m3-json:plugin:network:bodyView')).toBeNull()
   })
 
   it('非 JSON 内容按原文展示', async () => {
     await mountNet('m3-plain', [{ url: '/api/plain', responseBody: 'plain text' }])
     click(netRows()[0])
-    const res = sectionOf('响应体')!
-    expect(res.querySelector('.rdt-json-view')).toBeNull()
-    expect(codeOf(res)).toBe('plain text')
+    clickTab('response')
+    expect(q('.rdt-detail .rdt-json-view')).toBeNull()
+    expect(codeOf(q('.rdt-net-code-editor'))).toBe('plain text')
   })
 
   it('存储 Value：JSON 值直接进文本框，无切换无树，保存仍写文本值', async () => {
@@ -257,24 +252,24 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
       }
     ])
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     return mounted
   }
 
-  it('只读详情顶栏只有 cURL 与 重放 两个操作', async () => {
+  it('只读详情顶栏包含 cURL 与关闭操作（无左上角返回与顶部重放）', async () => {
     await mountNet('m3-two-btns', [{ url: '/api/two' }])
     click(netRows()[0])
-    const titles = [...detailPane()!.querySelectorAll('.rdt-detail-bar__title > button')].map((b) => b.textContent)
-    expect(titles).toEqual(['cURL', '调试'])
-    expect(detailPane()!.textContent).not.toContain('编辑并重放')
+    expect(qa('.rdt-detail-bar__back')).toHaveLength(0)
+    const actionLabels = [...detailPane()!.querySelectorAll('.rdt-net-detail__actions button')].map((b) => b.textContent)
+    expect(actionLabels).toEqual(['cURL', ''])
+    expect(q('.rdt-net-detail__actions button[aria-label="关闭详情"]')).not.toBeNull()
   })
 
-  it('「重放」进入编辑页：顶栏「重放」+ 方法 Select / URL / 请求头行 / 请求体按当前请求预填', async () => {
+  it('「重放」页签按当前请求预填 Method Select / URL / 请求头行 / 请求体', async () => {
     await openEdit('m3-edit-open')
-    expect(q('.rdt-detail-bar__title .rdt-detail-bar__text').textContent).toBe('调试')
+    expect(q('.rdt-segmented-tabs__tab[data-tab="replay"]').classList.contains('is-active')).toBe(true)
     const form = q('.rdt-replay-edit')
     expect(form.querySelector('.rdt-select-trigger')!.textContent).toContain('POST')
-    // 请求头与参数分两个 Tab：请求头面板是第一个键值编辑器，参数从 URL 的 ?x=1 预填
     expect(form.querySelector('.rdt-kv-edit')!.querySelectorAll('.rdt-kv-edit__row')).toHaveLength(2)
     expect(form.querySelectorAll('input[aria-label="参数名"]')).toHaveLength(1)
     expect(form.querySelector('input[aria-label="参数名"]')).toHaveProperty('value', 'x')
@@ -283,8 +278,7 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     expect(urlInput.value).toBe('https://api.test/v1/order?x=1')
   })
 
-  it('发送按草稿覆盖 method/url/headers/body，新条目入列并选中', async () => {
-    // jsdom 无布局：指定分栏宽度，列表行才与详情同时在 DOM 中
+  it('发送按草稿覆盖 method/url/headers/body，新条目入列并切回概览', async () => {
     const mounted = await mountNet('m3-edit-send', [
       {
         url: 'https://api.test/v1/order?x=1',
@@ -299,11 +293,10 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     const { devtools, fetchMock } = mounted
     Object.defineProperty(q('.rdt-net .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 760 })
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     const form = q('.rdt-replay-edit')
     const urlInput = form.querySelector<HTMLInputElement>('input[aria-label="URL"]')!
     type(urlInput, 'https://api.test/v2/order')
-    // 改第一个请求头的值
     const firstValue = form.querySelector<HTMLInputElement>('.rdt-kv-edit__row input[aria-label="请求头值"]')!
     firstValue.value = 'application/problem+json'
     const area = form.querySelector('textarea')!
@@ -322,8 +315,8 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     expect(newest.url).toBe('https://api.test/v2/order')
     expect(newest.requestHeaders['content-type']).toBe('application/problem+json')
     expect(newest.requestBody).toBe('{"id":2}')
-    // 编辑态关闭，详情切到新条目
     expect(qa('.rdt-replay-edit')).toHaveLength(0)
+    expect(q('.rdt-segmented-tabs__tab[data-tab="overview"]').classList.contains('is-active')).toBe(true)
     expect(netRows().find((row) => row.classList.contains('is-active'))?.dataset.rowKey).toBe(newest.id)
   })
 
@@ -333,7 +326,7 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     ])
     Object.defineProperty(q('.rdt-net .rdt-master-detail'), 'clientWidth', { configurable: true, get: () => 760 })
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     type(q('.rdt-replay-edit').querySelector('textarea')!, '{\n  "id": 12345678901234567890,\n  "tags": [ "a  b" ]\n}')
     click([...q('.rdt-detail-pane').querySelectorAll('button')].find((b) => b.textContent === '发送请求')!)
     await tick(40)
@@ -342,7 +335,7 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     expect(devtools.network.entries()[0].requestBody).toBe('{"id":12345678901234567890,"tags":["a  b"]}')
 
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     type(q('.rdt-replay-edit').querySelector('textarea')!, 'a = 1 \n')
     click([...q('.rdt-detail-pane').querySelectorAll('button')].find((b) => b.textContent === '发送请求')!)
     await tick(40)
@@ -355,27 +348,25 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     click([...form.querySelectorAll('button')].find((b) => b.textContent === '+ 添加请求头')!)
     const rows = form.querySelector('.rdt-kv-edit')!.querySelectorAll('.rdt-kv-edit__row')
     expect(rows).toHaveLength(3)
-    // 新行 key 留空，发送时被忽略
     click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '发送请求')!)
     await tick(40)
     const [, sentInit] = fetchMock.mock.calls.at(-1)! as [string, RequestInit]
     expect(Object.keys(sentInit.headers as Record<string, string>).length).toBe(2)
   })
 
-  it('编辑态「复制 cURL」复制草稿；URL 置空时发送禁用', async () => {
+  it('「cURL」复制原记录；URL 置空时发送请求禁用', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     await openEdit('m3-edit-curl')
     const form = q('.rdt-replay-edit')
-    const urlInput = form.querySelector<HTMLInputElement>('input[aria-label="URL"]')!
-    type(urlInput, 'https://api.test/v3/edited')
-    click(qa<HTMLButtonElement>('button').find((b) => b.textContent === 'cURL')!)
+    click(qa<HTMLButtonElement>('.rdt-net-detail__actions button').find((b) => b.textContent === 'cURL')!)
     await tick(10)
     const curl = writeText.mock.calls[0][0] as string
-    expect(curl).toContain('https://api.test/v3/edited')
+    expect(curl).toContain('https://api.test/v1/order?x=1')
     expect(curl).toContain('-X POST')
     expect(curl).toContain('--data-raw')
 
+    const urlInput = form.querySelector<HTMLInputElement>('input[aria-label="URL"]')!
     type(urlInput, '   ')
     const sendBtn = [...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '发送请求') as HTMLButtonElement
     expect(sendBtn.disabled).toBe(true)
@@ -384,54 +375,44 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
   it('GET / HEAD 时请求体禁用并附说明', async () => {
     await mountNet('m3-edit-get', [{ url: '/api/get' }])
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     const form = q('.rdt-replay-edit')
     const area = form.querySelector('textarea')!
     expect(area.disabled).toBe(true)
     expect(form.textContent).toContain('GET / HEAD 请求不带请求体')
   })
 
-  it('编辑页顶栏「返回」回到当前条目的只读详情，不是列表', async () => {
-    await openEdit('m3-edit-back')
-    expect(qa('.rdt-replay-edit')).toHaveLength(1)
-    click(q<HTMLButtonElement>('.rdt-detail-bar__back'))
-    // 回到当前详情：表单消失、详情仍开、信息区首行仍是 URL
-    expect(qa('.rdt-replay-edit')).toHaveLength(0)
-    expect(detailPane()).not.toBeNull()
-    expect(kvPairs().keys[0]).toBe('URL')
-    // 再点返回才回列表
-    click(q<HTMLButtonElement>('.rdt-detail-bar__back'))
+  it('顶栏关闭按钮直接关闭详情回到列表（无返回按钮）', async () => {
+    await openEdit('m3-edit-close')
+    expect(qa('.rdt-detail-bar__back')).toHaveLength(0)
+    click(q<HTMLButtonElement>('.rdt-net-detail__actions button[aria-label="关闭详情"]'))
     expect(detailPane()).toBeNull()
     expect(netRows()).toHaveLength(1)
   })
 
-  it('Escape 先退编辑态再关详情；编辑页没有「取消」按钮', async () => {
+  it('Escape 先退重放页签再关详情；编辑表单没有「取消」按钮', async () => {
     await openEdit('m3-edit-esc')
     const form = q('.rdt-replay-edit')
     press('Escape', {}, form)
-    // 第一层：退出编辑态，详情仍开
     expect(qa('.rdt-replay-edit')).toHaveLength(0)
     expect(detailPane()).not.toBeNull()
-    expect(kvPairs().keys[0]).toBe('URL')
-    // 第二层：关闭详情
+    expect(kvPairs().keys[0]).toBe('请求地址')
     press('Escape', {}, detailPane()!)
     expect(detailPane()).toBeNull()
 
     click(netRows()[0])
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     expect([...q('.rdt-detail-pane').querySelectorAll('button')].some((b) => b.textContent === '取消')).toBe(false)
-    expect([...detailPane()!.querySelectorAll('button')].map((b) => b.textContent)).not.toContain('取消')
   })
 
-  it('调试编辑页顶栏右侧依次为「发送」「cURL」，底栏不再有操作区', async () => {
+  it('重放首行内置对齐的「发送请求」主按钮，无底栏操作区', async () => {
     await openEdit('m3-edit-top')
-    const titles = [...q('.rdt-detail-bar__title').querySelectorAll('button')].map((b) => b.textContent)
-    expect(titles).toEqual(['发送请求', 'cURL'])
-    expect(q('.rdt-detail-bar__title').lastElementChild?.textContent).toBe('cURL')
+    const sendBtn = q<HTMLButtonElement>('.rdt-replay-edit__head.is-inline .rdt-replay-edit__send button')
+    expect(sendBtn.textContent).toBe('发送请求')
     expect(qa('.rdt-replay-edit__actions')).toHaveLength(0)
   })
 
-  it('「cURL」按钮复制原记录；「重放」进编辑页后按预填发送即按原记录重发', async () => {
+  it('「cURL」复制原记录；进入重放不立即发包，点「发送请求」按原记录重发', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const { devtools } = await mountNet('m3-plain-replay', [
@@ -442,8 +423,7 @@ describe('可编辑重放（需求 8：「重放」进编辑页）', () => {
     await tick(10)
     expect(writeText.mock.calls[0][0]).toContain('https://api.test/v1/order')
 
-    // 进编辑页不立即重发
-    click([...detailPane()!.querySelectorAll('button')].find((b) => b.textContent === '调试')!)
+    clickTab('replay')
     await tick(20)
     expect(devtools.network.entries()).toHaveLength(1)
     click([...q('.rdt-detail-pane').querySelectorAll('button')].find((b) => b.textContent === '发送请求')!)

@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMascot, Mascot, mascotOf, type MascotMood } from '../src/ui/mascot'
+import { createMascot, Mascot, MASCOT_AVATARS, MASCOT_MOODS, MASCOT_REACTIONS, mascotOf, type MascotMood } from '../src/ui/mascot'
 import { AVATAR_ART } from '../src/ui/mascot-avatars'
 import { mount } from '../src/ui/component'
 import { TitleBar } from '../src/ui/shell-chrome'
@@ -34,7 +34,7 @@ const launcherMascot = () => q<SVGSVGElement>('.rdt-launcher .rdt-mascot')
 const titleMascot = () => q<SVGSVGElement>('.rdt-brand__mark .rdt-mascot')
 
 describe('像素角色 createMascot', () => {
-  it('四个形象都是 16×16 原画（部件颜色齐全），默认 Faye 常态：睁眼、平嘴、眨眼层待命、无气泡', () => {
+  it('五个形象都是 16×16 原画（部件颜色齐全），默认 BOT 常态：睁眼、无嘴、眨眼层待命、无气泡', () => {
     for (const art of Object.values(AVATAR_ART)) {
       expect(art.rows).toHaveLength(16)
       for (const row of art.rows) expect(row).toHaveLength(16)
@@ -44,10 +44,10 @@ describe('像素角色 createMascot', () => {
     const { el, mood, avatar } = createMascot()
     expect(el.getAttribute('viewBox')).toBe('0 0 16 16')
     expect(el.getAttribute('shape-rendering')).toBe('crispEdges')
-    expect(avatar()).toBe('faye')
-    expect(el.dataset.avatar).toBe('faye')
+    expect(avatar()).toBe('bot')
+    expect(el.dataset.avatar).toBe('bot')
     expect(mood()).toBe('idle')
-    expect(visibleLayers(el).sort()).toEqual(['rdt-mascot__eyes--open', 'rdt-mascot__lid', 'rdt-mascot__wink', 'rdt-mascot__mouth--flat'].sort())
+    expect(visibleLayers(el).sort()).toEqual(['rdt-mascot__eyes--open', 'rdt-mascot__lid'].sort())
     expect(el.querySelector('.rdt-mascot__lid')?.getAttribute('data-lid')).toBe('blink')
     expect(bubble(el)).toEqual([])
   })
@@ -261,6 +261,7 @@ describe('每个形象的招牌动作', () => {
   it('每个形象在样式里都有自己的反应动效', async () => {
     const css = await fs.readFile(path.join(stylesDir, 'mascot.less'), 'utf8')
     const expected: Record<DevtoolsAvatar, string[]> = {
+      bot: ['rdt-mascot-bot-hover', 'rdt-mascot-bot-thruster', 'rdt-mascot-bot-wave', 'rdt-mascot-bot-cheer', 'rdt-mascot-bot-alert', 'rdt-mascot-bot-scan'],
       faye: ['rdt-mascot-faye-poise', 'rdt-mascot-faye-greet', 'rdt-mascot-faye-wink', 'rdt-mascot-faye-flip', 'rdt-mascot-faye-turn', 'rdt-mascot-faye-glitch', 'rdt-mascot-faye-tune', 'rdt-mascot-faye-sigh', 'rdt-mascot-faye-materialize', 'rdt-mascot-faye-sweep', 'rdt-mascot-faye-assemble'],
       prince: ['rdt-mascot-sword-slash', 'rdt-mascot-sword-salute', 'rdt-mascot-sword-guard', 'rdt-mascot-glint'],
       princess: ['rdt-mascot-twirl', 'rdt-mascot-tilt', 'rdt-mascot-wink'],
@@ -290,7 +291,7 @@ describe('悬浮球与面板品牌标', () => {
     expect(titleMascot().dataset.avatar).toBe('cat')
   })
 
-  it('悬停时笑；打开面板挥手（Faye 笑眼微笑，不冒气泡），关闭点头', () => {
+  it('悬停时笑；打开面板挥手（默认 BOT 冒星光），关闭点头', () => {
     mountDevtools({ storagePrefix: 'mascot-hover' })
     const launcher = q('.rdt-launcher')
     launcher.dispatchEvent(new PointerEvent('pointerenter'))
@@ -301,7 +302,7 @@ describe('悬浮球与面板品牌标', () => {
     click(launcher)
     expect(launcherMascot().dataset.mood).toBe('happy')
     expect(launcherMascot().dataset.react).toBe('wave')
-    expect(bubble(launcherMascot())).toEqual([])
+    expect(bubble(launcherMascot())).toEqual(['spark'])
     expect(titleMascot().dataset.react).toBe('wave')
     click(launcher)
     expect(launcherMascot().dataset.mood).toBe('idle')
@@ -399,17 +400,17 @@ describe('悬浮球与面板品牌标', () => {
 })
 
 describe('设置：形象', () => {
-  it('设置页列出四个形象并标出当前项；选择后两处同步、持久化，重新挂载保持', () => {
+  it('设置页列出五个形象并标出当前项；选择后两处同步、持久化，重新挂载保持', () => {
     const devtools = mountDevtools({ storagePrefix: 'mascot-setting' })
     devtools.open('settings')
     const options = () => qa<HTMLButtonElement>('.rdt-avatar-option')
-    expect(options().map((b) => b.dataset.avatar)).toEqual(['faye', 'prince', 'princess', 'cat'])
-    expect(options().map((b) => b.textContent)).toEqual(['Faye', '王子', '公主', '肥猫'])
+    expect(options().map((b) => b.dataset.avatar)).toEqual(['bot', 'faye', 'prince', 'princess', 'cat'])
+    expect(options().map((b) => b.textContent)).toEqual(['悬浮探针', 'Faye', '王子', '公主', '肥猫'])
     expect(q('.rdt-avatar-presets').getAttribute('role')).toBe('radiogroup')
     expect(options()[0].getAttribute('aria-checked')).toBe('true')
 
-    click(options()[3])
-    expect(options()[3].getAttribute('aria-checked')).toBe('true')
+    click(options()[4])
+    expect(options()[4].getAttribute('aria-checked')).toBe('true')
     expect(options()[0].getAttribute('aria-checked')).toBe('false')
     expect(launcherMascot().dataset.avatar).toBe('cat')
     expect(titleMascot().dataset.avatar).toBe('cat')
@@ -426,7 +427,7 @@ describe('设置：形象', () => {
     const devtools = mountDevtools({ storagePrefix: 'mascot-reset', avatar: 'princess' })
     expect(launcherMascot().dataset.avatar).toBe('princess')
     devtools.open('settings')
-    click(qa<HTMLButtonElement>('.rdt-avatar-option')[3])
+    click(qa<HTMLButtonElement>('.rdt-avatar-option')[4])
     expect(launcherMascot().dataset.avatar).toBe('cat')
     const reset = qa<HTMLButtonElement>('.rdt-btn').find((button) => button.textContent?.includes('清除本工具数据'))!
     click(reset)
@@ -467,8 +468,15 @@ describe('Faye 发色与入场', () => {
     for (const p of hair) expect(p.hasAttribute('fill')).toBe(false)
   })
 
-  it('入场：只有声明了入场的 Faye 播放 enter，粒子 8 颗，约 1.25 秒后回到常态；其他形象 enter() 不动', () => {
+  it('入场：声明了入场的 BOT 与 Faye 播放 enter，粒子 8 颗，约 1.25 秒后回到常态；其他形象 enter() 不动', () => {
     vi.useFakeTimers()
+    const bot = createMascot({ avatar: 'bot' })
+    bot.enter()
+    expect(bot.el.dataset.react).toBe('enter')
+    expect(bot.el.querySelectorAll('.rdt-mascot__fx .rdt-mascot__mote')).toHaveLength(8)
+    vi.advanceTimersByTime(1250)
+    expect(bot.el.hasAttribute('data-react')).toBe(false)
+
     const faye = createMascot({ avatar: 'faye' })
     faye.enter()
     expect(faye.el.dataset.react).toBe('enter')
@@ -482,7 +490,42 @@ describe('Faye 发色与入场', () => {
   })
 })
 
+describe('BOT 默认形象与主题 LED 联动', () => {
+  it('BOT 像素 LED 使用 rdt-mascot__px--led 令牌类，推进器常驻、notice 触发全息扫描条、wave/cheer/talk 气泡符合规范', () => {
+    vi.useFakeTimers()
+    const { el, react, setMood } = createMascot({ avatar: 'bot' })
+    expect(el.querySelectorAll('.rdt-mascot__px--led').length).toBeGreaterThan(0)
+    expect(props(el)).toEqual(['thruster'])
+    react('notice')
+    expect(props(el)).toEqual(['thruster', 'scan'])
+    expect(el.querySelector('.rdt-mascot__gaze .rdt-mascot__prop--scan')).not.toBeNull()
+    expect(bubble(el)).toEqual([])
+    vi.advanceTimersByTime(560)
+    react('wave')
+    expect(bubble(el)).toEqual(['spark'])
+    vi.advanceTimersByTime(1000)
+    react('cheer')
+    expect(bubble(el)).toEqual(['diamond'])
+    vi.advanceTimersByTime(1000)
+    react('talk')
+    expect(bubble(el)).toEqual(['eq'])
+    vi.advanceTimersByTime(1000)
+    setMood('sleep')
+    expect(bubble(el)).toEqual(['zzz'])
+  })
+})
+
 describe('Mascot 独立内置组件', () => {
+  it('导出全量形象、情绪与反应常量列表，支持挂载时立即播放 initial reaction', () => {
+    expect(MASCOT_AVATARS).toEqual(['bot', 'faye', 'prince', 'princess', 'cat'])
+    expect(MASCOT_MOODS).toEqual(['idle', 'happy', 'surprised', 'alert', 'sleep'])
+    expect(MASCOT_REACTIONS).toEqual(['hop', 'nod', 'notice', 'talk', 'wave', 'cheer', 'shock', 'enter'])
+
+    const waveHandle = mount(Mascot, { avatar: 'bot', reaction: 'wave' })
+    expect(mascotOf(waveHandle.el)?.reaction()).toBe('wave')
+    waveHandle.dispose()
+  })
+
   it('支持 mount(Mascot, ...) 挂载、切换形象与情绪、地影开关与交互点击', () => {
     const clicked: number[] = []
     const handle = mount(Mascot, {

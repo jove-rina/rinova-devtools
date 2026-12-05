@@ -4,49 +4,95 @@ import { defineConfig, type Plugin } from 'vite'
 
 const CRLF = String.fromCharCode(13, 10)
 
-/** 大响应：形态接近真实审批 / 报价接口，格式化后约 1.2 MB、数万行，首次请求时生成并缓存 */
-let largePayload: unknown
-function buildLargePayload(): unknown {
-  largePayload ??= {
-    code: '200',
-    msg: 'success',
-    data: {
-      records: Array.from({ length: 4000 }, (_, index) => ({
-        id: 417 - index,
-        code: `PR26120301${String(index).padStart(4, '0')}`,
-        custCode: 'CN26090100397',
-        item: `F2026120${index % 10}`,
-        status: index % 3 ? 3 : 0,
-        extValues: { 'creator.name': '超级管理员', 'custCode.name': 'APG-SC', 'prdTypeCode.name': '背带裤', 'verifystate.name': '审批中' },
-        bomList: Array.from({ length: 4 }, (_, j) => ({
-          id: index * 10 + j,
-          mtrType: '面料',
-          mtrCode: 'BF261132700002',
-          part: `面料${j}`,
-          col: ['咖啡色', '湖蓝'],
-          nestingConsp: 0,
-          purUnit: 'MI',
-          commonLossRate: 3,
-          isDeleted: 0,
-          createTime: '2026-12-03T17:59:53.000+08:00'
-        })),
-        qtyColList: Array.from({ length: 3 }, (_, j) => ({
-          id: j,
-          gcChina: '奶白',
-          gcEng: 'white',
-          prdQty: 20000,
-          qtyMdls: [{ mdl: '40', prdQty: 10000 }, { mdl: '42', prdQty: 10000 }]
-        }))
-      }))
-    }
-  }
-  return largePayload
+/** 超大响应（约 5 MB JSON）：首次请求时生成并缓存序列化结果，避免每次点击重复构造大对象 */
+let largePayloadJson: string | undefined
+function buildLargePayloadJson(): string {
+  if (largePayloadJson) return largePayloadJson
+  const records = Array.from({ length: 3580 }, (_, index) => ({
+    id: 3580 - index,
+    code: `PR26120601${String(index).padStart(5, '0')}`,
+    custCode: 'CN26090100397',
+    item: `F2026120${index % 10}`,
+    status: index % 3 ? 3 : 0,
+    extValues: {
+      'creator.name': '超级管理员',
+      'custCode.name': 'APG-SC',
+      'prdTypeCode.name': '背带裤',
+      'verifystate.name': '审批中'
+    },
+    bomList: Array.from({ length: 4 }, (_, j) => ({
+      id: index * 10 + j,
+      mtrType: '面料',
+      mtrCode: 'BF261132700002',
+      part: `面料${j}`,
+      col: ['咖啡色', '湖蓝'],
+      nestingConsp: 0,
+      purUnit: 'MI',
+      commonLossRate: 3,
+      isDeleted: 0,
+      createTime: '2026-12-06T17:59:53.000+08:00'
+    })),
+    qtyColList: Array.from({ length: 3 }, (_, j) => ({
+      id: j,
+      gcChina: '奶白',
+      gcEng: 'white',
+      prdQty: 20000,
+      qtyMdls: [{ mdl: '40', prdQty: 10000 }, { mdl: '42', prdQty: 10000 }]
+    }))
+  }))
+  largePayloadJson = JSON.stringify({ code: '200', msg: 'success', approxSize: '5MB', count: records.length, data: { records } })
+  return largePayloadJson
 }
 
 /** 演示用 API：真实 fetch 请求，便于 DevTools 网络面板采集 */
+function parseMultipartSummary(payload: Buffer, contentType: string) {
+  const fields: Record<string, string> = {}
+  const files: Array<{ field: string; filename: string; contentType: string; size: number }> = []
+  const match = contentType.match(/boundary=(?:"([^"]+)"|([^\s;]+))/i)
+  const boundary = match?.[1] ?? match?.[2]
+  if (!boundary) return { fields, files }
+
+  const delim = Buffer.from(`--${boundary}`)
+  const sep = Buffer.from('\r\n\r\n')
+  let pos = payload.indexOf(delim)
+  while (pos !== -1) {
+    const start = pos + delim.length
+    if (payload[start] === 0x2d && payload[start + 1] === 0x2d) break
+    const next = payload.indexOf(delim, start)
+    if (next === -1) break
+
+    let partStart = start
+    if (payload[partStart] === 0x0d && payload[partStart + 1] === 0x0a) partStart += 2
+    let partEnd = next
+    if (partEnd >= 2 && payload[partEnd - 2] === 0x0d && payload[partEnd - 1] === 0x0a) partEnd -= 2
+
+    const part = payload.subarray(partStart, partEnd)
+    const headerEnd = part.indexOf(sep)
+    if (headerEnd !== -1) {
+      const headersText = part.subarray(0, headerEnd).toString('utf8')
+      const bodySlice = part.subarray(headerEnd + sep.length)
+      const disp = headersText.match(/content-disposition:\s*([^\r\n]+)/i)?.[1] ?? ''
+      const name = disp.match(/\bname="([^"]+)"/i)?.[1] ?? ''
+      const filename = disp.match(/\bfilename="([^"]*)"/i)?.[1]
+      const partType = headersText.match(/content-type:\s*([^\r\n;]+)/i)?.[1]?.trim() ?? ''
+      if (filename !== undefined) {
+        files.push({
+          field: name || 'file',
+          filename,
+          contentType: partType || 'application/octet-stream',
+          size: bodySlice.byteLength
+        })
+      } else if (name) {
+        fields[name] = bodySlice.toString('utf8')
+      }
+    }
+    pos = next
+  }
+  return { fields, files }
+}
+
 function mockApi(): Plugin {
   const routes: Record<string, (body: string) => { status?: number; json: unknown; delay?: number }> = {
-    '/api/large': () => ({ delay: 300, json: buildLargePayload() }),
     '/api/summary': () => ({
       json: {
         quotes: 42,
@@ -122,17 +168,56 @@ function mockApi(): Plugin {
       })
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
+        if (url.pathname === '/api/large') {
+          const text = buildLargePayloadJson()
+          setTimeout(() => {
+            res.statusCode = 200
+            res.setHeader('content-type', 'application/json; charset=utf-8')
+            res.setHeader('content-length', String(Buffer.byteLength(text)))
+            res.end(text)
+          }, 260)
+          return
+        }
         if (url.pathname === '/api/search') {
           const query = Object.fromEntries(url.searchParams)
+          const text = JSON.stringify({ query, total: 3, items: [{ id: 'PM-2411-042', status: query.status }, { id: 'PM-2411-041', status: query.status }, { id: 'PM-2411-038', status: query.status }] })
           res.setHeader('content-type', 'application/json; charset=utf-8')
-          res.end(JSON.stringify({ query, total: 3, items: [{ id: 'PM-2411-042', status: query.status }, { id: 'PM-2411-041', status: query.status }, { id: 'PM-2411-038', status: query.status }] }))
+          res.setHeader('content-length', String(Buffer.byteLength(text)))
+          res.end(text)
           return
         }
         if (url.pathname === '/api/image' || url.pathname === '/api/image-missing') {
           const missing = url.pathname === '/api/image-missing'
+          const body = missing
+            ? 'Not Found'
+            : '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#3b82f6"/><circle cx="32" cy="32" r="14" fill="#fff"/></svg>'
           res.statusCode = missing ? 404 : 200
           res.setHeader('content-type', missing ? 'text/plain' : 'image/svg+xml')
-          res.end(missing ? 'Not Found' : '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#3b82f6"/><circle cx="32" cy="32" r="14" fill="#fff"/></svg>')
+          res.setHeader('content-length', String(Buffer.byteLength(body)))
+          res.end(body)
+          return
+        }
+        if (url.pathname === '/api/upload') {
+          const chunks: Buffer[] = []
+          req.on('data', (chunk: Buffer | Uint8Array | string) => {
+            chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : Buffer.from(chunk))
+          })
+          req.on('end', () => {
+            const payload = Buffer.concat(chunks)
+            const contentType = req.headers['content-type'] ?? ''
+            const { fields, files } = parseMultipartSummary(payload, contentType)
+            const text = JSON.stringify({
+              ok: true,
+              bytesReceived: payload.byteLength,
+              contentType,
+              fields,
+              files
+            })
+            res.statusCode = 200
+            res.setHeader('content-type', 'application/json; charset=utf-8')
+            res.setHeader('content-length', String(Buffer.byteLength(text)))
+            res.end(text)
+          })
           return
         }
         const handler = routes[url.pathname]
@@ -143,10 +228,12 @@ function mockApi(): Plugin {
         })
         req.on('end', () => {
           const result = handler(body)
+          const text = JSON.stringify(result.json)
           setTimeout(() => {
             res.statusCode = result.status ?? 200
             res.setHeader('content-type', 'application/json; charset=utf-8')
-            res.end(JSON.stringify(result.json))
+            res.setHeader('content-length', String(Buffer.byteLength(text)))
+            res.end(text)
           }, result.delay ?? 120)
         })
       })

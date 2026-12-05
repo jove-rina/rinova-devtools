@@ -54,7 +54,7 @@ export interface TitleBarProps {
   pageSubtitle?: string
   actions?: Node
   maximized?: boolean
-  /** 品牌标的像素形象，默认 'faye' */
+  /** 品牌标的像素形象，默认 'bot' */
   avatar?: DevtoolsAvatar
   onDblClick?: (event: MouseEvent) => void
 }

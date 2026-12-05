@@ -1,10 +1,10 @@
 import { createElement, Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, SegmentedTabs, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
   CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, Mascot, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
-  type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
+  type PopupCloseReason, type PopoverProps, type SegmentedTabsProps, type SplitterProps, type StatusBarProps, type TableColumn,
   type TableProps, type TableRowKey, type TableSort, type SectionProps, type TabsProps, type ToolbarProps, type TooltipProps
 } from '@rinova/devtools'
 
@@ -170,6 +170,9 @@ export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: Ta
 export const RdtJsonView = wrap(JsonView)
 export const RdtKeyValue = wrap(KeyValue)
 export const RdtTabs = wrap<TabsProps, { change: string }, { panels?: Readonly<Record<string, ReactNode>> }>(Tabs, ({ panels, ...props }, target) => ({
+  ...props, items: props.items.map((item) => ({ ...item, content: target(item.key, panels?.[item.key]) ?? item.content }))
+}))
+export const RdtSegmentedTabs = wrap<SegmentedTabsProps, { change: string }, { panels?: Readonly<Record<string, ReactNode>> }>(SegmentedTabs, ({ panels, ...props }, target) => ({
   ...props, items: props.items.map((item) => ({ ...item, content: target(item.key, panels?.[item.key]) ?? item.content }))
 }))
 export const RdtToolbar = wrap<ToolbarProps, Record<never, never>, { children?: ReactNode; actions?: ReactNode }>(

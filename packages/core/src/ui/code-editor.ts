@@ -3,7 +3,7 @@ import { defineComponent, mount } from './component'
 import { button, flashCopied, h } from './dom'
 import { Input } from './form-controls'
 import type { CopyResult } from './inspectors'
-import { isProbablyJSON, prettyJSON } from '../utils/format'
+import { isProbablyJSON, minifyJSON, prettyJSON } from '../utils/format'
 import { tr } from '../i18n/active'
 
 /** 超过该行数时不再做语法高亮，只保留纯文本与行号 */
@@ -212,8 +212,18 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult; c
     const status = h('span', { role: 'status' })
     const previous = button('↑', { ariaLabel: tr('component.codeEditor.prevMatch'), size: 'md' })
     const next = button('↓', { ariaLabel: tr('component.codeEditor.nextMatch'), size: 'md' })
-    const copy = button(tr('component.codeEditor.copy'), { icon: 'copy', size: 'md' })
-    const format = button(tr('component.codeEditor.format'), { size: 'md', title: tr('component.codeEditor.formatJson') })
+    const copy = button('', {
+      icon: 'copy',
+      size: 'md',
+      title: tr('component.codeEditor.copy'),
+      ariaLabel: tr('component.codeEditor.copy')
+    })
+    const format = button('', {
+      icon: 'sparkles',
+      size: 'md',
+      title: tr('component.codeEditor.formatJson'),
+      ariaLabel: tr('component.codeEditor.formatJson')
+    })
     const view = h('pre', { class: 'rdt-code-editor__view', tabIndex: 0 })
     const code = h('code')
     // 纯文本模式只渲染可视区的行，用不可见的最宽行撑开横向滚动范围
@@ -340,15 +350,27 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult; c
       find()
     }
     function paintFormat() {
-      format.hidden = !props.editable
-      // 只在按钮可见时才解析 JSON，避免大文本每次渲染都整段 JSON.parse
-      format.disabled = !props.editable || props.toolbar === false || Boolean(props.disabled) || !isProbablyJSON(value)
+      format.hidden = false
+      // 按钮始终常驻；仅在无工具栏、禁用或非 JSON 时置灰
+      const json = !(props.toolbar === false || Boolean(props.disabled)) && isProbablyJSON(value)
+      const formatted = json && value.includes('\n') && value === prettyJSON(value)
+      format.disabled = !json
+      format.classList.toggle('is-active', formatted)
+      format.setAttribute('aria-pressed', String(formatted))
+      format.title = formatted ? tr('component.codeEditor.minifyJson') : tr('component.codeEditor.formatJson')
     }
     function formatCode() {
-      const formatted = prettyJSON(value)
-      if (formatted === value) return
-      input.value = formatted
-      commitInput()
+      if (props.toolbar === false || props.disabled || !isProbablyJSON(value)) return
+      const formatted = value.includes('\n') && value === prettyJSON(value)
+      const next = formatted ? minifyJSON(value) : prettyJSON(value)
+      if (next === value) return
+      if (props.editable) {
+        input.value = next
+        commitInput()
+      } else {
+        value = next
+        render()
+      }
     }
     function paintChrome() {
       el.classList.toggle('is-bare', props.toolbar === false)

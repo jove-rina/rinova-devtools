@@ -151,7 +151,8 @@ describe('网络列表虚拟化', () => {
     expect(rows()[0].style.height).toBe('32px')
     const total = spacers().reduce((sum, item) => sum + spacerHeight(item), 0) + rows().length * 32
     expect(total).toBe(32000)
-    expect(q('.rdt-count').textContent).toContain('1000')
+    expect(q('.rdt-filterbar .rdt-chip .rdt-count').textContent).toBe('1000')
+    expect(q('.rdt-net .rdt-layout-bar__group > .rdt-count')).toBeNull()
 
     const list = q('.rdt-net__list .rdt-table__scroller')
     list.scrollTop = 16000

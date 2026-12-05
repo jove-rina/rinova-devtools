@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faye 像素形象替换方案 · 16×16 DevTools 引擎原生实测</title>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --surface: #121722;
+      --surface-2: #182032;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --led: #38e8ff;
+      --led-dim: #0ea5e9;
+      --stage: radial-gradient(circle at 50% 45%, #1d2538 0%, #101521 70%, #090c13 100%);
+    }
+    [data-mode="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #edf2f7;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #64748b;
+      --led: #0ea5e9;
+      --led-dim: #0284c7;
+      --stage: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5fb 72%, #e6edf7 100%);
+    }
+    [data-theme="emerald"] { --led: #34f5b5; --led-dim: #10b981; }
+    [data-theme="violet"]  { --led: #c084fc; --led-dim: #8b5cf6; }
+    [data-theme="amber"]   { --led: #fcd34d; --led-dim: #f59e0b; }
+    [data-theme="slate"]   { --led: #e2e8f0; --led-dim: #64748b; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 24px 36px;
+      line-height: 1.5;
+    }
+
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar h1 { font-size: 16px; font-weight: 650; }
+    .topbar p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .btn-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--led); color: var(--led); }
+    .btn.active {
+      background: var(--led);
+      color: #081018;
+      border-color: var(--led);
+      font-weight: 650;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.9fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.recommended {
+      border-color: rgba(56, 232, 255, 0.42);
+      box-shadow: 0 0 0 1px rgba(56, 232, 255, 0.12), 0 14px 32px rgba(0, 0, 0, 0.22);
+    }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 232, 255, 0.15);
+      color: var(--led);
+      border: 1px solid rgba(56, 232, 255, 0.32);
+    }
+    .badge.muted {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .stage {
+      height: 280px;
+      background: var(--stage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .stage.show-grid::after {
+      content: "";
+      position: absolute;
+      width: 192px;
+      height: 192px;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 12px 12px;
+      pointer-events: none;
+    }
+
+    .pixel-avatar {
+      width: 192px;
+      height: 192px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .pixel-avatar svg {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      overflow: visible;
+    }
+
+    /* Mascot motion states */
+    .anim-idle { animation: idleFloat 2.8s ease-in-out infinite; }
+    .anim-wave { animation: waveTilt 0.9s ease-in-out infinite; }
+    .anim-cheer { animation: cheerHop 0.6s ease-in-out infinite; }
+    .anim-notice { animation: noticePulse 0.8s ease-in-out infinite; }
+    .anim-alert { animation: alertShake 0.38s ease-in-out infinite; }
+    .anim-talk { animation: talkBob 0.45s ease-in-out infinite; }
+
+    @keyframes idleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes waveTilt { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(-5deg) translateY(-2px); } 70% { transform: rotate(5deg) translateY(-2px); } }
+    @keyframes cheerHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes noticePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes alertShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    @keyframes talkBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+    .card-body {
+      padding: 13px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .desc { font-size: 12px; color: var(--muted); }
+    .desc strong { color: var(--text); }
+
+    .size-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+    .size-group { display: flex; align-items: flex-end; gap: 10px; }
+    .size-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .size-item span { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .launcher-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Controls bar */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+    .swatch {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+    /* 5-Mascot Roster Lineup Bar */
+    .lineup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .lineup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lineup-head h3 { font-size: 13px; font-weight: 650; }
+    .lineup-head span { font-size: 12px; color: var(--muted); }
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .roster { grid-template-columns: repeat(2, 1fr); } }
+    .roster-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .roster-item.highlight {
+      border-color: rgba(56, 232, 255, 0.45);
+      background: rgba(56, 232, 255, 0.06);
+    }
+    .roster-name { font-size: 12px; font-weight: 600; }
+    .roster-sub { font-size: 10px; color: var(--muted); }
+    .roster-sizes { display: flex; align-items: center; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: #04130c;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>Faye 新形象像素化方案 · 100% 兼容 <code>mascot-avatars.ts</code>（16×16 原生矩阵）</h1>
+        <p>基于银发机甲 Q 版原图提炼核心识别特征：深灰头梁、右侧发光青耳罩、银白长发露额分缝、白/藏青/金机甲、青色右肩甲与暖金胸核</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="gridBtn">显示 16×16 像素格</button>
+        <button class="btn active" id="ledSyncBtn">耳机/肩甲联动主题色</button>
+        <button class="btn" id="modeBtn">切换浅色舞台</button>
+      </div>
+    </header>
+
+    <!-- 3-COLUMN COMPARISON -->
+    <section class="grid-3">
+      <!-- PLAN A: BUST 16x16 -->
+      <article class="card recommended">
+        <div class="card-head">
+          <h2>方案 A · 半身精绘版 <span class="badge">推荐 · 34px 最清晰</span></h2>
+          <button class="btn" data-copy="fayeA" style="padding:4px 8px;font-size:11px">复制 TS 数据</button>
+        </div>
+        <div class="stage" id="stageA" title="点击触发眨眼">
+          <div class="pixel-avatar anim-idle" id="heroA"></div>
+        </div>
+        <div class="card-body">
+          <p class="desc">
+            <strong>延续原 Faye 半身构图</strong>：面部占 9 行，保留露额 S 分缝、银耳坠、腮红、右耳罩青光、右肩青甲与胸口暖金核心，缩到 <code>34×34</code> 悬浮球时五官和机甲层次最稳。
+          </p>
+          <div class="size-strip">
+            <div class="size-group">
+              <div class="size-item">
+                <div class="launcher-pill" style="width:52px;height:52px"><div id="a48" style="width:48px;height:48px"></div></div>
+                <span>48×48</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:42px;height:42px;border-radius:50%"><div id="a34" style="width:34px;height:34px"></div></div>
+                <span>34×34 悬浮球</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:26px;height:26px;border-radius:7px"><div id="a20" style="width:20px;height:20px"></div></div>
+                <span>20×20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- PLAN B: FULL BODY CHIBI 16x16 -->
+      <article class="card">
+        <div class="card-head">
+          <h2>方案 B · 全身 Q 版 <span class="badge">2.5 头身完整站姿</span></h2>
+          <button class="btn" data-copy="fayeB" style="padding:4px 8px;font-size:11px">复制 TS 数据</button>
+        </div>
+        <div class="stage" id="stageB" title="点击触发眨眼">
+          <div class="pixel-avatar anim-idle" id="heroB"></div>
+        </div>
+        <div class="card-body">
+          <p class="desc">
+            <strong>完整还原原图全身比例</strong>：16 行塞入头梁、银白长发、青色肩甲、金核胸甲及白色分节腿甲战靴，与 <code>Prince / Princess</code> 站姿体系完全一致。
+          </p>
+          <div class="size-strip">
+            <div class="size-group">
+              <div class="size-item">
+                <div class="launcher-pill" style="width:52px;height:52px"><div id="b48" style="width:48px;height:48px"></div></div>
+                <span>48×48</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:42px;height:42px;border-radius:50%"><div id="b34" style="width:34px;height:34px"></div></div>
+                <span>34×34 悬浮球</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:26px;height:26px;border-radius:7px"><div id="b20" style="width:20px;height:20px"></div></div>
+                <span>20×20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- OLD FAYE REFERENCE -->
+      <article class="card">
+        <div class="card-head">
+          <h2>旧版 Faye <span class="badge muted">现有代码对照</span></h2>
+        </div>
+        <div class="stage" id="stageOld" title="点击触发眨眼">
+          <div class="pixel-avatar anim-idle" id="heroOld"></div>
+        </div>
+        <div class="card-body">
+          <p class="desc">
+            当前 <code>mascot-avatars.ts</code> 中的红发齐刘海短发旧版，用于直观对比新银发机甲版在造型、层次与辨识度上的升级。
+          </p>
+          <div class="size-strip">
+            <div class="size-group">
+              <div class="size-item">
+                <div class="launcher-pill" style="width:52px;height:52px"><div id="o48" style="width:48px;height:48px"></div></div>
+                <span>48×48</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:42px;height:42px;border-radius:50%"><div id="o34" style="width:34px;height:34px"></div></div>
+                <span>34×34</span>
+              </div>
+              <div class="size-item">
+                <div class="launcher-pill" style="width:26px;height:26px;border-radius:7px"><div id="o20" style="width:20px;height:20px"></div></div>
+                <span>20×20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SHARED INTERACTION CONTROLS -->
+    <section class="controls">
+      <div class="btn-row" id="moodBar">
+        <span class="ctrl-label">情绪 / 反应</span>
+        <button class="btn active" data-mood="idle">Idle 待机</button>
+        <button class="btn" data-mood="wave">Wave 致意</button>
+        <button class="btn" data-mood="notice">Notice 扫描</button>
+        <button class="btn" data-mood="cheer">Cheer 欢呼</button>
+        <button class="btn" data-mood="talk">Talk 说话</button>
+        <button class="btn" data-mood="alert">Alert 告警</button>
+      </div>
+
+      <div class="btn-row" id="themeBar">
+        <span class="ctrl-label">5 套主题</span>
+        <button class="swatch active" data-theme="default" style="background:#38e8ff" title="Default"></button>
+        <button class="swatch" data-theme="emerald" style="background:#34f5b5" title="Emerald"></button>
+        <button class="swatch" data-theme="violet" style="background:#c084fc" title="Violet"></button>
+        <button class="swatch" data-theme="amber" style="background:#fcd34d" title="Amber"></button>
+        <button class="swatch" data-theme="slate" style="background:#e2e8f0" title="Slate"></button>
+      </div>
+    </section>
+
+    <!-- 5-AVATAR FULL ROSTER HARMONY CHECK -->
+    <section class="lineup-card">
+      <div class="lineup-head">
+        <h3>DevTools 5 角色阵容统一性实测（悬停/移动鼠标联动眼神）</h3>
+        <span>以方案 A 替换 Faye 后，与 BOT（默认）及其他内置像素角色的并排效果</span>
+      </div>
+      <div class="roster" id="rosterGrid"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">已复制 AvatarArt TypeScript 定义</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. EXACT AvatarArt DEFINITIONS (100% compatible with mascot-avatars.ts)
+  // =========================================================================
+  const FAYE_A = {
+    id: 'faye',
+    label: 'Faye（方案 A · 半身精绘）',
+    palette: {
+      K: '#252a38', // 深炭黑头梁 & 耳机框
+      O: '#5b657d', // 银发柔和轮廓
+      H: '#e6ecf5', // 银白长发主色
+      h: '#ffffff', // 发丝高光 & 银耳坠
+      d: '#b7c3d9', // 银发阴影
+      S: '#fde4d8', // 肤色 (lid)
+      W: '#f0f4fa', // 白色护甲
+      B: '#232a3e', // 深藏青机甲内衬
+      G: '#e8b948', // 机甲金边
+      g: '#ffe57f', // 发光暖金核心
+      C: 'led',     // 青色发光耳罩 & 右肩甲（可联动主题色）
+      c: 'led-dim'  // 青色发光暗部
+    },
+    rows: [
+      '....KKKKKKKK....',
+      '...KHHhHHHhHK...',
+      '..KHHHdHHdHHHK..',
+      '.KHhHdSSSSdHhKK.',
+      '.KHHSSSSSSSSHHKC',
+      'OHHSSSSSSSSSSHKC',
+      'OHHSSSSSSSSSSHKc',
+      'OHdSSSSSSSSSSdKK',
+      'OHdSSSSSSSSSSdHO',
+      'OHhOSSSSSSSSOhHO',
+      'OHdHOSSSSSSOHdHO',
+      'OHdH.BBWWBB.CCCO',
+      'OHd.WWGWWGWWcCBO',
+      '.Od.BWWggWWBGBO.',
+      '.O..BWBWWBWBgBO.',
+      '....BWWGGWWB....'
+    ],
+    eyes: {
+      at: [[5, 6], [9, 6]],
+      w: 2,
+      h: 2,
+      ink: '#2f3548',
+      lid: '#fde4d8',
+      glint: '#ffffff',
+      glintAt: [0, 0],
+      open: [[-1, 0], [0, 0], [1, 0], [0, 1], [1, 1]],
+      closed: [[-1, 0], [0, 1], [1, 1]],
+      happy: [[-1, 1], [0, 0], [1, 1]]
+    },
+    mouth: {
+      at: [7, 9],
+      ink: '#e06b76',
+      shapes: {
+        smile: [[-1, 0], [0, 1], [1, 1], [2, 0]],
+        frown: [[0, 0], [1, 0]]
+      }
+    },
+    blush: { at: [[4, 8], [11, 8]], color: '#f69aa6' },
+    wink: true,
+    track: 'x',
+    props: {
+      glow: { at: [15, 5], rows: ['C', 'C'] },
+      twinkle: { at: [12, 1], rows: ['.h.', 'hCh', '.h.'], when: ['wave'] },
+      scan: { at: [3, 6], rows: ['CCCCCCCCCC'], when: ['notice'], over: true }
+    }
+  };
+
+  const FAYE_B = {
+    id: 'faye',
+    label: 'Faye（方案 B · 全身 Q 版）',
+    palette: { ...FAYE_A.palette },
+    rows: [
+      '....KKKKKKKK....',
+      '...KHHhHHHhHK...',
+      '..KHhHdSSdHhHK..',
+      '.KHHSSSSSSSSHKC.',
+      'OHHSSSSSSSSSHKC.',
+      'OHHSSSSSSSSSHKc.',
+      'OHdSSSSSSSSSdKK.',
+      'OHhSSSSSSSSShHO.',
+      'OHdHOSSSSSSOHdHO',
+      'OHdH.BBWWBB.CCCO',
+      'OHd.WWGggGWWcCBO',
+      '.Od.BWBWWBWBgBO.',
+      '.O..BWGGGGWB.BO.',
+      '....BWWBBWWB....',
+      '....BWWBBWWB....',
+      '....KWWKKWWK....'
+    ],
+    eyes: {
+      at: [[5, 5], [9, 5]],
+      w: 2,
+      h: 2,
+      ink: '#2f3548',
+      lid: '#fde4d8',
+      glint: '#ffffff',
+      glintAt: [0, 0],
+      open: [[-1, 0], [0, 0], [1, 0], [0, 1], [1, 1]],
+      closed: [[-1, 0], [0, 1], [1, 1]],
+      happy: [[-1, 1], [0, 0], [1, 1]]
+    },
+    mouth: {
+      at: [7, 8],
+      ink: '#e06b76',
+      shapes: {
+        smile: [[-1, 0], [0, 1], [1, 1], [2, 0]],
+        frown: [[0, 0], [1, 0]]
+      }
+    },
+    blush: { at: [[4, 7], [11, 7]], color: '#f69aa6' },
+    wink: true,
+    track: 'x',
+    props: {
+      glow: { at: [14, 4], rows: ['C', 'C'] },
+      twinkle: { at: [12, 0], rows: ['.h.', 'hCh', '.h.'], when: ['wave'] },
+      scan: { at: [3, 5], rows: ['CCCCCCCCCC'], when: ['notice'], over: true }
+    }
+  };
+
+  const FAYE_OLD = {
+    id: 'faye',
+    label: '旧版 Faye',
+    palette: {
+      K: '#1d1f27', k: '#4a5060', M: '#c3c8d2',
+      R: '#c8323e', r: '#ef5b67', d: '#8a1f2b',
+      S: '#fde4d8', s: '#efc2b1', B: '#2b2e38',
+      W: '#e8ebf0', w: '#9aa3b2', G: '#d9b25a',
+      X: '#ff3b3b', C: '#6ff3ff'
+    },
+    rows: [
+      '.....kkkkkk.....',
+      '...kkRRRRRRkk...',
+      '..kRRrrRRRRRRk..',
+      '.kRRrRRRRRRRRRk.',
+      '.kRRRRRRRRRRRdk.',
+      'kkRRRdRRRRdRRRkk',
+      'kMRRSSSSSSSSRRMk',
+      'kMRRSSSSSSSSRRMk',
+      'kkRRSSSSSSSSRdkk',
+      '..RRSSSSSSSSRd..',
+      '..dRRSSSSSSRRd..',
+      '..dRR.sSSs.RRd..',
+      '..BBBKKMMKKBBB..',
+      '.WWWWBBKKBBBGGG.',
+      'WWXwWBBBBWBBBGGB',
+      'WwXwBBBBWWBXBBBB'
+    ],
+    eyes: {
+      at: [[5, 6], [9, 6]], w: 2, h: 2,
+      ink: '#2b3346', lid: '#fde4d8', glint: '#8fb3d9', glintAt: [1, 0],
+      open: [[-1, 0], [0, 0], [1, 0], [0, 1], [1, 1]],
+      closed: [[-1, 0], [0, 1], [1, 1]],
+      happy: [[-1, 1], [0, 0], [1, 1]]
+    },
+    mouth: { at: [7, 9], ink: '#d9455c' },
+    props: {
+      glow: { at: [0, 6], rows: ['C..............C', 'C..............C'] },
+      scan: { at: [3, 6], rows: ['CCCCCCCCCC'], when: ['notice'], over: true }
+    }
+  };
+
+  const BOT = {
+    id: 'bot', label: 'BOT（默认）',
+    palette: { O: '#1b1f2a', W: '#eef2f8', M: '#94a3b8', D: '#475569', V: '#0c1018', C: 'led' },
+    rows: [
+      '.......CC.......','.......OO.......','....OOOOOOOO....','...OWWWWWWWWO...',
+      '..OWWVVVVVVWWO..','.OOVVVVVVVVVVOO.','.OCVVVVVVVVVVCO.','.OCVVVVVVVVVVCO.',
+      '.OOVVVVVVVVVVOO.','..OMWWWWWWWWMO..','...OOMMMMMMOO...','..OOWWMMMMWWOO..',
+      '..OWMMCCCCMMWO..','...OOMMMMMMOO...','.....OODDOO.....','................'
+    ],
+    eyes: { at: [[5, 6], [9, 6]], w: 2, h: 2, ink: 'led', lid: '#0c1018', glint: '#ffffff', closed: [[-1,1],[0,1],[1,1]], happy: [[-1,1],[0,0],[1,1]] },
+    mouth: null,
+    props: { thruster: { at: [6, 15], rows: ['CCCC'] }, scan: { at: [3, 5], rows: ['CCCCCCCCCC'], when: ['notice'], over: true } }
+  };
+
+  const PRINCE = {
+    id: 'prince', label: '王子',
+    palette: { O:'#1d1a26', H:'#8a4b2d', h:'#b8693f', S:'#f8cfa6', s:'#e3a882', R:'#e03a3a', r:'#a92626', W:'#ffffff', B:'#6f7889', P:'#3a6fe0', F:'#3b3f4c' },
+    rows: [
+      '....OO.OO.OO....','...OhHOhHOhHO...','..OHHhHHHHhHHO..','..OHHHHHHHHHHO..',
+      '..OHSHHSSHHSHO..','..OSHHSSSSHHSO..','..OSSSSSSSSSSO..','..OSSSSSSSSSSO..',
+      '..OsSSSSSSSSsO..','...OSSSSSSSSO...','....OOSSSSOO....','...ORRRWWRRRO...',
+      '..OSrRRRRRRrSO..','...OBBBBBBBBO...','...OPPPOOPPPO...','...OFFFOOFFFO...'
+    ],
+    eyes: { at: [[5, 6], [10, 6]], w: 1, h: 2, ink: '#1d1a26', lid: '#f8cfa6' },
+    mouth: { at: [7, 9], ink: '#a8452f' },
+    blush: { at: [[4, 8], [11, 8]], color: '#f59a9a' }
+  };
+
+  const PRINCESS = {
+    id: 'princess', label: '公主',
+    palette: { O:'#7a4a1e', G:'#f5c542', J:'#ff5c8a', Y:'#f7d348', y:'#fff3a6', d:'#d9a62a', S:'#ffe4d2', C:'#ffb3ba', L:'#3b2a1e', W:'#ffffff', P:'#f78fb3', p:'#e8689a', H:'#e5484d' },
+    rows: [
+      '.....G.GG.G.....','....OGGJJGGO....','...OYYYYYYYYO...','..OYYyyYYYYYYO..',
+      '.OYYYYYYYYYYYYO.','.OYYSSSSSSSSYYO.','.OYLSSSSSSSSLYO.','.OYYSSSSSSSSYYO.',
+      '.OYYCSSSSSSCYYO.','.OyYOSSSSSSOYyO.','OYYYYOSSSSOYYYYO','OYdYOWPPPPWOYdYO',
+      '.OYOPPPHHPPPOYO.','.OYOPPPPPPPPOYO.','..OPPPPPPPPPPO..','.OPpPpPpPpPpPpO.'
+    ],
+    eyes: { at: [[5, 6], [9, 6]], w: 2, h: 2, ink: '#3b2a1e', lid: '#ffe4d2', glint: '#ffffff', happy: [[0,0],[1,0],[-1,1]] },
+    mouth: { at: [7, 9], ink: '#e8707e' },
+    blush: { at: [[4, 8], [11, 8]], color: '#ff8fa3' }
+  };
+
+  const CAT = {
+    id: 'cat', label: '肥猫',
+    palette: { O:'#1b1b1f', A:'#f08a2c', a:'#9a4a1e', W:'#ffffff', K:'#f5a3a8', N:'#f27fa0', C:'#ff8fb1' },
+    rows: [
+      '..OO........OO..','..OKO......OKO..','..OKAOOOOOOAKO..','..OAAAaAAaAAAO..',
+      '.OAAAAaAAaAAAAO.','.OAAAAAWWAAAAAO.','.OAAAAWWWWAAAAO.','OOAAAAWWWWAAAAOO',
+      '.OACWWWNNWWWCAO.','OOAWWWWWWWWWWAOO','..OOWWWWWWWWOO..','..OAWWWWWWWWAO..',
+      '.OAaAWWWWWWAaAO.','..OAAWWWWWWAAAO.','..OAWWOWWOWWAAO.','.OOOOOOOOOOOOOO.'
+    ],
+    eyes: { at: [[4, 5], [10, 5]], w: 2, h: 3, ink: '#1b1b1f', lid: '#f08a2c', glint: '#ffffff' },
+    mouth: { at: [7, 9], ink: '#1b1b1f', shapes: { flat: [[-1,0],[0,1],[1,1],[2,0]] } },
+    blush: { at: [[3, 8], [12, 8]], color: '#ff6f9c' }
+  };
+
+  // =========================================================================
+  // 2. EXACT PIXEL SVG RENDERER (Matches packages/core/src/ui/mascot.ts)
+  // =========================================================================
+  const state = {
+    mood: 'idle',
+    theme: 'default',
+    ledSync: true,
+    showGrid: false,
+    gazeX: 0,
+    blinking: false,
+    winking: false
+  };
+
+  const THEME_LED = {
+    dark:  { default: ['#38e8ff','#0ea5e9'], emerald: ['#34f5b5','#10b981'], violet: ['#c084fc','#8b5cf6'], amber: ['#fcd34d','#f59e0b'], slate: ['#e2e8f0','#64748b'] },
+    light: { default: ['#0ea5e9','#0284c7'], emerald: ['#10b981','#059669'], violet: ['#8b5cf6','#7c3aed'], amber: ['#f59e0b','#d97706'], slate: ['#64748b','#475569'] }
+  };
+
+  function resolveColor(val) {
+    const mode = document.documentElement.dataset.mode || 'dark';
+    const pair = state.ledSync ? THEME_LED[mode][state.theme] : ['#38e8ff', '#0ea5e9'];
+    if (state.mood === 'alert' && val === 'led') return '#ff4d4f';
+    if (val === 'led') return pair[0];
+    if (val === 'led-dim') return pair[1];
+    return val;
+  }
+
+  function renderAvatarSVG(art, opts = {}) {
+    const mood = opts.mood || state.mood;
+    const gazeX = opts.gazeX ?? state.gazeX;
+    const blink = opts.blinking ?? state.blinking;
+    const wink = opts.winking ?? state.winking;
+
+    let rects = '';
+    const px = (x, y, fill, opacity = 1) =>
+      `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"${opacity < 1 ? ` opacity="${opacity}"` : ''}/>`;
+
+    // 1. Base 16x16 rows
+    art.rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.' || !art.palette[ch]) continue;
+        rects += px(x, y, resolveColor(art.palette[ch]));
+      }
+    });
+
+    // 2. Under-eye props (常驻或当前反应)
+    if (art.props) {
+      for (const prop of Object.values(art.props)) {
+        if (prop.over) continue;
+        if (prop.when && !prop.when.includes(mood)) continue;
+        prop.rows.forEach((row, dy) => {
+          for (let dx = 0; dx < row.length; dx++) {
+            const ch = row[dx];
+            if (ch === '.' || !art.palette[ch]) continue;
+            rects += px(prop.at[0] + dx, prop.at[1] + dy, resolveColor(art.palette[ch]));
+          }
+        });
+      }
+    }
+
+    // 3. Blush (always subtle on new Faye, brighter on wave/cheer)
+    if (art.blush) {
+      const blushOp = (mood === 'wave' || mood === 'cheer') ? 0.95 : 0.65;
+      art.blush.at.forEach(([bx, by]) => {
+        rects += px(bx, by, art.blush.color, blushOp);
+      });
+    }
+
+    // 4. Eyes layer (supports open, blink, wink, happy, gazeX)
+    const e = art.eyes;
+    const eyeInk = resolveColor(e.ink);
+    const h = e.h || 2;
+    const isHappy = mood === 'wave' || mood === 'cheer';
+
+    e.at.forEach(([ex, ey], idx) => {
+      const isRight = idx === 1;
+      const mirrorX = (dx) => isRight ? (e.w - 1 - dx) : dx;
+      const ox = ex + (art.track ? gazeX : 0);
+
+      const drawCells = (cells, color) => {
+        cells.forEach(([dx, dy]) => {
+          rects += px(ox + mirrorX(dx), ey + dy, color);
+        });
+      };
+
+      if (blink || (wink && isRight)) {
+        const closed = e.closed || Array.from({ length: e.w }, (_, i) => [i, Math.floor(h / 2)]);
+        drawCells(closed, eyeInk);
+      } else if (isHappy && e.happy) {
+        drawCells(e.happy, eyeInk);
+      } else {
+        if (e.open) {
+          drawCells(e.open, eyeInk);
+        } else {
+          for (let dy = 0; dy < h; dy++) {
+            for (let dx = 0; dx < e.w; dx++) {
+              rects += px(ox + dx, ey + dy, eyeInk);
+            }
+          }
+        }
+        if (e.glint) {
+          const [gx, gy] = e.glintAt || [0, 0];
+          rects += px(ox + mirrorX(gx), ey + gy, e.glint);
+        }
+      }
+    });
+
+    // 5. Over-eye props (e.g. notice scan visor)
+    if (art.props) {
+      for (const prop of Object.values(art.props)) {
+        if (!prop.over) continue;
+        if (prop.when && !prop.when.includes(mood)) continue;
+        prop.rows.forEach((row, dy) => {
+          for (let dx = 0; dx < row.length; dx++) {
+            const ch = row[dx];
+            if (ch === '.' || !art.palette[ch]) continue;
+            rects += px(prop.at[0] + dx, prop.at[1] + dy, resolveColor(art.palette[ch]), 0.85);
+          }
+        });
+      }
+    }
+
+    // 6. Mouth
+    if (art.mouth) {
+      const [mx, my] = art.mouth.at;
+      const mInk = art.mouth.ink;
+      if (mood === 'talk') {
+        rects += px(mx, my, mInk) + px(mx + 1, my, mInk) + px(mx, my + 1, mInk) + px(mx + 1, my + 1, mInk);
+      } else if ((mood === 'wave' || mood === 'cheer') && art.mouth.shapes && art.mouth.shapes.smile) {
+        art.mouth.shapes.smile.forEach(([dx, dy]) => { rects += px(mx + dx, my + dy, mInk); });
+      } else if (art.mouth.shapes && art.mouth.shapes.flat) {
+        art.mouth.shapes.flat.forEach(([dx, dy]) => { rects += px(mx + dx, my + dy, mInk); });
+      } else {
+        rects += px(mx, my, mInk) + px(mx + 1, my, mInk);
+      }
+    }
+
+    return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+  }
+
+  function renderAll() {
+    const cls = `pixel-avatar anim-${state.mood}`;
+    ['heroA', 'heroB', 'heroOld'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.className = cls;
+      el.innerHTML = renderAvatarSVG([FAYE_A, FAYE_B, FAYE_OLD][i]);
+    });
+
+    // Real sizes
+    const pairs = [
+      ['a48', FAYE_A], ['a34', FAYE_A], ['a20', FAYE_A],
+      ['b48', FAYE_B], ['b34', FAYE_B], ['b20', FAYE_B],
+      ['o48', FAYE_OLD], ['o34', FAYE_OLD], ['o20', FAYE_OLD]
+    ];
+    pairs.forEach(([id, art]) => {
+      document.getElementById(id).innerHTML = renderAvatarSVG(art);
+    });
+
+    // 5-avatar lineup
+    const roster = [
+      { art: BOT, sub: '新默认形象', hl: false },
+      { art: FAYE_A, sub: '新 Faye（方案 A）', hl: true },
+      { art: PRINCE, sub: '经典像素', hl: false },
+      { art: PRINCESS, sub: '经典像素', hl: false },
+      { art: CAT, sub: '经典像素', hl: false }
+    ];
+    const grid = document.getElementById('rosterGrid');
+    grid.innerHTML = roster.map(r => `
+      <div class="roster-item${r.hl ? ' highlight' : ''}">
+        <div class="roster-sizes">
+          <div style="width:48px;height:48px">${renderAvatarSVG(r.art)}</div>
+          <div class="launcher-pill" style="width:38px;height:38px;border-radius:50%">
+            <div style="width:30px;height:30px">${renderAvatarSVG(r.art)}</div>
+          </div>
+        </div>
+        <div class="roster-name">${r.art.label.split('（')[0]}</div>
+        <div class="roster-sub">${r.sub}</div>
+      </div>
+    `).join('');
+  }
+
+  // =========================================================================
+  // 3. INTERACTIONS, BLINKING & TS EXPORT
+  // =========================================================================
+  window.addEventListener('mousemove', e => {
+    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+    const nextGaze = nx < -0.25 ? -1 : (nx > 0.25 ? 1 : 0);
+    if (nextGaze !== state.gazeX) {
+      state.gazeX = nextGaze;
+      renderAll();
+    }
+  });
+
+  // Periodic natural blink / occasional wink
+  setInterval(() => {
+    if (state.mood === 'wave' || state.mood === 'cheer') return;
+    const isWink = Math.random() < 0.28;
+    state.blinking = !isWink;
+    state.winking = isWink;
+    renderAll();
+    setTimeout(() => {
+      state.blinking = false;
+      state.winking = false;
+      renderAll();
+    }, 150);
+  }, 3400);
+
+  ['stageA', 'stageB', 'stageOld'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      state.blinking = true;
+      renderAll();
+      setTimeout(() => { state.blinking = false; renderAll(); }, 160);
+    });
+  });
+
+  document.getElementById('moodBar').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#moodBar button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mood = btn.dataset.mood;
+    renderAll();
+  });
+
+  document.getElementById('themeBar').addEventListener('click', e => {
+    const sw = e.target.closest('button');
+    if (!sw) return;
+    document.querySelectorAll('#themeBar button').forEach(b => b.classList.remove('active'));
+    sw.classList.add('active');
+    state.theme = sw.dataset.theme;
+    document.documentElement.dataset.theme = state.theme;
+    renderAll();
+  });
+
+  document.getElementById('gridBtn').addEventListener('click', function () {
+    state.showGrid = !state.showGrid;
+    this.classList.toggle('active', state.showGrid);
+    ['stageA', 'stageB', 'stageOld'].forEach(id => {
+      document.getElementById(id).classList.toggle('show-grid', state.showGrid);
+    });
+  });
+
+  document.getElementById('ledSyncBtn').addEventListener('click', function () {
+    state.ledSync = !state.ledSync;
+    this.classList.toggle('active', state.ledSync);
+    renderAll();
+  });
+
+  document.getElementById('modeBtn').addEventListener('click', function () {
+    const html = document.documentElement;
+    const next = html.dataset.mode === 'dark' ? 'light' : 'dark';
+    html.dataset.mode = next;
+    this.textContent = next === 'dark' ? '切换浅色舞台' : '切换深色舞台';
+    renderAll();
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const art = btn.dataset.copy === 'fayeA' ? FAYE_A : FAYE_B;
+      const snippet = `const FAYE: AvatarArt = ${JSON.stringify(art, null, 2)};`;
+      navigator.clipboard?.writeText(snippet);
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

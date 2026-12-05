@@ -1,8 +1,8 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, SegmentedTabs, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
   CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, Mascot, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
-  type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
+  type ComponentDef, type ComponentHandle, type SegmentedTabsProps, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
 /** 仅允许值为 boolean（含可选 `boolean | undefined`）的字段；string / number / 联合类型会被排除。 */
@@ -225,7 +225,7 @@ export const RdtTooltip = wrap(Tooltip, [...overlayKeys, 'text', 'delay', 'maxWi
   booleans: ['open'],
   project: (props, target) => ({ ...props, trigger: target('trigger') ?? props.trigger })
 })
-export const RdtPopover = wrap(Popover, [...overlayKeys, 'content', 'ariaLabel', 'closeOnOutside'], {
+export const RdtPopover = wrap(Popover, [...overlayKeys, 'title', 'content', 'ariaLabel', 'closeOnOutside'], {
   booleans: ['closeOnOutside', 'open'],
   project: (props, target) => ({
     ...props,
@@ -261,6 +261,12 @@ export const RdtKeyValue = wrap(KeyValue, ['items', 'columns', 'empty', 'compact
 export const RdtTabs = wrap(Tabs, ['items', 'ariaLabel', 'activeKey', 'defaultActiveKey', 'placement', 'onChange'], {
   model: { prop: 'activeKey', event: 'onChange' },
   project: (props: TabsProps, target) => ({ ...props, items: props.items.map((item) => ({
+    ...item, content: target(`panel-${item.key}`) ?? item.content
+  })) })
+})
+export const RdtSegmentedTabs = wrap(SegmentedTabs, ['items', 'ariaLabel', 'activeKey', 'defaultActiveKey', 'size', 'onChange'], {
+  model: { prop: 'activeKey', event: 'onChange' },
+  project: (props: SegmentedTabsProps, target) => ({ ...props, items: props.items.map((item) => ({
     ...item, content: target(`panel-${item.key}`) ?? item.content
   })) })
 })

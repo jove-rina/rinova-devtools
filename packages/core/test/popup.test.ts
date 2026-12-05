@@ -183,6 +183,11 @@ it('popover retains its interactive content and returns focus after Escape', () 
     click(popover.el)
     expect(q('.rdt-popover input')).toBe(input)
     expect(input.value).toBe('draft')
+    expect(q('.rdt-popover').classList.contains('has-title')).toBe(false)
+    popover.patchProps({ title: 'Filter Settings' })
+    expect(q('.rdt-popover').classList.contains('has-title')).toBe(true)
+    expect(q('.rdt-popover__head .rdt-popover__title').textContent).toBe('Filter Settings')
+    expect(q('.rdt-popover__head button')).not.toBeNull()
   } finally {
     popover.dispose()
   }

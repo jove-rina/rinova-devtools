@@ -306,9 +306,70 @@ const FAYE: AvatarArt = {
   }
 }
 
-export const DEFAULT_AVATAR: DevtoolsAvatar = 'faye'
+/**
+ * BOT（精密悬浮探针 / Hover Probe · 新默认形象）：
+ * 陶瓷白护甲 + 黑曜石曲面面罩 + 主题联动 LED 像素眼 + 底部等离子悬浮推进器。
+ */
+const BOT: AvatarArt = {
+  id: 'bot',
+  get label() {
+    return tr('avatar.bot')
+  },
+  palette: {
+    O: '#1b1f2a',
+    W: '#eef2f8',
+    M: '#94a3b8',
+    D: '#475569',
+    V: '#0c1018',
+    C: 'led'
+  },
+  rows: [
+    '.......CC.......',
+    '.......OO.......',
+    '....OOOOOOOO....',
+    '...OWWWWWWWWO...',
+    '..OWWVVVVVVWWO..',
+    '.OOVVVVVVVVVVOO.',
+    '.OCVVVVVVVVVVCO.',
+    '.OCVVVVVVVVVVCO.',
+    '.OOVVVVVVVVVVOO.',
+    '..OMWWWWWWWWMO..',
+    '...OOMMMMMMOO...',
+    '..OOWWMMMMWWOO..',
+    '..OWMMCCCCMMWO..',
+    '...OOMMMMMMOO...',
+    '.....OODDOO.....',
+    '................'
+  ],
+  eyes: {
+    at: [[5, 6], [9, 6]],
+    w: 2,
+    h: 2,
+    ink: 'led',
+    lid: '#0c1018',
+    glint: '#ffffff',
+    closed: [[-1, 1], [0, 1], [1, 1]],
+    happy: [[-1, 1], [0, 0], [1, 1]]
+  },
+  mouth: null,
+  track: true,
+  entrance: true,
+  props: {
+    thruster: { at: [6, 15], rows: ['CCCC'] },
+    scan: { at: [3, 5], rows: ['CCCCCCCCCC'], when: ['notice'], over: true }
+  },
+  reactions: {
+    wave: { face: 'happy', bubble: 'spark' },
+    cheer: { face: 'happy', bubble: 'diamond' },
+    notice: { bubble: null },
+    talk: { bubble: 'eq' }
+  }
+}
+
+export const DEFAULT_AVATAR: DevtoolsAvatar = 'bot'
 
 export const AVATAR_ART: Record<DevtoolsAvatar, AvatarArt> = {
+  bot: BOT,
   faye: FAYE,
   prince: PRINCE,
   princess: PRINCESS,

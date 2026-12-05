@@ -21,7 +21,7 @@ function buildOverviewCodes(avatar: DevtoolsAvatar, theme: string, mode: string)
 
 createDevtools({
   appName: 'Order Console',
-  avatar: '${avatar}', // faye | prince | princess | cat
+  avatar: '${avatar}', // bot | faye | prince | princess | cat
   theme: '${theme}',
   themeMode: '${mode}'
 }).mount()`,
@@ -101,7 +101,7 @@ export function renderOverviewPage(disposers: Array<() => void>, heroStagger = f
     heroMascot.patchProps({ avatar, ariaLabel: m.name })
     if (reactOnSwap) {
       const inst = mascotOf(heroMascot.el)
-      if (avatar === 'faye') inst?.enter()
+      if (avatar === 'bot' || avatar === 'faye') inst?.enter()
       else inst?.react(m.reaction)
     }
     heroBadge.textContent = `AVATAR: ${m.name.toUpperCase()} · ONLINE`

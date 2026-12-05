@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · Faye 形象改善对比（方案 A / B 像素风 vs 方案 C 矢量风）</title>
+  <style>
+    :root {
+      --dur-fast: 140ms;
+      --dur-normal: 180ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0A0C10;
+      --pane: #0E1117;
+      --surface: #131720;
+      --inset: #07090C;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --hatch: rgba(255, 255, 255, 0.036);
+      --ground: rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-mode="light"] {
+      --bg: #FFFFFF;
+      --pane: #F8FAFC;
+      --surface: #F1F5F9;
+      --inset: #FAFBFC;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #94A3B8;
+      --hatch: rgba(15, 23, 42, 0.035);
+      --ground: rgba(15, 23, 42, 0.16);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] { --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.12); --accent-border: rgba(59,130,246,0.42); --led: #38E8FF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #1D4ED8; --accent-soft: rgba(37,99,235,0.09); --accent-border: rgba(37,99,235,0.34); --led: #0EA5E9; }
+    html[data-theme="emerald"] { --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.12); --accent-border: rgba(16,185,129,0.42); --led: #34F5B5; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #047857; --accent-soft: rgba(5,150,105,0.09); --accent-border: rgba(5,150,105,0.34); --led: #10B981; }
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.13); --accent-border: rgba(139,92,246,0.44); --led: #C084FC; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #6D28D9; --accent-soft: rgba(124,58,237,0.09); --accent-border: rgba(124,58,237,0.34); --led: #8B5CF6; }
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.13); --accent-border: rgba(245,158,11,0.44); --led: #FCD34D; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: rgba(217,119,6,0.10); --accent-border: rgba(217,119,6,0.36); --led: #F59E0B; }
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.14); --accent-border: rgba(148,163,184,0.42); --led: #E2E8F0; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: rgba(71,85,105,0.09); --accent-border: rgba(71,85,105,0.34); --led: #64748B; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; height: 44px; background: var(--bg);
+      border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; }
+    .tb-brand {
+      height: 100%; padding: 0 20px; border-right: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .brand-dot { width: 8px; height: 8px; background: var(--accent); }
+    .tb-sub { padding: 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .tb-right { display: flex; align-items: stretch; }
+    .tb-cell { padding: 0 14px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .swatch:hover { transform: scale(1.3); }
+    .swatch.active { outline: 1px solid var(--text); outline-offset: 2px; }
+    .tb-btn {
+      padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--surface); color: var(--text); }
+
+    /* Shared State Control Bar */
+    .state-bar {
+      min-height: 40px; padding: 6px 20px; background: var(--pane); border-bottom: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .state-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .state-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px; }
+    .st-pill {
+      height: 24px; padding: 0 10px; border-radius: 2px; background: var(--inset);
+      border: 1px solid var(--line-strong); color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all var(--dur-fast);
+    }
+    .st-pill:hover { color: var(--text); border-color: var(--text-dim); }
+    .st-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
+    .hint-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
+    /* 3-Column Comparison Grid */
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line);
+    }
+    .faye-col { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+    .faye-col:last-child { border-right: none; }
+    .faye-col.is-highlight { background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 110px); }
+
+    .col-head {
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .col-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; letter-spacing: 0.05em; }
+    .col-title { font-size: 17px; font-weight: 700; margin-top: 3px; }
+    .col-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .badge-id {
+      flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; padding: 2px 7px;
+      border: 1px solid var(--line-strong); background: var(--inset); color: var(--text-muted);
+    }
+    .badge-id.is-vec { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+
+    /* Hero Stage */
+    .stage {
+      height: 264px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+      background-color: var(--pane);
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      cursor: pointer; user-select: none;
+    }
+    .stage-corner { position: absolute; top: 10px; left: 14px; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); }
+    .stage-mood { position: absolute; top: 10px; right: 14px; font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-text); }
+
+    .char-wrap { position: relative; width: 124px; height: 124px; display: grid; place-items: center; }
+    .char-svg-px { width: 120px; height: 120px; image-rendering: pixelated; overflow: visible; }
+    .char-svg-vec { width: 124px; height: 124px; overflow: visible; }
+    .char-ground { width: 66px; height: 9px; border-radius: 50%; background: var(--ground); }
+
+    .bubble {
+      position: absolute; top: -18px; right: -8px; padding: 2px 7px; border-radius: 2px;
+      background: var(--bg); border: 1px solid var(--accent-border);
+      color: var(--accent-text); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      opacity: 0; transform: translateY(6px) scale(0.8); pointer-events: none;
+      transition: opacity 180ms var(--ease-std), transform 220ms var(--ease-pop);
+    }
+    .char-wrap.show-bubble .bubble { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* Faye-A Animations */
+    .anim-a-idle .body-g { animation: slowFloat 3.4s ease-in-out infinite; }
+    .anim-a-wave .body-g { animation: coolTilt 1.1s ease-in-out infinite; transform-origin: 8px 12px; }
+    .anim-a-notice .body-g { animation: slowFloat 3.4s ease-in-out infinite; }
+    .anim-a-cheer .body-g { animation: chinUp 850ms var(--ease-spring) infinite; transform-origin: 8px 14px; }
+    .anim-a-alert .body-g { animation: shake 340ms linear infinite; }
+    .anim-a-sleep .body-g { animation: slowFloat 5s ease-in-out infinite; opacity: 0.86; }
+    .scan-a { animation: scanSlide 1.2s ease-in-out infinite; }
+    @keyframes scanSlide { 0% { opacity: 0.95; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(1px); } 100% { opacity: 0.95; transform: translateY(0); } }
+
+    /* Faye-B Animations */
+    .anim-b-idle .body-g { animation: beatBob 1.7s ease-in-out infinite; transform-origin: 8px 15px; }
+    .anim-b-wave .body-g { animation: livelyTilt 680ms var(--ease-spring) infinite; transform-origin: 8px 14px; }
+    .anim-b-notice .body-g { animation: beatBob 1.4s ease-in-out infinite; transform-origin: 8px 15px; }
+    .anim-b-cheer .body-g { animation: happyHop 480ms var(--ease-pop) infinite; transform-origin: 8px 15px; }
+    .anim-b-alert .body-g { animation: shake 260ms linear infinite; }
+    .anim-b-sleep .body-g { animation: sleepNod 3.4s ease-in-out infinite; transform-origin: 8px 15px; }
+    .ear-pulse { animation: earBeat 850ms steps(2) infinite; }
+    @keyframes earBeat { 0% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    /* Faye-C Vector Animations (Silky Smooth 64×64 Vector) */
+    .anim-c-idle .vc-root { animation: vecFloat 3.2s ease-in-out infinite; transform-origin: 32px 32px; }
+    .anim-c-wave .vc-root { animation: vecTilt 1.1s ease-in-out infinite; transform-origin: 32px 48px; }
+    .anim-c-notice .vc-root { animation: vecFloat 3.2s ease-in-out infinite; transform-origin: 32px 32px; }
+    .anim-c-cheer .vc-root { animation: vecCheer 720ms var(--ease-pop) infinite; transform-origin: 32px 54px; }
+    .anim-c-alert .vc-root { animation: vecShake 280ms linear infinite; }
+    .anim-c-sleep .vc-root { animation: vecSleep 4.2s ease-in-out infinite; transform-origin: 32px 48px; opacity: 0.9; }
+
+    @keyframes vecFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-2.2px); } }
+    @keyframes vecTilt { 0%,100% { transform: rotate(0deg); } 45% { transform: rotate(-5deg) translateY(-1.2px); } 80% { transform: rotate(2deg); } }
+    @keyframes vecCheer { 0%,100% { transform: translateY(0px) scale(1); } 45% { transform: translateY(-4px) scale(1.03, 0.98); } }
+    @keyframes vecShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
+    @keyframes vecSleep { 0%,100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(3.5deg) translateY(1.2px); } }
+
+    .vc-led-pulse { animation: ledGlow 2.4s ease-in-out infinite; }
+    @keyframes ledGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .vc-hud-scan { animation: hudSweep 1.3s ease-in-out infinite; }
+    @keyframes hudSweep { 0% { transform: translateY(-3px); opacity: 0.95; } 50% { transform: translateY(3px); opacity: 0.45; } 100% { transform: translateY(-3px); opacity: 0.95; } }
+    .vc-eyes-g { transition: transform 110ms var(--ease-std); }
+
+    @keyframes slowFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.5px); } }
+    @keyframes coolTilt { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4.5deg) translateY(-0.3px); } }
+    @keyframes chinUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.8px) scale(1.02); } }
+    @keyframes beatBob { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.96) translateY(0.35px); } }
+    @keyframes livelyTilt { 0%,100% { transform: rotate(0deg); } 40% { transform: rotate(-6deg) translateY(-0.5px); } 75% { transform: rotate(3deg); } }
+    @keyframes happyHop { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-1.4px) scale(0.96, 1.06); } 75% { transform: translateY(0.15px) scale(1.04, 0.96); } }
+    @keyframes sleepNod { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3deg) translateY(0.3px); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-0.35px); } 75% { transform: translateX(0.35px); } }
+
+    /* Real-size Stress Test Strip */
+    .size-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--bg);
+    }
+    .size-cell {
+      padding: 12px 10px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .size-cell:last-child { border-right: none; }
+    .size-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); text-align: center; }
+
+    .launcher-mock { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+    .launcher-badge {
+      position: absolute; top: -4px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: 99px; background: #EF4444; color: #FFF; font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg);
+    }
+    .launcher-dot {
+      position: absolute; bottom: 5px; left: -2px; width: 7px; height: 7px; border-radius: 50%;
+      background: #10B981; box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    /* Structured 3-Dimension Spec Box */
+    .spec-box { padding: 16px 22px; display: flex; flex-direction: column; gap: 11px; }
+    .spec-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 12px; }
+    .spec-k { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; }
+    .spec-v { color: var(--text-muted); }
+
+    /* Family Lineup Section */
+    .family-section { padding: 22px 24px 36px; background: var(--bg); }
+    .family-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .family-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .family-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+    }
+    .fam-card {
+      padding: 16px 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--bg);
+    }
+    .fam-card.is-new { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
+    .fam-name { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .fam-role { font-size: 10px; color: var(--text-dim); text-align: center; }
+
+    @media (max-width: 1120px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .faye-col { border-right: none; border-bottom: 1px solid var(--line-strong); }
+      .family-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand"><span class="brand-dot"></span>@rinova/devtools · MASCOT LAB</div>
+      <span class="tb-sub">FAYE UPGRADE（方案 A/B 像素风 vs 方案 C 精致矢量风）</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-cell" title="切换 5 套主题观察灯光联动">
+        <button class="swatch active" style="background:#3B82F6" onclick="setTheme('default', this)"></button>
+        <button class="swatch" style="background:#10B981" onclick="setTheme('emerald', this)"></button>
+        <button class="swatch" style="background:#8B5CF6" onclick="setTheme('violet', this)"></button>
+        <button class="swatch" style="background:#F59E0B" onclick="setTheme('amber', this)"></button>
+        <button class="swatch" style="background:#94A3B8" onclick="setTheme('slate', this)"></button>
+      </div>
+      <button class="tb-btn" id="modeBtn" onclick="toggleMode()">DARK</button>
+    </div>
+  </header>
+
+  <!-- SHARED STATE CONTROL BAR -->
+  <div class="state-bar">
+    <div class="state-group">
+      <span class="state-label">联动情绪 / 动作</span>
+      <button class="st-pill active" onclick="setState('idle', this)">常态 Idle</button>
+      <button class="st-pill" onclick="setState('wave', this)">招手 Wave</button>
+      <button class="st-pill" onclick="setState('notice', this)">扫描 Notice</button>
+      <button class="st-pill" onclick="setState('cheer', this)">欢呼 Cheer</button>
+      <button class="st-pill" onclick="setState('alert', this)">告警 Alert</button>
+      <button class="st-pill" onclick="setState('sleep', this)">休眠 Sleep</button>
+    </div>
+    <span class="hint-mono">移动鼠标测试三款 Faye 眼神追踪（方案 C 支持丝滑连续矢量追视）· 点击触发招牌动作</span>
+  </div>
+
+  <!-- 3-COLUMN COMPARISON: A (PIXEL) | B (PIXEL) | C (VECTOR) -->
+  <section class="compare-grid">
+
+    <!-- ==================== VERSION A: PIXEL CYBER-NOIR ==================== -->
+    <article class="faye-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION A · 16×16 像素风</div>
+          <div class="col-title">Faye-A · 极简赛博特工</div>
+          <div class="col-sub">斜分绯红短发 + 立体头戴耳麦 + 纯黑机能夹克</div>
+        </div>
+        <span class="badge-id">PIXEL 16</span>
+      </div>
+
+      <div class="stage" onclick="poke('a')">
+        <span class="stage-corner">16×16 PIXEL</span>
+        <span class="stage-mood" id="moodA">STATE: IDLE</span>
+        <div class="char-wrap anim-a-idle" id="wrapA">
+          <span class="bubble" id="bubA">◈</span>
+          <div id="heroA"></div>
+          <div class="char-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="a34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell"><div id="a48"></div><span class="size-lbl">48×48 角色卡</span></div>
+        <div class="size-cell"><div id="a20"></div><span class="size-lbl">20×20 顶栏标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">外貌</span><span class="spec-v">16×16 像素减法提纯，去掉旧版碎点，保留高冷红发与黑曜石夹克。</span></div>
+        <div class="spec-row"><span class="spec-k">气质</span><span class="spec-v">冷艳干练，与 16×16 像素家族（BOT-A / Prince / Cat）画风完全统一。</span></div>
+        <div class="spec-row"><span class="spec-k">动作</span><span class="spec-v">慢节奏悬浮呼吸、侧头浅笑、Notice 触发单行像素扫描光束。</span></div>
+      </div>
+    </article>
+
+    <!-- ==================== VERSION B: PIXEL CAT-EAR ==================== -->
+    <article class="faye-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION B · 16×16 像素风</div>
+          <div class="col-title">Faye-B · 猫耳音律少女</div>
+          <div class="col-sub">主题色发光猫耳耳机 + 空气刘海 + 黑白撞色卫衣</div>
+        </div>
+        <span class="badge-id">PIXEL 16</span>
+      </div>
+
+      <div class="stage" onclick="poke('b')">
+        <span class="stage-corner">16×16 PIXEL</span>
+        <span class="stage-mood" id="moodB">STATE: IDLE</span>
+        <div class="char-wrap anim-b-idle" id="wrapB">
+          <span class="bubble" id="bubB">♪</span>
+          <div id="heroB"></div>
+          <div class="char-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="b34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell"><div id="b48"></div><span class="size-lbl">48×48 角色卡</span></div>
+        <div class="size-cell"><div id="b20"></div><span class="size-lbl">20×20 顶栏标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">外貌</span><span class="spec-v">头顶双发光猫耳耳机强化 34px 剪影辨识度，黑白卫衣清爽明快。</span></div>
+        <div class="spec-row"><span class="spec-k">气质</span><span class="spec-v">潮酷元气、有温度，与冷静的默认形象 <code>BOT-A</code> 形成一冷一暖互补。</span></div>
+        <div class="spec-row"><span class="spec-k">动作</span><span class="spec-v">踩拍律动摇摆、Wave 俏皮单眼 Wink+腮红、Cheer 弹性小跳。</span></div>
+      </div>
+    </article>
+
+    <!-- ==================== VERSION C: CRISP VECTOR SVG ==================== -->
+    <article class="faye-col is-highlight">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION C · 精致矢量插画风（NEW）</div>
+          <div class="col-title">Faye-C · 矢量赛博领航员</div>
+          <div class="col-sub">丝滑贝塞尔渐变红发 + 流线发光耳麦 + AR 全息目镜 + 无级缩放</div>
+        </div>
+        <span class="badge-id is-vec">VECTOR SVG</span>
+      </div>
+
+      <div class="stage" onclick="poke('c')">
+        <span class="stage-corner">PURE VECTOR · 64×64 SVG</span>
+        <span class="stage-mood" id="moodC">STATE: IDLE</span>
+        <div class="char-wrap anim-c-idle" id="wrapC">
+          <span class="bubble" id="bubC">◈ HUD</span>
+          <div id="heroC"></div>
+          <div class="char-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="c34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell"><div id="c48"></div><span class="size-lbl">48×48 角色卡</span></div>
+        <div class="size-cell"><div id="c20"></div><span class="size-lbl">20×20 顶栏标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">外貌</span><span class="spec-v">彻底突破像素网格限制：绯红三阶渐变短发带天使环高光、流线发光耳罩+微弯耳麦、高精双层霓虹瞳孔、极简黑曜石高领机能外套，任意分辨率无锯齿。</span></div>
+        <div class="spec-row"><span class="spec-k">气质</span><span class="spec-v"><strong>高级、灵动、未来感轻熟御姐</strong>——具备 Arc / Linear 级现代产品插画质感，在 Retina 屏与大尺寸展示页极具视觉冲击力。</span></div>
+        <div class="spec-row"><span class="spec-k">动作</span><span class="spec-v">连续平滑矢量追视（非跳格）、Wave 优雅歪头+单眼 Wink、<strong>Notice 展开半透明 AR 全息扫描目镜 HUD</strong>、Alert 耳环与目镜切猩红警戒。</span></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- FAMILY LINEUP -->
+  <section class="family-section">
+    <div class="family-head">
+      <span class="family-title">全家族同框校验（48×48 · BOT-A 新默认 + 现版 Faye + 方案 A/B/C + 其余角色）</span>
+      <span class="hint-mono">直观对比矢量风格（Faye-C）与像素家族同框时的视觉差异与高级感</span>
+    </div>
+    <div class="family-grid" id="familyGrid"></div>
+  </section>
+
+  <script>
+    /* ================= PIXEL DEFINITIONS ================= */
+    const OLD_ROWS = [
+      '.....kkkkkk.....','...kkRRRRRRkk...','..kRRrrRRRRRRk..','.kRRrRRRRRRRRRk.',
+      '.kRRRRRRRRRRRdk.','kkRRRdRRRRdRRRkk','kMRRSSSSSSSSRRMk','kMRRSSSSSSSSRRMk',
+      'kkRRSSSSSSSSRdkk','..RRSSSSSSSSRd..','..dRRSSSSSSRRd..','..dRR.sSSs.RRd..',
+      '..BBBKKMMKKBBB..','.WWWWBBKKBBBGGG.','WWXwWBBBBWBBBGGB','WwXwBBBBWWBXBBBB'
+    ];
+    const OLD_PAL = { K:'#1d1f27', k:'#4a5060', M:'#c3c8d2', R:'#d9455c', r:'#ff758c', d:'#9e2a3b', S:'#fde4d8', s:'#efc2b1', B:'#2b2e38', W:'#e8ebf0', w:'#9aa3b2', G:'#d9b25a', X:'#ff3b3b' };
+
+    const FAYE_A_ROWS = [
+      '....KKKKKKKK....','...KRRRRRRRRK...','..KRRrrRRRRRRK..','.KRRrRRRRRRRRdK.',
+      '.KRRRRdRRRdRRdK.','KKRRRdRSSSRRdRKK','KCRRSSSSSSSSRRPK','KCRRSSSSSSSSRRPK',
+      'KKRRSSSSSSSSRRKK','..dRRSSSSSSRRd..','..dRR.sSSs.RRd..','...d.KKMMKK.d...',
+      '..KKKBBBBBBKKK..','.KWWBBBBBBBBWWK.','.KBBBBBCCBBBBBK.','..KKKKKKKKKKKK..'
+    ];
+    const FAYE_A_PAL = { K:'#161922', R:'#E13B5A', r:'#FF85A1', d:'#8C1D35', S:'#FDE4D8', s:'#EBBCA9', B:'#1F2430', W:'#E2E8F0', M:'#94A3B8', P:'#CBD5E1', C:'var(--led)' };
+
+    const FAYE_B_ROWS = [
+      '..KK........KK..','..KCKKKKKKKKCK..','..KKRRRRRRRRKK..','.KRRrrRRRRrrRRK.',
+      '.KRRRRRRRRRRRRK.','.KRRdRSSRRSdRRK.','KCRRSSSSSSSSRRCK','KCRRSSSSSSSSRRCK',
+      'KKRRSSSSSSSSRRKK','..dRRSSSSSSRRd..','..dR..sSSs..Rd..','...KKWWWWWWKK...',
+      '..KWWWWCCWWWWK..','.KWWBBBBBBBBWWK.','.KWWBBBBBBBBWWK.','..KKKKKKKKKKKK..'
+    ];
+    const FAYE_B_PAL = { K:'#1E202B', R:'#EE4B6A', r:'#FF9BB3', d:'#B02A48', S:'#FFE7DC', s:'#F0C3B1', B:'#262B38', W:'#F1F5F9', C:'var(--led)' };
+
+    const BOT_A_ROWS = [
+      '.......CC.......','.......OO.......','....OOOOOOOO....','...OWWWWWWWWO...',
+      '..OWWVVVVVVWWO..','.OOVVVVVVVVVVOO.','.OCVVVVVVVVVVCO.','.OCVVVVVVVVVVCO.',
+      '.OOVVVVVVVVVVOO.','..OMWWWWWWWWMO..','...OOMMMMMMOO...','..OOWWMMMMWWOO..',
+      '..OWMMCCCCMMWO..','...OOMMMMMMOO...','.....OODDOO.....','......CCCC......'
+    ];
+    const BOT_A_PAL = { O:'#1B1F2A', W:'#EEF2F8', M:'#94A3B8', D:'#475569', V:'#0C1018', C:'var(--led)' };
+
+    const OTHERS = [
+      {
+        name: 'Prince', role: '像素 · 王子',
+        pal: { O:'#1d1a26', H:'#8a4b2d', h:'#b8693f', S:'#f8cfa6', s:'#e3a882', R:'#e03a3a', r:'#a92626', W:'#ffffff', B:'#6f7889', P:'#3a6fe0', F:'#3b3f4c' },
+        rows: ['....OO.OO.OO....','...OhHOhHOhHO...','..OHHhHHHHhHHO..','..OHHHHHHHHHHO..','..OHSHHSSHHSHO..','..OSHHSSSSHHSO..','..OSSSSSSSSSSO..','..OSSSSSSSSSSO..','..OsSSSSSSSSsO..','...OSSSSSSSSO...','....OOSSSSOO....','...ORRRWWRRRO...','..OSrRRRRRRrSO..','...OBBBBBBBBO...','...OPPPOOPPPO...','...OFFFOOFFFO...'],
+        extra: [[5,6,'#1d1a26'],[5,7,'#1d1a26'],[10,6,'#1d1a26'],[10,7,'#1d1a26'],[7,9,'#a8452f'],[8,9,'#a8452f']]
+      },
+      {
+        name: 'Cat', role: '像素 · 橘猫',
+        pal: { O:'#1b1b1f', A:'#f08a2c', a:'#9a4a1e', W:'#ffffff', K:'#f5a3a8', N:'#f27fa0', C:'#ff8fb1' },
+        rows: ['..OO........OO..','..OKO......OKO..','..OKAOOOOOOAKO..','..OAAAaAAaAAAO..','.OAAAAaAAaAAAAO.','.OAAAAAWWAAAAAO.','.OAAAAWWWWAAAAO.','OOAAAAWWWWAAAAOO','.OACWWWNNWWWCAO.','OOAWWWWWWWWWWAOO','..OOWWWWWWWWOO..','..OAWWWWWWWWAO..','.OAaAWWWWWWAaAO.','..OAAWWWWWWAAAO.','..OAWWOWWOWWAAO.','.OOOOOOOOOOOOOO.'],
+        extra: [[4,5,'#ffffff'],[5,5,'#1b1b1f'],[4,6,'#1b1b1f'],[5,6,'#1b1b1f'],[10,5,'#1b1b1f'],[11,5,'#ffffff'],[10,6,'#1b1b1f'],[11,6,'#1b1b1f'],[6,9,'#1b1b1f'],[7,10,'#1b1b1f'],[8,10,'#1b1b1f'],[9,9,'#1b1b1f']]
+      }
+    ];
+
+    let curState = 'idle';
+    let gazeX = 0, vecGazeX = 0, vecGazeY = 0;
+
+    function pixels(rows, pal) {
+      let s = '';
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch !== '.' && pal[ch]) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`;
+        }
+      });
+      return s;
+    }
+
+    function renderOld(size) {
+      let s = pixels(OLD_ROWS, OLD_PAL);
+      s += `<rect x="5" y="6" width="2" height="2" fill="#2b3346"/><rect x="6" y="7" width="1" height="1" fill="#8fb3d9"/>`;
+      s += `<rect x="9" y="6" width="2" height="2" fill="#2b3346"/><rect x="10" y="7" width="1" height="1" fill="#8fb3d9"/>`;
+      s += `<rect x="7" y="9" width="2" height="1" fill="#d9455c"/>`;
+      return `<svg style="width:${size}px;height:${size}px;image-rendering:pixelated;" viewBox="0 0 16 16" shape-rendering="crispEdges">${s}</svg>`;
+    }
+
+    function renderFayeA(size, state, gx = 0) {
+      const led = state === 'alert' ? '#FF3B5C' : 'var(--led)';
+      const base = pixels(FAYE_A_ROWS, { ...FAYE_A_PAL, C: led });
+      let face = '';
+      if (state === 'sleep') {
+        face += `<rect x="4" y="7" width="3" height="1" fill="#242B3D"/><rect x="9" y="7" width="3" height="1" fill="#242B3D"/><rect x="7" y="9" width="2" height="1" fill="#D9455C" opacity="0.7"/>`;
+      } else if (state === 'wave' || state === 'cheer') {
+        face += `<rect x="4" y="6" width="2" height="1" fill="#242B3D"/><rect x="6" y="7" width="1" height="1" fill="#242B3D"/><rect x="9" y="7" width="1" height="1" fill="#242B3D"/><rect x="10" y="6" width="2" height="1" fill="#242B3D"/><rect x="6" y="9" width="3" height="1" fill="#D9455C"/>`;
+      } else if (state === 'alert') {
+        face += `<rect x="4" y="6" width="3" height="1" fill="#161922"/><rect x="5" y="7" width="2" height="1" fill="#242B3D"/><rect x="6" y="7" width="1" height="1" fill="#FF3B5C"/><rect x="9" y="6" width="3" height="1" fill="#161922"/><rect x="9" y="7" width="2" height="1" fill="#242B3D"/><rect x="9" y="7" width="1" height="1" fill="#FF3B5C"/><rect x="7" y="9" width="2" height="1" fill="#B82944"/>`;
+      } else {
+        const lx = 5 + gx, rx = 9 + gx;
+        face += `<rect x="${lx-1}" y="6" width="1" height="1" fill="#161922"/><rect x="${lx}" y="6" width="2" height="2" fill="#242B3D"/><rect x="${lx+1}" y="6" width="1" height="1" fill="${led}"/>`;
+        face += `<rect x="${rx+2}" y="6" width="1" height="1" fill="#161922"/><rect x="${rx}" y="6" width="2" height="2" fill="#242B3D"/><rect x="${rx}" y="6" width="1" height="1" fill="${led}"/>`;
+        face += `<rect x="7" y="9" width="2" height="1" fill="#D9455C"/>`;
+      }
+      const scan = state === 'notice' ? `<rect class="scan-a" x="3" y="6" width="10" height="1" fill="${led}" opacity="0.72"/>` : '';
+      return `<svg class="char-svg-px" style="width:${size}px;height:${size}px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><g class="body-g">${base}${face}${scan}</g></svg>`;
+    }
+
+    function renderFayeB(size, state, gx = 0) {
+      const led = state === 'alert' ? '#FF4D4F' : 'var(--led)';
+      const base = pixels(FAYE_B_ROWS, { ...FAYE_B_PAL, C: led });
+      let face = '';
+      if (state === 'sleep') {
+        face += `<rect x="5" y="7" width="2" height="1" fill="#2A2438"/><rect x="9" y="7" width="2" height="1" fill="#2A2438"/><rect x="7" y="9" width="2" height="1" fill="#E8607A" opacity="0.65"/>`;
+      } else if (state === 'wave') {
+        face += `<rect x="5" y="6" width="2" height="2" fill="#2A2438"/><rect x="5" y="6" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="7" width="1" height="1" fill="${led}"/><rect x="9" y="7" width="1" height="1" fill="#2A2438"/><rect x="10" y="6" width="1" height="1" fill="#2A2438"/><rect x="11" y="7" width="1" height="1" fill="#2A2438"/><rect x="4" y="8" width="1" height="1" fill="#FF9EB5"/><rect x="11" y="8" width="1" height="1" fill="#FF9EB5"/><rect x="7" y="9" width="2" height="1" fill="#EE4B6A"/>`;
+      } else if (state === 'cheer') {
+        face += `<rect x="4" y="7" width="1" height="1" fill="#2A2438"/><rect x="5" y="6" width="1" height="1" fill="#2A2438"/><rect x="6" y="7" width="1" height="1" fill="#2A2438"/><rect x="9" y="7" width="1" height="1" fill="#2A2438"/><rect x="10" y="6" width="1" height="1" fill="#2A2438"/><rect x="11" y="7" width="1" height="1" fill="#2A2438"/><rect x="4" y="8" width="1" height="1" fill="#FF9EB5"/><rect x="11" y="8" width="1" height="1" fill="#FF9EB5"/><rect x="7" y="9" width="2" height="1" fill="#EE4B6A"/>`;
+      } else if (state === 'alert') {
+        face += `<rect x="5" y="6" width="2" height="2" fill="#2A2438"/><rect x="5" y="6" width="1" height="1" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="2" fill="#2A2438"/><rect x="9" y="6" width="1" height="1" fill="#FFFFFF"/><rect x="7" y="9" width="2" height="1" fill="#FF4D4F"/>`;
+      } else {
+        const lx = 5 + gx, rx = 9 + gx;
+        face += `<rect x="${lx}" y="6" width="2" height="2" fill="#2A2438"/><rect x="${lx}" y="6" width="1" height="1" fill="#FFFFFF"/><rect x="${lx+1}" y="7" width="1" height="1" fill="${led}"/>`;
+        face += `<rect x="${rx}" y="6" width="2" height="2" fill="#2A2438"/><rect x="${rx}" y="6" width="1" height="1" fill="#FFFFFF"/><rect x="${rx+1}" y="7" width="1" height="1" fill="${led}"/>`;
+        face += `<rect x="4" y="8" width="1" height="1" fill="#FFB5C6" opacity="0.8"/><rect x="11" y="8" width="1" height="1" fill="#FFB5C6" opacity="0.8"/><rect x="7" y="9" width="2" height="1" fill="#EE4B6A"/>`;
+      }
+      const earGlow = state !== 'sleep' ? `<g class="ear-pulse"><rect x="3" y="1" width="1" height="1" fill="#FFFFFF" opacity="0.55"/><rect x="12" y="1" width="1" height="1" fill="#FFFFFF" opacity="0.55"/></g>` : '';
+      return `<svg class="char-svg-px" style="width:${size}px;height:${size}px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><g class="body-g">${base}${face}${earGlow}</g></svg>`;
+    }
+
+    /* ================= FAYE-C: PURE CRISP VECTOR SVG (64×64) ================= */
+    let vecUid = 0;
+    function renderFayeC(size, state, gx = 0, gy = 0) {
+      const uid = 'fc' + (++vecUid);
+      const led = state === 'alert' ? '#FF3B5C' : 'var(--led)';
+      const ledOpacity = state === 'sleep' ? 0.45 : 1;
+
+      // Eyes & Mouth by state
+      let eyesSvg = '';
+      let mouthSvg = '';
+      let blushOpacity = (state === 'wave' || state === 'cheer') ? 0.55 : 0.22;
+
+      if (state === 'sleep') {
+        eyesSvg = `
+          <path d="M21 31.5 Q24.5 34 28 31.5" fill="none" stroke="#1E2436" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M36 31.5 Q39.5 34 43 31.5" fill="none" stroke="#1E2436" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+        mouthSvg = `<path d="M29.5 39.2 Q32 40.3 34.5 39.2" fill="none" stroke="#D94563" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>`;
+      } else if (state === 'wave') {
+        // Cool playful wink (left open with luminous glint, right sleek curved wink)
+        eyesSvg = `
+          <g class="vc-eyes-g" style="transform:translate(${gx}px,${gy}px)">
+            <ellipse cx="24.5" cy="31" rx="3.1" ry="3.7" fill="#1E2436"/>
+            <ellipse cx="24.5" cy="32.2" rx="2.1" ry="1.8" fill="${led}" opacity="0.85"/>
+            <circle cx="23.4" cy="29.4" r="1.25" fill="#FFFFFF"/>
+            <path d="M20.2 28.4 Q24.5 26 28.2 28.2" fill="none" stroke="#141824" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M36 31.2 Q39.5 28 43.2 31.2" fill="none" stroke="#1E2436" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        `;
+        mouthSvg = `<path d="M28.8 38.4 Q32 41.2 35.4 38.2" fill="none" stroke="#D93B5C" stroke-width="1.8" stroke-linecap="round"/>`;
+      } else if (state === 'cheer') {
+        eyesSvg = `
+          <path d="M20.8 31.8 Q24.5 27.6 28.2 31.8" fill="none" stroke="#1E2436" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M35.8 31.8 Q39.5 27.6 43.2 31.8" fill="none" stroke="#1E2436" stroke-width="2.3" stroke-linecap="round"/>
+        `;
+        mouthSvg = `<path d="M28.4 38.2 Q32 41.8 35.6 38.2" fill="#E1325A" stroke="#C42548" stroke-width="1" stroke-linejoin="round"/>`;
+      } else if (state === 'alert') {
+        eyesSvg = `
+          <g>
+            <ellipse cx="24.5" cy="31.2" rx="3" ry="2.8" fill="#1E2436"/>
+            <circle cx="24.5" cy="31.6" r="1.4" fill="#FF3B5C"/>
+            <circle cx="23.6" cy="30.2" r="0.9" fill="#FFFFFF"/>
+            <path d="M20 27.6 L28.4 29.4" stroke="#141824" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="39.5" cy="31.2" rx="3" ry="2.8" fill="#1E2436"/>
+            <circle cx="39.5" cy="31.6" r="1.4" fill="#FF3B5C"/>
+            <circle cx="38.6" cy="30.2" r="0.9" fill="#FFFFFF"/>
+            <path d="M44 27.6 L35.6 29.4" stroke="#141824" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        `;
+        mouthSvg = `<ellipse cx="32" cy="39.2" rx="2.1" ry="1.4" fill="#C42548"/>`;
+      } else {
+        eyesSvg = `
+          <g class="vc-eyes-g" style="transform:translate(${gx}px,${gy}px)">
+            <ellipse cx="24.5" cy="31" rx="3.1" ry="3.7" fill="#1E2436"/>
+            <ellipse cx="24.5" cy="32.3" rx="2.1" ry="1.7" fill="${led}" opacity="0.82"/>
+            <circle cx="23.4" cy="29.4" r="1.25" fill="#FFFFFF"/>
+            <circle cx="25.8" cy="32.8" r="0.65" fill="#FFFFFF" opacity="0.8"/>
+            <path d="M20.2 28.4 Q24.5 26 28.2 28.2" fill="none" stroke="#141824" stroke-width="1.7" stroke-linecap="round"/>
+
+            <ellipse cx="39.5" cy="31" rx="3.1" ry="3.7" fill="#1E2436"/>
+            <ellipse cx="39.5" cy="32.3" rx="2.1" ry="1.7" fill="${led}" opacity="0.82"/>
+            <circle cx="38.4" cy="29.4" r="1.25" fill="#FFFFFF"/>
+            <circle cx="40.8" cy="32.8" r="0.65" fill="#FFFFFF" opacity="0.8"/>
+            <path d="M35.8 28.2 Q39.5 26 43.8 28.4" fill="none" stroke="#141824" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+        `;
+        mouthSvg = `<path d="M29.4 38.8 Q32 40.3 34.6 38.8" fill="none" stroke="#D94563" stroke-width="1.6" stroke-linecap="round"/>`;
+      }
+
+      // Holographic AR HUD Visor overlay in Notice / Alert states
+      const hudVisor = (state === 'notice' || state === 'alert') ? `
+        <g>
+          <rect x="16" y="25.5" width="32" height="10.5" rx="4.5" fill="${led}" opacity="0.16" stroke="${led}" stroke-width="1.2"/>
+          <line class="vc-hud-scan" x1="18.5" y1="30.8" x2="45.5" y2="30.8" stroke="${led}" stroke-width="1.3" opacity="0.85"/>
+          <circle cx="19.5" cy="28" r="0.9" fill="${led}"/>
+          <circle cx="44.5" cy="28" r="0.9" fill="${led}"/>
+        </g>
+      ` : '';
+
+      return `
+      <svg class="char-svg-vec" style="width:${size}px;height:${size}px;" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="${uid}-hair" x1="16" y1="8" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FF6B8B"/>
+            <stop offset="52%" stop-color="#E1325A"/>
+            <stop offset="100%" stop-color="#8F1B3A"/>
+          </linearGradient>
+          <linearGradient id="${uid}-coat" x1="32" y1="44" x2="32" y2="61" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#283042"/>
+            <stop offset="100%" stop-color="#141822"/>
+          </linearGradient>
+          <linearGradient id="${uid}-skin" x1="32" y1="20" x2="32" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF0E8"/>
+            <stop offset="100%" stop-color="#FAD9C8"/>
+          </linearGradient>
+        </defs>
+
+        <g class="vc-root">
+          <!-- Back Hair Silhouette (Sleek Tapered Bob) -->
+          <path d="M14 28 C12 38 14 46 19 48 L45 48 C50 46 52 38 50 28 C49 14 42 8 32 8 C22 8 15 14 14 28 Z"
+                fill="url(#${uid}-hair)" stroke="#161924" stroke-width="2" stroke-linejoin="round"/>
+
+          <!-- Headphone Arch -->
+          <path d="M12.5 29 C12.5 13 21 5.5 32 5.5 C43 5.5 51.5 13 51.5 29"
+                fill="none" stroke="#1E2433" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M15.5 22 C18 12.5 24 8 32 8 C40 8 46 12.5 48.5 22"
+                fill="none" stroke="#64748B" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+
+          <!-- Tactical High-Collar Cyber Jacket -->
+          <path d="M15 58 C16 49 22 45 32 45 C42 45 48 49 49 58 C49.2 59.5 48 60.5 46.5 60.5 L17.5 60.5 C16 60.5 14.8 59.5 15 58 Z"
+                fill="url(#${uid}-coat)" stroke="#141822" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Clean Silver Shoulder Trim -->
+          <path d="M17.5 52.5 L23.5 48.5 M46.5 52.5 L40.5 48.5" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Theme-Synced Chest Diamond Core -->
+          <polygon class="vc-led-pulse" points="32,50.5 35,53.8 32,57.1 29,53.8" fill="${led}" opacity="${ledOpacity}"/>
+
+          <!-- Neck & Choker -->
+          <rect x="28.5" y="40.5" width="7" height="6.5" rx="3" fill="#F2C8B6"/>
+          <rect x="27" y="43.2" width="10" height="3.2" rx="1.6" fill="#1E2433" stroke="#94A3B8" stroke-width="0.7"/>
+
+          <!-- Face -->
+          <path d="M18.5 27.5 C18.5 19.5 24.5 15.5 32 15.5 C39.5 15.5 45.5 19.5 45.5 27.5 C45.5 36.5 39.5 43.2 32 43.2 C24.5 43.2 18.5 36.5 18.5 27.5 Z"
+                fill="url(#${uid}-skin)" stroke="#161924" stroke-width="1.8"/>
+
+          <!-- Subtle Cheeks -->
+          <ellipse cx="21.8" cy="35.6" rx="2.6" ry="1.3" fill="#FF7C9C" opacity="${blushOpacity}"/>
+          <ellipse cx="42.2" cy="35.6" rx="2.6" ry="1.3" fill="#FF7C9C" opacity="${blushOpacity}"/>
+
+          <!-- Eyes & Mouth -->
+          ${eyesSvg}
+          ${mouthSvg}
+
+          <!-- Front Layered Asymmetric Crimson Bangs -->
+          <path d="M16.5 26 C17 15 23.5 10.5 32 10.5 C40.5 10.5 47 15 47.5 26 C45.5 22.5 43 20.5 40 20.2 C40.5 23.2 39 25 36.5 25.6 C36 22.5 34 20.2 31.2 19.8 C30.5 23.2 28.2 25.2 25.5 25.5 C25.2 22.6 24 20.8 21.8 20.5 C19.8 22.2 18.2 24.2 16.5 26 Z"
+                fill="url(#${uid}-hair)" stroke="#161924" stroke-width="1.7" stroke-linejoin="round"/>
+          <!-- Side Framing Hair Locks -->
+          <path d="M16 25 C14.5 33 15.5 41 19 45 C18 39 18.5 33 20 27 Z" fill="url(#${uid}-hair)" stroke="#161924" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M48 25 C49.5 33 48.5 41 45 45 C46 39 45.5 33 44 27 Z" fill="url(#${uid}-hair)" stroke="#161924" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Glossy Hair Angel-Ring Highlight -->
+          <path d="M22.5 15.8 Q28 13.4 33.5 14.8" fill="none" stroke="#FFB3C6" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
+
+          <!-- Dual Sleek Cyber Ear-Cups with Glowing LED Strips -->
+          <rect x="9.5" y="25.5" width="5.8" height="12.5" rx="2.8" fill="#1E2433" stroke="#141822" stroke-width="1.6"/>
+          <rect class="vc-led-pulse" x="11.2" y="28.2" width="2.2" height="7" rx="1.1" fill="${led}" opacity="${ledOpacity}"/>
+
+          <rect x="48.7" y="25.5" width="5.8" height="12.5" rx="2.8" fill="#1E2433" stroke="#141822" stroke-width="1.6"/>
+          <rect class="vc-led-pulse" x="50.6" y="28.2" width="2.2" height="7" rx="1.1" fill="${led}" opacity="${ledOpacity}"/>
+          <!-- Sleek Mini Mic Boom -->
+          <path d="M12.5 36.5 Q14 41.5 20.5 41" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="21" cy="41" r="1.4" fill="${led}" opacity="${ledOpacity}"/>
+
+          <!-- Optional Holographic AR HUD Visor -->
+          ${hudVisor}
+        </g>
+      </svg>`;
+    }
+
+    function renderBotA(size) {
+      let s = pixels(BOT_A_ROWS, BOT_A_PAL);
+      s += `<rect x="5" y="6" width="2" height="2" fill="var(--led)"/><rect x="5" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.7"/>`;
+      s += `<rect x="9" y="6" width="2" height="2" fill="var(--led)"/><rect x="9" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.7"/>`;
+      return `<svg style="width:${size}px;height:${size}px;image-rendering:pixelated;" viewBox="0 0 16 16" shape-rendering="crispEdges">${s}</svg>`;
+    }
+
+    function renderOther(m, size) {
+      let s = pixels(m.rows, m.pal);
+      m.extra.forEach(([x,y,c]) => { s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; });
+      return `<svg style="width:${size}px;height:${size}px;image-rendering:pixelated;" viewBox="0 0 16 16" shape-rendering="crispEdges">${s}</svg>`;
+    }
+
+    const BUB_A = { idle: '', wave: '◈ HI', notice: 'SCAN', cheer: '◈ OK', alert: '! ERR', sleep: 'IDLE' };
+    const BUB_B = { idle: '', wave: '♪ HI', notice: '✦ ?', cheer: '♪ YAY', alert: '! OMG', sleep: 'Zzz' };
+    const BUB_C = { idle: '', wave: '◈ HI', notice: 'AR HUD', cheer: '✦ SYNC', alert: '! WARN', sleep: 'Zzz' };
+
+    function renderAll() {
+      document.getElementById('heroA').innerHTML = renderFayeA(120, curState, gazeX);
+      document.getElementById('heroB').innerHTML = renderFayeB(120, curState, gazeX);
+      document.getElementById('heroC').innerHTML = renderFayeC(124, curState, vecGazeX, vecGazeY);
+
+      document.getElementById('a34').innerHTML = renderFayeA(34, curState, 0);
+      document.getElementById('a48').innerHTML = renderFayeA(48, curState, 0);
+      document.getElementById('a20').innerHTML = renderFayeA(20, curState, 0);
+
+      document.getElementById('b34').innerHTML = renderFayeB(34, curState, 0);
+      document.getElementById('b48').innerHTML = renderFayeB(48, curState, 0);
+      document.getElementById('b20').innerHTML = renderFayeB(20, curState, 0);
+
+      document.getElementById('c34').innerHTML = renderFayeC(34, curState, 0, 0);
+      document.getElementById('c48').innerHTML = renderFayeC(48, curState, 0, 0);
+      document.getElementById('c20').innerHTML = renderFayeC(20, curState, 0, 0);
+
+      [['A','a',BUB_A], ['B','b',BUB_B], ['C','c',BUB_C]].forEach(([K, low, map]) => {
+        const b = map[curState];
+        document.getElementById('wrap' + K).className = `char-wrap anim-${low}-${curState}` + (b ? ' show-bubble' : '');
+        document.getElementById('bub' + K).textContent = b;
+        document.getElementById('mood' + K).textContent = 'STATE: ' + curState.toUpperCase();
+      });
+
+      renderFamily();
+    }
+
+    function renderFamily() {
+      const cards = [
+        `<div class="fam-card">${renderBotA(48)}<div class="fam-name">BOT-A</div><div class="fam-role">新默认 · 像素</div></div>`,
+        `<div class="fam-card">${renderOld(48)}<div class="fam-name">Faye 旧</div><div class="fam-role">现版对照</div></div>`,
+        `<div class="fam-card">${renderFayeA(48, curState, 0)}<div class="fam-name">Faye-A</div><div class="fam-role">像素 · 特工</div></div>`,
+        `<div class="fam-card">${renderFayeB(48, curState, 0)}<div class="fam-name">Faye-B</div><div class="fam-role">像素 · 猫耳</div></div>`,
+        `<div class="fam-card is-new">${renderFayeC(48, curState, 0, 0)}<div class="fam-name">Faye-C</div><div class="fam-role">矢量 · 领航员</div></div>`,
+        ...OTHERS.map(m => `<div class="fam-card">${renderOther(m, 48)}<div class="fam-name">${m.name}</div><div class="fam-role">${m.role}</div></div>`)
+      ];
+      document.getElementById('familyGrid').innerHTML = cards.join('');
+    }
+
+    function setState(st, btn) {
+      curState = st;
+      document.querySelectorAll('.st-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function poke(which) {
+      const prev = curState;
+      curState = which === 'b' ? 'wave' : 'notice';
+      renderAll();
+      setTimeout(() => { curState = prev; renderAll(); }, 1400);
+    }
+
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next.toUpperCase();
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (curState !== 'idle' && curState !== 'notice') return;
+      const nx = e.clientX / window.innerWidth;
+      const ny = e.clientY / window.innerHeight;
+      const gx = nx < 0.36 ? -1 : (nx > 0.64 ? 1 : 0);
+      if (gx !== gazeX) {
+        gazeX = gx;
+        document.getElementById('heroA').innerHTML = renderFayeA(120, curState, gazeX);
+        document.getElementById('heroB').innerHTML = renderFayeB(120, curState, gazeX);
+      }
+      // Silky continuous vector eye-tracking for Faye-C
+      vecGazeX = ((nx - 0.5) * 3.2).toFixed(2);
+      vecGazeY = ((ny - 0.5) * 2.2).toFixed(2);
+      const vcEyes = document.querySelector('#heroC .vc-eyes-g');
+      if (vcEyes) vcEyes.style.transform = `translate(${vecGazeX}px, ${vecGazeY}px)`;
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

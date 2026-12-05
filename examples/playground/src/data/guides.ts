@@ -30,7 +30,7 @@ export const GUIDES: readonly GuideArticle[] = [
     tabLabel: '01 快速起步',
     tabLabelEn: '01 Start',
     summary: '面向首次接入的消费端开发者：按宿主技术栈安装对应包，3 行代码挂载悬浮球与六大内置面板。',
-    verifyNote: '当前 Playground 页面即通过相同参数挂载，点击右上角「体验面板」或左下角像素角色即可实时体验。',
+    verifyNote: '当前 Playground 页面即通过相同参数挂载，点击左下角像素角色即可实时体验。',
     verifyAction: { label: '立即打开现场 DevTools 面板', pluginId: 'network' },
     steps: [
       {

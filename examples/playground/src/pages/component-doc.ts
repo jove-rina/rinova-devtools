@@ -54,9 +54,7 @@ export function renderComponentDocPage(
   const mountLiveDemo = (flashOnCode = false) => {
     disposeLiveDemo()
     stageMount.innerHTML = ''
-    controlsLeft.replaceChildren(
-      el('span', { className: 'ctrl-label', text: uiText('ctrlLabel') })
-    )
+    controlsLeft.replaceChildren()
     eventBadge.textContent = isEn ? 'STATE: READY' : 'STATE: READY'
 
     let firstEmit = true

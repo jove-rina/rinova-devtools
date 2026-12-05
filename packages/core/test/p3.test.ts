@@ -157,7 +157,7 @@ it('keeps a downgraded CodeEditor readable, searchable and copyable without turn
     expect(editor.el.querySelector('.is-current')?.getAttribute('data-line')).toBe('501')
     expect(editor.el.querySelector('.rdt-code-editor__toolbar [role="status"]')?.textContent).toBe('1 / 1')
 
-    const copy = [...editor.el.querySelectorAll('button')].find((button) => button.textContent?.includes('复制代码'))!
+    const copy = editor.el.querySelector<HTMLButtonElement>('button[aria-label="复制代码"]')!
     copy.click()
     await vi.waitFor(() => expect(copied).toHaveBeenCalled())
     expect(copied.mock.calls[0][0]).toEqual({ text: lines.join('\n'), ok: true })

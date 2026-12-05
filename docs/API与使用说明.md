@@ -62,7 +62,7 @@ handle.dispose()
 
 **Tooltip**：`text`（必填）、`delay`、`maxWidth`，以及 §1.2 的通用字段。
 
-**Popover**：`content`、`ariaLabel`、`closeOnOutside`，以及通用字段。
+**Popover**：`title`、`content`、`ariaLabel`、`closeOnOutside`，以及通用字段。
 
 **ContextMenu**：`items`（`{ value, label, icon?, danger?, disabled? }` 或 `{ divider: true }`）、`onSelect`，以及通用字段。
 
@@ -150,7 +150,7 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，工具栏不再给出额外说明。只读且内容超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000 字符）时只展示前面一段，末尾以 `… [truncated N chars]` 标出被截断的字符数，「复制代码」仍复制全文；编辑态（`editable`）始终是全文。降级后只渲染可视区附近的行（滚动时按需替换），搜索只作用于展示的内容（即预览）。单段文本最多标记 1000 处命中，超长行分段渲染。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
-- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'faye'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'bot'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。放大态下拖动标题栏会先还原，再开始拖动（面板保持按下点在面板内的相对位置）；放大态下拖动缩放手柄则以放大后的矩形为起点，按下未移动不改变任何状态，首次有效移动（超过 3px）即退出放大态并保持拖出的尺寸与位置，放大前记录作废，之后再放大 / 还原回到拖出的尺寸；缩放上限为放大后的范围。缩放时被拖动的边（角手柄为相邻两边，并把角标换成强调色）显示 2px 强调色高亮线与外发光，首次有效移动才出现，松手淡出，`prefers-reduced-motion: reduce` 下只保留静态高亮。单击或双击标题栏仍只切换放大 / 还原。悬浮球单击只开关面板。
 - **SideNav**：`items`、`footer`、`indicator`、`ariaLabel`。选中态为左缘 2px 中性竖条（主文字色）、图标主文字色、无底色；悬停只有中性浅底；无渐变、彩色阴影与按下缩放。主题 Token：`--rdt-nav-indicator`、`--rdt-nav-icon`、`--rdt-nav-icon-hover`、`--rdt-nav-icon-selected`、`--rdt-nav-bg-hover`、`--rdt-nav-bg-selected`、`--rdt-nav-radius`；`--rdt-rail-indicator` 保留一个版本作为 `--rdt-nav-indicator` 的别名，已弃用，自定义主题请改用新 Token。侧栏只有图标一种形态，没有展开 / 收起与名称标签；页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
@@ -163,7 +163,7 @@ handle.dispose()
 
 以下组件支持 `v-model`（同时保留原来的 `value` / `onChange` 等）：
 
-`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtToggle`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
+`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtToggle`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs` / `RdtSegmentedTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
 
 常用插槽：
 
@@ -171,7 +171,7 @@ handle.dispose()
 | --- | --- |
 | `RdtTooltip` / `RdtPopover` / `RdtContextMenu` / `RdtDialog` | `#trigger`。Popover / Dialog 的默认插槽是内容；ContextMenu 的默认插槽也可作触发器 |
 | `RdtTable` | `#cell-{key}`，作用域为 `{ value, row, index, column }` |
-| `RdtTabs` | `#panel-{key}` |
+| `RdtTabs` / `RdtSegmentedTabs` | `#panel-{key}` |
 | `RdtToolbar` / `RdtStatusBar` | 默认插槽为 `content` / `status`，`#actions` / `#detail` 为另一侧 |
 | `RdtField` / `RdtSection` / `RdtScrollArea` / `RdtGrid` / `RdtGridItem` / `RdtSplitter` | 默认插槽为控件、内容或 `first`；Splitter 另有 `#second` |
 
@@ -276,8 +276,9 @@ const dialog = mount(Dialog, {
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
 | `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`editable`、`ariaLabel` | `onChange(code)`（`editable` 时每次输入触发）、`onCopy`。Vue 下 `RdtCodeEditor` 的 `editable` 可配合 `v-model` 绑定 `code`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行或 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）字符时降级为纯文本并按可视区渲染；只读且超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000）字符时只展示截断预览，复制仍为全文 |
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
+| `SegmentedTabs` | `items`、`activeKey` / `defaultActiveKey`、`size`、`ariaLabel` | `onChange`。胶囊轨分段式页签条，严格单行不换行（超出横向滚动），支持角标与可选关联面板；Vue / React 为 `RdtSegmentedTabs` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
-| `Mascot` | `avatar`、`mood`、`reaction`、`size`、`shadow`、`active`、`interactive`、`ariaLabel` | `onClick`。复用 16×16 像素角色与光学地影；Vue / React 为 `RdtMascot` |
+| `Mascot` | `avatar`、`mood`（`idle` / `happy` / `surprised` / `alert` / `sleep`）、`reaction`（`hop` / `nod` / `notice` / `talk` / `wave` / `cheer` / `shock` / `enter`）、`size`、`shadow`、`active`、`interactive`、`ariaLabel` | `onClick`。复用 16×16 像素角色与光学地影；Vue / React 为 `RdtMascot` |
 
 ### 布局
 
@@ -297,7 +298,7 @@ const dialog = mount(Dialog, {
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
 | `Tooltip` | `text`、`label`、`delay`、`maxWidth`、`trigger`、`open` / `onOpenChange` | Vue / React 可用自定义触发器 |
-| `Popover` | `content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
+| `Popover` | `title`、`content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
 | `ContextMenu` | `items`、`label`、`trigger`、`open` / `onOpenChange` | `onSelect`。受控打开会使用右键坐标 |
 | `Dialog` | `title`、`content`、`label`、`trigger`、`open` / `onOpenChange`、`confirmLabel`、`cancelLabel`、`confirmTone`、`confirmDisabled`、`hideCancel`、`closeOnBackdrop`、`mask`、`modal`（`page` / `panel`） | `onConfirm`（可异步）、`onClose`。可拖自己的标题栏 |
 
@@ -817,7 +818,7 @@ actions: [
 </script>
 ```
 
-`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'faye'`（Faye，默认）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
+`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'bot'`（悬浮探针，默认）、`'faye'`（Faye）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
 
 ```ts
 createDevtools({ avatar: 'cat' })
@@ -1120,7 +1121,7 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 | 视图大小 | 小 / 中 / 大（`size`：`'sm' | 'md' | 'lg'`，分别为 12px / 14px / 16px 基准字号）。出厂默认「大」（`'lg'`）；用户在本地选过的档位保持不变，持久化 |
 | 主题 | 色板组（`role="radiogroup"`）：内置 5 种主题（默认 / 翠绿 / 紫罗兰 / 琥珀 / 岩灰）+ 已注册自定义主题，每枚双色圆点 + 名称；持久化为 `ui.theme` |
 | 深浅模式 | 深色 / 浅色 / 跟随系统，对当前主题生效；跟随系统随 `prefers-color-scheme` 实时切换；持久化为 `ui.themeMode` |
-| 形象 | 单选组（`role="radiogroup"`）：Faye / 王子 / 公主 / 肥猫，每项带像素预览；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
+| 形象 | 单选组（`role="radiogroup"`）：悬浮探针 / Faye / 王子 / 公主 / 肥猫，每项带像素预览；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
 | 面板顺序 | 「恢复默认顺序」清除侧栏拖拽 / 键盘排序记忆（`ui.pluginOrder`），回到代码配置顺序；无排序记忆时禁用 |
 | 面板与悬浮球位置 | 「复位位置」清除拖拽记忆与放大态，回到 `defaultCorner`（默认左下角），并与悬浮球错开 |
 | 悬浮球贴边隐匿 | 可见标签与无障碍名称一致，独立于「复位位置」，使用官方 Field + Switch |

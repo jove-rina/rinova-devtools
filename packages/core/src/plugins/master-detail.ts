@@ -66,6 +66,8 @@ export interface MasterDetailOptions {
   /** 列表的滚动容器，形态切换时保留其滚动位置 */
   scroller: () => HTMLElement | null
   detailLabel: string
+  /** 是否在顶栏左侧渲染「返回」按钮，默认 true */
+  showBack?: boolean
   /** 用户点「返回」或按 Escape 关闭详情后调用 */
   onClosed: (focus: boolean) => void
   /**
@@ -82,23 +84,25 @@ export interface MasterDetailOptions {
 
 /** 网络、存储共用的「列表 + 详情」两栏：宽时官方 Splitter，窄时详情替换列表 */
 export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
-  const { rt, plugin, list } = options
-  const back: ComponentHandle<ButtonProps, { click: MouseEvent }, HTMLButtonElement> = mount(Button, {
-    label: tr('common.back'),
-    icon: 'arrow-left',
-    tone: 'ghost',
-    size: 'sm',
-    title: tr('component.masterDetail.backToList'),
-    ariaLabel: tr('component.masterDetail.backToList'),
-    onClick: () => {
-      // 编辑态等内层状态先消费「返回」：回到只读详情而不是列表
-      if (options.onBack?.()) return
-      close(true)
-    }
-  })
-  back.el.classList.add('rdt-detail-bar__back')
+  const { rt, plugin, list, showBack = true } = options
+  const back: ComponentHandle<ButtonProps, { click: MouseEvent }, HTMLButtonElement> | null = showBack
+    ? mount(Button, {
+        label: tr('common.back'),
+        icon: 'arrow-left',
+        tone: 'ghost',
+        size: 'sm',
+        title: tr('component.masterDetail.backToList'),
+        ariaLabel: tr('component.masterDetail.backToList'),
+        onClick: () => {
+          // 编辑态等内层状态先消费「返回」：回到只读详情而不是列表
+          if (options.onBack?.()) return
+          close(true)
+        }
+      })
+    : null
+  back?.el.classList.add('rdt-detail-bar__back')
   const title = h('div', { class: 'rdt-detail-bar__title' })
-  const bar = h('div', { class: 'rdt-detail-bar' }, [back.el, title])
+  const bar = h('div', { class: 'rdt-detail-bar' }, back ? [back.el, title] : [title])
   const content = h('div', { class: 'rdt-detail__body' })
   const detail = h('section', { class: 'rdt-detail-pane', 'aria-label': options.detailLabel }, [bar, content])
   const listPane = h('div', { class: 'rdt-master-pane' }, list)
@@ -229,7 +233,8 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     close,
     relayout: () => layout(false),
     focusBack() {
-      back.el.focus({ preventScroll: true })
+      const target = back?.el ?? bar.querySelector<HTMLElement>('[data-detail-close]') ?? bar.querySelector<HTMLElement>('button')
+      target?.focus({ preventScroll: true })
     },
     bindEscape(scope) {
       escapeScope.removeEventListener('keydown', onKeydown)
@@ -242,7 +247,7 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
       offReset()
       escapeScope.removeEventListener('keydown', onKeydown)
       splitter?.dispose()
-      back.dispose()
+      back?.dispose()
     }
   }
 }

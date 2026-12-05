@@ -10,6 +10,10 @@ import { AVATAR_ART, DEFAULT_AVATAR, type AvatarArt, type AvatarProp } from './m
 export type MascotMood = 'idle' | 'happy' | 'surprised' | 'alert' | 'sleep'
 export type MascotReaction = 'hop' | 'nod' | 'notice' | 'talk' | 'wave' | 'cheer' | 'shock' | 'enter'
 
+export const MASCOT_AVATARS: readonly DevtoolsAvatar[] = ['bot', 'faye', 'prince', 'princess', 'cat']
+export const MASCOT_MOODS: readonly MascotMood[] = ['idle', 'happy', 'surprised', 'alert', 'sleep']
+export const MASCOT_REACTIONS: readonly MascotReaction[] = ['hop', 'nod', 'notice', 'talk', 'wave', 'cheer', 'shock', 'enter']
+
 export type MascotBubble =
   | 'heart'
   | 'hearts'
@@ -465,7 +469,7 @@ export const Mascot = defineComponent<MascotProps, { click: MouseEvent }, HTMLEl
     host.append(instance.el, ground)
 
     let current = props
-    let prevReaction: MascotReaction | null | undefined = props.reaction
+    let prevReaction: MascotReaction | null | undefined = undefined
 
     const triggerClick = (event: MouseEvent) => {
       if (current.interactive) {
@@ -493,14 +497,17 @@ export const Mascot = defineComponent<MascotProps, { click: MouseEvent }, HTMLEl
 
     const update = (next: MascotProps) => {
       current = next
-      if (next.avatar && next.avatar !== instance.avatar()) {
-        instance.setAvatar(next.avatar)
+      const targetAvatar = next.avatar ?? DEFAULT_AVATAR
+      if (targetAvatar !== instance.avatar()) {
+        instance.setAvatar(targetAvatar)
       }
-      if (next.mood && next.mood !== instance.mood()) {
-        instance.setMood(next.mood)
+      const targetMood = next.mood ?? 'idle'
+      if (targetMood !== instance.mood()) {
+        instance.setMood(targetMood)
       }
       if (next.reaction && next.reaction !== prevReaction) {
-        instance.react(next.reaction)
+        if (next.reaction === 'enter') instance.enter()
+        else instance.react(next.reaction)
       }
       prevReaction = next.reaction
 

@@ -8,14 +8,21 @@ export interface MascotMeta {
   reaction: MascotReaction
 }
 
-export const MASCOT_IDS: readonly DevtoolsAvatar[] = ['faye', 'prince', 'princess', 'cat']
+export const MASCOT_IDS: readonly DevtoolsAvatar[] = ['bot', 'faye', 'prince', 'princess', 'cat']
 
 export const MASCOT_META: Record<DevtoolsAvatar, MascotMeta> = {
+  bot: {
+    id: 'bot',
+    name: 'BOT',
+    roleZh: '默认 · 悬浮探针',
+    roleEn: 'Default · Hover Probe',
+    reaction: 'cheer'
+  },
   faye: {
     id: 'faye',
     name: 'Faye',
-    roleZh: '默认 · 赛博少女',
-    roleEn: 'Default · Cyber Girl',
+    roleZh: '赛博少女',
+    roleEn: 'Cyber Girl',
     reaction: 'cheer'
   },
   prince: {

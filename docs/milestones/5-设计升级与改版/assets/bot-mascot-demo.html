@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · BOT 形象设计对比（方案 A / B / C）</title>
+  <style>
+    :root {
+      --dur-fast: 140ms;
+      --dur-normal: 180ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0A0C10;
+      --pane: #0E1117;
+      --surface: #131720;
+      --inset: #07090C;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --hatch: rgba(255, 255, 255, 0.036);
+      --ground: rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-mode="light"] {
+      --bg: #FFFFFF;
+      --pane: #F8FAFC;
+      --surface: #F1F5F9;
+      --inset: #FAFBFC;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #94A3B8;
+      --hatch: rgba(15, 23, 42, 0.035);
+      --ground: rgba(15, 23, 42, 0.16);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] { --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.12); --accent-border: rgba(59,130,246,0.42); --accent-fg: #FFFFFF; --led: #38E8FF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #1D4ED8; --accent-soft: rgba(37,99,235,0.09); --accent-border: rgba(37,99,235,0.34); --led: #0EA5E9; }
+    html[data-theme="emerald"] { --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.12); --accent-border: rgba(16,185,129,0.42); --accent-fg: #04130E; --led: #34F5B5; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #047857; --accent-soft: rgba(5,150,105,0.09); --accent-border: rgba(5,150,105,0.34); --led: #10B981; }
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.13); --accent-border: rgba(139,92,246,0.44); --accent-fg: #FFFFFF; --led: #C084FC; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #6D28D9; --accent-soft: rgba(124,58,237,0.09); --accent-border: rgba(124,58,237,0.34); --led: #8B5CF6; }
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.13); --accent-border: rgba(245,158,11,0.44); --accent-fg: #0A0C10; --led: #FCD34D; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: rgba(217,119,6,0.10); --accent-border: rgba(217,119,6,0.36); --led: #F59E0B; }
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.14); --accent-border: rgba(148,163,184,0.42); --accent-fg: #0A0C10; --led: #E2E8F0; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: rgba(71,85,105,0.09); --accent-border: rgba(71,85,105,0.34); --led: #64748B; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; height: 44px; background: var(--bg);
+      border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; }
+    .tb-brand {
+      height: 100%; padding: 0 20px; border-right: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .brand-dot { width: 8px; height: 8px; background: var(--accent); }
+    .tb-sub { padding: 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .tb-right { display: flex; align-items: stretch; }
+    .tb-cell { padding: 0 14px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .swatch:hover { transform: scale(1.3); }
+    .swatch.active { outline: 1px solid var(--text); outline-offset: 2px; }
+    .tb-btn {
+      padding: 0 14px; border: none; border-left: 1px solid var(--line); background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--surface); color: var(--text); }
+
+    /* Shared State Control Bar */
+    .state-bar {
+      min-height: 40px; padding: 6px 20px; background: var(--pane); border-bottom: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .state-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .state-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px; }
+    .st-pill {
+      height: 24px; padding: 0 10px; border-radius: 2px; background: var(--inset);
+      border: 1px solid var(--line-strong); color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all var(--dur-fast);
+    }
+    .st-pill:hover { color: var(--text); border-color: var(--text-dim); }
+    .st-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
+    .hint-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
+    /* 3-Column Comparison Grid */
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line);
+    }
+    .bot-col { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+    .bot-col:last-child { border-right: none; }
+
+    .col-head {
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .col-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; letter-spacing: 0.05em; }
+    .col-title { font-size: 17px; font-weight: 700; margin-top: 3px; }
+    .col-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .badge-id {
+      flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; padding: 2px 7px;
+      border: 1px solid var(--line-strong); background: var(--inset); color: var(--text-muted);
+    }
+
+    /* Hero Stage */
+    .stage {
+      height: 256px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+      background-color: var(--pane);
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      cursor: pointer; user-select: none;
+    }
+    .stage-corner {
+      position: absolute; top: 10px; left: 14px; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim);
+    }
+    .stage-mood {
+      position: absolute; top: 10px; right: 14px; font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-text);
+    }
+
+    .bot-wrap {
+      position: relative; width: 120px; height: 120px; display: grid; place-items: center;
+    }
+    .bot-svg {
+      width: 120px; height: 120px; image-rendering: pixelated; overflow: visible;
+    }
+    .bot-ground {
+      width: 68px; height: 9px; border-radius: 50%; background: var(--ground);
+      transition: transform 240ms var(--ease-std), background-color 240ms var(--ease-std), opacity 240ms;
+    }
+
+    /* Speech / Status Bubble */
+    .bubble {
+      position: absolute; top: -18px; right: -8px;
+      padding: 2px 7px; border-radius: 2px;
+      background: var(--bg); border: 1px solid var(--accent-border);
+      color: var(--accent-text); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      opacity: 0; transform: translateY(6px) scale(0.8); pointer-events: none;
+      transition: opacity 180ms var(--ease-std), transform 220ms var(--ease-pop);
+    }
+    .bot-wrap.show-bubble .bubble { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* BOT-A Animations */
+    .anim-a-idle .bot-body-g { animation: hoverA 2.8s ease-in-out infinite; }
+    .anim-a-idle .bot-ground { animation: shadowA 2.8s ease-in-out infinite; }
+    .anim-a-wave .bot-body-g { animation: waveA 650ms var(--ease-spring) infinite; }
+    .anim-a-cheer .bot-body-g { animation: cheerA 460ms var(--ease-pop) infinite; }
+    .anim-a-alert .bot-body-g { animation: alertShake 320ms linear infinite; }
+    .anim-a-sleep .bot-body-g { animation: hoverA 4.6s ease-in-out infinite; opacity: 0.88; }
+    .anim-a-notice .bot-body-g { animation: hoverA 2.8s ease-in-out infinite; }
+
+    @keyframes hoverA { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.65px); } }
+    @keyframes shadowA { 0%,100% { transform: scaleX(1); opacity: 0.7; } 50% { transform: scaleX(0.84); opacity: 0.42; } }
+    @keyframes waveA { 0%,100% { transform: rotate(0deg) translateY(0); } 35% { transform: rotate(-6deg) translateY(-0.5px); } 70% { transform: rotate(4deg) translateY(-0.3px); } }
+    @keyframes cheerA { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-1.4px) scale(1.04, 0.97); } }
+    @keyframes alertShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-0.4px); } 75% { transform: translateX(0.4px); } }
+
+    .thruster-g { animation: thrusterPulse 360ms steps(2) infinite; transform-origin: 8px 14px; }
+    @keyframes thrusterPulse { 0%,100% { opacity: 1; transform: scaleY(1); } 50% { opacity: 0.55; transform: scaleY(0.7); } }
+
+    .scan-bar { animation: scanSweep 1.1s ease-in-out infinite; }
+    @keyframes scanSweep { 0% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(2px); opacity: 0.45; } 100% { transform: translateY(0); opacity: 0.9; } }
+
+    /* BOT-B Animations */
+    .anim-b-idle .bot-body-g { animation: bounceB 2.2s ease-in-out infinite; transform-origin: 8px 15px; }
+    .anim-b-wave .bot-body-g { animation: bounceB 1.2s ease-in-out infinite; transform-origin: 8px 15px; }
+    .anim-b-wave .arm-r-g { animation: armWaveB 380ms ease-in-out infinite; transform-origin: 13px 11px; }
+    .anim-b-cheer .bot-body-g { animation: cheerB 440ms var(--ease-pop) infinite; transform-origin: 8px 15px; }
+    .anim-b-alert .bot-body-g { animation: alertShake 280ms linear infinite; }
+    .anim-b-sleep .bot-body-g { animation: sleepB 3.6s ease-in-out infinite; transform-origin: 8px 15px; }
+
+    @keyframes bounceB { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.96) translateY(0.35px); } }
+    @keyframes armWaveB { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
+    @keyframes cheerB { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-1.5px) scale(0.95, 1.07); } 75% { transform: translateY(0.2px) scale(1.05, 0.95); } }
+    @keyframes sleepB { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.94); } }
+
+    .led-blink { animation: ledTick 1.2s steps(2) infinite; }
+    @keyframes ledTick { 0% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* BOT-C Animations (Magnetic Detached Pods + Terminal Prompt) */
+    .anim-c-idle .bot-body-g { animation: hoverA 3.1s ease-in-out infinite; }
+    .anim-c-idle .pod-l-g { animation: podBob 2.3s ease-in-out infinite; }
+    .anim-c-idle .pod-r-g { animation: podBob 2.3s ease-in-out 0.6s infinite; }
+    .anim-c-wave .bot-body-g { animation: hoverA 2.2s ease-in-out infinite; }
+    .anim-c-wave .pod-r-g { animation: podWaveC 440ms ease-in-out infinite; }
+    .anim-c-cheer .bot-body-g { animation: cheerA 480ms var(--ease-pop) infinite; }
+    .anim-c-cheer .pod-l-g, .anim-c-cheer .pod-r-g { animation: podCheerC 480ms var(--ease-pop) infinite; }
+    .anim-c-notice .bot-body-g { animation: hoverA 3.1s ease-in-out infinite; }
+    .anim-c-alert .bot-body-g { animation: alertShake 300ms linear infinite; }
+    .anim-c-sleep .bot-body-g { animation: hoverA 4.8s ease-in-out infinite; opacity: 0.86; }
+    .anim-c-sleep .pod-l-g, .anim-c-sleep .pod-r-g { transform: translateY(1px); }
+
+    @keyframes podBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.8px); } }
+    @keyframes podWaveC { 0%,100% { transform: translateY(-2.8px); } 50% { transform: translateY(-4px); } }
+    @keyframes podCheerC { 0%,100% { transform: translateY(-2.5px); } 50% { transform: translateY(-4.2px); } }
+    .term-cursor { animation: termBlink 700ms steps(2) infinite; }
+    @keyframes termBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Real-size Stress Test Strip */
+    .size-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--bg);
+    }
+    .size-cell {
+      padding: 12px 10px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .size-cell:last-child { border-right: none; }
+    .size-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); text-align: center; }
+
+    /* Launcher Mockup */
+    .launcher-mock { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+    .launcher-badge {
+      position: absolute; top: -4px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: 99px; background: #EF4444; color: #FFF; font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700; display: grid; place-items: center;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    .launcher-dot {
+      position: absolute; bottom: 5px; left: -2px; width: 7px; height: 7px; border-radius: 50%;
+      background: #10B981; box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    /* Spec Details */
+    .spec-box { padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .spec-row { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 12px; }
+    .spec-k { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); }
+    .spec-v { color: var(--text-muted); }
+    .pal-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .pal-chip { width: 13px; height: 13px; border: 1px solid var(--line-strong); display: inline-block; }
+
+    /* Family Lineup Section */
+    .family-section { padding: 22px 24px 36px; background: var(--bg); }
+    .family-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .family-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .family-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+    }
+    .fam-card {
+      padding: 16px 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--bg);
+    }
+    .fam-card.is-new { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
+    .fam-name { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .fam-role { font-size: 10px; color: var(--text-dim); text-align: center; }
+
+    @media (max-width: 1120px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .bot-col { border-right: none; border-bottom: 1px solid var(--line-strong); }
+      .family-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand"><span class="brand-dot"></span>@rinova/devtools · MASCOT LAB</div>
+      <span class="tb-sub">NEW AVATAR: BOT（16×16 像素规范 · 3 个对比方案）</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-cell" title="切换 5 套内置主题观察 BOT 灯光联动">
+        <button class="swatch active" style="background:#3B82F6" onclick="setTheme('default', this)"></button>
+        <button class="swatch" style="background:#10B981" onclick="setTheme('emerald', this)"></button>
+        <button class="swatch" style="background:#8B5CF6" onclick="setTheme('violet', this)"></button>
+        <button class="swatch" style="background:#F59E0B" onclick="setTheme('amber', this)"></button>
+        <button class="swatch" style="background:#94A3B8" onclick="setTheme('slate', this)"></button>
+      </div>
+      <button class="tb-btn" id="modeBtn" onclick="toggleMode()">DARK</button>
+    </div>
+  </header>
+
+  <!-- SHARED STATE & REACTION CONTROL BAR -->
+  <div class="state-bar">
+    <div class="state-group">
+      <span class="state-label">联动情绪 / 动作</span>
+      <button class="st-pill active" onclick="setState('idle', this)">常态 Idle</button>
+      <button class="st-pill" onclick="setState('wave', this)">招手 Wave</button>
+      <button class="st-pill" onclick="setState('notice', this)">扫描 Notice</button>
+      <button class="st-pill" onclick="setState('cheer', this)">欢呼 Cheer</button>
+      <button class="st-pill" onclick="setState('alert', this)">告警 Alert</button>
+      <button class="st-pill" onclick="setState('sleep', this)">休眠 Sleep</button>
+    </div>
+    <span class="hint-mono">移动鼠标测试三款 BOT 双眼视线追踪 · 点击角色可触发互动</span>
+  </div>
+
+  <!-- 3-COLUMN BOT COMPARISON -->
+  <section class="compare-grid">
+
+    <!-- ==================== VERSION A: PRECISION HOVER PROBE ==================== -->
+    <article class="bot-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION A · 极客悬浮风</div>
+          <div class="col-title">BOT-A · 精密悬浮探针</div>
+          <div class="col-sub">陶瓷白护甲 + 黑曜石面罩 + 底部等离子悬浮推进器</div>
+        </div>
+        <span class="badge-id">HOVER</span>
+      </div>
+
+      <div class="stage" onclick="pokeBot('a')">
+        <span class="stage-corner">16×16 · SCALE 7.5×</span>
+        <span class="stage-mood" id="moodLabelA">STATE: IDLE</span>
+        <div class="bot-wrap anim-a-idle" id="wrapA">
+          <span class="bubble" id="bubbleA">◈</span>
+          <div id="heroSlotA"></div>
+          <div class="bot-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="sizeA34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeA48"></div>
+          <span class="size-lbl">48×48 角色卡</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeA20"></div>
+          <span class="size-lbl">20×20 顶栏标</span>
+        </div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">气质定位</span><span class="spec-v">冷静克制、高精度工业感，与瑞士/Linear 面板语言同频。</span></div>
+        <div class="spec-row"><span class="spec-k">招牌动作</span><span class="spec-v">零重力悬浮、离子焰闪烁、Notice 时面罩横扫全息扫描线，灯光跟随 5 套主题。</span></div>
+        <div class="spec-row">
+          <span class="spec-k">核心色板</span>
+          <div class="pal-row">
+            <span class="pal-chip" style="background:#EEF2F8"></span>
+            <span class="pal-chip" style="background:#94A3B8"></span>
+            <span class="pal-chip" style="background:#0C1018"></span>
+            <span class="pal-chip" style="background:var(--led)"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== VERSION B: RETRO DESKTOP CRT BOT ==================== -->
+    <article class="bot-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION B · 复古陪伴风</div>
+          <div class="col-title">BOT-B · 复古桌面小机兵</div>
+          <div class="col-sub">暖米白 CRT 机箱 + 双珊瑚橙天线 + 荧光屏表情与机械臂</div>
+        </div>
+        <span class="badge-id">RETRO</span>
+      </div>
+
+      <div class="stage" onclick="pokeBot('b')">
+        <span class="stage-corner">16×16 · SCALE 7.5×</span>
+        <span class="stage-mood" id="moodLabelB">STATE: IDLE</span>
+        <div class="bot-wrap anim-b-idle" id="wrapB">
+          <span class="bubble" id="bubbleB">✦</span>
+          <div id="heroSlotB"></div>
+          <div class="bot-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="sizeB34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeB48"></div>
+          <span class="size-lbl">48×48 角色卡</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeB20"></div>
+          <span class="size-lbl">20×20 顶栏标</span>
+        </div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">气质定位</span><span class="spec-v">亲和俏皮、复古掌机情怀，与 Prince / Princess / Cat 同属像素萌系家族。</span></div>
+        <div class="spec-row"><span class="spec-k">招牌动作</span><span class="spec-v">机械小跳、Wave 抬右臂招手+腮红、胸口双色核心指示灯交替闪烁。</span></div>
+        <div class="spec-row">
+          <span class="spec-k">核心色板</span>
+          <div class="pal-row">
+            <span class="pal-chip" style="background:#EBE6DA"></span>
+            <span class="pal-chip" style="background:#BDB6A6"></span>
+            <span class="pal-chip" style="background:#101A22"></span>
+            <span class="pal-chip" style="background:#5EF2C8"></span>
+            <span class="pal-chip" style="background:#FF6B4A"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== VERSION C: OBSIDIAN TERMINAL CORE ==================== -->
+    <article class="bot-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION C · 暗夜终端机甲</div>
+          <div class="col-title">BOT-C · 暗黑终端核心</div>
+          <div class="col-sub">哑光石墨黑装甲 + 赛博双鳍耳 + 磁悬浮分离双掌 + 终端提示符面罩</div>
+        </div>
+        <span class="badge-id">TERMINAL</span>
+      </div>
+
+      <div class="stage" onclick="pokeBot('c')">
+        <span class="stage-corner">16×16 · SCALE 7.5×</span>
+        <span class="stage-mood" id="moodLabelC">STATE: IDLE</span>
+        <div class="bot-wrap anim-c-idle" id="wrapC">
+          <span class="bubble" id="bubbleC">&gt;_</span>
+          <div id="heroSlotC"></div>
+          <div class="bot-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="sizeC34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeC48"></div>
+          <span class="size-lbl">48×48 角色卡</span>
+        </div>
+        <div class="size-cell">
+          <div id="sizeC20"></div>
+          <span class="size-lbl">20×20 顶栏标</span>
+        </div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">气质定位</span><span class="spec-v">暗黑机甲 + 程序员终端基因；浅色模式下轮廓极锐利，深色模式下靠银边与主题灯点亮。</span></div>
+        <div class="spec-row"><span class="spec-k">招牌动作</span><span class="spec-v">左右磁悬浮分离手掌独立起伏，Wave/Cheer 时悬空举手，Notice 时面罩切为闪烁的 <code>&gt;_</code> 终端光标。</span></div>
+        <div class="spec-row">
+          <span class="spec-k">核心色板</span>
+          <div class="pal-row">
+            <span class="pal-chip" style="background:#272D3B"></span>
+            <span class="pal-chip" style="background:#CBD5E1"></span>
+            <span class="pal-chip" style="background:#090D14"></span>
+            <span class="pal-chip" style="background:var(--led)"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- FAMILY LINEUP (EXISTING 4 + 3 BOT CANDIDATES) -->
+  <section class="family-section">
+    <div class="family-head">
+      <span class="family-title">全家福同框校验（48×48 等比例 · 现有 4 位角色 + 3 个 BOT 候选）</span>
+      <span class="hint-mono">横向对比剪影辨识度、明暗反差与描边体量</span>
+    </div>
+    <div class="family-grid" id="familyGrid"></div>
+  </section>
+
+  <script>
+    /* ================= BOT-A: 16×16 PRECISION HOVER PROBE ================= */
+    const BOT_A_ROWS = [
+      '.......CC.......',
+      '.......OO.......',
+      '....OOOOOOOO....',
+      '...OWWWWWWWWO...',
+      '..OWWVVVVVVWWO..',
+      '.OOVVVVVVVVVVOO.',
+      '.OCVVVVVVVVVVCO.',
+      '.OCVVVVVVVVVVCO.',
+      '.OOVVVVVVVVVVOO.',
+      '..OMWWWWWWWWMO..',
+      '...OOMMMMMMOO...',
+      '..OOWWMMMMWWOO..',
+      '..OWMMCCCCMMWO..',
+      '...OOMMMMMMOO...',
+      '.....OODDOO.....',
+      '................'
+    ];
+    const BOT_A_PAL = { O: '#1B1F2A', W: '#EEF2F8', M: '#94A3B8', D: '#475569', V: '#0C1018', C: 'var(--led)' };
+
+    /* ================= BOT-B: 16×16 RETRO DESKTOP CRT BOT ================= */
+    const BOT_B_ROWS = [
+      '...AA......AA...',
+      '....O......O....',
+      '..OOOOOOOOOOOO..',
+      '.OWWWWWWWWWWWWO.',
+      '.OWVVVVVVVVVVWO.',
+      '.OWVVVVVVVVVVWO.',
+      '.OWVVVVVVVVVVWO.',
+      '.OWVVVVVVVVVVWO.',
+      '.OMWWWWWWWWWWMO.',
+      '..OOOOOOOOOOOO..',
+      '...OOMMMMMMOO...',
+      '.OOWWMMMMMMWWOO.',
+      '.O.OWMGAAGMWO.O.',
+      '...OWMMMMMMWO...',
+      '...OOMMOOMMOO...',
+      '...OOOO..OOOO...'
+    ];
+    const BOT_B_PAL = { O: '#23262F', W: '#EBE6DA', M: '#BDB6A6', V: '#101A22', A: '#FF6B4A', G: '#F5C542' };
+
+    /* ================= BOT-C: 16×16 OBSIDIAN TERMINAL CORE ================= */
+    const BOT_C_ROWS = [
+      '..OO........OO..',
+      '..OCO......OCO..',
+      '...OOBBBBBBOO...',
+      '..OBBDDDDDDBBO..',
+      '..ODVVVVVVVVDO..',
+      '..ODVVVVVVVVDO..',
+      '..ODVVVVVVVVDO..',
+      '..ODVVVVVVVVDO..',
+      '..OODDDDDDDDOO..',
+      '....OOBBBBOO....',
+      '.....ODDDDO.....',
+      '.....ODCCDO.....',
+      '.....ODDDDO.....',
+      '.....OOBBOO.....',
+      '......O..O......',
+      '......C..C......'
+    ];
+    const BOT_C_PAL = { O: '#0F131B', B: '#CBD5E1', D: '#272D3B', V: '#070A10', C: 'var(--led)' };
+
+    /* ================= EXISTING 4 MASCOTS ================= */
+    const EXISTING = [
+      {
+        name: 'Faye', role: '现有 · 赛博少女',
+        pal: { K:'#1d1f27', k:'#4a5060', M:'#c3c8d2', R:'#d9455c', r:'#ff758c', d:'#9e2a3b', S:'#fde4d8', s:'#efc2b1', B:'#2b2e38', W:'#e8ebf0', w:'#9aa3b2', G:'#d9b25a', X:'#ff3b3b', C:'#6ff3ff' },
+        rows: ['.....kkkkkk.....','...kkRRRRRRkk...','..kRRrrRRRRRRk..','.kRRrRRRRRRRRRk.','.kRRRRRRRRRRRdk.','kkRRRdRRRRdRRRkk','kMRRSSSSSSSSRRMk','kMRRSSSSSSSSRRMk','kkRRSSSSSSSSRdkk','..RRSSSSSSSSRd..','..dRRSSSSSSRRd..','..dRR.sSSs.RRd..','..BBBKKMMKKBBB..','.WWWWBBKKBBBGGG.','WWXwWBBBBWBBBGGB','WwXwBBBBWWBXBBBB'],
+        extra: [[5,6,'#2b3346'],[6,6,'#2b3346'],[5,7,'#2b3346'],[6,7,'#8fb3d9'],[9,6,'#2b3346'],[10,6,'#2b3346'],[9,7,'#8fb3d9'],[10,7,'#2b3346'],[7,9,'#d9455c'],[8,9,'#d9455c']]
+      },
+      {
+        name: 'Prince', role: '现有 · 持剑王子',
+        pal: { O:'#1d1a26', H:'#8a4b2d', h:'#b8693f', S:'#f8cfa6', s:'#e3a882', R:'#e03a3a', r:'#a92626', W:'#ffffff', B:'#6f7889', P:'#3a6fe0', F:'#3b3f4c' },
+        rows: ['....OO.OO.OO....','...OhHOhHOhHO...','..OHHhHHHHhHHO..','..OHHHHHHHHHHO..','..OHSHHSSHHSHO..','..OSHHSSSSHHSO..','..OSSSSSSSSSSO..','..OSSSSSSSSSSO..','..OsSSSSSSSSsO..','...OSSSSSSSSO...','....OOSSSSOO....','...ORRRWWRRRO...','..OSrRRRRRRrSO..','...OBBBBBBBBO...','...OPPPOOPPPO...','...OFFFOOFFFO...'],
+        extra: [[5,6,'#1d1a26'],[5,7,'#1d1a26'],[10,6,'#1d1a26'],[10,7,'#1d1a26'],[7,9,'#a8452f'],[8,9,'#a8452f']]
+      },
+      {
+        name: 'Princess', role: '现有 · 皇冠公主',
+        pal: { O:'#7a4a1e', G:'#f5c542', J:'#ff5c8a', Y:'#f7d348', y:'#fff3a6', d:'#d9a62a', S:'#ffe4d2', C:'#ffb3ba', L:'#3b2a1e', W:'#ffffff', P:'#f78fb3', p:'#e8689a', H:'#e5484d' },
+        rows: ['.....G.GG.G.....','....OGGJJGGO....','...OYYYYYYYYO...','..OYYyyYYYYYYO..','.OYYYYYYYYYYYYO.','.OYYSSSSSSSSYYO.','.OYLSSSSSSSSLYO.','.OYYSSSSSSSSYYO.','.OYYCSSSSSSCYYO.','.OyYOSSSSSSOYyO.','OYYYYOSSSSOYYYYO','OYdYOWPPPPWOYdYO','.OYOPPPHHPPPOYO.','.OYOPPPPPPPPOYO.','..OPPPPPPPPPPO..','.OPpPpPpPpPpPpO.'],
+        extra: [[5,6,'#ffffff'],[6,6,'#3b2a1e'],[5,7,'#3b2a1e'],[6,7,'#3b2a1e'],[9,6,'#3b2a1e'],[10,6,'#ffffff'],[9,7,'#3b2a1e'],[10,7,'#3b2a1e'],[7,9,'#e8707e'],[8,9,'#e8707e']]
+      },
+      {
+        name: 'Cat', role: '现有 · 招财橘猫',
+        pal: { O:'#1b1b1f', A:'#f08a2c', a:'#9a4a1e', W:'#ffffff', K:'#f5a3a8', N:'#f27fa0', C:'#ff8fb1' },
+        rows: ['..OO........OO..','..OKO......OKO..','..OKAOOOOOOAKO..','..OAAAaAAaAAAO..','.OAAAAaAAaAAAAO.','.OAAAAAWWAAAAAO.','.OAAAAWWWWAAAAO.','OOAAAAWWWWAAAAOO','.OACWWWNNWWWCAO.','OOAWWWWWWWWWWAOO','..OOWWWWWWWWOO..','..OAWWWWWWWWAO..','.OAaAWWWWWWAaAO.','..OAAWWWWWWAAAO.','..OAWWOWWOWWAAO.','.OOOOOOOOOOOOOO.'],
+        extra: [[4,5,'#ffffff'],[5,5,'#1b1b1f'],[4,6,'#1b1b1f'],[5,6,'#1b1b1f'],[10,5,'#1b1b1f'],[11,5,'#ffffff'],[10,6,'#1b1b1f'],[11,6,'#1b1b1f'],[6,9,'#1b1b1f'],[7,10,'#1b1b1f'],[8,10,'#1b1b1f'],[9,9,'#1b1b1f']]
+      }
+    ];
+
+    let curState = 'idle';
+    let gazeX = 0, gazeY = 0;
+
+    function pixelsFromRows(rows, pal, skipFn = null) {
+      let out = '';
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch !== '.' && pal[ch] && (!skipFn || !skipFn(x, y))) {
+            out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`;
+          }
+        }
+      });
+      return out;
+    }
+
+    function renderBotA(size, state, gx = 0, gy = 0) {
+      const eyeColor = state === 'alert' ? '#FF4D4F' : 'var(--led)';
+      const base = pixelsFromRows(BOT_A_ROWS, { ...BOT_A_PAL, C: eyeColor });
+      let eyes = '';
+      if (state === 'wave' || state === 'cheer') {
+        [[4,7],[5,6],[6,7], [9,7],[10,6],[11,7]].forEach(([x,y]) => { eyes += `<rect x="${x}" y="${y}" width="1" height="1" fill="${eyeColor}"/>`; });
+      } else if (state === 'sleep') {
+        [[4,7],[5,7],[6,7], [9,7],[10,7],[11,7]].forEach(([x,y]) => { eyes += `<rect x="${x}" y="${y}" width="1" height="1" fill="${eyeColor}" opacity="0.55"/>`; });
+      } else if (state === 'alert') {
+        [[5,5],[5,6],[5,8], [10,5],[10,6],[10,8]].forEach(([x,y]) => { eyes += `<rect x="${x}" y="${y}" width="1" height="1" fill="#FF4D4F"/>`; });
+      } else {
+        const lx = 5 + gx, rx = 9 + gx, ey = 6 + gy;
+        eyes += `<rect x="${lx}" y="${ey}" width="2" height="2" fill="${eyeColor}"/><rect x="${lx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.7"/>`;
+        eyes += `<rect x="${rx}" y="${ey}" width="2" height="2" fill="${eyeColor}"/><rect x="${rx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.7"/>`;
+      }
+      const scan = state === 'notice' ? `<rect class="scan-bar" x="3" y="5" width="10" height="1" fill="${eyeColor}" opacity="0.75"/>` : '';
+      const thruster = state === 'sleep'
+        ? `<rect x="7" y="15" width="2" height="1" fill="${eyeColor}" opacity="0.35"/>`
+        : `<g class="thruster-g"><rect x="6" y="15" width="4" height="1" fill="${eyeColor}" opacity="0.85"/><rect x="7" y="15" width="2" height="1" fill="#FFFFFF" opacity="0.8"/></g>`;
+      return `<svg class="bot-svg" style="width:${size}px;height:${size}px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><g class="bot-body-g">${base}${eyes}${scan}${thruster}</g></svg>`;
+    }
+
+    function renderBotB(size, state, gx = 0, gy = 0) {
+      const waving = state === 'wave';
+      const base = pixelsFromRows(BOT_B_ROWS, BOT_B_PAL, waving ? (x, y) => (x >= 13 && y >= 11 && y <= 12) : null);
+      const eyeColor = state === 'alert' ? '#FF5A5F' : '#5EF2C8';
+      const waveArm = waving
+        ? `<g class="arm-r-g"><rect x="13" y="11" width="1" height="1" fill="#23262F"/><rect x="14" y="10" width="1" height="1" fill="#23262F"/><rect x="14" y="9" width="1" height="1" fill="#EBE6DA"/><rect x="14" y="8" width="1" height="1" fill="#FF6B4A"/></g>`
+        : '';
+      let face = '';
+      if (state === 'wave' || state === 'cheer') {
+        [[4,6],[5,5],[6,6], [9,6],[10,5],[11,6]].forEach(([x,y]) => { face += `<rect x="${x}" y="${y}" width="1" height="1" fill="${eyeColor}"/>`; });
+        face += `<rect x="3" y="7" width="1" height="1" fill="#FF8FA3"/><rect x="12" y="7" width="1" height="1" fill="#FF8FA3"/><rect x="7" y="7" width="2" height="1" fill="${eyeColor}"/>`;
+      } else if (state === 'sleep') {
+        [[4,6],[5,6],[6,6], [9,6],[10,6],[11,6]].forEach(([x,y]) => { face += `<rect x="${x}" y="${y}" width="1" height="1" fill="${eyeColor}" opacity="0.5"/>`; });
+      } else if (state === 'alert') {
+        [[5,5],[5,6], [10,5],[10,6]].forEach(([x,y]) => { face += `<rect x="${x}" y="${y}" width="1" height="1" fill="#FF5A5F"/>`; });
+        face += `<rect x="7" y="7" width="2" height="1" fill="#FF5A5F"/>`;
+      } else {
+        const lx = 5 + gx, rx = 9 + gx, ey = 5 + gy;
+        face += `<rect x="${lx}" y="${ey}" width="2" height="2" fill="${eyeColor}"/><rect x="${lx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>`;
+        face += `<rect x="${rx}" y="${ey}" width="2" height="2" fill="${eyeColor}"/><rect x="${rx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>`;
+        face += `<rect x="7" y="7" width="2" height="1" fill="${eyeColor}" opacity="0.85"/>`;
+      }
+      const chestBlink = state !== 'sleep' ? `<rect class="led-blink" x="7" y="12" width="2" height="1" fill="#FFFFFF" opacity="0.55"/>` : '';
+      return `<svg class="bot-svg" style="width:${size}px;height:${size}px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><g class="bot-body-g">${base}${waveArm}${face}${chestBlink}</g></svg>`;
+    }
+
+    function renderBotC(size, state, gx = 0, gy = 0) {
+      const ledColor = state === 'alert' ? '#FF4D4F' : 'var(--led)';
+      const base = pixelsFromRows(BOT_C_ROWS, { ...BOT_C_PAL, C: ledColor });
+
+      // Panoramic Terminal Visor (x=4..11, y=4..7)
+      let visor = '';
+      if (state === 'notice') {
+        // Live Terminal Prompt > _
+        [[5,5],[6,6],[5,7]].forEach(([x,y]) => { visor += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ledColor}"/>`; });
+        visor += `<rect class="term-cursor" x="8" y="7" width="3" height="1" fill="${ledColor}"/>`;
+      } else if (state === 'wave' || state === 'cheer') {
+        [[4,6],[5,5],[6,6], [9,6],[10,5],[11,6]].forEach(([x,y]) => { visor += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ledColor}"/>`; });
+      } else if (state === 'alert') {
+        // X X error eyes
+        [[4,5],[6,5],[5,6],[4,7],[6,7], [9,5],[11,5],[10,6],[9,7],[11,7]].forEach(([x,y]) => { visor += `<rect x="${x}" y="${y}" width="1" height="1" fill="#FF4D4F"/>`; });
+      } else if (state === 'sleep') {
+        [[4,6],[5,6],[6,6], [9,6],[10,6],[11,6]].forEach(([x,y]) => { visor += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ledColor}" opacity="0.5"/>`; });
+      } else {
+        // Sleek wide-set pixel eyes with tiny glowing glint
+        const lx = 5 + gx, rx = 9 + gx, ey = 5 + gy;
+        visor += `<rect x="${lx}" y="${ey}" width="2" height="2" fill="${ledColor}"/><rect x="${lx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>`;
+        visor += `<rect x="${rx}" y="${ey}" width="2" height="2" fill="${ledColor}"/><rect x="${rx}" y="${ey}" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>`;
+      }
+
+      // Detached Floating Magnetic Side-Pods (Left x=1..3, Right x=12..14, y=10..12)
+      const podL = `<g class="pod-l-g">
+        <rect x="1" y="10" width="2" height="1" fill="#0F131B"/>
+        <rect x="1" y="11" width="1" height="1" fill="#0F131B"/><rect x="2" y="11" width="1" height="1" fill="#CBD5E1"/><rect x="3" y="11" width="1" height="1" fill="#0F131B"/>
+        <rect x="1" y="12" width="2" height="1" fill="#0F131B"/>
+      </g>`;
+      const podR = `<g class="pod-r-g">
+        <rect x="13" y="10" width="2" height="1" fill="#0F131B"/>
+        <rect x="12" y="11" width="1" height="1" fill="#0F131B"/><rect x="13" y="11" width="1" height="1" fill="#CBD5E1"/><rect x="14" y="11" width="1" height="1" fill="#0F131B"/>
+        <rect x="13" y="12" width="2" height="1" fill="#0F131B"/>
+      </g>`;
+
+      return `<svg class="bot-svg" style="width:${size}px;height:${size}px;" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <g class="bot-body-g">${base}${visor}</g>${podL}${podR}
+      </svg>`;
+    }
+
+    function renderExistingSvg(m, size) {
+      let rects = pixelsFromRows(m.rows, m.pal);
+      m.extra.forEach(([x, y, c]) => { rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; });
+      return `<svg style="width:${size}px;height:${size}px;image-rendering:pixelated;" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    const BUBBLES_A = { idle: '', wave: 'HI!', notice: 'SCAN', cheer: '◈ OK', alert: '! ERR', sleep: 'ZZZ' };
+    const BUBBLES_B = { idle: '', wave: '♥ HI', notice: '···', cheer: '✦ YAY', alert: '! 500', sleep: 'Zzz' };
+    const BUBBLES_C = { idle: '', wave: '&gt;_ HI', notice: 'EXEC', cheer: '✓ 200', alert: '✕ ERR', sleep: 'IDLE' };
+
+    function renderAll() {
+      document.getElementById('heroSlotA').innerHTML = renderBotA(120, curState, gazeX, gazeY);
+      document.getElementById('heroSlotB').innerHTML = renderBotB(120, curState, gazeX, gazeY);
+      document.getElementById('heroSlotC').innerHTML = renderBotC(120, curState, gazeX, gazeY);
+
+      document.getElementById('sizeA34').innerHTML = renderBotA(34, curState, 0, 0);
+      document.getElementById('sizeA48').innerHTML = renderBotA(48, curState, 0, 0);
+      document.getElementById('sizeA20').innerHTML = renderBotA(20, curState, 0, 0);
+
+      document.getElementById('sizeB34').innerHTML = renderBotB(34, curState, 0, 0);
+      document.getElementById('sizeB48').innerHTML = renderBotB(48, curState, 0, 0);
+      document.getElementById('sizeB20').innerHTML = renderBotB(20, curState, 0, 0);
+
+      document.getElementById('sizeC34').innerHTML = renderBotC(34, curState, 0, 0);
+      document.getElementById('sizeC48').innerHTML = renderBotC(48, curState, 0, 0);
+      document.getElementById('sizeC20').innerHTML = renderBotC(20, curState, 0, 0);
+
+      ['A','B','C'].forEach((k) => {
+        const lower = k.toLowerCase();
+        const bub = { A: BUBBLES_A, B: BUBBLES_B, C: BUBBLES_C }[k][curState];
+        document.getElementById('wrap' + k).className = `bot-wrap anim-${lower}-${curState}` + (bub ? ' show-bubble' : '');
+        document.getElementById('bubble' + k).innerHTML = bub;
+        document.getElementById('moodLabel' + k).textContent = 'STATE: ' + curState.toUpperCase();
+      });
+
+      renderFamily();
+    }
+
+    function renderFamily() {
+      const cards = EXISTING.map(m => `
+        <div class="fam-card">
+          ${renderExistingSvg(m, 48)}
+          <div class="fam-name">${m.name}</div>
+          <div class="fam-role">${m.role}</div>
+        </div>
+      `);
+      cards.push(`<div class="fam-card is-new">${renderBotA(48, curState, 0, 0)}<div class="fam-name">BOT-A</div><div class="fam-role">候选 · 悬浮探针</div></div>`);
+      cards.push(`<div class="fam-card is-new">${renderBotB(48, curState, 0, 0)}<div class="fam-name">BOT-B</div><div class="fam-role">候选 · 复古机兵</div></div>`);
+      cards.push(`<div class="fam-card is-new">${renderBotC(48, curState, 0, 0)}<div class="fam-name">BOT-C</div><div class="fam-role">候选 · 终端核心</div></div>`);
+      document.getElementById('familyGrid').innerHTML = cards.join('');
+    }
+
+    function setState(st, btn) {
+      curState = st;
+      document.querySelectorAll('.st-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function pokeBot(which) {
+      const prev = curState;
+      const next = { a: 'notice', b: 'wave', c: 'notice' }[which];
+      curState = next;
+      renderAll();
+      setTimeout(() => { curState = prev; renderAll(); }, 1300);
+    }
+
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next.toUpperCase();
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (curState !== 'idle' && curState !== 'notice') return;
+      const nx = e.clientX / window.innerWidth;
+      const ny = e.clientY / window.innerHeight;
+      const gx = nx < 0.36 ? -1 : (nx > 0.64 ? 1 : 0);
+      const gy = ny > 0.65 ? 1 : 0;
+      if (gx !== gazeX || gy !== gazeY) {
+        gazeX = gx; gazeY = gy;
+        document.getElementById('heroSlotA').innerHTML = renderBotA(120, curState, gazeX, gazeY);
+        document.getElementById('heroSlotB').innerHTML = renderBotB(120, curState, gazeX, gazeY);
+        document.getElementById('heroSlotC').innerHTML = renderBotC(120, curState, gazeX, gazeY);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

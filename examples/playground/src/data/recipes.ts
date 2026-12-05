@@ -116,15 +116,20 @@ await fetch('/api/orders/checkout', {
 })`,
     getTriggers(onAfter) {
       const dt = getDevtools()
-      const fire = async (url: string, init?: RequestInit) => {
+      const sendRequest = async (url: string, init?: RequestInit): Promise<boolean> => {
         try {
           const res = await fetch(url, init)
           if (!res.ok) dt.toast(`${url} 返回 HTTP ${res.status}`, 'error')
+          return res.ok
         } catch {
           dt.toast(`${url} 请求失败`, 'error')
+          return false
         } finally {
           onAfter()
         }
+      }
+      const fire = async (url: string, init?: RequestInit): Promise<void> => {
+        await sendRequest(url, init)
       }
       return [
         {
@@ -132,6 +137,18 @@ await fetch('/api/orders/checkout', {
           badge: 'GET · 200 OK',
           tone: 'ok',
           run: () => fire('/api/orders')
+        },
+        {
+          label: '发送带参数 GET 查询请求',
+          badge: 'GET · Query',
+          tone: 'accent',
+          run: () => fire('/api/search?status=quoted&page=2&pageSize=20&keyword=Order')
+        },
+        {
+          label: '触发超大响应请求 (5MB)',
+          badge: 'GET · 5MB',
+          tone: 'warn',
+          run: () => fire('/api/large?size=5m')
         },
         {
           label: '触发结算库存异常',
@@ -159,6 +176,89 @@ await fetch('/api/orders/checkout', {
               method: 'POST',
               headers: { Authorization: 'Bearer secret-demo-jwt', 'Content-Type': 'application/json' },
               body: JSON.stringify({ page: 1 })
+            })
+        },
+        {
+          label: '加载图片资源 (SVG)',
+          badge: 'IMG · 200',
+          tone: 'ok',
+          run: () =>
+            new Promise<void>((resolve) => {
+              const img = new Image()
+              const finish = () => {
+                setTimeout(() => {
+                  onAfter()
+                  resolve()
+                }, 30)
+              }
+              img.onload = finish
+              img.onerror = finish
+              img.src = `/api/image?t=${Date.now()}`
+            })
+        },
+        {
+          label: 'Form 上传（选择本地文件）',
+          badge: 'POST · FormData',
+          tone: 'accent',
+          run: () =>
+            new Promise<void>((resolve) => {
+              const input = document.createElement('input')
+              input.type = 'file'
+              input.style.display = 'none'
+              let settled = false
+              const finish = () => {
+                if (settled) return
+                settled = true
+                input.remove()
+                resolve()
+              }
+              input.addEventListener('change', () => {
+                const file = input.files?.[0]
+                if (!file) {
+                  finish()
+                  return
+                }
+                const form = new FormData()
+                form.append('orderId', 'ORD-20261206-09')
+                form.append('file', file, file.name)
+                void sendRequest('/api/upload', { method: 'POST', body: form }).then((ok) => {
+                  if (ok) dt.toast(`已上传 ${file.name} (${file.size} B)`, 'success')
+                  finish()
+                })
+              })
+              input.addEventListener('cancel', finish)
+              document.body.appendChild(input)
+              input.click()
+            })
+        },
+        {
+          label: '发起 WebSocket 连接',
+          badge: 'WS · 101',
+          tone: 'warn',
+          run: () =>
+            new Promise<void>((resolve) => {
+              const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
+              const ws = new WebSocket(`${proto}//${location.host}/api/ws?channel=orders`)
+              let settled = false
+              const done = (ok: boolean) => {
+                if (settled) return
+                settled = true
+                dt.toast(ok ? 'WebSocket 已握手 (101)' : 'WebSocket 连接失败', ok ? 'success' : 'error')
+                onAfter()
+                resolve()
+              }
+              ws.addEventListener('open', () => {
+                ws.send('ping')
+                done(true)
+                setTimeout(() => {
+                  if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+                    ws.close(1000, 'demo done')
+                  }
+                }, 300)
+              })
+              ws.addEventListener('error', () => {
+                done(false)
+              })
             })
         }
       ]

@@ -112,12 +112,12 @@
 
 - **左栏（`.doc-col`，独立滚动）**：
   1. 错峰入场 Hero（`0ms / 45ms / 90ms / 135ms` 轻上浮 `8px → 0`）：Eyebrow、主标题、核心卖点简介、三枚行动按钮（`3 分钟快速接入 →`、`浏览 34 个组件`、`触发遥测脉冲 ✦`）。
-  2. **4 位原生像素角色探针矩阵**：完整复用 `packages/core/src/ui/mascot-avatars.ts` 中的 16×16 精确像素原画（`faye` 默认赛博少女、`prince` 持剑王子、`princess` 皇冠公主、`cat` 招财橘猫）。
-     - 每位角色具备独立克制的待机微动效（`faye` 悬浮、`prince` 轻摇、`princess` 轻浮、`cat` 微弹）与底部椭圆地影（选中态转为 `--accent` 微光地影 + 顶部 `2px --accent` 内边线）。
+  2. **5 位原生像素角色探针矩阵（`bot` 默认首位）**：完整复用 `packages/core/src/ui/mascot-avatars.ts` 中的 16×16 精确像素原画（**`bot` 默认精密悬浮探针**、`faye` 赛博少女、`prince` 持剑王子、`princess` 皇冠公主、`cat` 招财橘猫；`bot` 详细规格见 [BOT形象设计规范.md](./BOT形象设计规范.md)）。
+     - 每位角色具备独立克制的待机微动效（`bot` 零重力悬浮与推进器微闪、`faye` 悬浮、`prince` 轻摇、`princess` 轻浮、`cat` 微弹）与底部椭圆地影（选中态转为 `--accent` 微光地影 + 顶部 `2px --accent` 内边线）。
      - 点击角色卡片：触发一次性弹性跳跃（`420ms`）+ 专属符号气泡上浮（`◈ / ✦ / ♥ / ♪`），同步切换右侧大图角色与代码区的 `avatar` 参数并触发雷达脉冲。
   3. 核心规格属性列表（Adapters / Isolation / Components）。
 - **右栏（`.stage-col`，固定分屏）**：
-  - 上半部：`36px` 状态顶条（`LIVE MASCOT TELEMETRY` + `AVATAR: FAYE · ONLINE`）+ 斜线工程网格舞台（`84×84px` 高清像素大图、点击触发扩展雷达环 `radarPulse`、角色名称与定位说明）。
+  - 上半部：`36px` 状态顶条（`LIVE MASCOT TELEMETRY` + `AVATAR: BOT · ONLINE`）+ 斜线工程网格舞台（`84×84px` 高清像素大图、点击触发扩展雷达环 `radarPulse`、角色名称与定位说明）。
   - 下半部：全站统一 `.code-pane`（默认 `248px`，支持 `Native / Vue 3 / React 18+`、`WRAP`、`EXPAND`、`COPY`）。
 
 ### 5.2 `02 接入指南`（Integration Guide）
@@ -166,4 +166,4 @@
 - [ ] 切换组件时文档区采用无闪烁轻落过渡，无 `opacity: 0` 白屏/黑屏闪烁感。
 - [ ] 组件属性控制条采用单行内联胶囊模式（`状态控制` + `pressed / readonly / disabled` + `↺ reset`）。
 - [ ] 总览、接入指南、内置组件三处代码预览完全统一为同一套 `.code-pane`（三端滑动 Tab 跨页同步、行号、语法高亮、变更行主题色闪亮、`WRAP` / `EXPAND` / `COPY`）。
-- [ ] 总览页 4 位像素角色原画与 `packages/core/src/ui/mascot-avatars.ts` 一致，点击互动同步右侧遥测舞台与三端 `avatar` 代码。
+- [ ] 总览页 5 位像素角色原画与 `packages/core/src/ui/mascot-avatars.ts` 一致（`bot` 为默认首位），点击互动同步右侧遥测舞台与三端 `avatar` 代码。

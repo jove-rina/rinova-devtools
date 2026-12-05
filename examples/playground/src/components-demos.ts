@@ -16,6 +16,9 @@ import {
   JsonView,
   KeyValue,
   Mascot,
+  MASCOT_AVATARS,
+  MASCOT_MOODS,
+  MASCOT_REACTIONS,
   mascotOf,
   mount,
   MultiSelect,
@@ -25,6 +28,7 @@ import {
   ScrollArea,
   Section,
   Segmented,
+  SegmentedTabs,
   Select,
   SideNav,
   Splitter,
@@ -41,7 +45,8 @@ import {
   WindowControls,
   type ComponentHandle,
   type DevtoolsAvatar,
-  type MascotMood
+  type MascotMood,
+  type MascotReaction
 } from '@rinova/devtools'
 import type { FrameworkTab } from './state'
 import { el } from './utils/ui-helpers'
@@ -107,10 +112,14 @@ function addChoiceControl<T extends string>(
   options: readonly T[],
   initial: T,
   onChange: (val: T) => void,
-  formatOption?: (val: T) => string
+  formatOption?: (val: T) => string,
+  groupLabel?: string
 ): void {
   let current = initial
   const group = el('div', { className: 'prop-choice-group', role: 'group', 'aria-label': label })
+  if (groupLabel) {
+    group.appendChild(el('span', { className: 'prop-group-label', text: groupLabel }))
+  }
   const btns: HTMLButtonElement[] = []
   for (const opt of options) {
     const btn = el('button', {
@@ -128,6 +137,29 @@ function addChoiceControl<T extends string>(
     })
     btns.push(btn)
     group.appendChild(btn)
+  }
+  inspector.appendChild(group)
+}
+
+function addActionPills<T extends string>(
+  inspector: HTMLElement,
+  groupLabel: string,
+  items: readonly T[],
+  onTrigger: (val: T) => void
+): void {
+  const group = el('div', { className: 'prop-choice-group', role: 'group', 'aria-label': groupLabel }, [
+    el('span', { className: 'prop-group-label', text: groupLabel })
+  ])
+  for (const item of items) {
+    group.appendChild(
+      el('button', {
+        type: 'button',
+        className: 'prop-pill',
+        title: `${groupLabel}: ${item}`,
+        text: item,
+        onClick: () => onTrigger(item)
+      })
+    )
   }
   inspector.appendChild(group)
 }
@@ -194,7 +226,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
           const sync = () => {
             const label = confirm ? '删除环境' : '提交变更'
-            btn.setProps({ label, tone, disabled, loading, confirm })
+            btn.patchProps({ label, tone, disabled, loading, confirm })
             onCodeUpdate({
               native: `mount(Button, { label: '${label}', tone: '${tone}'${confirm ? ", confirm: '确认删除？'" : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
               vue: `<RdtButton label="${label}" tone="${tone}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
@@ -272,7 +304,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
 
           const sync = () => {
-            tgl.setProps({
+            tgl.patchProps({
               label: iconOnly ? undefined : '录制网络',
               ariaLabel: iconOnly ? '录制网络' : undefined,
               icon: 'activity',
@@ -362,7 +394,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
 
           const sync = () => {
-            inp.setProps({
+            inp.patchProps({
               value: val,
               type,
               clearable,
@@ -443,7 +475,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
 
           const sync = () => {
-            ta.setProps({
+            ta.patchProps({
               defaultValue: '{\n  "gateway": "gray",\n  "timeoutMs": 3000\n}',
               rows: 4,
               mono,
@@ -504,7 +536,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           const t = trackHandle(mount(Tag, { text: '200 OK', tone }, stage), disposers)
           const sync = () => {
             const txt = tone === 'error' ? '500 ERROR' : tone === 'warn' ? '1.8s SLOW' : tone === 'info' ? 'DEV' : tone === 'ok' ? '200 OK' : 'NEUTRAL'
-            t.setProps({ text: txt, tone })
+            t.patchProps({ text: txt, tone })
             onCodeUpdate({
               native: `mount(Tag, { text: '${txt}', tone: '${tone}' })`,
               vue: `<RdtTag text="${txt}" tone="${tone}" />`,
@@ -565,7 +597,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            seg.setProps({ items, value: val, readonly, disabled, ariaLabel: '请求过滤' })
+            seg.patchProps({ items, value: val, readonly, disabled, ariaLabel: '请求过滤' })
             onCodeUpdate({
               native: `mount(Segmented, { items, value: '${val}'${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtSegmented v-model="filter" :items="items"${readonly ? ' readonly' : ''} />`,
@@ -637,7 +669,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            sw.setProps({ ariaLabel: '启用 Mock 响应', value: val, readonly, disabled })
+            sw.patchProps({ ariaLabel: '启用 Mock 响应', value: val, readonly, disabled })
             onCodeUpdate({
               native: `mount(Switch, { ariaLabel: '启用 Mock 响应', value: ${val}${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtSwitch v-model="mock" aria-label="启用 Mock 响应"${readonly ? ' readonly' : ''} />`,
@@ -693,7 +725,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            cb.setProps({ label: '自动脱敏 Authorization 请求头', checked, indeterminate, readonly, disabled })
+            cb.patchProps({ label: '自动脱敏 Authorization 请求头', checked, indeterminate, readonly, disabled })
             onCodeUpdate({
               native: `mount(Checkbox, { label: '自动脱敏请求头', checked: ${checked}, indeterminate: ${indeterminate}${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtCheckbox v-model="redact" label="自动脱敏请求头"${indeterminate ? ' indeterminate' : ''}${readonly ? ' readonly' : ''} />`,
@@ -744,8 +776,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            r1.setProps({ name: 'live-dock', label: '右侧停靠', checked: selected === 'right', readonly, disabled })
-            r2.setProps({ name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', readonly, disabled })
+            r1.patchProps({ name: 'live-dock', label: '右侧停靠', checked: selected === 'right', readonly, disabled })
+            r2.patchProps({ name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', readonly, disabled })
             onCodeUpdate({
               native: `mount(Radio, { name: 'dock', label: '右侧停靠', checked: ${selected === 'right'}${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtRadio name="dock" label="右侧停靠" :checked="dock === 'right'"${readonly ? ' readonly' : ''} />`,
@@ -805,7 +837,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            cg.setProps({ label: '网络采集协议', options, value: values, orientation, readonly, disabled })
+            cg.patchProps({ label: '网络采集协议', options, value: values, orientation, readonly, disabled })
             onCodeUpdate({
               native: `mount(CheckboxGroup, { label: '网络采集协议', orientation: '${orientation}', value: ${JSON.stringify(values)} })`,
               vue: `<RdtCheckboxGroup v-model="protocols" label="网络采集协议" orientation="${orientation}" :options="options" />`,
@@ -855,8 +887,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           let orientation: 'horizontal' | 'vertical' = 'horizontal'
           let readonly = false
           let disabled = false
-          let value: string | null = 'faye'
+          let value: string | null = 'bot'
           const options = [
+            { value: 'bot', label: '悬浮探针' },
             { value: 'faye', label: 'Faye' },
             { value: 'prince', label: '王子' },
             { value: 'cat', label: '肥猫' }
@@ -880,7 +913,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            rg.setProps({ label: '悬浮球像素形象', options, value, orientation, readonly, disabled })
+            rg.patchProps({ label: '悬浮球像素形象', options, value, orientation, readonly, disabled })
             onCodeUpdate({
               native: `mount(RadioGroup, { label: '悬浮球像素形象', orientation: '${orientation}', value: '${value}' })`,
               vue: `<RdtRadioGroup v-model="avatar" label="悬浮球像素形象" orientation="${orientation}" :options="options" />`,
@@ -956,7 +989,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
 
           const sync = () => {
-            sel.setProps({
+            sel.patchProps({
               ariaLabel: '选择联调网关',
               options: DEMO_SELECT_OPTIONS,
               value,
@@ -1034,7 +1067,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            ms.setProps({ ariaLabel: '多选生效环境', options: DEMO_SELECT_OPTIONS, value, searchable, clearable, readonly })
+            ms.patchProps({ ariaLabel: '多选生效环境', options: DEMO_SELECT_OPTIONS, value, searchable, clearable, readonly })
             onCodeUpdate({
               native: `mount(MultiSelect, { ariaLabel: '多选生效环境', options, value: ${JSON.stringify(value)}, searchable: ${searchable}${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtMultiSelect v-model="envs" aria-label="多选生效环境" :options="options"${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`,
@@ -1096,7 +1129,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            dp.setProps({
+            dp.patchProps({
               ariaLabel: '日志筛选日期',
               defaultValue: range ? (['2026-12-01', '2026-12-05'] as const) : '2026-12-05',
               range,
@@ -1152,7 +1185,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            fld.setProps({
+            fld.patchProps({
               label: '网关地址',
               layout,
               hint: '支持本地或灰度域名',
@@ -1222,7 +1255,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            tbl.setProps({
+            tbl.patchProps({
               ariaLabel: '网络请求列表',
               columns: DEMO_TABLE_COLUMNS,
               rows: DEMO_TABLE_ROWS,
@@ -1293,7 +1326,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            jv.setProps({ value: large ? largeList : smallData, depth })
+            jv.patchProps({ value: large ? largeList : smallData, depth })
             onCodeUpdate({
               native: `mount(JsonView, { value: data, depth: ${depth} })`,
               vue: `<RdtJsonView :value="data" :depth="${depth}" />`,
@@ -1355,7 +1388,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            kv.setProps({ items, columns, compact })
+            kv.patchProps({ items, columns, compact })
             onCodeUpdate({
               native: `mount(KeyValue, { items, columns: ${columns}, compact: ${compact} })`,
               vue: `<RdtKeyValue :items="items" :columns="${columns}"${compact ? ' compact' : ''} />`,
@@ -1420,7 +1453,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            ce.setProps({ code: sample, language: 'json', editable, lineNumbers, toolbar: true, searchable: true })
+            ce.patchProps({ code: sample, language: 'json', editable, lineNumbers, toolbar: true, searchable: true })
             onCodeUpdate({
               native: `mount(CodeEditor, { code, language: 'json', editable: ${editable}, lineNumbers: ${lineNumbers} })`,
               vue: `<RdtCodeEditor :code="code" language="json"${editable ? ' editable' : ''} />`,
@@ -1480,7 +1513,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            tb.setProps({ items, placement, defaultActiveKey: 'headers' })
+            tb.patchProps({ items, placement, defaultActiveKey: 'headers' })
             onCodeUpdate({
               native: `mount(Tabs, { items, placement: '${placement}', defaultActiveKey: 'headers' })`,
               vue: `<RdtTabs :items="items" placement="${placement}" default-active-key="headers" />`,
@@ -1515,6 +1548,51 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
         ]
       }
 
+    case 'segmented-tabs':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let showBadge = true
+          const wrap = el('div', { style: 'width:100%;max-width:480px;' })
+          stage.appendChild(wrap)
+          const buildItems = () => [
+            { key: 'overview', label: '概览', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '请求地址、状态码与耗时分解概览' }) },
+            { key: 'headers', label: '头信息', badge: showBadge ? 5 : undefined, content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应头与请求头分组列表' }) },
+            { key: 'payload', label: '载荷', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '查询参数与请求体检查' }) },
+            { key: 'response', label: '响应', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应体语法高亮与检索' }) },
+            { key: 'replay', label: '重放', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '修改方法、路径与头重发请求' }) }
+          ]
+          const st = trackHandle(
+            mount(
+              SegmentedTabs,
+              {
+                ariaLabel: '详情页签',
+                items: buildItems(),
+                defaultActiveKey: 'overview',
+                onChange: (key) => {
+                  eventBadge.textContent = `切换至 ${key}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            st.patchProps({ ariaLabel: '详情页签', items: buildItems(), defaultActiveKey: 'overview' })
+            onCodeUpdate({
+              native: `mount(SegmentedTabs, { items, defaultActiveKey: 'overview' })`,
+              vue: `<RdtSegmentedTabs :items="items" default-active-key="overview" />`,
+              react: `<RdtSegmentedTabs items={items} defaultActiveKey="overview" />`
+            })
+          }
+          addBoolControl(inspector, '显示角标', showBadge, (v) => {
+            showBadge = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: []
+      }
+
     case 'empty':
       return {
         mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
@@ -1537,7 +1615,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             const act = withAction
               ? trackHandle(mount(Button, { label: '重置过滤', size: 'sm', onClick: () => { eventBadge.textContent = '触发重置动作' } }), disposers).el
               : undefined
-            em.setProps({ text: '当前筛选条件下没有网络请求', icon: 'radar', compact, action: act })
+            em.patchProps({ text: '当前筛选条件下没有网络请求', icon: 'radar', compact, action: act })
             onCodeUpdate({
               native: `mount(Empty, { text: '暂无数据', icon: 'radar', compact: ${compact} })`,
               vue: `<RdtEmpty text="暂无数据" icon="radar"${compact ? ' compact' : ''} />`,
@@ -1568,8 +1646,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     case 'mascot':
       return {
         mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
-          let avatar: DevtoolsAvatar = 'faye'
+          let avatar: DevtoolsAvatar = 'bot'
           let mood: MascotMood = 'idle'
+          let lastReaction: MascotReaction | null = null
           let shadow = true
           let active = true
           const host = el('div', { style: 'display:flex;align-items:center;justify-content:center;padding:8px;' })
@@ -1585,7 +1664,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 active,
                 interactive: true,
                 onClick: () => {
+                  lastReaction = 'cheer'
                   eventBadge.textContent = `onClick -> ${avatar} (${mood})`
+                  sync()
                 }
               },
               host
@@ -1594,20 +1675,56 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
           const sync = () => {
             mascot.patchProps({ avatar, mood, shadow, active })
+            const reactStr = lastReaction ? `, reaction: '${lastReaction}'` : ''
+            const reactAttr = lastReaction ? ` reaction="${lastReaction}"` : ''
             onCodeUpdate({
-              native: `mount(Mascot, { avatar: '${avatar}', mood: '${mood}', shadow: ${shadow}, active: ${active}, interactive: true })`,
-              vue: `<RdtMascot avatar="${avatar}" mood="${mood}"${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`,
-              react: `<RdtMascot avatar="${avatar}" mood="${mood}"${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`
+              native: `mount(Mascot, { avatar: '${avatar}', mood: '${mood}'${reactStr}, shadow: ${shadow}, active: ${active}, interactive: true })`,
+              vue: `<RdtMascot avatar="${avatar}" mood="${mood}"${reactAttr}${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`,
+              react: `<RdtMascot avatar="${avatar}" mood="${mood}"${reactAttr}${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`
             })
           }
-          addChoiceControl(inspector, 'avatar', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
-            avatar = v
-            if (v === 'faye') mascotOf(mascot.el)?.enter()
-            else mascotOf(mascot.el)?.react('wave')
-            sync()
-          })
-          addChoiceControl(inspector, 'mood', ['idle', 'happy', 'surprised', 'alert', 'sleep'], mood, (v) => {
-            mood = v
+          addChoiceControl(
+            inspector,
+            'avatar',
+            MASCOT_AVATARS,
+            avatar,
+            (v) => {
+              avatar = v
+              lastReaction = v === 'bot' || v === 'faye' ? 'enter' : 'wave'
+              if (v === 'bot' || v === 'faye') mascotOf(mascot.el)?.enter()
+              else mascotOf(mascot.el)?.react('wave')
+              sync()
+            },
+            undefined,
+            'avatar'
+          )
+          addChoiceControl(
+            inspector,
+            'mood',
+            MASCOT_MOODS,
+            mood,
+            (v) => {
+              mood = v
+              lastReaction = null
+              eventBadge.textContent = `mood -> ${v}`
+              sync()
+            },
+            undefined,
+            'mood'
+          )
+          addActionPills(inspector, 'reaction', MASCOT_REACTIONS, (r) => {
+            lastReaction = r
+            const inst = mascotOf(mascot.el)
+            if (r === 'enter') {
+              inst?.enter()
+              eventBadge.textContent =
+                avatar === 'bot' || avatar === 'faye'
+                  ? `reaction -> enter`
+                  : `enter (仅 bot / faye 支持)`
+            } else {
+              inst?.react(r)
+              eventBadge.textContent = `reaction -> ${r}`
+            }
             sync()
           })
           addBoolControl(inspector, 'shadow', shadow, (v) => {
@@ -1686,7 +1803,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     case 'title-bar':
       return {
         mountLive({ stage, inspector, onCodeUpdate, disposers }) {
-          let avatar: 'faye' | 'prince' | 'princess' | 'cat' = 'faye'
+          let avatar: DevtoolsAvatar = 'bot'
           let maximized = false
           const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
           stage.appendChild(wrap)
@@ -1696,15 +1813,15 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            wc.setProps({ maximized })
-            tb.setProps({ appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el })
+            wc.patchProps({ maximized })
+            tb.patchProps({ appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el })
             onCodeUpdate({
               native: `mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', pageTitle: '网络 · Network', avatar: '${avatar}' })`,
               vue: `<RdtTitleBar app-name="Rinova Store" env-label="DEV" page-title="网络 · Network" avatar="${avatar}" />`,
               react: `<RdtTitleBar appName="Rinova Store" envLabel="DEV" pageTitle="网络 · Network" avatar="${avatar}" />`
             })
           }
-          addChoiceControl(inspector, 'avatar', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
+          addChoiceControl(inspector, 'avatar', ['bot', 'faye', 'prince', 'princess', 'cat'], avatar, (v) => {
             avatar = v
             sync()
           })
@@ -1750,7 +1867,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            wc.setProps({
+            wc.patchProps({
               maximized,
               onToggleMaximize: () => {
                 maximized = !maximized
@@ -1844,7 +1961,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            sec.setProps({
+            sec.patchProps({
               title: '环境配置分组',
               collapsible,
               defaultOpen,
@@ -1938,7 +2055,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            sp.setProps({
+            sp.patchProps({
               direction,
               height: 160,
               defaultSize: direction === 'horizontal' ? 220 : 80,
@@ -1988,7 +2105,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           const c3 = trackHandle(mount(GridItem, { colSpan: 'full', content: card('GridItem (colSpan: "full") · 跨满整行动作') }), disposers)
           const gr = trackHandle(mount(Grid, { columns, gap: 'sm', content: [c1.el, c2.el, c3.el] }, wrap), disposers)
           const sync = () => {
-            gr.setProps({ columns, gap: 'sm', content: [c1.el, c2.el, c3.el] })
+            gr.patchProps({ columns, gap: 'sm', content: [c1.el, c2.el, c3.el] })
             onCodeUpdate({
               native: `mount(Grid, { columns: ${columns}, gap: 'sm', content: [item1.el, item2.el, fullItem.el] })`,
               vue: `<RdtGrid :columns="${columns}" gap="sm">\n  <RdtGridItem col-span="full">...</RdtGridItem>\n</RdtGrid>`,
@@ -2028,7 +2145,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            tip.setProps({ text: '打开命令面板 · 快捷键 ⌘K', placement, trigger })
+            tip.patchProps({ text: '打开命令面板 · 快捷键 ⌘K', placement, trigger })
             onCodeUpdate({
               native: `mount(Tooltip, { text: '快捷键 ⌘K', placement: '${placement}', trigger })`,
               vue: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`,
@@ -2060,14 +2177,15 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
         mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
           let placement: 'bottom' | 'top' | 'right' = 'bottom'
           const trigger = trackHandle(mount(Button, { label: '点击展开 Popover', tone: 'primary' }), disposers).el
-          const body = h('div', { style: 'padding:10px;display:flex;flex-direction:column;gap:8px;min-width:200px;' }, [
-            h('div', { style: 'font-size:12px;font-weight:600;', text: '快捷环境切换' }),
-            h('div', { style: 'font-size:11.5px;color:var(--rdt-text-secondary);', text: '支持内嵌表单、筛选条件或确认按钮，按 Esc 自动关闭并归还焦点。' })
-          ])
+          const body = h('div', {
+            style: 'font-size:12px;color:var(--rdt-text-secondary);min-width:200px;line-height:1.5;',
+            text: '支持内嵌表单、筛选条件或确认按钮，按 Esc 自动关闭并归还焦点。'
+          })
           const pop = trackHandle(
             mount(
               Popover,
               {
+                title: '快捷环境切换',
                 placement,
                 trigger,
                 content: body,
@@ -2079,11 +2197,11 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            pop.setProps({ placement, trigger, content: body })
+            pop.patchProps({ title: '快捷环境切换', placement, trigger, content: body })
             onCodeUpdate({
-              native: `mount(Popover, { placement: '${placement}', trigger, content })`,
-              vue: `<RdtPopover placement="${placement}">\n  <template #trigger><RdtButton label="展开" /></template>\n  <div>气泡内容</div>\n</RdtPopover>`,
-              react: `<RdtPopover placement="${placement}" trigger={<RdtButton label="展开" />} content={<div>气泡内容</div>} />`
+              native: `mount(Popover, { title: '快捷环境切换', placement: '${placement}', trigger, content })`,
+              vue: `<RdtPopover title="快捷环境切换" placement="${placement}">\n  <template #trigger><RdtButton label="展开" /></template>\n  <div>气泡内容</div>\n</RdtPopover>`,
+              react: `<RdtPopover title="快捷环境切换" placement="${placement}" trigger={<RdtButton label="展开" />} content={<div>气泡内容</div>} />`
             })
           }
           addChoiceControl(inspector, 'placement', ['bottom', 'top', 'right'], placement, (v) => {
@@ -2191,7 +2309,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            dlg.setProps({
+            dlg.patchProps({
               title: confirmTone === 'danger' ? '确认清空全部本地调试数据？' : '确认导出环境配置预设',
               content: h('div', { style: 'font-size:13px;color:var(--rdt-text-secondary);', text: '页脚主次按钮等宽同高对齐，按 Esc 自动关闭并归还触发焦点。' }),
               confirmLabel: confirmTone === 'danger' ? '确认清空' : '确认导出',

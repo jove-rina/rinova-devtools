@@ -15,7 +15,6 @@ export function actionsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'zap',
     order: 20,
-    subtitle: () => rt.t('actions.subtitle', { count: rt.actions.length }),
     render(container, ctx) {
       const listView = mount(ScrollArea, { ariaLabel: tr('actions.title') })
       listView.el.classList.add('rdt-actions')

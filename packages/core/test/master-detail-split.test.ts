@@ -104,13 +104,14 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     expect(separator()?.getAttribute('aria-valuenow') ?? '67').toBe('67')
   })
 
-  it('「返回」与 Escape 关闭详情：回到列表占满，当前行底色清除且焦点回到原行', async () => {
+  it('关闭详情与 Escape：回到列表占满，当前行底色清除且焦点回到原行', async () => {
     await mountNet('split-net-back', ['/api/a', '/api/b', '/api/c'])
     setWidth('.rdt-net', 760)
     const target = netRows()[1]
     const key = target.dataset.rowKey
     click(target)
-    click(q('.rdt-detail-bar__back'))
+    expect(qa('.rdt-net .rdt-detail-bar__back')).toHaveLength(0)
+    click(q('.rdt-net [data-detail-close]'))
     expect(layout()).toBe('list')
     const row = netRows().find((item) => item.dataset.rowKey === key)!
     expect(row.classList.contains('is-active')).toBe(false)
@@ -138,9 +139,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     const devtools = await mountNet('split-net-replay', ['/api/a', '/api/b'])
     setWidth('.rdt-net', 760)
     click(netRows()[0])
-    const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent?.includes('调试'))!
-    click(replay)
-    // 「重放」先进按当前请求预填的编辑页，发送后才产生新条目
+    click(q<HTMLButtonElement>('.rdt-segmented-tabs__tab[data-tab="replay"]'))
     click([...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent === '发送请求')!)
     await tick(40)
     const newest = devtools.network.entries()[0]
@@ -149,13 +148,12 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     expect(active?.dataset.rowKey).toBe(newest.id)
   })
 
-  it('默认列为路径 / 方法 / 状态 / 耗时 / 开始时间，详情顶栏第一个元素是「返回」', async () => {
+  it('默认列为路径 / 方法 / 状态 / 耗时 / 开始时间，详情顶栏右侧有关闭按钮', async () => {
     await mountNet('split-net-cols', ['/api/a'])
     expect(qa('.rdt-net__list thead th[data-key]').map((th) => th.dataset.key)).toEqual(['url', 'method', 'status', 'duration', 'startAt'])
     click(netRows()[0])
-    const back = q('.rdt-detail-bar').firstElementChild as HTMLElement
-    expect(back.classList.contains('rdt-detail-bar__back')).toBe(true)
-    expect(back.textContent).toContain('返回')
+    expect(qa('.rdt-detail-bar__back')).toHaveLength(0)
+    expect(q('.rdt-detail-bar [data-detail-close]').getAttribute('aria-label')).toBe('关闭详情')
   })
 })
 
@@ -237,7 +235,7 @@ describe('网络：关闭详情后回焦到未渲染的虚拟行', () => {
     scroller.scrollTop = 3000
     scroller.dispatchEvent(new Event('scroll'))
     expect(netRows().some((row) => row.dataset.rowKey === key)).toBe(false)
-    click(q('.rdt-net .rdt-detail-bar__back'))
+    click(q('.rdt-net [data-detail-close]'))
     expect((shadow().activeElement as HTMLElement | null)?.dataset.rowKey).toBe(key)
   })
 })
@@ -286,7 +284,7 @@ describe('存储：用户键过滤、Cookie 删除反馈与高亮（交互设计
     devtools.open('storage')
     setWidth('.rdt-store', 700)
     click(storeRows().find((row) => row.dataset.rowKey === 'k1')!)
-    click(q('.rdt-store .rdt-detail-bar__back'))
+    click(q('.rdt-store [data-detail-close]'))
     expect(storeRows().find((row) => row.dataset.rowKey === 'k1')?.classList.contains('is-active')).toBe(false)
     click(qa<HTMLButtonElement>('.rdt-store button').find((button) => button.textContent?.includes('新增'))!)
     expect(storeRows().some((row) => row.classList.contains('is-active'))).toBe(false)

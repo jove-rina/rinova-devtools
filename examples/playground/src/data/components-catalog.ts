@@ -353,6 +353,21 @@ export const COMPONENTS_CATALOG: readonly ComponentMeta[] = [
     ]
   },
   {
+    id: 'segmented-tabs',
+    name: 'SegmentedTabs',
+    zhName: '分段页签',
+    adapterName: 'RdtSegmentedTabs',
+    group: 'data',
+    summary: '胶囊轨分段式页签条，严格单行不换行（超出横向滚动），支持数字徽章、禁用项跳过与可选关联内容区。',
+    a11yKeys: ['← / →', 'Home / End'],
+    api: [
+      { prop: 'items', type: 'SegmentedTabItem[]', defaultVal: '—', desc: '页签配置（key / label / icon / badge / disabled / content）' },
+      { prop: 'size', type: "'sm' | 'md'", defaultVal: "'md'", desc: '控件尺寸' },
+      { prop: 'activeKey / defaultActiveKey', type: 'string', defaultVal: '首项', desc: '受控或非受控激活页签 key' },
+      { prop: 'onChange', type: '(key: string) => void', defaultVal: '—', desc: '页签切换回调' }
+    ]
+  },
+  {
     id: 'empty',
     name: 'Empty',
     zhName: '空状态',
@@ -373,12 +388,12 @@ export const COMPONENTS_CATALOG: readonly ComponentMeta[] = [
     zhName: '像素角色',
     adapterName: 'RdtMascot',
     group: 'data',
-    summary: '悬浮球与品牌标同源的 16×16 原生像素角色组件，内置 4 位角色原画、5 态情绪表情、气泡反应与光学地影。',
+    summary: '悬浮球与品牌标同源的 16×16 原生像素角色组件，内置 5 位角色原画、5 态情绪表情、气泡反应与光学地影。',
     a11yKeys: ['Enter', 'Space（interactive=true 时作为按钮激活）'],
     api: [
-      { prop: 'avatar', type: "'faye' | 'prince' | 'princess' | 'cat'", defaultVal: "'faye'", desc: '内置像素角色原画标识' },
+      { prop: 'avatar', type: "'bot' | 'faye' | 'prince' | 'princess' | 'cat'", defaultVal: "'bot'", desc: '内置像素角色原画标识' },
       { prop: 'mood', type: "'idle' | 'happy' | 'surprised' | 'alert' | 'sleep'", defaultVal: "'idle'", desc: '持续情绪表情（控制眼形、嘴形与常驻气泡）' },
-      { prop: 'reaction', type: "MascotReaction | null", defaultVal: 'null', desc: '触发一次性叠层反应动作（cheer / wave / hop / shock 等）' },
+      { prop: 'reaction', type: "'hop' | 'nod' | 'notice' | 'talk' | 'wave' | 'cheer' | 'shock' | 'enter' | null", defaultVal: 'null', desc: '触发一次性叠层反应动作（结束后回到当前 mood）' },
       { prop: 'shadow / active', type: 'boolean', defaultVal: 'false', desc: '显示脚下椭圆光学地影与激活高亮态' },
       { prop: 'interactive / onClick', type: 'boolean / (e: MouseEvent) => void', defaultVal: 'false', desc: '开启键盘/点击交互并播放欢呼反应' }
     ]
@@ -424,7 +439,7 @@ export const COMPONENTS_CATALOG: readonly ComponentMeta[] = [
       { prop: 'appName / envLabel', type: 'string', defaultVal: '—', desc: '宿主应用名与环境徽标（如 DEV / REMOTE）' },
       { prop: 'envLocal', type: 'boolean', defaultVal: 'true', desc: '本地环境与远程环境配色区分' },
       { prop: 'pageTitle / pageSubtitle', type: 'string', defaultVal: '—', desc: '居中当前页面标题' },
-      { prop: 'avatar', type: "'faye' | 'prince' | 'princess' | 'cat'", defaultVal: "'faye'", desc: '左上角缩微像素角色' },
+      { prop: 'avatar', type: "'bot' | 'faye' | 'prince' | 'princess' | 'cat'", defaultVal: "'bot'", desc: '左上角缩微像素角色' },
       { prop: 'actions', type: 'Node', defaultVal: '—', desc: '右侧 WindowControls 插槽' }
     ]
   },

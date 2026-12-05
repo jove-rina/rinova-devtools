@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, nextTick } from 'vue'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
   RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMascot, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
-  RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
+  RdtSection, RdtSegmented, RdtSegmentedTabs, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
   RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
 
@@ -49,6 +49,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
     h(RdtJsonView, { value: { a: 1 } }),
     h(RdtKeyValue, { items: [{ key: 'status', value: 200 }], compact: true }),
     h(RdtTabs, { items: [{ key: 'one', label: 'One', content: '面板' }] }),
+    h(RdtSegmentedTabs, { items: [{ key: 'overview', label: '概览', badge: 2 }, { key: 'headers', label: '头信息' }], defaultActiveKey: 'overview' }),
     h(RdtToolbar, { title: '工具' }, { default: () => '主体' }),
     h(RdtSection, { title: '区块' }, { default: () => '内容' }),
     h(RdtField, { label: '字段' }, { default: () => h(RdtSwitch, { ariaLabel: '字段开关' }) }),

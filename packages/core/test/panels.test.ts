@@ -82,9 +82,10 @@ describe('配置面板', () => {
     return devtools
   }
 
-  it('按分组渲染字段，副标题显示数量', () => {
+  it('按分组渲染字段且标题栏不显示副标题', () => {
     mountConfig()
-    expect(q('.rdt-content__subtitle').textContent).toContain('4 项')
+    expect(q('.rdt-content__subtitle').textContent).toBe('')
+    expect(q<HTMLElement>('.rdt-content__subtitle').style.display).toBe('none')
     expect(qa('.rdt-group__title').map((el) => el.textContent)).toEqual(['接口', '调试'])
   })
 
@@ -195,7 +196,8 @@ describe('网络面板', () => {
 
     const netRows = () => qa('.rdt-net__list tbody tr[data-row-key]')
     expect(netRows()).toHaveLength(2)
-    expect(q('.rdt-content__subtitle').textContent).toContain('1 个异常')
+    expect(q('.rdt-content__subtitle').textContent).toBe('')
+    expect(q<HTMLElement>('.rdt-content__subtitle').style.display).toBe('none')
 
     const errorChip = qa<HTMLButtonElement>('.rdt-chip').find((chip) =>
       chip.textContent?.includes('异常')
@@ -207,6 +209,7 @@ describe('网络面板', () => {
     click(netRows()[0])
     expect(q('.rdt-master-detail').dataset.layout).not.toBe('list')
     expect(q('.rdt-detail').textContent).toContain('500')
+    click(q<HTMLButtonElement>('.rdt-segmented-tabs__tab[data-tab="response"]'))
     expect(q('.rdt-detail').textContent).toContain('bad')
 
     const curl = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
@@ -233,21 +236,16 @@ describe('网络面板', () => {
     expect(netRows()).toHaveLength(1)
 
     click(netRows()[0])
-    const replay = [...q('.rdt-detail-pane').querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('调试')
-    ) as HTMLButtonElement
-    await click(replay)
-    // 「重放」先进按当前请求预填的编辑页，点发送才真正重发
+    click(q<HTMLButtonElement>('.rdt-segmented-tabs__tab[data-tab="replay"]'))
     click([...q('.rdt-detail-pane').querySelectorAll('button')].find((button) => button.textContent === '发送请求')!)
     await tick(40)
     expect(fetchSpy).toHaveBeenCalledTimes(3)
     expect(devtools.network.entries()).toHaveLength(3)
 
-    // 详情顶栏第一个元素是「返回」
-    const back = q<HTMLButtonElement>('.rdt-detail-bar__back')
-    expect(q('.rdt-detail-bar').firstElementChild).toBe(back)
-    expect(back.getAttribute('aria-label')).toBe('返回列表')
-    click(back)
+    // 详情顶栏右上角关闭按钮返回列表
+    expect(q('.rdt-detail-bar').querySelector('.rdt-detail-bar__back')).toBeNull()
+    const closeBtn = q<HTMLButtonElement>('.rdt-net-detail__actions button[aria-label="关闭详情"]')
+    click(closeBtn)
     expect(q('.rdt-master-detail').dataset.layout).toBe('list')
     expect(qa('.rdt-detail')).toHaveLength(0)
   })
@@ -286,6 +284,9 @@ describe('存储面板', () => {
     const row = storeRows().find((item) => item.textContent?.includes('biz-key'))
     expect(row).toBeTruthy()
     click(row!)
+    expect(qa('.rdt-store .rdt-detail-bar__back')).toHaveLength(0)
+    expect(q('.rdt-store .rdt-detail-bar__title').textContent).not.toContain('localStorage')
+    expect(q('.rdt-store .rdt-store-edit__title-actions [data-detail-close]').getAttribute('aria-label')).toBe('关闭详情')
     const textarea = q<HTMLTextAreaElement>('.rdt-store-edit textarea')
     textarea.value = 'new-value'
     textarea.dispatchEvent(new Event('input', { bubbles: true }))
@@ -399,14 +400,29 @@ describe('日志面板', () => {
     expect(qa('.rdt-logrow')).toHaveLength(0)
   })
 
-  it('双击复制单条日志', async () => {
+  it('右侧悬停复制图标复制单条日志，去掉双击复制，支持时间格式化与结构化载荷展示', async () => {
     stubClipboard()
     const devtools = mountDevtools({ storagePrefix: 'panel-log-copy' })
-    console.log('copy me')
+    console.info('[LensKit.Core] mounted host', { gateway: 'staging', account: 'merchant_admin', plugins: 2 })
     devtools.open('console')
-    q('.rdt-logrow').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+
+    const row = q('.rdt-logrow')
+    expect(q('.rdt-logrow__time').textContent).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+    expect(row.querySelector('.rdt-logrow__dot')).not.toBeNull()
+    expect(row.querySelector('.rdt-logrow__source')?.textContent).toBe('LensKit.Core')
+    expect(row.querySelector('.rdt-logrow__msg')?.textContent).toBe('mounted host')
+    expect(row.querySelector('.rdt-logrow__payload .rdt-json-view')?.textContent).toContain('merchant_admin')
+
+    // 双击行不再复制
+    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
     await tick()
-    expect(clipboardText).toContain('copy me')
+    expect(clipboardText).toBe('')
+
+    // 点击行右侧复制图标复制完整格式化日志
+    click(q<HTMLButtonElement>('.rdt-logrow__copy'))
+    await tick()
+    expect(clipboardText).toMatch(/^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\] INFO/)
+    expect(clipboardText).toContain('mounted host')
   })
 })
 

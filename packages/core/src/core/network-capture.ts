@@ -34,7 +34,14 @@ function bodyToString(body: BodyInit | null | undefined): string | undefined {
   if (body instanceof FormData) {
     const parts: string[] = []
     body.forEach((value, key) => {
-      parts.push(`${key}=${typeof value === 'string' ? value : '[File]'}`)
+      if (typeof value === 'string') {
+        parts.push(`${key}=${value}`)
+      } else if (typeof File !== 'undefined' && value instanceof File) {
+        const mime = value.type ? `, ${value.type}` : ''
+        parts.push(`${key}=[File ${value.name} (${value.size} bytes${mime})]`)
+      } else {
+        parts.push(`${key}=[Blob ${value.size} bytes]`)
+      }
     })
     return parts.join('&')
   }

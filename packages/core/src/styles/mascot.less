@@ -56,6 +56,10 @@
   fill: var(--rdt-mascot-hair-lo);
 }
 
+.rdt-mascot__px--led {
+  fill: var(--rdt-mascot-led);
+}
+
 .rdt-mascot__scan {
   fill: var(--rdt-mascot-scan);
   opacity: 0;
@@ -1381,6 +1385,146 @@
   85%,
   100% {
     opacity: 1;
+  }
+}
+
+/* ---------- BOT：精密悬浮探针（Hover Probe · 新默认形象） ---------- */
+
+.rdt-mascot[data-avatar='bot'] .rdt-mascot__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rdt-mascot-bot-hover 2.8s ease-in-out infinite;
+}
+
+.rdt-mascot[data-avatar='bot'][data-mood] .rdt-mascot__gaze {
+  animation: none;
+}
+
+.rdt-mascot[data-avatar='bot'] .rdt-mascot__prop--thruster {
+  transform-origin: 8px 14px;
+  animation: rdt-mascot-bot-thruster 360ms steps(2) infinite;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='notice'] .rdt-mascot__prop--scan {
+  animation: rdt-mascot-bot-scan 1.1s ease-in-out infinite;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='wave'] .rdt-mascot__body {
+  animation: rdt-mascot-bot-wave 650ms var(--rdt-ease-spring);
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='cheer'] .rdt-mascot__body {
+  animation: rdt-mascot-bot-cheer 460ms var(--rdt-ease-pop);
+}
+
+.rdt-mascot[data-avatar='bot']:is([data-mood='alert'], [data-react='shock']) .rdt-mascot__body {
+  animation: rdt-mascot-bot-alert 320ms linear infinite;
+}
+
+.rdt-mascot[data-avatar='bot']:is([data-mood='alert'], [data-react='shock']) .rdt-mascot__px--led {
+  fill: var(--rdt-mascot-alert);
+}
+
+.rdt-mascot[data-avatar='bot'][data-mood='sleep'] .rdt-mascot__body {
+  animation: rdt-mascot-bot-hover 4.6s ease-in-out infinite;
+  opacity: 0.88;
+}
+
+.rdt-mascot[data-avatar='bot'][data-mood='sleep'] .rdt-mascot__lid .rdt-mascot__px--led {
+  opacity: 0.55;
+}
+
+.rdt-mascot[data-avatar='bot'][data-mood='sleep'] .rdt-mascot__prop--thruster {
+  transform: scaleX(0.5);
+  opacity: 0.45;
+  animation: none;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='enter'] {
+  animation: rdt-mascot-faye-materialize 1000ms linear;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='enter'] .rdt-mascot__scan {
+  animation: rdt-mascot-faye-sweep 1000ms linear both;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='enter'] .rdt-mascot__ring {
+  animation: rdt-mascot-faye-ring 1100ms ease-out 120ms both;
+}
+
+.rdt-mascot[data-avatar='bot'][data-react='enter'] .rdt-mascot__mote {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: rdt-mascot-faye-assemble 620ms ease-out both;
+}
+
+@keyframes rdt-mascot-bot-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.65px);
+  }
+}
+
+@keyframes rdt-mascot-bot-thruster {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scaleY(0.7);
+  }
+}
+
+@keyframes rdt-mascot-bot-scan {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(2px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes rdt-mascot-bot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-6deg) translateY(-0.5px);
+  }
+  70% {
+    transform: rotate(4deg) translateY(-0.3px);
+  }
+}
+
+@keyframes rdt-mascot-bot-cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-1.4px) scale(1.04, 0.97);
+  }
+}
+
+@keyframes rdt-mascot-bot-alert {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-0.4px);
+  }
+  75% {
+    transform: translateX(0.4px);
   }
 }
 

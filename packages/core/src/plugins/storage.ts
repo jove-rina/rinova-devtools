@@ -112,7 +112,6 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'database',
     order: 60,
-    subtitle: () => rt.t('storage.subtitle'),
     render(container, ctx) {
       let kind: StoreKind = 'local'
       let query = ''
@@ -271,6 +270,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         list: listEl,
         scroller,
         detailLabel: tr('storage.detail'),
+        showBack: false,
         onClosed: (focus) => {
           const wasCreating = creating
           if (editing && !creating) lastViewedKey = editing.key
@@ -431,12 +431,9 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         disposeEditor()
         const current = editing
         master.title.replaceChildren(
-          ...(creating
-            ? [h('span', { class: 'rdt-detail-bar__text', text: tr('storage.addItem', { kind: KIND_NAME[kind] }) })]
-            : [
-                h('span', { class: 'rdt-tag', text: KIND_NAME[kind] }),
-                h('span', { class: 'rdt-detail-bar__text rdt-store-edit__key', text: current.key, dataset: { tip: current.key } })
-              ])
+          creating
+            ? h('span', { class: 'rdt-detail-bar__text', text: tr('storage.add') })
+            : h('span', { class: 'rdt-detail-bar__text rdt-store-edit__key', text: current.key, dataset: { tip: current.key } })
         )
 
         const keyView = mount(Input, {
@@ -463,6 +460,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const copyValue = button('', {
           icon: 'copy',
           tone: 'ghost',
+          size: 'sm',
           title: tr('common.copyValue'),
           ariaLabel: tr('common.copyValue'),
           onClick: () => {
@@ -470,7 +468,20 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             void ctx.copy(draft)
           }
         })
-        master.title.append(copyValue)
+        const closeBtn = mount(Button, {
+          label: '',
+          icon: 'x',
+          tone: 'ghost',
+          size: 'sm',
+          title: tr('network.closeDetail'),
+          ariaLabel: tr('network.closeDetail'),
+          onClick: () => master.close(true)
+        })
+        closeBtn.el.dataset.detailClose = 'true'
+        editorHandles.push(closeBtn)
+        master.title.append(
+          h('div', { class: 'rdt-store-edit__title-actions' }, [copyValue, closeBtn.el])
+        )
 
         const actions = h('div', { class: 'rdt-store-edit__actions' })
         actions.appendChild(h('div', { class: 'rdt-toolbar__spacer' }))

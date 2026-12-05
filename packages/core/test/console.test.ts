@@ -92,4 +92,16 @@ describe('ConsoleCapture', () => {
     capture.clear()
     expect(listener).toHaveBeenCalledTimes(2)
   })
+
+  it('提取模块来源与结构化对象快照用于面板内 JsonView 展示', () => {
+    capture = new ConsoleCapture()
+    capture.start()
+    const ctx = { gateway: 'staging', count: 2 }
+    console.info('[CheckoutService] order check', ctx)
+    ctx.gateway = 'mutated'
+    const entry = capture.entries()[0]
+    expect(entry.source).toBe('CheckoutService')
+    expect(entry.message).toBe('order check')
+    expect(entry.payload).toEqual({ gateway: 'staging', count: 2 })
+  })
 })

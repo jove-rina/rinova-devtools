@@ -31,7 +31,7 @@ export const THEME_OPTIONS: ReadonlyArray<{ id: ThemeId; labelZh: string; labelE
 
 const STORAGE_KEY = 'rinova-playground-prefs-v1'
 const VALID_THEMES = new Set(['default', 'emerald', 'violet', 'amber', 'slate'])
-const VALID_AVATARS = new Set(['faye', 'prince', 'princess', 'cat'])
+const VALID_AVATARS = new Set(['bot', 'faye', 'prince', 'princess', 'cat'])
 
 function loadStored(): Partial<Pick<PlaygroundState, 'theme' | 'mode' | 'size' | 'locale' | 'framework' | 'avatar'>> {
   try {
@@ -100,7 +100,7 @@ const state: PlaygroundState = {
   size: stored.size ?? 'md',
   locale: stored.locale ?? 'zh-CN',
   framework: stored.framework ?? 'vue',
-  avatar: stored.avatar ?? 'faye',
+  avatar: stored.avatar ?? 'bot',
   route: parsePath(typeof location !== 'undefined' ? location.pathname : '/')
 }
 
@@ -229,7 +229,7 @@ const DICT = {
     matrixPlaceholder: '过滤全部内置组件...',
     escHint: '按 ESC 收起 · 点击任意组件直达',
     heroTitle: '面向业务的精密\n应用内调试控制台',
-    heroSub: '零第三方 UI 依赖、Shadow DOM 强隔离、小于 35KB gzip。一行代码接入 Native、Vue 3 与 React 18+，内置 4 位专属像素角色探针与 35 个原生组件。',
+    heroSub: '零第三方 UI 依赖、Shadow DOM 强隔离、小于 35KB gzip。一行代码接入 Native、Vue 3 与 React 18+，内置 5 位专属像素角色探针与 35 个原生组件。',
     ctaStart: '3 分钟快速接入 →',
     ctaComp: '浏览 35 个组件',
     ctaPulse: '触发遥测脉冲 ✦',
@@ -239,8 +239,6 @@ const DICT = {
     specComp: '35 个内置组件 · 5 套内置主题 × 深浅正交',
     apiTitle: '01 · API 属性定义',
     boundaryTitle: '02 · 选用边界准则',
-    statesTitle: '03 · 关键状态示例',
-    ctrlLabel: '状态控制',
     ctrlReset: '↺ reset',
     codeWrap: 'WRAP',
     codeExpand: 'EXPAND',
@@ -272,7 +270,7 @@ const DICT = {
     matrixPlaceholder: 'Filter all components...',
     escHint: 'Press ESC to close · Click any component',
     heroTitle: 'Precision In-App\nBusiness DevTools',
-    heroSub: 'Zero UI dependencies, Shadow DOM isolated, < 35KB gzip. One-line setup for Native, Vue 3 & React 18+ with 4 pixel mascots and 35 primitives.',
+    heroSub: 'Zero UI dependencies, Shadow DOM isolated, < 35KB gzip. One-line setup for Native, Vue 3 & React 18+ with 5 pixel mascots and 35 primitives.',
     ctaStart: '3-Min Quick Start →',
     ctaComp: 'Browse 35 Components',
     ctaPulse: 'Telemetry Pulse ✦',
@@ -282,8 +280,6 @@ const DICT = {
     specComp: '35 built-in components · 5 themes × Dark/Light',
     apiTitle: '01 · API Props',
     boundaryTitle: '02 · Usage Boundaries',
-    statesTitle: '03 · Key State Scenarios',
-    ctrlLabel: 'PROPS',
     ctrlReset: '↺ reset',
     codeWrap: 'WRAP',
     codeExpand: 'EXPAND',

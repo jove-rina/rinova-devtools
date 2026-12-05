@@ -87,22 +87,34 @@ it('hides the CodeEditor toolbar and highlights a cross-line comment plus the ma
   editor.dispose()
 })
 
-it('formats JSON from the editable toolbar and disables it for non-JSON or view-only content', () => {
+it('toggles JSON formatting and minification from the toolbar in both editable and read-only modes', () => {
   const changed = vi.fn()
   const editor = mount(CodeEditor, { language: 'json', editable: true, code: '{"a":[1,2],"b":{}}', onChange: changed })
-  const format = [...editor.el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === '格式化')!
+  const format = editor.el.querySelector<HTMLButtonElement>('button[aria-label="格式化 JSON"]')!
+  expect(format.textContent).toBe('')
   expect(format.hidden).toBe(false)
   expect(format.disabled).toBe(false)
+  expect(format.getAttribute('aria-pressed')).toBe('false')
   format.click()
   const area = editor.el.querySelector<HTMLTextAreaElement>('textarea')!
   expect(area.value).toBe('{\n  "a": [\n    1,\n    2\n  ],\n  "b": {}\n}')
+  expect(format.getAttribute('aria-pressed')).toBe('true')
+  expect(format.classList.contains('is-active')).toBe(true)
   expect(changed).toHaveBeenLastCalledWith(area.value)
+  // 反向操作：再次点击压缩回单行 JSON
   format.click()
-  expect(changed).toHaveBeenCalledTimes(1)
+  expect(area.value).toBe('{"a":[1,2],"b":{}}')
+  expect(format.getAttribute('aria-pressed')).toBe('false')
+  expect(changed).toHaveBeenCalledTimes(2)
   editor.patchProps({ code: 'plain text' })
   expect(format.disabled).toBe(true)
-  editor.patchProps({ code: '{"a":1}', editable: false })
-  expect(format.hidden).toBe(true)
+  // 只读态仍可使用格式化/压缩切换，但不触发 onChange
+  editor.patchProps({ code: '{"a":[1,2]}', editable: false })
+  expect(format.hidden).toBe(false)
+  expect(format.disabled).toBe(false)
+  format.click()
+  expect(format.getAttribute('aria-pressed')).toBe('true')
+  expect(changed).toHaveBeenCalledTimes(2)
   editor.dispose()
 })
 
@@ -651,10 +663,11 @@ it('keeps CodeEditor toolbar controls the same height after a downgrade', () => 
     expect(editor.el.classList.contains('is-plain')).toBe(true)
     expect(editor.el.querySelector('.rdt-code-editor__notice')).toBeNull()
     const search = editor.el.querySelector('input')!
-    const copy = [...editor.el.querySelectorAll('button')].find((item) => item.textContent?.includes('复制代码'))!
+    const copy = editor.el.querySelector<HTMLButtonElement>('button[aria-label="复制代码"]')!
     expect(search.hidden).toBe(false)
+    expect(copy.textContent).toBe('')
     // jsdom layout is often 0, so compare the intended control size class rather than pixels when needed
-    expect(copy.className).toMatch(/rdt-btn/)
+    expect(copy.className).toMatch(/rdt-btn--icon-only/)
     expect(copy.className).not.toMatch(/rdt-btn--sm/)
   } finally {
     editor.dispose()

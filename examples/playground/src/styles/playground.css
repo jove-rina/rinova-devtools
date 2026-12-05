@@ -395,18 +395,21 @@ body {
   transform: scale(0.95);
 }
 
-.strip-btn-accent {
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 600;
+.strip-btn-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
   font-family: var(--font-sans);
   font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  border-left: 1px solid var(--line);
 }
 
-.strip-btn-accent:hover {
-  opacity: 0.92;
-  background: var(--accent);
-  color: var(--accent-fg);
+.strip-btn-github:hover {
+  background: var(--bg-soft);
+  color: var(--accent);
 }
 
 /* ================= 2. SECONDARY 36px SWISS INDEX RULER ================= */
@@ -1051,7 +1054,7 @@ body {
 
 .mascot-squad {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
@@ -1353,9 +1356,9 @@ body {
   min-width: 0;
 }
 
-.ctrl-label {
+.prop-group-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--text-dim);
   letter-spacing: 0.04em;
   text-transform: uppercase;

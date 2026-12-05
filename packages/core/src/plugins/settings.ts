@@ -22,7 +22,6 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'settings',
     order: 90,
-    subtitle: () => rt.t('settings.subtitle'),
     render(container, ctx) {
       const handles: Array<{ dispose(): void }> = []
       const track = <T extends { dispose(): void }>(handle: T): T => {
