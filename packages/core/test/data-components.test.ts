@@ -78,7 +78,7 @@ it.each([
     expect(onCopy).toHaveBeenCalledWith({ text, ok })
     await vi.advanceTimersByTimeAsync(100)
     expect(status.textContent).toBe(announcement)
-    await vi.advanceTimersByTimeAsync(1099)
+    await vi.advanceTimersByTimeAsync(1299)
     expect(shown()).toBe(feedback)
     await vi.advanceTimersByTimeAsync(101)
     expect(shown()).toBe(label)
@@ -119,7 +119,7 @@ it('JsonView 重复复制重启各按钮的恢复时间并重新播报同一结�
     expect(path.classList.contains('is-copied')).toBe(false)
     expect(value.classList.contains('is-copied')).toBe(true)
     expect(status.textContent).toBe('已复制值')
-    await vi.advanceTimersByTimeAsync(600)
+    await vi.advanceTimersByTimeAsync(750)
     expect(value.classList.contains('is-copied')).toBe(false)
     expect(status.textContent).toBe('')
   } finally {
@@ -168,8 +168,8 @@ it('JsonView 复制反馈期间操作区、按钮名称与标签结构保持，�
     buttons()[1].click()
     await vi.advanceTimersByTimeAsync(0)
     expect(shown(buttons()[1])).toBe('已复制')
-    // 值按钮到 1200ms 自行恢复，路径按钮的反馈不受影响
-    await vi.advanceTimersByTimeAsync(600)
+    // 值按钮到 1400ms 自行恢复，路径按钮的反馈不受影响
+    await vi.advanceTimersByTimeAsync(800)
     expect(shown(buttons()[0])).toBe('复制值')
     expect(buttons()[0].classList.contains('is-copied')).toBe(false)
     expect(shown(buttons()[1])).toBe('已复制')

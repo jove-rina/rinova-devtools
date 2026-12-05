@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
-import vue from '@vitejs/plugin-vue'
 
 const CRLF = String.fromCharCode(13, 10)
 
@@ -78,6 +77,26 @@ function mockApi(): Plugin {
         { id: 'U-1002', name: '王锐', role: 'admin' },
         { id: 'U-1003', name: '陈默', role: 'employee' }
       ]
+    }),
+    '/api/orders': () => ({
+      json: {
+        page: 1,
+        total: 3,
+        items: [
+          { id: 'ORD-20261205-01', customer: '远洋建设', amount: 38600, status: 'paid' },
+          { id: 'ORD-20261205-02', customer: '恒基物流', amount: 12840, status: 'pending' },
+          { id: 'ORD-20261205-03', customer: '南岸置地', amount: 64200, status: 'shipped' }
+        ]
+      }
+    }),
+    '/api/orders/checkout': () => ({
+      status: 500,
+      delay: 180,
+      json: {
+        code: 'CHECKOUT_CONFLICT',
+        message: '库存扣减超时，请重试',
+        traceId: 'tr-20261205-882a'
+      }
     })
   }
 
@@ -136,7 +155,7 @@ function mockApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [vue(), mockApi()],
+  plugins: [mockApi()],
   server: {
     port: 5178,
     strictPort: true
@@ -144,25 +163,13 @@ export default defineConfig({
   resolve: {
     alias: {
       '@rinova/devtools': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
-      '@rinova/devtools-vue': fileURLToPath(new URL('../../packages/vue/src/index.ts', import.meta.url)),
-      '@rinova/devtools-react': fileURLToPath(new URL('../../packages/react/src/index.tsx', import.meta.url))
+      '@rinova/devtools-styles': fileURLToPath(new URL('../../packages/core/src/styles/index.less', import.meta.url))
     }
   },
   build: {
     rollupOptions: {
       input: {
-        main: fileURLToPath(new URL('index.html', import.meta.url)),
-        vanilla: fileURLToPath(new URL('vanilla.html', import.meta.url)),
-        react: fileURLToPath(new URL('react.html', import.meta.url)),
-        components: fileURLToPath(new URL('components.html', import.meta.url)),
-        componentsNative: fileURLToPath(new URL('components-native.html', import.meta.url)),
-        componentsVue: fileURLToPath(new URL('components-vue.html', import.meta.url)),
-        componentsReact: fileURLToPath(new URL('components-react.html', import.meta.url)),
-        bare: fileURLToPath(new URL('bare.html', import.meta.url)),
-        default: fileURLToPath(new URL('default.html', import.meta.url)),
-        gallery: fileURLToPath(new URL('gallery.html', import.meta.url)),
-        flowClip: fileURLToPath(new URL('flow-clip.html', import.meta.url)),
-        largeCode: fileURLToPath(new URL('large-code.html', import.meta.url))
+        main: fileURLToPath(new URL('./index.html', import.meta.url))
       }
     }
   }

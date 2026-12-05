@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>全新 Playground：消费端接入指南设计稿（三端对照） — Rinova DevTools M5 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="led-glow" x="-40%" y="-80%" width="180%" height="260%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#3b82f6" flood-opacity="0.65"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+    <pattern id="stage-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.08)"/>
+    </pattern>
+    <pattern id="stage-dots-light" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(15,23,42,0.09)"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="780" fill="#07090d"/>
+  <rect width="1200" height="780" fill="url(#dotgrid)"/>
+  <!-- Spec Header -->
+  <rect x="0" y="0" width="1200" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1200" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">全新 Playground：消费端接入指南设计稿（三端对照）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">三栏文档布局：左侧 6 篇消费端接入教程 + 中间 Native/Vue/React 持久化切换与步骤时间轴 + 右侧页内大纲</text>
+  <rect x="992" y="22" width="180" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/>
+  <text x="1082" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">PLAYGROUND · 02 GUIDE</text>
+  <text x="28" y="92" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">面向消费端的接入指南板式（左栏教程目录 + 中栏三端对照步骤 + 右栏页内 TOC）</text>
+  <rect x="28" y="104" width="1144" height="648" rx="12" fill="#0e1117" stroke="rgba(255,255,255,0.12)" filter="url(#shadow-lg)"/>
+  <rect x="29" y="105" width="1142" height="48" rx="0" fill="#141820"/>
+  <line x1="29" y1="105.6" x2="1171" y2="105.6" stroke="rgba(255,255,255,0.09)"/>
+  <line x1="29" y1="153" x2="1171" y2="153" stroke="rgba(255,255,255,0.095)"/>
+  <g transform="translate(45,120) scale(1.35)" shape-rendering="crispEdges">
+    <rect x="3" y="0" width="6" height="1" fill="#3b82f6"/>
+    <rect x="2" y="1" width="8" height="2" fill="#3b82f6"/>
+    <rect x="1" y="3" width="10" height="2" fill="#1e40af"/>
+    <rect x="2" y="5" width="8" height="4" fill="#fde4d8"/>
+    <rect x="3" y="6" width="2" height="1" fill="#1e293b"/>
+    <rect x="7" y="6" width="2" height="1" fill="#1e293b"/>
+    <rect x="1" y="5" width="1" height="2" fill="#6ff3ff"/>
+    <rect x="10" y="5" width="1" height="2" fill="#6ff3ff"/>
+    <rect x="3" y="9" width="6" height="3" fill="#2b2e38"/>
+  </g>
+  <text x="69" y="133" fill="#edf2f7" font-size="13" font-weight="600">@rinova/devtools</text>
+  <rect x="185" y="120" width="44" height="18" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="207" y="132" fill="#64748b" font-size="9" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">M5</text>
+  <text x="273.0" y="133" fill="#94a3b8" font-size="11.5" font-weight="500" text-anchor="middle">总览</text>
+  <rect x="303" y="116" width="74" height="26" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="340.0" y="133" fill="#edf2f7" font-size="11.5" font-weight="600" text-anchor="middle">接入指南</text>
+  <rect x="315" y="150.5" width="50" height="2" rx="1" fill="#3b82f6"/>
+  <text x="420.0" y="133" fill="#94a3b8" font-size="11.5" font-weight="500" text-anchor="middle">实战案例</text>
+  <text x="500.0" y="133" fill="#94a3b8" font-size="11.5" font-weight="500" text-anchor="middle">内置组件</text>
+  <rect x="751" y="116" width="128" height="26" rx="6" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="763" y="132.5" fill="#64748b" font-size="10.5">搜索文档/组件</text>
+  <rect x="847" y="120" width="26" height="18" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="860" y="132" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">⌘K</text>
+  <rect x="887" y="116" width="84" height="26" rx="6" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <circle cx="900.0" cy="129" r="5.5" fill="none" stroke="rgba(59,130,246,0.52)" stroke-width="1.2"/>
+  <circle cx="900.0" cy="129" r="3.6" fill="#3b82f6"/>
+  <circle cx="914.5" cy="129" r="3.6" fill="#10b981"/>
+  <circle cx="929.0" cy="129" r="3.6" fill="#8b5cf6"/>
+  <circle cx="943.5" cy="129" r="3.6" fill="#f59e0b"/>
+  <circle cx="958.0" cy="129" r="3.6" fill="#94a3b8"/>
+  <rect x="979" y="116" width="44" height="26" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="1001" y="132.5" fill="#94a3b8" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">MD</text>
+  <rect x="1029" y="116" width="38" height="26" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="1048" y="132.5" fill="#94a3b8" font-size="10" font-weight="600" text-anchor="middle">中</text>
+  <rect x="1073" y="116" width="26" height="26" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <path d="M1088 124a5 5 0 1 0 3.5 8.5 4.2 4.2 0 0 1-3.5-8.5z" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="1105" y="116" width="72" height="26" rx="6" fill="#3b82f6"/>
+  <line x1="1109" y1="116.7" x2="1173" y2="116.7" stroke="rgba(255,255,255,0.28)"/>
+  <text x="1141" y="132.5" fill="#ffffff" font-size="10.5" font-weight="600" text-anchor="middle">体验面板</text>
+  <rect x="29" y="153" width="236" height="598" fill="#141820"/>
+  <line x1="265" y1="153" x2="265" y2="752" stroke="rgba(255,255,255,0.095)"/>
+  <text x="47" y="181" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.6">接入与定制指南</text>
+  <rect x="39" y="197" width="216" height="28" rx="6" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/>
+  <rect x="39" y="203" width="2.5" height="16" rx="1.2" fill="#3b82f6"/>
+  <text x="51" y="215" fill="#60a5fa" font-size="11" font-weight="600">01 · 快速起步（安装与挂载）</text>
+  <text x="51" y="249" fill="#94a3b8" font-size="11">02 · 业务配置与持久化</text>
+  <text x="51" y="283" fill="#94a3b8" font-size="11">03 · 快捷操作与二次确认</text>
+  <text x="51" y="317" fill="#94a3b8" font-size="11">04 · 自定义业务插件扩展</text>
+  <text x="51" y="351" fill="#94a3b8" font-size="11">05 · 主题、深浅与多语言</text>
+  <text x="51" y="385" fill="#94a3b8" font-size="11">06 · 生产隔离与严格 CSP</text>
+  <rect x="43" y="437" width="208" height="102" rx="8" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="53" y="457" fill="#edf2f7" font-size="10.5" font-weight="600">三端包名一览</text>
+  <text x="53" y="477" fill="#60a5fa" font-size="9.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">@rinova/devtools</text>
+  <text x="53" y="495" fill="#10b981" font-size="9.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">@rinova/devtools-vue</text>
+  <text x="53" y="513" fill="#8b5cf6" font-size="9.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">@rinova/devtools-react</text>
+  <text x="301" y="181" fill="#64748b" font-size="10.5">接入指南 / 快速起步</text>
+  <text x="301" y="209" fill="#edf2f7" font-size="22" font-weight="700">快速起步：3 分钟完成页面内调试接入</text>
+  <text x="301" y="231" fill="#94a3b8" font-size="12">选择你的宿主技术栈，下方所有安装命令、挂载代码与生命周期说明将同步切换。</text>
+  <rect x="301" y="249" width="376" height="32" rx="7" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="363.0" y="269" fill="#94a3b8" font-size="11" text-anchor="middle">原生 DOM</text>
+  <rect x="423" y="252" width="126" height="26" rx="5" fill="#1b212c" stroke="rgba(255,255,255,0.16)"/>
+  <text x="486.0" y="269" fill="#edf2f7" font-size="11" font-weight="600" text-anchor="middle">Vue 3 适配器</text>
+  <text x="612.0" y="269" fill="#94a3b8" font-size="11" text-anchor="middle">React 18+ 适配器</text>
+  <text x="693" y="269" fill="#64748b" font-size="10">偏好选择跨页面自动记忆</text>
+  <circle cx="312" cy="311" r="11" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/>
+  <text x="312" y="315" fill="#60a5fa" font-size="10.5" font-weight="700" text-anchor="middle">1</text>
+  <text x="331" y="315" fill="#edf2f7" font-size="13.5" font-weight="600">安装核心包与 Vue 3 适配器</text>
+  <rect x="331" y="327" width="646" height="68" rx="8" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="332" y="328" width="644" height="30" rx="7" fill="#141820"/>
+  <line x1="331" y1="358" x2="977" y2="358" stroke="rgba(255,255,255,0.048)"/>
+  <text x="345" y="347" fill="#94a3b8" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Terminal · pnpm / npm</text>
+  <rect x="919" y="333" width="46" height="19" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="942" y="345.5" fill="#94a3b8" font-size="9.5" text-anchor="middle">复制</text>
+  <text x="345" y="375" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 1</text>
+  <text x="365" y="375" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">pnpm add -D @rinova/devtools @rinova/devtools-vue</text>
+  <line x1="312" y1="325" x2="312" y2="411" stroke="rgba(255,255,255,0.095)"/>
+  <circle cx="312" cy="425" r="11" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/>
+  <text x="312" y="429" fill="#60a5fa" font-size="10.5" font-weight="700" text-anchor="middle">2</text>
+  <text x="331" y="429" fill="#edf2f7" font-size="13.5" font-weight="600">在应用入口注册插件（生产自动隔离）</text>
+  <rect x="331" y="441" width="646" height="172" rx="8" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="332" y="442" width="644" height="30" rx="7" fill="#141820"/>
+  <line x1="331" y1="472" x2="977" y2="472" stroke="rgba(255,255,255,0.048)"/>
+  <text x="345" y="461" fill="#94a3b8" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">src/main.ts · Vue 3</text>
+  <rect x="919" y="447" width="46" height="19" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="942" y="459.5" fill="#94a3b8" font-size="9.5" text-anchor="middle">复制</text>
+  <text x="345" y="489" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 1</text>
+  <text x="365" y="489" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">import { createApp } from &#x27;vue&#x27;;</text>
+  <text x="345" y="506" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 2</text>
+  <text x="365" y="506" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">import { createRinovaDevtools } from &#x27;@rinova/devtools-vue&#x27;;</text>
+  <text x="345" y="523" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 3</text>
+  <text x="365" y="523" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">import App from &#x27;./App.vue&#x27;;</text>
+  <text x="345" y="540" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 4</text>
+  <text x="365" y="540" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"></text>
+  <text x="345" y="557" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 5</text>
+  <text x="365" y="557" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">const app = createApp(App);</text>
+  <text x="345" y="574" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 6</text>
+  <text x="365" y="574" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">app.use(createRinovaDevtools({</text>
+  <rect x="332" y="579" width="644" height="17" fill="rgba(59,130,246,0.14)"/>
+  <rect x="332" y="579" width="2" height="17" fill="#3b82f6"/>
+  <text x="345" y="591" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 7</text>
+  <text x="365" y="591" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  enabled: import.meta.env.DEV,</text>
+  <text x="345" y="608" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 8</text>
+  <text x="365" y="608" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  appName: &#x27;Rinova Console&#x27;,</text>
+  <text x="345" y="625" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"> 9</text>
+  <text x="365" y="625" fill="#edf2f7" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  theme: &#x27;default&#x27;,</text>
+  <rect x="331" y="631" width="646" height="82" rx="8" fill="rgba(63,185,80,0.13)" stroke="rgba(63,185,80,0.36)"/>
+  <text x="347" y="653" fill="#3fb950" font-size="11.5" font-weight="600">现场验证接入结果（本页已实时挂载）</text>
+  <text x="347" y="673" fill="#94a3b8" font-size="10.5">当前页面的悬浮球即通过上述相同参数挂载；点击右上方「体验面板」或左下角像素角色，</text>
+  <text x="347" y="690" fill="#94a3b8" font-size="10.5">即可立即检验配置持久化、网络捕获与主题实时切换效果。</text>
+  <text x="1001" y="185" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.6">本页大纲</text>
+  <text x="1011" y="205" fill="#64748b" font-size="10.5">选择宿主框架</text>
+  <line x1="1001" y1="219" x2="1001" y2="233" stroke="#3b82f6" stroke-width="2"/>
+  <text x="1011" y="229" fill="#60a5fa" font-size="10.5" font-weight="600">1. 安装依赖包</text>
+  <text x="1011" y="253" fill="#64748b" font-size="10.5">2. 入口注册与挂载</text>
+  <text x="1011" y="277" fill="#64748b" font-size="10.5">3. 验证接入结果</text>
+  <text x="1011" y="301" fill="#64748b" font-size="10.5">4. 生产隔离检查清单</text>
+</svg>

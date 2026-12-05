@@ -38,7 +38,7 @@
 }
 
 .rdt-btn:active {
-  transform: scale(var(--rdt-scale-press));
+  transform: scale(0.97);
 }
 
 .rdt-btn:focus-visible {
@@ -63,6 +63,8 @@
 }
 
 .rdt-btn--danger {
+  background: var(--rdt-error-soft);
+  border-color: var(--rdt-error-border);
   color: var(--rdt-error);
 }
 
@@ -120,16 +122,19 @@
   color: var(--rdt-error);
 }
 
+/* 倒计时条用实心 error，必须落在浅红确认底上，否则和按钮同色看不见 */
 .rdt-btn[data-armed='true']::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 1;
   height: 2px;
   background: var(--rdt-error);
   transform-origin: left center;
   animation: rdt-countdown var(--rdt-confirm-ms, 2600ms) linear forwards;
+  pointer-events: none;
 }
 
 .rdt-btn:disabled {
@@ -194,6 +199,19 @@
 .rdt-textarea:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  resize: none;
+}
+
+.rdt-textarea::-webkit-resizer {
+  background-color: transparent;
+  background-image: linear-gradient(
+    135deg,
+    transparent 0 46%,
+    var(--rdt-text-tertiary) 46% 54%,
+    transparent 54% 64%,
+    var(--rdt-text-tertiary) 64% 72%,
+    transparent 72%
+  );
 }
 
 .rdt-select {
@@ -358,9 +376,9 @@
   border-radius: var(--rdt-radius-full);
   background: var(--rdt-switch-thumb);
   transition:
-    transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
-    width var(--rdt-duration-instant) var(--rdt-ease-standard),
-    background var(--rdt-duration-normal) var(--rdt-ease-standard);
+    transform 160ms var(--rdt-ease-spring-snappy),
+    width 160ms var(--rdt-ease-spring-snappy),
+    background 160ms var(--rdt-ease-spring-snappy);
 }
 
 .rdt-switch:not(.is-readonly):not(:disabled):active::after {
@@ -456,6 +474,7 @@
 }
 
 .rdt-segmented {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   padding: var(--rdt-space-1);
@@ -471,6 +490,8 @@
 }
 
 .rdt-segmented__item {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-2);
@@ -495,9 +516,34 @@
   transform: scale(var(--rdt-scale-press));
 }
 
-.rdt-segmented__item.is-active {
+.rdt-segmented__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--rdt-radius-xs);
   background: var(--rdt-surface-2);
+  box-shadow:
+    inset 0 1px 0 var(--rdt-highlight-top),
+    inset 0 0 0 1px var(--rdt-border-strong),
+    var(--rdt-shadow-xs);
+  pointer-events: none;
+}
+
+.rdt-segmented__thumb.is-ready {
+  transition:
+    transform 160ms var(--rdt-ease-spring-snappy),
+    width 160ms var(--rdt-ease-spring-snappy),
+    height 160ms var(--rdt-ease-spring-snappy);
+}
+
+.rdt-segmented__item.is-active {
+  background: transparent;
   color: var(--rdt-text);
+}
+
+.rdt-segmented:not(:has(.rdt-segmented__thumb.is-ready)) .rdt-segmented__item.is-active {
+  background: var(--rdt-surface-2);
   box-shadow:
     inset 0 1px 0 var(--rdt-highlight-top),
     inset 0 0 0 1px var(--rdt-border-strong),
@@ -729,27 +775,97 @@
 .rdt-toolbar {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--rdt-space-2);
+  min-width: 0;
   min-height: var(--rdt-toolbar-h);
   padding: 5px var(--rdt-space-4);
   border-bottom: 1px solid var(--rdt-border);
   background: var(--rdt-bg);
 }
 
+/* 搜索默认只占图标按钮宽，展开后限在 clamp 内，把剩余宽度让给右侧筛选 */
+.rdt-toolbar-search {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  width: var(--rdt-iconbtn-size);
+  max-width: var(--rdt-iconbtn-size);
+  height: var(--rdt-iconbtn-size);
+  overflow: hidden;
+  transition:
+    width 180ms var(--rdt-ease-spring-snappy),
+    max-width 180ms var(--rdt-ease-spring-snappy);
+}
+
+.rdt-toolbar-search.is-open {
+  width: clamp(130px, 28%, 240px);
+  max-width: clamp(130px, 28%, 240px);
+}
+
+.rdt-toolbar-search__toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.rdt-toolbar-search.is-open .rdt-toolbar-search__toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rdt-toolbar-search .rdt-input-wrap {
+  width: clamp(130px, 28%, 240px);
+  min-width: 130px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rdt-toolbar-search.is-open .rdt-input-wrap {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rdt-toolbar-search .rdt-input {
+  height: var(--rdt-iconbtn-size);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-toolbar-search {
+    transition: none;
+  }
+}
+
 .rdt-toolbar__spacer {
   flex: 1;
 }
 
-/* 内联紧凑过滤胶囊组：宽面板与单行工具栏合一，窄面板自动平铺折行 */
+/* 类型筛选：弹性占满剩余宽度，窄时无滚动条横向滑动，溢出端渐隐 */
 .rdt-filterbar {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 3px;
-  overflow-x: auto;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
   scrollbar-width: none;
+}
+
+.rdt-filterbar[data-fade='end'] {
+  mask-image: linear-gradient(90deg, black calc(100% - 16px), transparent);
+}
+
+.rdt-filterbar[data-fade='start'] {
+  mask-image: linear-gradient(90deg, transparent, black 16px);
+}
+
+.rdt-filterbar[data-fade='both'] {
+  mask-image: linear-gradient(90deg, transparent, black 16px, black calc(100% - 16px), transparent);
 }
 
 .rdt-filterbar::-webkit-scrollbar {
@@ -809,6 +925,22 @@
   flex-direction: column;
   min-height: 0;
   height: 100%;
+}
+
+.rdt-netlist tr.is-fresh {
+  animation: rdt-row-slide-in 220ms var(--rdt-ease-enter);
+}
+
+@keyframes rdt-row-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: var(--rdt-accent-soft);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* 插件里的表格贴满列表区，不画外框圆角 */
@@ -1027,6 +1159,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rdt-detail-pane.is-entering { animation: none; }
+  .rdt-segmented__thumb.is-ready { transition: none; }
 }
 
 .rdt-detail__head {

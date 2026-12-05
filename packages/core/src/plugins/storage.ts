@@ -4,6 +4,7 @@ import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount, type ComponentHandle } from '../ui/component'
 import { CodeEditor } from '../ui/code-editor'
 import { Button, Input, type ButtonProps } from '../ui/form-controls'
+import { ToolbarSearch } from '../ui/toolbar-search'
 import { Field, Toolbar } from '../ui/layout'
 import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
@@ -129,8 +130,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         readStore(target).filter((item) => target === 'cookie' || !item.key.startsWith(namespace))
 
       const tabsEl = h('div', { class: 'rdt-store-tabs', role: 'tablist', 'aria-label': tr('storage.kind') })
-      const searchView = mount(Input, {
-        type: 'search',
+      const searchView = mount(ToolbarSearch, {
         placeholder: tr('storage.filterPlaceholder'),
         ariaLabel: tr('storage.filterLabel'),
         onInput: (value) => {

@@ -24,7 +24,7 @@
   padding-inline: var(--rdt-space-3);
   border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-sm);
-  background: var(--rdt-surface-2);
+  background: var(--rdt-inset);
   color: var(--rdt-text);
   font: inherit;
   text-align: left;
@@ -36,7 +36,7 @@
 }
 
 .rdt-select-trigger:hover:not(:disabled):not(.is-readonly) {
-  background: var(--rdt-surface-3);
+  background: var(--rdt-inset-hover);
   border-color: var(--rdt-border-strong);
 }
 
@@ -143,6 +143,8 @@
 .rdt-popup.rdt-tooltip {
   z-index: var(--rdt-z-tooltip);
   background: var(--rdt-surface-elevated);
+  border-color: var(--rdt-border-glass);
+  box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-md);
 }
 
 .rdt-tooltip {

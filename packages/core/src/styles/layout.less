@@ -1,29 +1,75 @@
+/* M5 Toolbar：严格单行 --rdt-toolbar-h，左侧筛选区 + 1px 垂直微分割线，右侧动作组 */
 .rdt-layout-bar,
 .rdt-layout-bar__group {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--rdt-space-2);
   min-width: 0;
 }
 
 .rdt-layout-bar {
+  container-type: inline-size;
   justify-content: space-between;
-  padding: var(--rdt-space-2) var(--rdt-space-3);
-  border-bottom: 1px solid var(--rdt-border);
+  min-height: var(--rdt-toolbar-h);
+  padding: 0 var(--rdt-space-3);
+  border-bottom: 1px solid var(--rdt-border-subtle);
+  white-space: nowrap;
 }
 
+.rdt-layout-bar > .rdt-layout-bar__group:first-child {
+  flex: 1 1 auto;
+}
+
+.rdt-layout-bar > .rdt-layout-bar__group:last-child {
+  flex: none;
+}
+
+.rdt-layout-bar__divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  background: var(--rdt-border-subtle);
+}
+
+.rdt-layout-bar__divider[hidden] {
+  display: none;
+}
+
+/* 窄宽收折：带图标的按钮只保留图标，防止横向溢出 */
+@container (max-width: 360px) {
+  /* 视觉隐藏而非 display: none，保留可访问名称 */
+  .rdt-layout-bar .rdt-btn:has(> .rdt-icon) :is(.rdt-btn__label, .rdt-btn__confirm-stack) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* M5 StatusBar：轻薄底栏 --rdt-statusbar-h + --rdt-surface + 顶边 subtle 发丝线 */
 .rdt-layout-bar--status {
+  min-height: var(--rdt-statusbar-h);
   border-bottom: 0;
-  border-top: 1px solid var(--rdt-border);
+  border-top: 1px solid var(--rdt-border-subtle);
+  background: var(--rdt-surface);
   color: var(--rdt-text-secondary);
+  font-family: var(--rdt-font-mono);
+  font-size: var(--rdt-text-xs);
+}
+
+.rdt-layout-bar--status > .rdt-layout-bar__group {
+  overflow: hidden;
 }
 
 .rdt-layout-section {
   min-width: 0;
   background: var(--rdt-surface);
   border: 1px solid var(--rdt-border);
-  border-radius: var(--rdt-radius-sm);
+  border-radius: var(--rdt-radius-md);
   box-shadow: inset 0 1px 0 var(--rdt-highlight-top);
 }
 
@@ -34,11 +80,65 @@
 }
 
 .rdt-layout-section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--rdt-space-2);
+  min-width: 0;
   font-size: var(--rdt-text-sm);
+}
+
+.rdt-layout-section__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdt-layout-section__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rdt-space-1);
+  flex: none;
+  font-weight: normal;
+}
+
+.rdt-layout-section__actions:empty {
+  display: none;
 }
 
 summary.rdt-layout-section__title {
   cursor: pointer;
+  list-style: none;
+  border-radius: var(--rdt-radius-md);
+}
+
+summary.rdt-layout-section__title::-webkit-details-marker {
+  display: none;
+}
+
+summary.rdt-layout-section__title:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+/* 可折叠方向箭头：收起朝右，展开旋转 90°（180ms） */
+.rdt-layout-section__chevron {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 5px solid var(--rdt-icon);
+  transition: transform var(--rdt-duration-normal, 180ms) var(--rdt-ease-standard);
+}
+
+details[open] > summary > .rdt-layout-section__chevron {
+  transform: rotate(90deg);
+}
+
+.rdt-layout-scroll:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--rdt-focus-outline);
 }
 
 .rdt-layout-scroll,
@@ -122,7 +222,7 @@ summary.rdt-layout-section__title {
 
 .rdt-splitter {
   display: grid;
-  grid-template-columns: minmax(0, var(--rdt-split-first)) 8px minmax(0, var(--rdt-split-second));
+  grid-template-columns: minmax(0, var(--rdt-split-first)) 11px minmax(0, var(--rdt-split-second));
   min-width: 0;
   min-height: 0;
   max-height: 100%;
@@ -130,7 +230,7 @@ summary.rdt-layout-section__title {
 
 .rdt-splitter.is-vertical {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, var(--rdt-split-first)) 8px minmax(0, var(--rdt-split-second));
+  grid-template-rows: minmax(0, var(--rdt-split-first)) 11px minmax(0, var(--rdt-split-second));
 }
 
 .rdt-splitter__handle {
@@ -146,7 +246,16 @@ summary.rdt-layout-section__title {
   inset: 0 50%;
   width: 1px;
   margin-left: -0.5px;
-  background: var(--rdt-border);
+  background: var(--rdt-border-subtle);
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    width var(--rdt-duration-fast) var(--rdt-ease-standard),
+    height var(--rdt-duration-fast) var(--rdt-ease-standard),
+    margin var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-splitter__handle:focus-visible {
+  outline: none;
 }
 
 .rdt-splitter.is-vertical > .rdt-splitter__handle {
@@ -183,7 +292,17 @@ summary.rdt-layout-section__title {
 .rdt-splitter__handle:focus-visible::before,
 .rdt-splitter__handle:hover::before,
 .rdt-splitter.is-dragging > .rdt-splitter__handle::before {
+  width: 2px;
+  margin-left: -1px;
   background: var(--rdt-accent);
+}
+
+.rdt-splitter.is-vertical > .rdt-splitter__handle:focus-visible::before,
+.rdt-splitter.is-vertical > .rdt-splitter__handle:hover::before,
+.rdt-splitter.is-vertical.is-dragging > .rdt-splitter__handle::before {
+  width: auto;
+  height: 2px;
+  margin: -1px 0 0;
 }
 
 .rdt-splitter.is-dragging {

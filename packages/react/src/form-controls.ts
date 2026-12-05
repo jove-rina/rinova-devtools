@@ -5,7 +5,7 @@ import {
   CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
   type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
-  type TableProps, type TableRowKey, type TableSort, type TabsProps, type ToolbarProps, type TooltipProps
+  type TableProps, type TableRowKey, type TableSort, type SectionProps, type TabsProps, type ToolbarProps, type TooltipProps
 } from '@rinova/devtools'
 
 type Appearance = { className?: string; class?: string; style?: CSSProperties }
@@ -180,7 +180,14 @@ export const RdtToolbar = wrap<ToolbarProps, Record<never, never>, { children?: 
     actions: target('actions', actions) ?? actions
   })
 )
-export const RdtSection = withChildren(Section, 'content')
+export const RdtSection = wrap<SectionProps, Record<never, never>, { children?: ReactNode; actions?: ReactNode }>(
+  Section,
+  ({ children, actions, ...props }, target) => ({
+    ...props,
+    content: target('content', children) ?? props.content,
+    actions: target('actions', actions) ?? actions
+  })
+)
 export const RdtField = withChildren(Field, 'control')
 export const RdtScrollArea = withChildren(ScrollArea, 'content')
 export const RdtGrid = withChildren(Grid, 'content')

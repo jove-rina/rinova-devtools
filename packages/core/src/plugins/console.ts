@@ -3,7 +3,8 @@ import type { Runtime } from '../core/runtime'
 import { formatClock } from '../utils/format'
 import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Button, Input } from '../ui/form-controls'
+import { Button } from '../ui/form-controls'
+import { bindFilterOverflow, ToolbarSearch } from '../ui/toolbar-search'
 import { ScrollArea, Toolbar } from '../ui/layout'
 import { createListNav } from '../ui/list-nav'
 import { tr } from '../i18n/active'
@@ -27,8 +28,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let level: LevelFilter = 'all'
       let query = ''
 
-      const searchView = mount(Input, {
-        type: 'search',
+      const searchView = mount(ToolbarSearch, {
         placeholder: tr('console.search'),
         ariaLabel: tr('console.search'),
         onInput: (value) => {
@@ -37,6 +37,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       })
       const filterbar = h('div', { class: 'rdt-filterbar' })
+      const filterOverflow = bindFilterOverflow(filterbar)
       const listView = mount(ScrollArea, { ariaLabel: tr('console.list') })
       listView.el.classList.add('rdt-loglist')
       // 行本身承担唯一 Tab 停靠点；ScrollArea 不再额外占一站
@@ -130,6 +131,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             )
           )
         }
+        filterOverflow.sync()
       }
 
       const renderList = () => {
@@ -186,6 +188,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.onDispose(rt.logs.subscribeChange(() => renderAll()))
       ctx.onDispose(() => {
         nav.dispose()
+        filterOverflow.dispose()
         searchView.dispose()
         listView.dispose()
         clearButton.dispose()

@@ -4,7 +4,8 @@ import { toCurl } from '../utils/curl'
 import { displayPath, formatBytes, formatClock, formatDateTime, formatDuration, fullUrl, isProbablyJSON, prettyJSON, queryEntries } from '../utils/format'
 import { button, clear, empty, flashCopied, h, icon } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Button, Input, Switch } from '../ui/form-controls'
+import { Button, Switch } from '../ui/form-controls'
+import { bindFilterOverflow, ToolbarSearch } from '../ui/toolbar-search'
 import { CodeEditor } from '../ui/code-editor'
 import { Toolbar } from '../ui/layout'
 import { Tabs } from '../ui/tabs'
@@ -65,9 +66,6 @@ function pathLabel(url: string): HTMLElement {
 }
 
 const NetTable = defineTable<NetRow>()
-
-/** 失败行左侧错误色竖条；稳定引用，避免每次刷新传入新函数 */
-const netRowClass = (row: NetRow) => (isFailed(row.entry) ? 'is-failed' : undefined)
 
 const statusRank = (row: NetRow) => (row.entry.pending ? 1e6 : row.entry.error ? 1e6 - 1 : row.status)
 
@@ -139,8 +137,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
       const rowCache = new Map<string, { row: NetRow; pending: boolean; error: string | undefined; ok: boolean }>()
 
-      const searchView = mount(Input, {
-        type: 'search',
+      const searchView = mount(ToolbarSearch, {
         placeholder: tr('network.filterPlaceholder'),
         ariaLabel: tr('network.filterLabel'),
         onInput: (value) => {
@@ -151,6 +148,17 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const countEl = h('span', { class: 'rdt-count' })
       const filterbar = h('div', { class: 'rdt-filterbar' })
+      const filterOverflow = bindFilterOverflow(filterbar)
+      const freshIds = new Set<string>()
+      const seenIds = new Set<string>()
+      let listPrimed = false
+      const freshTimers = new Set<ReturnType<typeof setTimeout>>()
+      const netRowClass = (row: NetRow) => {
+        const names: string[] = []
+        if (isFailed(row.entry)) names.push('is-failed')
+        if (freshIds.has(row.id)) names.push('is-fresh')
+        return names.length ? names.join(' ') : undefined
+      }
 
       const captureSwitch = mount(Switch, {
         ariaLabel: tr('network.captureLabel'),
@@ -296,6 +304,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             }
           }, [h('span', { text: item.label }), h('span', { class: 'rdt-count', text: String(item.count) })]))
         }
+        filterOverflow.sync()
       }
 
       const viewRow = (entry: NetworkEntry): NetRow => {
@@ -335,6 +344,22 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderList = () => {
         const entries = rt.network.entries()
+        if (!listPrimed) {
+          for (const entry of entries) seenIds.add(entry.id)
+          listPrimed = true
+        } else {
+          for (const entry of entries) {
+            if (seenIds.has(entry.id)) continue
+            seenIds.add(entry.id)
+            freshIds.add(entry.id)
+            const timer = setTimeout(() => {
+              freshTimers.delete(timer)
+              freshIds.delete(entry.id)
+              table.el.querySelector(`[data-row-key="${CSS.escape(entry.id)}"]`)?.classList.remove('is-fresh')
+            }, 240)
+            freshTimers.add(timer)
+          }
+        }
         const alive = new Set(entries.map((entry) => entry.id))
         for (const id of rowCache.keys()) if (!alive.has(id)) rowCache.delete(id)
         if (lastViewedId && !alive.has(lastViewedId)) lastViewedId = null
@@ -669,6 +694,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         tips.dispose()
         master.dispose()
         table.dispose()
+        filterOverflow.dispose()
+        for (const timer of freshTimers) clearTimeout(timer)
         searchView.dispose()
         captureSwitch.dispose()
         clearButton.dispose()

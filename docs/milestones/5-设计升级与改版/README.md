@@ -1,7 +1,7 @@
 # 里程碑 5：设计升级与改版
 
-> 状态：**设计已定稿（待进入开发）**（2026-12-05 立项，同日定稿；工作分支 `feature_milestone_5`，日期按 Asia/Shanghai）。
-> 本里程碑 [PRD.md](./PRD.md)、[设计规范.md](./设计规范.md) 及 40 份 SVG 设计稿均已由用户确认定稿，并已同步回写根目录设计基线（`docs/设计规范.md`、`docs/components/Toggle.md`、`docs/components/Table.md`）。下一步交开发工程师拆解 `开发任务.md` 并进入代码实现，再由测试工程师对照验收。
+> 状态：**需求 1–8 已全部完成开发（待测试验收）**（2026-12-05 立项，同日增补并完成需求 8 Playground 重构开发；工作分支 `feature_milestone_5`，日期按 Asia/Shanghai）。
+> 本里程碑需求 1–7 的 [PRD.md](./PRD.md)、[设计规范.md](./设计规范.md) 及 40 份 SVG 设计稿已确认定稿并同步回写根目录设计基线（`docs/设计规范.md`、`docs/components/Toggle.md`、`docs/components/Table.md`）；需求 8「面向消费端的全新 Playground 重构设计」已完成设计规范（[设计规范.md](./设计规范.md) §7）、5 份 SVG 设计稿与全新重构实现，所有开发任务见 [开发任务.md](./开发任务.md)，现整体待测试工程师验收。
 
 ## 改版目标与视觉方向
 
@@ -24,8 +24,10 @@
 
 | 文档 / 设计稿 | 说明 | 链接 |
 | --- | --- | --- |
-| 产品需求文档（PRD） | 需求 1–7 业务规则、交互流转、S1/S2/S3/S6/N1 收口与验收口径 | [PRD.md](./PRD.md) |
-| 改版设计规范 | Token 升级表、Toggle 逐态表、视觉原则、框架与 34 组件改版明细 | [设计规范.md](./设计规范.md) |
+| 产品需求文档（PRD） | 需求 1–8 业务规则与收口口径（定稿）；需求 8 为方案 B（极简版）Playground 重构 | [PRD.md](./PRD.md) |
+| 改版设计规范 | Token 升级表、Toggle 逐态表、视觉原则、Playground 方案 B 规范 | [设计规范.md](./设计规范.md) |
+| **框架设计规范明细** | **4 大框架**（壳层停靠、悬浮球角色、CommandPalette、ListNavigation）逐项实现规格 | [框架设计规范明细.md](./框架设计规范明细.md) |
+| **组件设计规范明细** | **全量 34 个内置组件**逐一 Token、高光、双环焦点、状态矩阵与收口实现规格 | [组件设计规范明细.md](./组件设计规范明细.md) |
 | 设计系统与 Token 总览 | 表面海拔、5 主题矩阵、排版阶梯、双环焦点、滚动条 | [overview-design-system.svg](./assets/overview-design-system.svg) |
 | 新版面板全景与 6 页预览 | 完整面板壳层 + 配置/网络/存储/日志/快捷操作/设置全景 | [overview-panel-pages.svg](./assets/overview-panel-pages.svg) |
 
@@ -47,11 +49,22 @@
 | **布局（9）** | [Toolbar](./assets/components/Toolbar.svg) · [StatusBar](./assets/components/StatusBar.svg) · [TitleBar](./assets/components/TitleBar.svg) · [WindowControls](./assets/components/WindowControls.svg) · [SideNav](./assets/components/SideNav.svg) · [Section](./assets/components/Section.svg) · [ScrollArea](./assets/components/ScrollArea.svg) · [Splitter](./assets/components/Splitter.svg) · [Grid](./assets/components/Grid.svg) |
 | **浮层（4）** | [Tooltip](./assets/components/Tooltip.svg) · [Popover](./assets/components/Popover.svg) · [ContextMenu](./assets/components/ContextMenu.svg) · [Dialog](./assets/components/Dialog.svg) |
 
+### 四、全新 Playground 设计稿（5 份 SVG + 动效规范，需求 8 · 方案 B 极简版定稿）
+
+| 编号 | 设计主题 | 说明 | 设计稿 / 文档 |
+| --- | --- | --- | --- |
+| **01** | 产品总览页 | 52px 轻顶栏（3 组控件）、居中 Hero、单块三端代码卡、无框细线入口、「外观」气泡与 Light 对照 | [01-overview.svg](./assets/playground-plan-b/01-overview.svg) |
+| **02** | 接入指南页 | 两栏去 TOC、无框 6 篇目录、代码块内嵌三端 Tab、关键行高亮与现场验证 | [02-integration-guide.svg](./assets/playground-plan-b/02-integration-guide.svg) |
+| **03** | 业务实战案例页 | 4 大案例轻切换、左侧极简业务触发按钮与折叠代码、右侧停靠真实 DevTools 面板联动 | [03-showcase-recipes.svg](./assets/playground-plan-b/03-showcase-recipes.svg) |
+| **04** | 单组件独立文档页 | 34 组件四分组目录、居中单栏、「预览 / 代码」一体化实验台、单行核心开关与极简 API 表 | [04-component-doc.svg](./assets/playground-plan-b/04-component-doc.svg) |
+| **05** | 全局检索与响应式 | `⌘K` 全站检索浮层（双焦点域隔离）及 1024px / 390px 断点极简适配 | [05-search-and-responsive.svg](./assets/playground-plan-b/05-search-and-responsive.svg) |
+| **动效** | 交互体验与动效规范 | 克制动效 Token、逐模块微交互参数、减弱动效降级与静态验收 Demo | [Playground交互体验与动效规范.md](./Playground交互体验与动效规范.md) · [motion-demo.html](./assets/playground-plan-b/motion-demo.html) |
+
 ## 阶段推进与分工
 
 | 角色 | 职责与交付 | 状态 |
 | --- | --- | --- |
-| **产品经理** | 产出并定稿 [PRD.md](./PRD.md)（需求 1–7 及验收口径），归档时回写根目录 `PRD.md` | 已定稿 |
-| **设计师** | 定稿 [设计规范.md](./设计规范.md) 与 40 份 SVG 设计稿（含 Toggle 迭代 1），同步根目录 `设计规范.md`、`Toggle.md`、`Table.md` | 已定稿 |
-| **开发工程师** | 拆解 `开发任务.md`，实施 Tokens / Less / 壳层 / 组件与单测回归，必要时更新 `架构设计.md` | 待开始 |
-| **测试工程师** | 编写 `测试用例.md`、执行增量与全端回归验收、更新 `功能验收.md` 与归档 | 待开始 |
+| **产品经理** | 产出并维护 [PRD.md](./PRD.md)（需求 1–8 已定稿）。归档时回写根目录 `PRD.md` | 需求 1–8 已写入 PRD；根目录回写待归档 |
+| **设计师** | 需求 1–7 [设计规范.md](./设计规范.md) 与 40 份 SVG 设计稿已定稿并回写基线；需求 8 Playground 方案 B 极简版设计规范（§7）、5 份 SVG 与动效规范已定稿 | 需求 1–8 设计已定稿 |
+| **开发工程师** | 拆解 [开发任务.md](./开发任务.md)，已完成需求 1–7 与需求 8（方案 B）实施及配套单测 | 需求 1–8 开发完成，待测试验收 |
+| **测试工程师** | 需求 1–7 的 `测试用例.md` 与 E2E 脚本已编写、尚未执行；需求 8（Playground）用例与增量验收尚未编写。验收通过后更新 `功能验收.md` 并归档 | 待补需求 8 用例并执行验收 |

@@ -1,0 +1,2207 @@
+import {
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  CodeEditor,
+  ContextMenu,
+  DatePicker,
+  Dialog,
+  Empty,
+  Field,
+  Grid,
+  GridItem,
+  h,
+  icon,
+  Input,
+  JsonView,
+  KeyValue,
+  mount,
+  MultiSelect,
+  Popover,
+  Radio,
+  RadioGroup,
+  ScrollArea,
+  Section,
+  Segmented,
+  Select,
+  SideNav,
+  Splitter,
+  StatusBar,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  Textarea,
+  TitleBar,
+  Toggle,
+  Toolbar,
+  Tooltip,
+  WindowControls,
+  type ComponentHandle
+} from '@rinova/devtools'
+import type { FrameworkTab } from './state'
+import { el } from './utils/ui-helpers'
+
+export type DisposerList = Array<() => void>
+
+export interface ComponentScenario {
+  title: string
+  desc: string
+  render(stage: HTMLElement, disposers: DisposerList): void
+}
+
+export interface ComponentDemoSpec {
+  mountLive(opts: {
+    stage: HTMLElement
+    inspector: HTMLElement
+    eventBadge: HTMLElement
+    onCodeUpdate: (codes: Record<FrameworkTab, string>) => void
+    disposers: DisposerList
+  }): void
+  scenarios: ComponentScenario[]
+}
+
+function trackHandle<P, E, El extends HTMLElement>(
+  handle: ComponentHandle<P, E, El>,
+  disposers: DisposerList
+): ComponentHandle<P, E, El> {
+  disposers.push(() => handle.dispose())
+  return handle
+}
+
+function shortControlLabel(label: string): string {
+  return label.replace(/\s*\([^)]*\)/g, '').trim()
+}
+
+function addBoolControl(
+  inspector: HTMLElement,
+  label: string,
+  initial: boolean,
+  onToggle: (val: boolean) => void
+): void {
+  let cur = initial
+  const clean = shortControlLabel(label)
+  const btn = el('button', {
+    type: 'button',
+    className: 'pg-inline-pill',
+    'aria-pressed': String(cur),
+    title: label,
+    text: cur ? `${clean} ✓` : clean,
+    onClick: () => {
+      cur = !cur
+      btn.setAttribute('aria-pressed', String(cur))
+      btn.textContent = cur ? `${clean} ✓` : clean
+      onToggle(cur)
+    }
+  })
+  inspector.appendChild(btn)
+}
+
+function addSelectControl<T extends string>(
+  inspector: HTMLElement,
+  label: string,
+  options: readonly T[],
+  initial: T,
+  onChange: (val: T) => void
+): void {
+  const clean = shortControlLabel(label)
+  const select = el(
+    'select',
+    { className: 'pg-inline-select', 'aria-label': label, title: label },
+    options.map((opt) => {
+      const o = el('option', { value: opt, text: `${clean}: ${opt}` })
+      if (opt === initial) o.selected = true
+      return o
+    })
+  )
+  select.addEventListener('change', () => onChange(select.value as T))
+  inspector.appendChild(select)
+}
+
+function addHintControl(inspector: HTMLElement, text: string): void {
+  inspector.appendChild(
+    el('span', { text, style: 'font-size:11px;color:var(--rdt-text-tertiary);' })
+  )
+}
+
+const DEMO_SELECT_OPTIONS = [
+  { value: 'dev', label: 'DEV 开发环境', group: '常用环境' },
+  { value: 'gray', label: 'GRAY 灰度环境', group: '常用环境' },
+  { value: 'prod-mirror', label: 'PROD 只读镜像', group: '保护环境' },
+  { value: 'sandbox', label: 'Sandbox 沙箱（禁用）', group: '保护环境', disabled: true }
+]
+
+const DEMO_TABLE_ROWS = [
+  { id: '1', method: 'GET', status: 200, path: '/api/orders?page=1', cost: '38ms' },
+  { id: '2', method: 'POST', status: 500, path: '/api/orders/checkout', cost: '142ms' },
+  { id: '3', method: 'GET', status: 200, path: '/api/orders/slow-check', cost: '1200ms' },
+  { id: '4', method: 'PUT', status: 200, path: '/api/config/gateway', cost: '24ms' }
+]
+
+const DEMO_TABLE_COLUMNS = [
+  { key: 'method', title: '方法', width: '76px', sortable: true },
+  { key: 'status', title: '状态', width: '76px', sortable: true },
+  { key: 'path', title: '路径', width: '210px' },
+  { key: 'cost', title: '耗时', width: '84px', align: 'right' as const, sortable: true }
+]
+
+export function getComponentDemo(id: string): ComponentDemoSpec {
+  switch (id) {
+    case 'button':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let tone: 'default' | 'primary' | 'danger' | 'ghost' = 'primary'
+          let size: 'sm' | 'md' = 'md'
+          let disabled = false
+          let loading = false
+          let confirm = false
+          let clicks = 0
+
+          const wrap = el('div', { style: 'display:flex;gap:8px;align-items:center;' })
+          stage.appendChild(wrap)
+
+          const btn = trackHandle(
+            mount(
+              Button,
+              {
+                label: '提交变更',
+                tone,
+                size,
+                confirm,
+                onClick: () => {
+                  clicks += 1
+                  eventBadge.textContent = `onClick 触发 #${clicks}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          // Neighbour button to showcase zero layout shift on confirm
+          trackHandle(mount(Button, { label: '取消', tone: 'default', size }, wrap), disposers)
+
+          const sync = () => {
+            const label = confirm ? '删除环境' : '提交变更'
+            btn.setProps({ label, tone, size, disabled, loading, confirm })
+            onCodeUpdate({
+              native: `mount(Button, { label: '${label}', tone: '${tone}', size: '${size}'${confirm ? ", confirm: '确认删除？'" : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
+              vue: `<RdtButton label="${label}" tone="${tone}" size="${size}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
+              react: `<RdtButton label="${label}" tone="${tone}" size="${size}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`
+            })
+          }
+          addSelectControl(inspector, 'tone', ['default', 'primary', 'danger', 'ghost'], tone, (v) => {
+            tone = v
+            sync()
+          })
+          addSelectControl(inspector, 'size', ['sm', 'md'], size, (v) => {
+            size = v
+            sync()
+          })
+          addBoolControl(inspector, 'confirm (二次确认防跳变)', confirm, (v) => {
+            confirm = v
+            if (v) tone = 'danger'
+            sync()
+          })
+          addBoolControl(inspector, 'loading', loading, (v) => {
+            loading = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '四种语义语气与 sm 尺寸',
+            desc: 'Primary 顶部含 1px 微高光，Danger 专用于不可逆危险动作。',
+            render(stage, disposers) {
+              for (const tone of ['default', 'primary', 'danger', 'ghost'] as const) {
+                trackHandle(mount(Button, { label: tone, tone, size: 'sm' }, stage), disposers)
+              }
+            }
+          },
+          {
+            title: '两段式确认防跳变',
+            desc: '点击「危险操作」切换至「确认执行？」，按钮总宽锁定不挤动右侧邻近按钮。',
+            render(stage, disposers) {
+              trackHandle(
+                mount(Button, { label: '危险操作', tone: 'danger', confirm: '确认执行？' }, stage),
+                disposers
+              )
+              trackHandle(mount(Button, { label: '相邻基准按钮', tone: 'default' }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'toggle':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let value = true
+          let iconOnly = false
+          let size: 'sm' | 'md' = 'md'
+          let readonly = false
+          let loading = false
+          let disabled = false
+
+          const tgl = trackHandle(
+            mount(
+              Toggle,
+              {
+                label: '录制网络',
+                icon: 'activity',
+                value,
+                size,
+                onChange: (next) => {
+                  value = next
+                  eventBadge.textContent = `onChange -> ${String(next)}`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+
+          const sync = () => {
+            tgl.setProps({
+              label: iconOnly ? undefined : '录制网络',
+              ariaLabel: iconOnly ? '录制网络' : undefined,
+              icon: 'activity',
+              value,
+              size,
+              readonly,
+              loading,
+              disabled
+            })
+            onCodeUpdate({
+              native: `mount(Toggle, { ${iconOnly ? "ariaLabel: '录制网络'" : "label: '录制网络'"}, icon: 'activity', value: ${value}, size: '${size}'${readonly ? ', readonly: true' : ''}${loading ? ', loading: true' : ''} })`,
+              vue: `<RdtToggle ${iconOnly ? 'aria-label="录制网络"' : 'label="录制网络"'} icon="activity" v-model="recording" size="${size}"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtToggle ${iconOnly ? 'ariaLabel="录制网络"' : 'label="录制网络"'} icon="activity" value={${value}} size="${size}" onChange={setRecording}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'value (锁存开态)', value, (v) => {
+            value = v
+            sync()
+          })
+          addBoolControl(inspector, '仅图标 LED 灯槽', iconOnly, (v) => {
+            iconOnly = v
+            sync()
+          })
+          addSelectControl(inspector, 'size', ['sm', 'md'], size, (v) => {
+            size = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读虚线框)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'loading (滑块锁位)', loading, (v) => {
+            loading = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '带文案微拨动轨 vs Primary Button',
+            desc: '开态使用锁存浅底 + 右端通电白滑块，直观区别于实心 Primary Button。',
+            render(stage, disposers) {
+              trackHandle(mount(Toggle, { label: '录制中', icon: 'activity', defaultValue: true }, stage), disposers)
+              trackHandle(mount(Toggle, { label: '保留日志', defaultValue: false }, stage), disposers)
+              trackHandle(mount(Button, { label: '发送请求', tone: 'primary' }, stage), disposers)
+            }
+          },
+          {
+            title: '仅图标 LED 灯槽与只读锁定态',
+            desc: '紧凑方形键帽底部内嵌独立发光灯槽；只读态沿用 1px 虚线框且滑块锁定不动。',
+            render(stage, disposers) {
+              trackHandle(mount(Toggle, { ariaLabel: '开启抓包', icon: 'radar', defaultValue: true }, stage), disposers)
+              trackHandle(mount(Toggle, { ariaLabel: '过滤错误', icon: 'filter', defaultValue: false }, stage), disposers)
+              trackHandle(mount(Toggle, { label: '只读锁定', defaultValue: true, readonly: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'input':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let val = '/api/orders'
+          let type: 'text' | 'search' | 'password' = 'search'
+          let clearable = true
+          let mono = true
+          let readonly = false
+          let disabled = false
+
+          const wrap = el('div', { style: 'width:min(320px, 100%);' })
+          stage.appendChild(wrap)
+
+          const inp = trackHandle(
+            mount(
+              Input,
+              {
+                value: val,
+                type,
+                clearable,
+                mono,
+                prefixIcon: 'search',
+                placeholder: '过滤 URL / 关键字…',
+                ariaLabel: '示例输入框',
+                onInput: (v) => {
+                  val = v
+                  eventBadge.textContent = `onInput -> "${v}"`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+
+          const sync = () => {
+            inp.setProps({
+              value: val,
+              type,
+              clearable,
+              mono,
+              readonly,
+              disabled,
+              prefixIcon: type === 'search' ? 'search' : undefined,
+              placeholder: '过滤 URL / 关键字…',
+              ariaLabel: '示例输入框'
+            })
+            onCodeUpdate({
+              native: `mount(Input, { type: '${type}', value: '${val}', clearable: ${clearable}, mono: ${mono}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtInput v-model="query" type="${type}" clearable="${clearable}"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtInput value={query} type="${type}" clearable={${clearable}} onInput={setQuery}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addSelectControl(inspector, 'type', ['search', 'text', 'password'], type, (v) => {
+            type = v
+            sync()
+          })
+          addBoolControl(inspector, 'clearable', clearable, (v) => {
+            clearable = v
+            sync()
+          })
+          addBoolControl(inspector, 'mono', mono, (v) => {
+            mono = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读态 vs 禁用态对比',
+            desc: '只读态保持高对比文本与文本光标（可拖选复制）+ 虚线框；禁用态整体降淡。',
+            render(stage, disposers) {
+              const r = el('div', { style: 'width:220px;' })
+              const d = el('div', { style: 'width:220px;' })
+              stage.append(r, d)
+              trackHandle(mount(Input, { value: 'https://gray.api.rinova.dev', readonly: true, mono: true, ariaLabel: '只读网关' }, r), disposers)
+              trackHandle(mount(Input, { value: '已禁用字段', disabled: true, ariaLabel: '禁用字段' }, d), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'textarea':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let mono = true
+          let readonly = false
+          let disabled = false
+          const wrap = el('div', { style: 'width:min(340px, 100%);' })
+          stage.appendChild(wrap)
+
+          const ta = trackHandle(
+            mount(
+              Textarea,
+              {
+                defaultValue: '{\n  "gateway": "gray",\n  "timeoutMs": 3000\n}',
+                rows: 4,
+                mono,
+                ariaLabel: '请求载荷',
+                onInput: (v) => {
+                  eventBadge.textContent = `长度 ${v.length} 字符`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+
+          const sync = () => {
+            ta.setProps({
+              defaultValue: '{\n  "gateway": "gray",\n  "timeoutMs": 3000\n}',
+              rows: 4,
+              mono,
+              readonly,
+              disabled,
+              ariaLabel: '请求载荷'
+            })
+            onCodeUpdate({
+              native: `mount(Textarea, { rows: 4, mono: ${mono}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtTextarea v-model="body" :rows="4"${mono ? ' mono' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtTextarea value={body} rows={4}${mono ? ' mono' : ''}${readonly ? ' readonly' : ''} onInput={setBody} />`
+            })
+          }
+          addBoolControl(inspector, 'mono 等宽字体', mono, (v) => {
+            mono = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读长文本与主题化细滚动条',
+            desc: '超出设定行数时自动显示主题化 6px 细滑块滚动条，只读态仍可全选复制。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;max-width:340px;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(
+                  Textarea,
+                  {
+                    rows: 3,
+                    mono: true,
+                    readonly: true,
+                    value: 'Line 1: trace-id=tr-882a\nLine 2: gateway=gray\nLine 3: retry=false\nLine 4: region=cn-east',
+                    ariaLabel: '只读多行'
+                  },
+                  wrap
+                ),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'tag':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let tone: 'neutral' | 'ok' | 'warn' | 'error' | 'info' = 'ok'
+          const t = trackHandle(mount(Tag, { text: '200 OK', tone }, stage), disposers)
+          const sync = () => {
+            const txt = tone === 'error' ? '500 ERROR' : tone === 'warn' ? '1.8s SLOW' : tone === 'info' ? 'DEV' : tone === 'ok' ? '200 OK' : 'NEUTRAL'
+            t.setProps({ text: txt, tone })
+            onCodeUpdate({
+              native: `mount(Tag, { text: '${txt}', tone: '${tone}' })`,
+              vue: `<RdtTag text="${txt}" tone="${tone}" />`,
+              react: `<RdtTag text="${txt}" tone="${tone}" />`
+            })
+          }
+          addSelectControl(inspector, 'tone', ['neutral', 'ok', 'warn', 'error', 'info'], tone, (v) => {
+            tone = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '五种语义色调矩阵',
+            desc: '保持紧凑高度与柔和 1px 语义边框，适配 Dark 与 Light 双模式对比度。',
+            render(stage, disposers) {
+              for (const [text, tone] of [
+                ['DEFAULT', 'neutral'],
+                ['200 OK', 'ok'],
+                ['SLOW 1.2s', 'warn'],
+                ['500 ERR', 'error'],
+                ['DEV', 'info']
+              ] as const) {
+                trackHandle(mount(Tag, { text, tone }, stage), disposers)
+              }
+            }
+          }
+        ]
+      }
+
+    case 'segmented':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let val = 'all'
+          let readonly = false
+          let disabled = false
+          const items = [
+            { value: 'all', label: '全部' },
+            { value: 'fail', label: '失败' },
+            { value: 'slow', label: '慢请求' }
+          ]
+          const seg = trackHandle(
+            mount(
+              Segmented,
+              {
+                items,
+                value: val,
+                ariaLabel: '请求过滤',
+                onChange: (next) => {
+                  val = next
+                  eventBadge.textContent = `onChange -> "${next}"`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            seg.setProps({ items, value: val, readonly, disabled, ariaLabel: '请求过滤' })
+            onCodeUpdate({
+              native: `mount(Segmented, { items, value: '${val}'${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtSegmented v-model="filter" :items="items"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtSegmented items={items} value="${val}" onChange={setFilter}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addSelectControl(inspector, 'value', ['all', 'fail', 'slow'], val, (v) => {
+            val = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读锁定 vs 单项禁用',
+            desc: '只读态下维持当前选中胶囊可见，整槽呈虚线边界不可切换。',
+            render(stage, disposers) {
+              trackHandle(
+                mount(Segmented, {
+                  items: [
+                    { value: 'dark', label: '深色' },
+                    { value: 'light', label: '浅色' },
+                    { value: 'auto', label: '跟随' }
+                  ],
+                  defaultValue: 'dark'
+                }, stage),
+                disposers
+              )
+              trackHandle(
+                mount(Segmented, {
+                  items: [
+                    { value: 'dev', label: 'DEV' },
+                    { value: 'gray', label: 'GRAY' }
+                  ],
+                  defaultValue: 'gray',
+                  readonly: true
+                }, stage),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'switch':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let val = true
+          let readonly = false
+          let disabled = false
+          const sw = trackHandle(
+            mount(
+              Switch,
+              {
+                ariaLabel: '启用 Mock 响应',
+                value: val,
+                onChange: (next) => {
+                  val = next
+                  eventBadge.textContent = `onChange -> ${String(next)}`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            sw.setProps({ ariaLabel: '启用 Mock 响应', value: val, readonly, disabled })
+            onCodeUpdate({
+              native: `mount(Switch, { ariaLabel: '启用 Mock 响应', value: ${val}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtSwitch v-model="mock" aria-label="启用 Mock 响应"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtSwitch ariaLabel="启用 Mock 响应" value={${val}} onChange={setMock}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'value', val, (v) => {
+            val = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '禁用态开/关辨识 & 只读外环',
+            desc: '禁用状态下依然可以一眼分辨处于开态还是关态。',
+            render(stage, disposers) {
+              trackHandle(mount(Switch, { ariaLabel: '禁用开', value: true, disabled: true }, stage), disposers)
+              trackHandle(mount(Switch, { ariaLabel: '禁用关', value: false, disabled: true }, stage), disposers)
+              trackHandle(mount(Switch, { ariaLabel: '只读开', value: true, readonly: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'checkbox':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let checked = true
+          let indeterminate = false
+          let readonly = false
+          let disabled = false
+          const cb = trackHandle(
+            mount(
+              Checkbox,
+              {
+                label: '自动脱敏 Authorization 请求头',
+                checked,
+                indeterminate,
+                onChange: (next) => {
+                  checked = next
+                  indeterminate = false
+                  eventBadge.textContent = `onChange -> ${String(next)}`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            cb.setProps({ label: '自动脱敏 Authorization 请求头', checked, indeterminate, readonly, disabled })
+            onCodeUpdate({
+              native: `mount(Checkbox, { label: '自动脱敏请求头', checked: ${checked}, indeterminate: ${indeterminate}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtCheckbox v-model="redact" label="自动脱敏请求头"${indeterminate ? ' indeterminate' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtCheckbox label="自动脱敏请求头" checked={${checked}} indeterminate={${indeterminate}} onChange={setRedact}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'checked', checked, (v) => {
+            checked = v
+            sync()
+          })
+          addBoolControl(inspector, 'indeterminate (半选)', indeterminate, (v) => {
+            indeterminate = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '四态矩阵（未选 / 半选 / 选中 / 只读）',
+            desc: '支持整行标签点击，只读态维持原字色与虚线框。',
+            render(stage, disposers) {
+              trackHandle(mount(Checkbox, { label: '未选', defaultChecked: false }, stage), disposers)
+              trackHandle(mount(Checkbox, { label: '半选', indeterminate: true }, stage), disposers)
+              trackHandle(mount(Checkbox, { label: '只读已选', checked: true, readonly: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'radio':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let selected = 'right'
+          let readonly = false
+          let disabled = false
+          const wrap = el('div', { style: 'display:flex;gap:14px;flex-wrap:wrap;' })
+          stage.appendChild(wrap)
+          const r1 = trackHandle(
+            mount(Radio, { name: 'live-dock', label: '右侧停靠', checked: selected === 'right', onChange: () => { selected = 'right'; eventBadge.textContent = '选中：right'; sync() } }, wrap),
+            disposers
+          )
+          const r2 = trackHandle(
+            mount(Radio, { name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', onChange: () => { selected = 'bottom'; eventBadge.textContent = '选中：bottom'; sync() } }, wrap),
+            disposers
+          )
+          const sync = () => {
+            r1.setProps({ name: 'live-dock', label: '右侧停靠', checked: selected === 'right', readonly, disabled })
+            r2.setProps({ name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', readonly, disabled })
+            onCodeUpdate({
+              native: `mount(Radio, { name: 'dock', label: '右侧停靠', checked: ${selected === 'right'}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtRadio name="dock" label="右侧停靠" :checked="dock === 'right'"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtRadio name="dock" label="右侧停靠" checked={dock === 'right'}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addSelectControl(inspector, 'selected', ['right', 'bottom'], selected, (v) => {
+            selected = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读与禁用单选框',
+            desc: '只读态保留高可读与选中状态标识。',
+            render(stage, disposers) {
+              trackHandle(mount(Radio, { name: 's-ro', label: '只读已选', checked: true, readonly: true }, stage), disposers)
+              trackHandle(mount(Radio, { name: 's-dis', label: '禁用未选', checked: false, disabled: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'checkbox-group':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let orientation: 'horizontal' | 'vertical' = 'horizontal'
+          let readonly = false
+          let disabled = false
+          let values = ['fetch', 'xhr']
+          const options = [
+            { value: 'fetch', label: 'Fetch' },
+            { value: 'xhr', label: 'XMLHttpRequest' },
+            { value: 'socket', label: 'WebSocket' }
+          ]
+          const cg = trackHandle(
+            mount(
+              CheckboxGroup,
+              {
+                label: '网络采集协议',
+                options,
+                value: values,
+                orientation,
+                onChange: (next) => {
+                  values = [...next]
+                  eventBadge.textContent = `已选 [${values.join(', ')}]`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            cg.setProps({ label: '网络采集协议', options, value: values, orientation, readonly, disabled })
+            onCodeUpdate({
+              native: `mount(CheckboxGroup, { label: '网络采集协议', orientation: '${orientation}', value: ${JSON.stringify(values)} })`,
+              vue: `<RdtCheckboxGroup v-model="protocols" label="网络采集协议" orientation="${orientation}" :options="options" />`,
+              react: `<RdtCheckboxGroup label="网络采集协议" orientation="${orientation}" options={options} value={protocols} onChange={setProtocols} />`
+            })
+          }
+          addSelectControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
+            orientation = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (组只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled (组禁用)', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '垂直排列与单项禁用',
+            desc: '支持单项配置 disabled，水平排列在窄屏自动换行不裁切。',
+            render(stage, disposers) {
+              trackHandle(
+                mount(CheckboxGroup, {
+                  label: '日志导出字段',
+                  orientation: 'vertical',
+                  defaultValue: ['time', 'msg'],
+                  options: [
+                    { value: 'time', label: '时间戳' },
+                    { value: 'msg', label: '日志正文' },
+                    { value: 'stack', label: '源码堆栈（需 Sourcemap）', disabled: true }
+                  ]
+                }, stage),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'radio-group':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let orientation: 'horizontal' | 'vertical' = 'horizontal'
+          let readonly = false
+          let disabled = false
+          let value: string | null = 'faye'
+          const options = [
+            { value: 'faye', label: 'Faye' },
+            { value: 'prince', label: '王子' },
+            { value: 'cat', label: '肥猫' }
+          ]
+          const rg = trackHandle(
+            mount(
+              RadioGroup,
+              {
+                label: '悬浮球像素形象',
+                options,
+                value,
+                orientation,
+                onChange: (next) => {
+                  value = next
+                  eventBadge.textContent = `选中 -> ${String(next)}`
+                  sync()
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            rg.setProps({ label: '悬浮球像素形象', options, value, orientation, readonly, disabled })
+            onCodeUpdate({
+              native: `mount(RadioGroup, { label: '悬浮球像素形象', orientation: '${orientation}', value: '${value}' })`,
+              vue: `<RdtRadioGroup v-model="avatar" label="悬浮球像素形象" orientation="${orientation}" :options="options" />`,
+              react: `<RdtRadioGroup label="悬浮球像素形象" orientation="${orientation}" options={options} value={avatar} onChange={setAvatar} />`
+            })
+          }
+          addSelectControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
+            orientation = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '组级只读保持当前选定项',
+            desc: '只读态下允许键盘聚焦查看但不能改选或清空。',
+            render(stage, disposers) {
+              trackHandle(
+                mount(RadioGroup, {
+                  label: '停靠位置（只读）',
+                  value: 'right',
+                  readonly: true,
+                  options: [
+                    { value: 'left', label: '左侧' },
+                    { value: 'right', label: '右侧' },
+                    { value: 'bottom', label: '底部' }
+                  ]
+                }, stage),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'select':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let value: string | null = 'dev'
+          let searchable = true
+          let clearable = true
+          let readonly = false
+          let disabled = false
+          const wrap = el('div', { style: 'width:min(280px, 100%);' })
+          stage.appendChild(wrap)
+
+          const sel = trackHandle(
+            mount(
+              Select,
+              {
+                ariaLabel: '选择联调网关',
+                options: DEMO_SELECT_OPTIONS,
+                value,
+                searchable,
+                clearable,
+                onChange: (next) => {
+                  value = next
+                  eventBadge.textContent = `onChange -> ${String(next)}`
+                  sync()
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+
+          const sync = () => {
+            sel.setProps({
+              ariaLabel: '选择联调网关',
+              options: DEMO_SELECT_OPTIONS,
+              value,
+              searchable,
+              clearable,
+              readonly,
+              disabled
+            })
+            onCodeUpdate({
+              native: `mount(Select, { ariaLabel: '选择联调网关', options, value: ${JSON.stringify(value)}, searchable: ${searchable}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtSelect v-model="gateway" aria-label="选择联调网关" :options="options"${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtSelect ariaLabel="选择联调网关" options={options} value={gateway} onChange={setGateway}${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'searchable', searchable, (v) => {
+            searchable = v
+            sync()
+          })
+          addBoolControl(inspector, 'clearable', clearable, (v) => {
+            clearable = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读可展开查看)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          addBoolControl(inspector, 'disabled', disabled, (v) => {
+            disabled = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读展开查看（顶部显示「只读」角标）',
+            desc: '只读态下允许点击展开查看全部候选列表，隐藏清除按钮且不可改选。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:260px;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(Select, { ariaLabel: '只读网关', options: DEMO_SELECT_OPTIONS, value: 'gray', readonly: true, clearable: true }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'multi-select':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let value = ['dev', 'gray']
+          let searchable = true
+          let clearable = true
+          let readonly = false
+          const wrap = el('div', { style: 'width:min(300px, 100%);' })
+          stage.appendChild(wrap)
+          const ms = trackHandle(
+            mount(
+              MultiSelect,
+              {
+                ariaLabel: '多选生效环境',
+                options: DEMO_SELECT_OPTIONS,
+                value,
+                searchable,
+                clearable,
+                onChange: (next) => {
+                  value = [...next]
+                  eventBadge.textContent = `已选 ${value.length} 项`
+                  sync()
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            ms.setProps({ ariaLabel: '多选生效环境', options: DEMO_SELECT_OPTIONS, value, searchable, clearable, readonly })
+            onCodeUpdate({
+              native: `mount(MultiSelect, { ariaLabel: '多选生效环境', options, value: ${JSON.stringify(value)}, searchable: ${searchable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtMultiSelect v-model="envs" aria-label="多选生效环境" :options="options"${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtMultiSelect ariaLabel="多选生效环境" options={options} value={envs} onChange={setEnvs}${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'searchable', searchable, (v) => {
+            searchable = v
+            sync()
+          })
+          addBoolControl(inspector, 'clearable', clearable, (v) => {
+            clearable = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '连续勾选不关闭浮层 & 摘要截断',
+            desc: '多选时在菜单内连续复选不关闭弹层，触发器超长自动摘要计数。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:260px;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(MultiSelect, { ariaLabel: '只读多选', options: DEMO_SELECT_OPTIONS, value: ['dev', 'gray', 'prod-mirror'], readonly: true }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'date-picker':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let range = false
+          let readonly = false
+          let clearable = true
+          const wrap = el('div', { style: 'width:min(280px, 100%);' })
+          stage.appendChild(wrap)
+          const dp = trackHandle(
+            mount(
+              DatePicker,
+              {
+                ariaLabel: '日志筛选日期',
+                defaultValue: '2026-12-05',
+                range,
+                clearable,
+                onChange: (val) => {
+                  eventBadge.textContent = `onChange -> ${JSON.stringify(val)}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            dp.setProps({
+              ariaLabel: '日志筛选日期',
+              defaultValue: range ? (['2026-12-01', '2026-12-05'] as const) : '2026-12-05',
+              range,
+              readonly,
+              clearable
+            })
+            onCodeUpdate({
+              native: `mount(DatePicker, { ariaLabel: '筛选日期', range: ${range}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtDatePicker v-model="date" aria-label="筛选日期"${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtDatePicker ariaLabel="筛选日期" value={date} onChange={setDate}${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'range (区间选择)', range, (v) => {
+            range = v
+            sync()
+          })
+          addBoolControl(inspector, 'clearable', clearable, (v) => {
+            clearable = v
+            sync()
+          })
+          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+            readonly = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '区间模式与只读日历查看',
+            desc: '只读态可打开日历翻阅月份查看日期，顶部带「只读」标识。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:260px;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(DatePicker, { ariaLabel: '只读日期', range: true, value: ['2026-12-01', '2026-12-05'] as const, readonly: true }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'field':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let layout: 'vertical' | 'horizontal' = 'vertical'
+          let hasError = false
+          const wrap = el('div', { style: 'width:min(360px, 100%);' })
+          stage.appendChild(wrap)
+          const ctrl = trackHandle(mount(Input, { defaultValue: 'https://dev.api.rinova.dev', mono: true, ariaLabel: '网关地址' }), disposers)
+          const fld = trackHandle(
+            mount(Field, { label: '网关地址', layout, hint: '支持本地或灰度域名', control: ctrl.el }, wrap),
+            disposers
+          )
+          const sync = () => {
+            fld.setProps({
+              label: '网关地址',
+              layout,
+              hint: '支持本地或灰度域名',
+              error: hasError ? '请输入以 https:// 开头的有效地址' : undefined,
+              control: ctrl.el
+            })
+            onCodeUpdate({
+              native: `mount(Field, { label: '网关地址', layout: '${layout}', ${hasError ? "error: '地址无效'" : "hint: '支持本地或灰度域名'"}, control: input.el })`,
+              vue: `<RdtField label="网关地址" layout="${layout}"${hasError ? ' error="地址无效"' : ' hint="支持本地或灰度域名"'}>\n  <RdtInput v-model="url" />\n</RdtField>`,
+              react: `<RdtField label="网关地址" layout="${layout}"${hasError ? ' error="地址无效"' : ' hint="支持本地或灰度域名"'}>\n  <RdtInput value={url} onInput={setUrl} />\n</RdtField>`
+            })
+          }
+          addSelectControl(inspector, 'layout', ['vertical', 'horizontal'], layout, (v) => {
+            layout = v
+            sync()
+          })
+          addBoolControl(inspector, '显示校验错误 error', hasError, (v) => {
+            hasError = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '水平布局表单行',
+            desc: '适合设置面板与紧凑配置栏，自动关联 aria-describedby。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;max-width:360px;' })
+              stage.appendChild(wrap)
+              const sw = trackHandle(mount(Switch, { ariaLabel: '保留日志', defaultValue: true }), disposers)
+              trackHandle(mount(Field, { label: '刷新后保留请求', layout: 'horizontal', hint: '最多保留 500 条', control: sw.el }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    // ---------- 数据展示 (6) ----------
+    case 'table':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let dense = false
+          let columnSettings = true
+          let activeKey: string | null = '2'
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const tbl = trackHandle(
+            mount(
+              Table,
+              {
+                ariaLabel: '网络请求列表',
+                columns: DEMO_TABLE_COLUMNS,
+                rows: DEMO_TABLE_ROWS,
+                rowKey: 'id',
+                activeRowKey: activeKey,
+                columnSettings,
+                dense,
+                maxHeight: 190,
+                onRowClick: (_key, row) => {
+                  const r = row as { id: string; path: string }
+                  activeKey = r.id
+                  eventBadge.textContent = `激活行 ${r.path}`
+                  sync()
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            tbl.setProps({
+              ariaLabel: '网络请求列表',
+              columns: DEMO_TABLE_COLUMNS,
+              rows: DEMO_TABLE_ROWS,
+              rowKey: 'id',
+              activeRowKey: activeKey,
+              columnSettings,
+              dense,
+              maxHeight: 190
+            })
+            onCodeUpdate({
+              native: `mount(Table, { columns, rows, rowKey: 'id', columnSettings: ${columnSettings}, dense: ${dense}, maxHeight: 240 })`,
+              vue: `<RdtTable :columns="columns" :rows="rows" row-key="id" :column-settings="${columnSettings}"${dense ? ' dense' : ''} :max-height="240" />`,
+              react: `<RdtTable columns={columns} rows={rows} rowKey="id" columnSettings={${columnSettings}}${dense ? ' dense' : ''} maxHeight={240} />`
+            })
+          }
+          addBoolControl(inspector, 'columnSettings (表头列设置)', columnSettings, (v) => {
+            columnSettings = v
+            sync()
+          })
+          addBoolControl(inspector, 'dense 紧凑行高', dense, (v) => {
+            dense = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '表头右侧可见列设置入口 + 细滚动条',
+            desc: '点击表头最右侧图标、右键表头或聚焦按 Shift+F10 均可切换列显隐（至少保留一列）。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(Table, { ariaLabel: '列设置示例表', columns: DEMO_TABLE_COLUMNS, rows: DEMO_TABLE_ROWS, rowKey: 'id', columnSettings: true, maxHeight: 150 }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'json-view':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let depth = 1
+          let large = false
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const smallData = {
+            code: '200',
+            traceId: 'tr-20261205-882a',
+            createdAt: new Date('2026-12-05T08:00:00Z'),
+            payload: { gateway: 'gray', items: ['ORD-01', 'ORD-02'] }
+          }
+          const largeList = Array.from({ length: 105 }, (_, i) => ({ id: i + 1, sku: `RNV-${1000 + i}`, ok: i % 5 !== 0 }))
+          const jv = trackHandle(
+            mount(
+              JsonView,
+              {
+                value: smallData,
+                depth,
+                onCopy: (res) => {
+                  eventBadge.textContent = `已复制：${res.text.slice(0, 28)}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            jv.setProps({ value: large ? largeList : smallData, depth })
+            onCodeUpdate({
+              native: `mount(JsonView, { value: data, depth: ${depth} })`,
+              vue: `<RdtJsonView :value="data" :depth="${depth}" />`,
+              react: `<RdtJsonView value={data} depth={${depth}} />`
+            })
+          }
+          addBoolControl(inspector, '大数组自动分页定高 (105项)', large, (v) => {
+            large = v
+            sync()
+          })
+          addSelectControl(inspector, 'depth', ['0', '1', '2'], String(depth), (v) => {
+            depth = Number(v)
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '大数组分页定高与末页不跳高',
+            desc: '超过 100 项数组自动分页并锁定树区高度，翻到第 2 页（仅 5 项）时底部分页条位置纹丝不动。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(JsonView, { value: Array.from({ length: 103 }, (_, i) => ({ idx: i + 1, status: 'ok' })), depth: 0 }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'key-value':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let columns = 2
+          let compact = false
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const items = [
+            { key: '请求方法', value: 'POST' },
+            { key: '状态码', value: '500 Internal Error' },
+            { key: 'TraceId', value: 'tr-20261205-882a', copyable: true },
+            { key: '请求 URL', value: 'https://gray.api.rinova.dev/api/orders/checkout', copyable: true }
+          ]
+          const kv = trackHandle(
+            mount(
+              KeyValue,
+              {
+                items,
+                columns,
+                compact,
+                onCopy: (res) => {
+                  eventBadge.textContent = `已复制：${res.text}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            kv.setProps({ items, columns, compact })
+            onCodeUpdate({
+              native: `mount(KeyValue, { items, columns: ${columns}, compact: ${compact} })`,
+              vue: `<RdtKeyValue :items="items" :columns="${columns}"${compact ? ' compact' : ''} />`,
+              react: `<RdtKeyValue items={items} columns={${columns}}${compact ? ' compact' : ''} />`
+            })
+          }
+          addSelectControl(inspector, 'columns', ['1', '2'], String(columns), (v) => {
+            columns = Number(v)
+            sync()
+          })
+          addBoolControl(inspector, 'compact', compact, (v) => {
+            compact = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '长值截断与完整值复制',
+            desc: '超长 URL 自动单行省略，点击行尾复制按钮仍写入完整值。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(KeyValue, {
+                  columns: 1,
+                  compact: true,
+                  items: [{ key: 'Authorization', value: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo.payload', copyable: true }]
+                }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'code-editor':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let editable = false
+          let lineNumbers = true
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const sample = `{\n  "gateway": "gray",\n  "mockEnabled": true,\n  "redact": ["authorization", "token"]\n}`
+          const ce = trackHandle(
+            mount(
+              CodeEditor,
+              {
+                code: sample,
+                language: 'json',
+                editable,
+                lineNumbers,
+                onChange: (next) => {
+                  eventBadge.textContent = `已编辑 (${next.length} 字符)`
+                },
+                onCopy: () => {
+                  eventBadge.textContent = '已复制代码全文'
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            ce.setProps({ code: sample, language: 'json', editable, lineNumbers, toolbar: true, searchable: true })
+            onCodeUpdate({
+              native: `mount(CodeEditor, { code, language: 'json', editable: ${editable}, lineNumbers: ${lineNumbers} })`,
+              vue: `<RdtCodeEditor :code="code" language="json"${editable ? ' editable' : ''} />`,
+              react: `<RdtCodeEditor code={code} language="json"${editable ? ' editable' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'editable (含格式化按钮)', editable, (v) => {
+            editable = v
+            sync()
+          })
+          addBoolControl(inspector, 'lineNumbers', lineNumbers, (v) => {
+            lineNumbers = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '只读预览 vs 可编辑 JSON 格式化',
+            desc: '开启 editable 后工具栏自动出现「格式化」按钮，支持内置搜索上/下跳转。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(CodeEditor, { code: '{"a":1,"b":[2,3]}', language: 'json', editable: true, lineNumbers: true }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'tabs':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let placement: 'top' | 'left' = 'top'
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const items = [
+            { key: 'headers', label: '请求头', badge: 6, content: h('div', { style: 'padding:10px;font-size:12px;', text: 'Content-Type: application/json' }) },
+            { key: 'body', label: '响应体', content: h('div', { style: 'padding:10px;font-size:12px;', text: '{ "code": "200", "ok": true }' }) },
+            { key: 'timing', label: '耗时（禁用）', disabled: true, content: '不可用' }
+          ]
+          const tb = trackHandle(
+            mount(
+              Tabs,
+              {
+                items,
+                placement,
+                defaultActiveKey: 'headers',
+                onChange: (key) => {
+                  eventBadge.textContent = `切换至 ${key}`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            tb.setProps({ items, placement, defaultActiveKey: 'headers' })
+            onCodeUpdate({
+              native: `mount(Tabs, { items, placement: '${placement}', defaultActiveKey: 'headers' })`,
+              vue: `<RdtTabs :items="items" placement="${placement}" default-active-key="headers" />`,
+              react: `<RdtTabs items={items} placement="${placement}" defaultActiveKey="headers" />`
+            })
+          }
+          addSelectControl(inspector, 'placement', ['top', 'left'], placement, (v) => {
+            placement = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '左侧纵向 Tabs（适合设置/详情分栏）',
+            desc: '支持方向键切换并自动跳过禁用标签页。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(Tabs, {
+                  placement: 'left',
+                  items: [
+                    { key: 'ls', label: 'localStorage', badge: 4, content: h('div', { style: 'padding:10px;font-size:12px;', text: '4 个本地键' }) },
+                    { key: 'ss', label: 'sessionStorage', badge: 1, content: h('div', { style: 'padding:10px;font-size:12px;', text: '1 个会话键' }) }
+                  ]
+                }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'empty':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let compact = false
+          let withAction = true
+          const em = trackHandle(
+            mount(
+              Empty,
+              {
+                text: '当前筛选条件下没有网络请求',
+                icon: 'radar',
+                compact,
+                action: mount(Button, { label: '重置过滤', size: 'sm', onClick: () => { eventBadge.textContent = '触发重置动作' } }).el
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            const act = withAction
+              ? trackHandle(mount(Button, { label: '重置过滤', size: 'sm', onClick: () => { eventBadge.textContent = '触发重置动作' } }), disposers).el
+              : undefined
+            em.setProps({ text: '当前筛选条件下没有网络请求', icon: 'radar', compact, action: act })
+            onCodeUpdate({
+              native: `mount(Empty, { text: '暂无数据', icon: 'radar', compact: ${compact} })`,
+              vue: `<RdtEmpty text="暂无数据" icon="radar"${compact ? ' compact' : ''} />`,
+              react: `<RdtEmpty text="暂无数据" icon="radar"${compact ? ' compact' : ''} />`
+            })
+          }
+          addBoolControl(inspector, 'compact 紧凑态', compact, (v) => {
+            compact = v
+            sync()
+          })
+          addBoolControl(inspector, '显示恢复动作按钮', withAction, (v) => {
+            withAction = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '标准空状态 vs compact 紧凑态',
+            desc: 'compact 模式减少上下留白，适合嵌入窄侧栏或弹层列表。',
+            render(stage, disposers) {
+              trackHandle(mount(Empty, { text: '暂无日志记录', icon: 'terminal', compact: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    // ---------- 布局 (9) ----------
+    case 'toolbar':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const search = trackHandle(mount(Input, { type: 'search', placeholder: '过滤路径…', prefixIcon: 'search', ariaLabel: '过滤' }), disposers)
+          const tgl = trackHandle(mount(Toggle, { label: '录制', icon: 'activity', defaultValue: true, size: 'sm' }), disposers)
+          const clr = trackHandle(mount(Button, { label: '清空', icon: 'trash', size: 'sm' }), disposers)
+          trackHandle(mount(Toolbar, { content: search.el, actions: [tgl.el, clr.el] }, wrap), disposers)
+          addHintControl(inspector, '单行 Toolbar：左侧筛选区 + 右对齐动作区')
+          onCodeUpdate({
+            native: `mount(Toolbar, { content: search.el, actions: [recordToggle.el, clearBtn.el] })`,
+            vue: `<RdtToolbar>\n  <template #default><RdtInput type="search" /></template>\n  <template #actions><RdtToggle label="录制" /><RdtButton label="清空" /></template>\n</RdtToolbar>`,
+            react: `<RdtToolbar content={<RdtInput type="search" />} actions={<><RdtToggle label="录制" /><RdtButton label="清空" /></>} />`
+          })
+        },
+        scenarios: [
+          {
+            title: '带标题的紧凑工具栏',
+            desc: '支持传 title 与多组控件，保持统一工具条高度。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              const b = trackHandle(mount(Button, { label: '刷新', icon: 'refresh-cw', size: 'sm' }), disposers)
+              trackHandle(mount(Toolbar, { title: '存储键列表', actions: b.el }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'status-bar':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const status = h('span', { text: '● 12 条请求 · 2 个异常' })
+          const detail = h('span', { text: 'Search ⌘K' })
+          trackHandle(mount(StatusBar, { status, detail }, wrap), disposers)
+          addHintControl(inspector, '面板底部轻薄信息栏：左侧实时计数，右侧快捷键提示')
+          onCodeUpdate({
+            native: `mount(StatusBar, { status: '12 条请求 · 2 异常', detail: 'Search ⌘K' })`,
+            vue: `<RdtStatusBar status="12 条请求 · 2 异常" detail="Search ⌘K" />`,
+            react: `<RdtStatusBar status="12 条请求 · 2 异常" detail="Search ⌘K" />`
+          })
+        },
+        scenarios: [
+          {
+            title: '多状态节点拼装',
+            desc: '可传入自定义 Tag 与键帽按钮元素组合。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              const t = trackHandle(mount(Tag, { text: '已暂停采集', tone: 'warn' }), disposers)
+              trackHandle(mount(StatusBar, { status: t.el, detail: '⌘K 命令面板' }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'title-bar':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let avatar: 'faye' | 'prince' | 'princess' | 'cat' = 'faye'
+          let maximized = false
+          const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
+          stage.appendChild(wrap)
+          const wc = trackHandle(mount(WindowControls, { maximized }), disposers)
+          const tb = trackHandle(
+            mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el }, wrap),
+            disposers
+          )
+          const sync = () => {
+            wc.setProps({ maximized })
+            tb.setProps({ appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el })
+            onCodeUpdate({
+              native: `mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', pageTitle: '网络 · Network', avatar: '${avatar}' })`,
+              vue: `<RdtTitleBar app-name="Rinova Store" env-label="DEV" page-title="网络 · Network" avatar="${avatar}" />`,
+              react: `<RdtTitleBar appName="Rinova Store" envLabel="DEV" pageTitle="网络 · Network" avatar="${avatar}" />`
+            })
+          }
+          addSelectControl(inspector, 'avatar (像素品牌标)', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
+            avatar = v
+            sync()
+          })
+          addBoolControl(inspector, 'maximized', maximized, (v) => {
+            maximized = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '远程环境标示区分',
+            desc: 'envLocal=false 时微标呈现远程提示色，醒目提醒当前非本机环境。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
+              stage.appendChild(wrap)
+              trackHandle(mount(TitleBar, { appName: 'Order Admin', envLabel: 'GRAY', envLocal: false, pageTitle: '配置' }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'window-controls':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let maximized = false
+          const wc = trackHandle(
+            mount(
+              WindowControls,
+              {
+                maximized,
+                onToggleMaximize: () => {
+                  maximized = !maximized
+                  eventBadge.textContent = maximized ? '切换为放大态' : '切换为还原态'
+                  sync()
+                },
+                onClose: () => {
+                  eventBadge.textContent = '触发关闭面板回调'
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            wc.setProps({
+              maximized,
+              onToggleMaximize: () => {
+                maximized = !maximized
+                eventBadge.textContent = maximized ? '切换为放大态' : '切换为还原态'
+                sync()
+              },
+              onClose: () => {
+                eventBadge.textContent = '触发关闭面板回调'
+              }
+            })
+            onCodeUpdate({
+              native: `mount(WindowControls, { maximized: ${maximized}, onToggleMaximize, onClose })`,
+              vue: `<RdtWindowControls :maximized="${maximized}" @toggle-maximize="toggle" @close="close" />`,
+              react: `<RdtWindowControls maximized={${maximized}} onToggleMaximize={toggle} onClose={close} />`
+            })
+          }
+          addBoolControl(inspector, 'maximized', maximized, (v) => {
+            maximized = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '精简双按钮规范',
+            desc: '仅保留「放大/还原」与「关闭」两枚按钮，关闭按钮悬停时切换警示红。',
+            render(stage, disposers) {
+              trackHandle(mount(WindowControls, { maximized: true }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'side-nav':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          const items = (['sliders-horizontal', 'globe', 'database', 'terminal'] as const).map((ic, idx) =>
+            h('button', {
+              type: 'button',
+              className: idx === 1 ? 'rdt-rail__item is-active' : 'rdt-rail__item',
+              'aria-label': ic,
+              onclick: () => {
+                eventBadge.textContent = `激活导航项：${ic}`
+              }
+            }, icon(ic, 15, 1.8))
+          )
+          const footer = [
+            h('button', { type: 'button', className: 'rdt-rail__item', 'aria-label': 'settings' }, icon('settings', 15, 1.8))
+          ]
+          trackHandle(mount(SideNav, { ariaLabel: '示例侧栏', items, footer }, stage), disposers)
+          addHintControl(inspector, 'Icon Rail 结构：主导航区 + 吸底工具区')
+          onCodeUpdate({
+            native: `mount(SideNav, { ariaLabel: '面板导航', items, footer })`,
+            vue: `<RdtSideNav aria-label="面板导航" :items="items" :footer="footer" />`,
+            react: `<RdtSideNav ariaLabel="面板导航" items={items} footer={footer} />`
+          })
+        },
+        scenarios: [
+          {
+            title: '中性激活竖条与吸底设置钮',
+            desc: '聚焦与激活通过左侧 2px 中性竖条区分，底部固定放置外观/设置入口。',
+            render(stage, disposers) {
+              const items = [
+                h('button', { type: 'button', className: 'rdt-rail__item is-active', 'aria-label': '配置' }, icon('sliders-horizontal', 15, 1.8)),
+                h('button', { type: 'button', className: 'rdt-rail__item', 'aria-label': '快捷操作' }, icon('zap', 15, 1.8))
+              ]
+              trackHandle(mount(SideNav, { ariaLabel: '精简侧栏', items }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'section':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let collapsible = true
+          let defaultOpen = true
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const sec = trackHandle(
+            mount(
+              Section,
+              {
+                title: '环境配置分组',
+                collapsible,
+                defaultOpen,
+                content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: '内部可容纳任意表单控件、KeyValue 或 Table 组件。' })
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            sec.setProps({
+              title: '环境配置分组',
+              collapsible,
+              defaultOpen,
+              content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: '内部可容纳任意表单控件、KeyValue 或 Table 组件。' })
+            })
+            onCodeUpdate({
+              native: `mount(Section, { title: '环境配置分组', collapsible: ${collapsible}, defaultOpen: ${defaultOpen}, content })`,
+              vue: `<RdtSection title="环境配置分组"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' default-open' : ''}>\n  ...\n</RdtSection>`,
+              react: `<RdtSection title="环境配置分组"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' defaultOpen' : ''}>\n  ...\n</RdtSection>`
+            })
+          }
+          addBoolControl(inspector, 'collapsible', collapsible, (v) => {
+            collapsible = v
+            sync()
+          })
+          addBoolControl(inspector, 'defaultOpen', defaultOpen, (v) => {
+            defaultOpen = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '静态分组卡片（不可折叠）',
+            desc: '用于设置页与详情页中的固定模块分区，自带 1px 顶部微高光。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              trackHandle(mount(Section, { title: '静态卡片标题', content: '卡片内容区域' }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'scroll-area':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let maxHeight = 140
+          const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;background:var(--rdt-surface);padding:6px;' })
+          stage.appendChild(wrap)
+          const rows = Array.from({ length: 14 }, (_, i) =>
+            h('div', { style: 'padding:6px 10px;border-bottom:1px solid var(--rdt-border-subtle);font-size:12px;', text: `日志行 #${i + 1} · GET /api/orders -> 200 OK` })
+          )
+          const sa = trackHandle(mount(ScrollArea, { content: rows, maxHeight, ariaLabel: '示例滚动区' }, wrap), disposers)
+          const sync = () => {
+            sa.setProps({ content: rows, maxHeight, ariaLabel: '示例滚动区' })
+            onCodeUpdate({
+              native: `mount(ScrollArea, { maxHeight: ${maxHeight}, content: rows })`,
+              vue: `<RdtScrollArea :max-height="${maxHeight}">...</RdtScrollArea>`,
+              react: `<RdtScrollArea maxHeight={${maxHeight}}>...</RdtScrollArea>`
+            })
+          }
+          addSelectControl(inspector, 'maxHeight', ['100', '140', '200'], String(maxHeight), (v) => {
+            maxHeight = Number(v)
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '主题化细滑块滚动条',
+            desc: '透明轨道 + 低饱和滑块（悬停提亮），消除原生亮白滚动条。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:6px;padding:4px;' })
+              stage.appendChild(wrap)
+              const rows = Array.from({ length: 8 }, (_, i) => h('div', { style: 'padding:5px 8px;font-size:11.5px;', text: `Item ${i + 1}` }))
+              trackHandle(mount(ScrollArea, { maxHeight: 110, content: rows }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'splitter':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let direction: 'horizontal' | 'vertical' = 'horizontal'
+          const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
+          stage.appendChild(wrap)
+          const first = h('div', { style: 'padding:12px;font-size:12px;', text: '主列表区（拖拽中间分割线或键盘方向键调整）' })
+          const second = h('div', { style: 'padding:12px;font-size:12px;color:var(--rdt-text-secondary);', text: '详情检视区（双击分割线复位）' })
+          const sp = trackHandle(
+            mount(
+              Splitter,
+              {
+                direction,
+                height: 160,
+                defaultSize: 220,
+                minSize: 100,
+                maxSize: 360,
+                first,
+                second,
+                onResize: (sz) => {
+                  eventBadge.textContent = `当前尺寸 ${Math.round(sz)}px`
+                }
+              },
+              wrap
+            ),
+            disposers
+          )
+          const sync = () => {
+            sp.setProps({
+              direction,
+              height: 160,
+              defaultSize: direction === 'horizontal' ? 220 : 80,
+              minSize: 60,
+              maxSize: 360,
+              first,
+              second
+            })
+            onCodeUpdate({
+              native: `mount(Splitter, { direction: '${direction}', height: 240, defaultSize: 220, first, second })`,
+              vue: `<RdtSplitter direction="${direction}" :height="240" :default-size="220" />`,
+              react: `<RdtSplitter direction="${direction}" height={240} defaultSize={220} first={list} second={detail} />`
+            })
+          }
+          addSelectControl(inspector, 'direction', ['horizontal', 'vertical'], direction, (v) => {
+            direction = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '上下分栏模式 (vertical)',
+            desc: '适用于底部停靠面板或请求/响应体上下对照。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
+              stage.appendChild(wrap)
+              trackHandle(
+                mount(Splitter, { direction: 'vertical', height: 140, defaultSize: 68, minSize: 40, first: h('div', { style: 'padding:8px;font-size:12px;', text: '上栏' }), second: h('div', { style: 'padding:8px;font-size:12px;', text: '下栏' }) }, wrap),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'grid':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let columns = 2
+          const wrap = el('div', { style: 'width:100%;' })
+          stage.appendChild(wrap)
+          const card = (txt: string) =>
+            h('div', { style: 'padding:10px;border-radius:6px;background:var(--rdt-surface);border:1px solid var(--rdt-border);font-size:12px;', text: txt })
+          const c1 = trackHandle(mount(GridItem, { content: card('动作 A · 刷新列表') }), disposers)
+          const c2 = trackHandle(mount(GridItem, { content: card('动作 B · 清空缓存') }), disposers)
+          const c3 = trackHandle(mount(GridItem, { colSpan: 'full', content: card('GridItem (colSpan: "full") · 跨满整行动作') }), disposers)
+          const gr = trackHandle(mount(Grid, { columns, gap: 'sm', content: [c1.el, c2.el, c3.el] }, wrap), disposers)
+          const sync = () => {
+            gr.setProps({ columns, gap: 'sm', content: [c1.el, c2.el, c3.el] })
+            onCodeUpdate({
+              native: `mount(Grid, { columns: ${columns}, gap: 'sm', content: [item1.el, item2.el, fullItem.el] })`,
+              vue: `<RdtGrid :columns="${columns}" gap="sm">\n  <RdtGridItem col-span="full">...</RdtGridItem>\n</RdtGrid>`,
+              react: `<RdtGrid columns={${columns}} gap="sm">\n  <RdtGridItem colSpan="full">...</RdtGridItem>\n</RdtGrid>`
+            })
+          }
+          addSelectControl(inspector, 'columns', ['1', '2', '3'], String(columns), (v) => {
+            columns = Number(v)
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: 'minColumnWidth 自动响应式列数',
+            desc: '随面板或容器宽度变化自动增减列数，无需手写媒体查询。',
+            render(stage, disposers) {
+              const wrap = el('div', { style: 'width:100%;' })
+              stage.appendChild(wrap)
+              const boxes = ['卡片 1', '卡片 2', '卡片 3'].map((t) =>
+                h('div', { style: 'padding:10px;border-radius:6px;background:var(--rdt-surface);border:1px solid var(--rdt-border);font-size:12px;', text: t })
+              )
+              trackHandle(mount(Grid, { minColumnWidth: 120, gap: 'sm', content: boxes }, wrap), disposers)
+            }
+          }
+        ]
+      }
+
+    // ---------- 浮层 (4) ----------
+    case 'tooltip':
+      return {
+        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+          let placement: 'top' | 'bottom' | 'left' | 'right' = 'top'
+          const trigger = trackHandle(mount(Button, { label: '悬停或聚焦查看 Tooltip', tone: 'default' }), disposers).el
+          const tip = trackHandle(
+            mount(Tooltip, { text: '打开命令面板 · 快捷键 ⌘K', placement, trigger }, stage),
+            disposers
+          )
+          const sync = () => {
+            tip.setProps({ text: '打开命令面板 · 快捷键 ⌘K', placement, trigger })
+            onCodeUpdate({
+              native: `mount(Tooltip, { text: '快捷键 ⌘K', placement: '${placement}', trigger })`,
+              vue: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`,
+              react: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`
+            })
+          }
+          addSelectControl(inspector, 'placement', ['top', 'bottom', 'left', 'right'], placement, (v) => {
+            placement = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '四向定位与焦点触发',
+            desc: '鼠标悬停与键盘 Tab 聚焦均可唤出提示，Esc 立即收起。',
+            render(stage, disposers) {
+              for (const p of ['top', 'bottom'] as const) {
+                const btn = trackHandle(mount(Button, { label: `方向 ${p}`, size: 'sm' }), disposers).el
+                trackHandle(mount(Tooltip, { text: `弹出方向：${p}`, placement: p, trigger: btn }, stage), disposers)
+              }
+            }
+          }
+        ]
+      }
+
+    case 'popover':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let placement: 'bottom' | 'top' | 'right' = 'bottom'
+          const trigger = trackHandle(mount(Button, { label: '点击展开 Popover', tone: 'primary' }), disposers).el
+          const body = h('div', { style: 'padding:10px;display:flex;flex-direction:column;gap:8px;min-width:200px;' }, [
+            h('div', { style: 'font-size:12px;font-weight:600;', text: '快捷环境切换' }),
+            h('div', { style: 'font-size:11.5px;color:var(--rdt-text-secondary);', text: '支持内嵌表单、筛选条件或确认按钮，按 Esc 自动关闭并归还焦点。' })
+          ])
+          const pop = trackHandle(
+            mount(
+              Popover,
+              {
+                placement,
+                trigger,
+                content: body,
+                onOpen: () => { eventBadge.textContent = 'Popover 已打开' },
+                onClose: (r) => { eventBadge.textContent = `Popover 已关闭 (${r})` }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            pop.setProps({ placement, trigger, content: body })
+            onCodeUpdate({
+              native: `mount(Popover, { placement: '${placement}', trigger, content })`,
+              vue: `<RdtPopover placement="${placement}">\n  <template #trigger><RdtButton label="展开" /></template>\n  <div>气泡内容</div>\n</RdtPopover>`,
+              react: `<RdtPopover placement="${placement}" trigger={<RdtButton label="展开" />} content={<div>气泡内容</div>} />`
+            })
+          }
+          addSelectControl(inspector, 'placement', ['bottom', 'top', 'right'], placement, (v) => {
+            placement = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '1px 顶部微高光与边界自动翻转',
+            desc: '靠近视口边缘时自动翻转方向，避免浮层被裁切。',
+            render(stage, disposers) {
+              const btn = trackHandle(mount(Button, { label: '查看说明气泡', size: 'sm' }), disposers).el
+              trackHandle(mount(Popover, { trigger: btn, content: h('div', { style: 'padding:10px;font-size:12px;', text: '点击外部或按 Esc 即可关闭' }) }, stage), disposers)
+            }
+          }
+        ]
+      }
+
+    case 'context-menu':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          const area = h(
+            'div',
+            {
+              tabIndex: 0,
+              style: 'padding:18px 24px;border-radius:8px;border:1px dashed var(--rdt-border-strong);background:var(--rdt-surface);font-size:12.5px;cursor:context-menu;'
+            },
+            '在此区域点击鼠标右键（或聚焦后按 Shift+F10）唤起菜单'
+          )
+          const items = [
+            { value: 'replay', label: '重放请求', icon: 'refresh-cw' as const },
+            { value: 'copy-curl', label: '复制为 cURL', icon: 'copy' as const },
+            { divider: true as const },
+            { value: 'delete', label: '删除此记录', icon: 'trash' as const, danger: true }
+          ]
+          trackHandle(
+            mount(
+              ContextMenu,
+              {
+                items,
+                trigger: area,
+                onSelect: (val) => {
+                  eventBadge.textContent = `选中菜单项：${val}`
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          addHintControl(inspector, '支持鼠标右键与键盘 Shift+F10 双入口')
+          onCodeUpdate({
+            native: `mount(ContextMenu, { items, trigger, onSelect: (v) => console.log(v) })`,
+            vue: `<RdtContextMenu :items="items" @select="onSelect">\n  <div>右键触发区</div>\n</RdtContextMenu>`,
+            react: `<RdtContextMenu items={items} onSelect={onSelect} trigger={<div>右键触发区</div>} />`
+          })
+        },
+        scenarios: [
+          {
+            title: '图标 + 分割线 + 危险操作项',
+            desc: '支持 ↑/↓ 方向键移动焦点与 Esc 关闭，自动跳过 divider 与禁用项。',
+            render(stage, disposers) {
+              const btn = trackHandle(mount(Button, { label: '聚焦按 Shift+F10 或右键', size: 'sm' }), disposers).el
+              trackHandle(
+                mount(ContextMenu, {
+                  trigger: btn,
+                  items: [
+                    { value: 'copy', label: '复制键名', icon: 'copy' },
+                    { divider: true },
+                    { value: 'remove', label: '清除', icon: 'trash', danger: true }
+                  ]
+                }, stage),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+
+    case 'dialog':
+    default:
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let confirmTone: 'primary' | 'danger' = 'primary'
+          let modal: 'page' | 'panel' = 'page'
+          const trigger = trackHandle(mount(Button, { label: '打开模态对话框', tone: 'primary' }), disposers).el
+          const dlg = trackHandle(
+            mount(
+              Dialog,
+              {
+                title: '确认导出环境配置预设',
+                content: h('div', { style: 'font-size:13px;color:var(--rdt-text-secondary);', text: '导出的 JSON 将自动剔除 persist: false 的敏感字段（如 debugToken）。' }),
+                confirmLabel: '确认导出',
+                cancelLabel: '取消',
+                confirmTone,
+                modal,
+                trigger,
+                onClose: (res) => {
+                  eventBadge.textContent = `Dialog 关闭结果：${JSON.stringify(res)}`
+                }
+              },
+              stage
+            ),
+            disposers
+          )
+          const sync = () => {
+            dlg.setProps({
+              title: confirmTone === 'danger' ? '确认清空全部本地调试数据？' : '确认导出环境配置预设',
+              content: h('div', { style: 'font-size:13px;color:var(--rdt-text-secondary);', text: '页脚主次按钮等宽同高对齐，按 Esc 自动关闭并归还触发焦点。' }),
+              confirmLabel: confirmTone === 'danger' ? '确认清空' : '确认导出',
+              cancelLabel: '取消',
+              confirmTone,
+              modal,
+              trigger
+            })
+            onCodeUpdate({
+              native: `mount(Dialog, { title: '确认操作', confirmTone: '${confirmTone}', modal: '${modal}', trigger })`,
+              vue: `<RdtDialog title="确认操作" confirm-tone="${confirmTone}" modal="${modal}" v-model:open="open">...</RdtDialog>`,
+              react: `<RdtDialog title="确认操作" confirmTone="${confirmTone}" modal="${modal}" open={open} onOpenChange={setOpen}>...</RdtDialog>`
+            })
+          }
+          addSelectControl(inspector, 'confirmTone', ['primary', 'danger'], confirmTone, (v) => {
+            confirmTone = v
+            sync()
+          })
+          addSelectControl(inspector, 'modal', ['page', 'panel'], modal, (v) => {
+            modal = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: [
+          {
+            title: '异步确认（自动 Loading 防重复提交）',
+            desc: 'onConfirm 返回 Promise 时，确认按钮自动进入加载状态，完成后关闭弹窗。',
+            render(stage, disposers) {
+              const btn = trackHandle(mount(Button, { label: '打开异步确认弹窗', size: 'sm' }), disposers).el
+              trackHandle(
+                mount(Dialog, {
+                  title: '异步提交示例',
+                  content: '点击确定后模拟 800ms 异步等待。',
+                  trigger: btn,
+                  onConfirm: () => new Promise<void>((r) => setTimeout(r, 800))
+                }, stage),
+                disposers
+              )
+            }
+          }
+        ]
+      }
+  }
+}

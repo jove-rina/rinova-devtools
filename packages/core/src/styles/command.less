@@ -39,10 +39,15 @@
   color: var(--rdt-icon-hover);
 }
 
-/* 快捷键提示：等宽、tertiary，不另做 keycap 描边片（§4.1 第 3 条） */
+/* M5 快捷键键帽：--rdt-surface-2 + 1px --rdt-border（框架明细 §3.1） */
 .rdt-command-entry__keys {
+  padding: 0 4px;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-surface-2);
   font-family: var(--rdt-font-mono);
   color: var(--rdt-text-tertiary);
+  line-height: 14px;
 }
 
 /* 收起顺序（§4.1 第 4 条）：sm 档隐藏快捷键提示；任何档位拖窄仍放不下时只留图标 */
@@ -215,6 +220,8 @@
 /* 选中（键盘移动 / 鼠标悬停；悬停即选中，不再叠加 hover 加深） */
 .rdt-command__row[aria-selected='true'] {
   background: var(--rdt-selected);
+  outline: 2px solid var(--rdt-focus-outline);
+  outline-offset: -2px;
 }
 
 .rdt-command__row[aria-selected='true'] .rdt-command__row-icon {

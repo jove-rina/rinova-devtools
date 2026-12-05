@@ -35,12 +35,17 @@ button {
   cursor: pointer;
 }
 
+/* M5 全局基线：可聚焦控件统一双环焦点（列表行 / 行级卡片自带内侧 outline，不走此规则） */
 button:focus-visible,
-[role='button']:focus-visible,
 [role='tab']:focus-visible,
 [role='switch']:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+[role='button']:focus-visible {
   outline: 2px solid var(--rdt-focus-outline);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .rdt-icon {

@@ -28,11 +28,39 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
   create(props, emit) {
     const el = h('div', { class: 'rdt-tabs' })
     const list = h('div', { class: 'rdt-tabs__list', role: 'tablist' })
+    const indicator = h('span', { class: 'rdt-tabs__indicator', 'aria-hidden': 'true', hidden: true })
     const content = h('div', { class: 'rdt-tabs__content' })
     const entries = new Map<string, { tab: HTMLButtonElement; panel: HTMLElement; content?: Node | string }>()
     let local = props.defaultActiveKey
     let active: string | undefined
+    list.append(indicator)
     el.append(list, content)
+    const placeIndicator = () => {
+      const tab = active ? entries.get(active)?.tab : undefined
+      if (!tab?.isConnected) {
+        indicator.hidden = true
+        return
+      }
+      const vertical = el.classList.contains('is-vertical')
+      const width = tab.offsetWidth
+      const height = tab.offsetHeight
+      if (!width && !height) {
+        indicator.hidden = true
+        return
+      }
+      indicator.hidden = false
+      if (vertical) {
+        indicator.style.width = '2px'
+        indicator.style.height = `${height}px`
+        indicator.style.transform = `translateY(${tab.offsetTop}px)`
+      } else {
+        indicator.style.width = `${width}px`
+        indicator.style.height = '2px'
+        indicator.style.transform = `translateX(${tab.offsetLeft}px)`
+      }
+    }
+    const indicatorObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => placeIndicator()) : null
+    indicatorObserver?.observe(list)
     function select(key: string) {
       if (active === key || !props.items.some((item) => item.key === key && !item.disabled)) return
       if (props.activeKey === undefined) {
@@ -52,6 +80,8 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
         tab.tabIndex = key === active ? 0 : -1
         panel.hidden = key !== active
       }
+      placeIndicator()
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(placeIndicator)
     }
     const update = (next: TabsProps) => {
       props = next
@@ -88,6 +118,7 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
           entry.content = item.content
         }
         if (list.children[index] !== entry.tab) list.insertBefore(entry.tab, list.children[index] ?? null)
+        list.append(indicator)
         if (content.children[index] !== entry.panel) content.insertBefore(entry.panel, content.children[index] ?? null)
       })
       sync()
@@ -108,6 +139,15 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
       select(key)
     }
     update(props)
-    return { el, update, dispose: () => { list.onkeydown = null; entries.clear(); el.replaceChildren() } }
+    return {
+      el,
+      update,
+      dispose: () => {
+        indicatorObserver?.disconnect()
+        list.onkeydown = null
+        entries.clear()
+        el.replaceChildren()
+      }
+    }
   }
 })

@@ -13,19 +13,93 @@
 }
 
 .rdt-choice {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-2);
 }
 
 .rdt-choice__control {
+  position: absolute;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  accent-color: var(--rdt-accent);
+  opacity: 0;
+  cursor: inherit;
 }
 
 .rdt-choice__control:focus-visible {
   outline: none;
+}
+
+.rdt-choice__box {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--rdt-border-strong);
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-inset);
+  pointer-events: none;
+}
+
+.rdt-root[data-size='sm'] .rdt-choice__control,
+.rdt-root[data-size='sm'] .rdt-choice__box {
+  width: 14px;
+  height: 14px;
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']) .rdt-choice__box {
+  border-radius: var(--rdt-radius-full);
+}
+
+.rdt-choice:has(.rdt-choice__control:focus-visible) .rdt-choice__box {
   box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)) .rdt-choice__box {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)) .rdt-choice__box::before {
+  content: '';
+  width: 70%;
+  height: 70%;
+  background: var(--rdt-on-accent);
+  clip-path: polygon(0 53%, 18% 35%, 40% 58%, 82% 12%, 100% 30%, 40% 92%);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:indeterminate) .rdt-choice__box::before {
+  width: 62%;
+  height: 2px;
+  clip-path: none;
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-on-accent);
+}
+
+.rdt-root[data-size='sm'] .rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box::before {
+  width: 5px;
+  height: 5px;
+}
+
+.rdt-choice.is-readonly .rdt-choice__box,
+.rdt-choice.is-readonly:has(.rdt-choice__control:is(:checked, :indeterminate)) .rdt-choice__box {
+  border-style: dashed;
+  border-color: var(--rdt-border-strong);
 }
 
 .rdt-choice:has(.rdt-choice__control:disabled),
@@ -66,55 +140,8 @@
 }
 
 .rdt-switch.is-readonly:focus-visible,
-.rdt-choice.is-readonly .rdt-choice__control:focus-visible {
+.rdt-choice.is-readonly:has(.rdt-choice__control:focus-visible) .rdt-choice__box {
   box-shadow: var(--rdt-focus-ring);
-}
-
-/* Native checkbox/radio widgets do not expose their border to CSS. Keep the
-   real input interactive for focus and render its readonly indicator here. */
-.rdt-choice.is-readonly .rdt-choice__control {
-  appearance: none;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  inline-size: var(--rdt-icon-sm);
-  block-size: var(--rdt-icon-sm);
-  border: 1px dashed var(--rdt-border-strong);
-  border-radius: var(--rdt-radius-xs);
-  background: var(--rdt-inset);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='radio'] {
-  border-radius: var(--rdt-radius-full);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control:is(:checked, :indeterminate) {
-  border-color: var(--rdt-accent);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:is(:checked, :indeterminate) {
-  background: var(--rdt-accent) padding-box;
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)::before {
-  content: '';
-  inline-size: 70%;
-  block-size: 70%;
-  background: var(--rdt-on-accent);
-  clip-path: polygon(0 53%, 18% 35%, 40% 58%, 82% 12%, 100% 30%, 40% 92%);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:indeterminate::before {
-  block-size: 2px;
-  clip-path: none;
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='radio']:checked::before {
-  content: '';
-  inline-size: 55%;
-  block-size: 55%;
-  border-radius: var(--rdt-radius-full);
-  background: var(--rdt-accent);
 }
 
 /* 禁用光标统一为 not-allowed */

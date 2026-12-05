@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default" data-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · 方案 B 动效验收 Demo</title>
+  <style>
+    /* ================= M5 v2 Design Tokens + Motion Tokens ================= */
+    :root {
+      --rdt-duration-instant: 80ms;
+      --rdt-duration-fast: 140ms;
+      --rdt-duration-normal: 180ms;
+      --rdt-duration-slow: 280ms;
+      --rdt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --rdt-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --rdt-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+      --rdt-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --rdt-ease-spring-snappy: cubic-bezier(0.22, 1.28, 0.36, 1);
+
+      --rdt-radius-sm: 6px;
+      --rdt-radius-md: 8px;
+      --rdt-radius-lg: 10px;
+      --rdt-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --rdt-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      /* Size Scale (md default) */
+      --demo-scale: 1;
+    }
+
+    html[data-size="sm"] { --demo-scale: 0.92; }
+    html[data-size="md"] { --demo-scale: 1; }
+    html[data-size="lg"] { --demo-scale: 1.08; }
+
+    /* Dark Mode Surfaces */
+    html[data-mode="dark"] {
+      --rdt-inset: #090b0f;
+      --rdt-bg: #0e1117;
+      --rdt-bg-translucent: rgba(14, 17, 23, 0.84);
+      --rdt-surface: #141820;
+      --rdt-surface-2: #1b212c;
+      --rdt-surface-3: #242c3a;
+      --rdt-surface-elevated: #181d26;
+      --rdt-highlight-top: rgba(255, 255, 255, 0.09);
+      --rdt-border-subtle: rgba(255, 255, 255, 0.055);
+      --rdt-border: rgba(255, 255, 255, 0.09);
+      --rdt-border-strong: rgba(255, 255, 255, 0.16);
+      --rdt-text: #edf2f7;
+      --rdt-text-secondary: #94a3b8;
+      --rdt-text-tertiary: #64748b;
+      --rdt-dotgrid: rgba(255, 255, 255, 0.08);
+      --rdt-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Light Mode Surfaces */
+    html[data-mode="light"] {
+      --rdt-inset: #f1f3f7;
+      --rdt-bg: #f7f8fa;
+      --rdt-bg-translucent: rgba(247, 248, 250, 0.86);
+      --rdt-surface: #ffffff;
+      --rdt-surface-2: #f0f3f7;
+      --rdt-surface-3: #e5e9f0;
+      --rdt-surface-elevated: #ffffff;
+      --rdt-highlight-top: rgba(255, 255, 255, 0.9);
+      --rdt-border-subtle: rgba(15, 23, 42, 0.06);
+      --rdt-border: #e2e6ee;
+      --rdt-border-strong: #c9d1de;
+      --rdt-text: #111827;
+      --rdt-text-secondary: #4b5563;
+      --rdt-text-tertiary: #7c8696;
+      --rdt-dotgrid: rgba(15, 23, 42, 0.09);
+      --rdt-shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] {
+      --rdt-accent: #3b82f6;
+      --rdt-accent-hover: #60a5fa;
+      --rdt-accent-text: #60a5fa;
+      --rdt-accent-soft: rgba(59, 130, 246, 0.12);
+      --rdt-accent-border: rgba(59, 130, 246, 0.42);
+      --rdt-accent-fg: #ffffff;
+    }
+    html[data-mode="light"][data-theme="default"] { --rdt-accent-text: #2563eb; }
+
+    html[data-theme="emerald"] {
+      --rdt-accent: #10b981;
+      --rdt-accent-hover: #34d399;
+      --rdt-accent-text: #34d399;
+      --rdt-accent-soft: rgba(16, 185, 129, 0.12);
+      --rdt-accent-border: rgba(16, 185, 129, 0.42);
+      --rdt-accent-fg: #ffffff;
+    }
+    html[data-mode="light"][data-theme="emerald"] { --rdt-accent-text: #059669; }
+
+    html[data-theme="violet"] {
+      --rdt-accent: #8b5cf6;
+      --rdt-accent-hover: #a78bfa;
+      --rdt-accent-text: #a78bfa;
+      --rdt-accent-soft: rgba(139, 92, 246, 0.12);
+      --rdt-accent-border: rgba(139, 92, 246, 0.42);
+      --rdt-accent-fg: #ffffff;
+    }
+    html[data-mode="light"][data-theme="violet"] { --rdt-accent-text: #7c3aed; }
+
+    html[data-theme="amber"] {
+      --rdt-accent: #f59e0b;
+      --rdt-accent-hover: #fbbf24;
+      --rdt-accent-text: #fbbf24;
+      --rdt-accent-soft: rgba(245, 158, 11, 0.13);
+      --rdt-accent-border: rgba(245, 158, 11, 0.44);
+      --rdt-accent-fg: #0e1117;
+    }
+    html[data-mode="light"][data-theme="amber"] { --rdt-accent-text: #d97706; }
+
+    html[data-theme="slate"] {
+      --rdt-accent: #94a3b8;
+      --rdt-accent-hover: #cbd5e1;
+      --rdt-accent-text: #cbd5e1;
+      --rdt-accent-soft: rgba(148, 163, 184, 0.14);
+      --rdt-accent-border: rgba(148, 163, 184, 0.42);
+      --rdt-accent-fg: #0e1117;
+    }
+    html[data-mode="light"][data-theme="slate"] { --rdt-accent-text: #475569; }
+
+    /* Reduced Motion Support */
+    html.reduce-motion *,
+    html.reduce-motion *::before,
+    html.reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--rdt-bg);
+      color: var(--rdt-text);
+      font-family: var(--rdt-font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 200ms var(--rdt-ease-standard), color 200ms var(--rdt-ease-standard);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= 52px Minimal Topbar ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 52px;
+      background: var(--rdt-bg-translucent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rdt-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      transition: background-color 200ms var(--rdt-ease-standard), border-color 200ms var(--rdt-ease-standard);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--rdt-text);
+      font-weight: 600;
+      font-size: 13.5px;
+      text-decoration: none;
+      transition: opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .brand:hover { opacity: 0.85; }
+    .brand-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--rdt-accent);
+      display: grid;
+      place-items: center;
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-fast) var(--rdt-ease-spring);
+    }
+    .brand:hover .brand-icon { transform: scale(1.06); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--rdt-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 2px;
+      transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+      font-family: inherit;
+    }
+    .nav-link:hover { color: var(--rdt-text); }
+    .nav-link.active {
+      color: var(--rdt-text);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .btn-cmd {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--rdt-radius-sm);
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text-secondary);
+      font-family: var(--rdt-font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color var(--rdt-duration-fast) var(--rdt-ease-standard), color var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    }
+    .btn-cmd:hover { border-color: var(--rdt-border-strong); color: var(--rdt-text); }
+    .btn-cmd:active { transform: scale(0.96); }
+
+    .btn-appearance {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--rdt-radius-sm);
+      background: var(--rdt-surface-2);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard), border-color var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    }
+    .btn-appearance:hover { border-color: var(--rdt-border-strong); color: var(--rdt-text); }
+    .btn-appearance:active { transform: scale(0.96); }
+    .theme-dot-mini {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rdt-accent);
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+
+    .btn-panel {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: var(--rdt-radius-sm);
+      background: var(--rdt-accent-soft);
+      border: 1px solid var(--rdt-accent-border);
+      color: var(--rdt-accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    }
+    .btn-panel:hover { background: var(--rdt-accent); color: var(--rdt-accent-fg); }
+    .btn-panel:active { transform: scale(0.96); }
+
+    /* ================= Appearance Popover ================= */
+    .popover {
+      position: absolute;
+      top: 40px;
+      right: 88px;
+      width: 276px;
+      background: var(--rdt-surface-elevated);
+      border: 1px solid var(--rdt-border-strong);
+      box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-lg);
+      border-radius: var(--rdt-radius-lg);
+      padding: 14px 16px;
+      z-index: 60;
+      opacity: 0;
+      transform: scale(0.96) translateY(-6px);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity var(--rdt-duration-fast) var(--rdt-ease-exit), transform var(--rdt-duration-fast) var(--rdt-ease-exit);
+    }
+    .popover.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      transition: opacity var(--rdt-duration-normal) var(--rdt-ease-enter), transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .pop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .pop-row + .pop-row { border-top: 1px solid var(--rdt-border-subtle); }
+    .pop-label { font-size: 12px; color: var(--rdt-text-secondary); }
+    .theme-dots { display: flex; gap: 8px; }
+    .theme-dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+      transition: transform var(--rdt-duration-fast) var(--rdt-ease-spring), border-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .theme-dot:hover { transform: scale(1.18); }
+    .theme-dot.active { border-color: var(--rdt-text); transform: scale(1.12); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--rdt-inset);
+      padding: 2px;
+      border-radius: var(--rdt-radius-sm);
+      border: 1px solid var(--rdt-border-subtle);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--rdt-text-tertiary);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color var(--rdt-duration-fast) var(--rdt-ease-standard), background-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .seg-btn.active {
+      background: var(--rdt-surface-3);
+      color: var(--rdt-text);
+      font-weight: 600;
+    }
+
+    /* ================= Page Views & Transitions ================= */
+    .page-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+    }
+    .view-panel {
+      display: none;
+      animation: viewEnter 200ms var(--rdt-ease-enter) forwards;
+    }
+    .view-panel.active { display: block; }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stagger for Overview Hero */
+    .stagger {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .view-panel.active .stagger {
+      animation: heroStagger 260ms var(--rdt-ease-enter) forwards;
+    }
+    .view-panel.active .stagger-1 { animation-delay: 0ms; }
+    .view-panel.active .stagger-2 { animation-delay: 45ms; }
+    .view-panel.active .stagger-3 { animation-delay: 90ms; }
+    .view-panel.active .stagger-4 { animation-delay: 135ms; }
+
+    @keyframes heroStagger {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= Overview Page ================= */
+    .overview-wrap {
+      max-width: 720px;
+      margin: 36px auto 0;
+      text-align: center;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--rdt-surface);
+      border: 1px solid var(--rdt-border);
+      font-size: 12px;
+      color: var(--rdt-text-secondary);
+      margin-bottom: 20px;
+    }
+    .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+    .hero-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero-sub {
+      color: var(--rdt-text-secondary);
+      font-size: 15px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .btn-primary {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--rdt-radius-md);
+      background: var(--rdt-accent);
+      color: var(--rdt-accent-fg);
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    }
+    .btn-primary:hover { background: var(--rdt-accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .install-box {
+      height: 38px;
+      padding: 0 8px 0 14px;
+      border-radius: var(--rdt-radius-md);
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--rdt-font-mono);
+      font-size: 12.5px;
+      color: var(--rdt-text);
+    }
+    .btn-copy {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 4px;
+      background: var(--rdt-surface-2);
+      border: none;
+      color: var(--rdt-text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--rdt-font-sans);
+      transition: all var(--rdt-duration-fast) var(--rdt-ease-spring);
+    }
+    .btn-copy:hover { color: var(--rdt-text); background: var(--rdt-surface-3); }
+    .btn-copy:active { transform: scale(0.93); }
+    .btn-copy.copied { color: #10b981; background: rgba(16, 185, 129, 0.14); transform: scale(1.04); }
+
+    /* Code Card with Sliding Tab Underline */
+    .code-card {
+      text-align: left;
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      border-radius: var(--rdt-radius-lg);
+      overflow: hidden;
+      margin-bottom: 44px;
+    }
+    .code-header {
+      height: 38px;
+      background: var(--rdt-surface);
+      border-bottom: 1px solid var(--rdt-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+    .tabs-track {
+      position: relative;
+      display: flex;
+      gap: 20px;
+      height: 100%;
+      align-items: center;
+    }
+    .tab-item {
+      background: none;
+      border: none;
+      color: var(--rdt-text-tertiary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 0;
+      font-family: inherit;
+      transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .tab-item:hover { color: var(--rdt-text-secondary); }
+    .tab-item.active { color: var(--rdt-text); font-weight: 600; }
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: var(--rdt-accent);
+      border-radius: 2px;
+      transition: transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy), width var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .code-body {
+      padding: 16px 20px;
+      font-family: var(--rdt-font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--rdt-text-secondary);
+      transition: opacity 120ms var(--rdt-ease-standard);
+    }
+    .code-body.fading { opacity: 0.35; }
+    .tok-kw { color: #a78bfa; }
+    .tok-str { color: #34d399; }
+    .tok-fn { color: #60a5fa; }
+
+    /* 3 Borderless Entries */
+    .entries-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--rdt-border-subtle);
+      text-align: left;
+    }
+    .entry-col {
+      padding: 24px 20px;
+      cursor: pointer;
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .entry-col + .entry-col { border-left: 1px solid var(--rdt-border-subtle); }
+    .entry-col:hover { background: var(--rdt-surface); }
+    .entry-tag { font-family: var(--rdt-font-mono); font-size: 11px; color: var(--rdt-accent-text); margin-bottom: 6px; }
+    .entry-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .entry-desc { font-size: 12.5px; color: var(--rdt-text-secondary); margin-bottom: 12px; }
+    .entry-go {
+      font-size: 12.5px; font-weight: 500; color: var(--rdt-text); display: inline-flex; align-items: center; gap: 4px;
+    }
+    .entry-go span { transition: transform var(--rdt-duration-fast) var(--rdt-ease-spring-snappy); display: inline-block; }
+    .entry-col:hover .entry-go span { transform: translateX(4px); }
+
+    /* ================= Two-Column Layout (Guide & Component) ================= */
+    .two-col {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 760px);
+      gap: 48px;
+      justify-content: center;
+    }
+    .side-nav {
+      border-right: 1px solid var(--rdt-border-subtle);
+      padding-right: 20px;
+    }
+    .side-group {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--rdt-text-tertiary);
+      margin: 18px 0 8px;
+    }
+    .side-group:first-child { margin-top: 0; }
+    .side-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      border-radius: var(--rdt-radius-sm);
+      color: var(--rdt-text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color var(--rdt-duration-fast) var(--rdt-ease-standard), color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .side-item:hover { color: var(--rdt-text); background: var(--rdt-surface); }
+    .side-item.active { color: var(--rdt-accent-text); background: var(--rdt-accent-soft); font-weight: 600; }
+
+    /* ================= Component Doc (Toggle) ================= */
+    .doc-h1 { font-size: 28px; font-weight: 700; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .doc-pill { font-family: var(--rdt-font-mono); font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 5px; background: var(--rdt-surface); border: 1px solid var(--rdt-border); color: var(--rdt-text-secondary); }
+    .doc-lead { color: var(--rdt-text-secondary); margin-bottom: 24px; }
+
+    .stage-tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .stage-card {
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      border-radius: var(--rdt-radius-lg);
+      overflow: hidden;
+      margin-bottom: 32px;
+      transform: scale(var(--demo-scale));
+      transform-origin: top center;
+      transition: transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .stage-dotgrid {
+      min-height: 184px;
+      background-image: radial-gradient(var(--rdt-dotgrid) 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 28px;
+      transition: opacity 140ms var(--rdt-ease-standard);
+    }
+    .stage-code {
+      display: none;
+      padding: 20px 24px;
+      font-family: var(--rdt-font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--rdt-text-secondary);
+      min-height: 184px;
+    }
+
+    /* M5 Toggle Component with Tactile Motion */
+    .rdt-toggle {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: var(--rdt-surface-2);
+      border: 1px solid var(--rdt-border);
+      box-shadow: inset 0 1px 0 var(--rdt-highlight-top), 0 2px 0 var(--rdt-border-strong);
+      color: var(--rdt-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .rdt-toggle:hover:not(.is-disabled):not(.is-readonly) {
+      border-color: var(--rdt-border-strong);
+      color: var(--rdt-text);
+    }
+    .rdt-toggle:active:not(.is-disabled):not(.is-readonly) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .rdt-toggle.is-pressed {
+      background: var(--rdt-accent-soft);
+      border-color: var(--rdt-accent-border);
+      color: var(--rdt-accent-text);
+      font-weight: 600;
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .rdt-toggle.is-readonly {
+      border-style: dashed;
+      border-color: var(--rdt-border-strong);
+      box-shadow: none;
+      cursor: default;
+    }
+    .rdt-toggle.is-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mini-track {
+      width: 26px;
+      height: 14px;
+      border-radius: 99px;
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      position: relative;
+      transition: background-color var(--rdt-duration-normal) var(--rdt-ease-standard), border-color var(--rdt-duration-normal) var(--rdt-ease-standard);
+    }
+    .mini-thumb {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rdt-text-tertiary);
+      position: absolute;
+      top: 1.5px;
+      left: 2px;
+      transition: transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy), width var(--rdt-duration-fast) var(--rdt-ease-standard), background-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .rdt-toggle:active:not(.is-disabled):not(.is-readonly) .mini-thumb { width: 12px; }
+    .rdt-toggle.is-pressed .mini-track {
+      background: var(--rdt-accent);
+      border-color: var(--rdt-accent);
+    }
+    .rdt-toggle.is-pressed .mini-thumb {
+      background: #ffffff;
+      transform: translateX(11px);
+    }
+
+    /* Icon-only LED Toggle */
+    .rdt-toggle-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .led-bar {
+      width: 14px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--rdt-inset);
+      transition: background-color var(--rdt-duration-normal) var(--rdt-ease-standard), box-shadow var(--rdt-duration-normal) var(--rdt-ease-standard);
+    }
+    .rdt-toggle-icon.is-pressed .led-bar {
+      background: var(--rdt-accent);
+      box-shadow: 0 0 8px var(--rdt-accent);
+    }
+
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid var(--rdt-accent-border);
+      border-top-color: var(--rdt-accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .is-loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .stage-controls {
+      height: 46px;
+      background: var(--rdt-surface);
+      border-top: 1px solid var(--rdt-border-subtle);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-label { font-size: 11.5px; color: var(--rdt-text-tertiary); margin-right: 4px; }
+    .prop-pill {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 5px;
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text-secondary);
+      font-family: var(--rdt-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard);
+    }
+    .prop-pill:active { transform: scale(0.95); }
+    .prop-pill.active {
+      background: var(--rdt-accent-soft);
+      border-color: var(--rdt-accent-border);
+      color: var(--rdt-accent-text);
+    }
+
+    /* ================= Showcase Live Feed ================= */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .trigger-btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--rdt-radius-md);
+      background: var(--rdt-surface);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text);
+      font-size: 13px;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: border-color var(--rdt-duration-fast) var(--rdt-ease-standard), transform var(--rdt-duration-instant) var(--rdt-ease-standard), background-color var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .trigger-btn:hover { border-color: var(--rdt-border-strong); background: var(--rdt-surface-2); }
+    .trigger-btn:active { transform: scale(0.985); }
+
+    /* Accordion */
+    .accordion-btn {
+      width: 100%;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--rdt-radius-md);
+      background: var(--rdt-inset);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text-secondary);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 14px;
+    }
+    .accordion-chevron {
+      display: inline-block;
+      transition: transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .accordion-btn.open .accordion-chevron { transform: rotate(90deg); }
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 220ms var(--rdt-ease-standard);
+    }
+    .accordion-panel.open { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+
+    /* Docked Panel */
+    .devtools-panel {
+      background: var(--rdt-surface);
+      border: 1px solid var(--rdt-border-strong);
+      box-shadow: inset 0 1px 0 var(--rdt-highlight-top);
+      border-radius: var(--rdt-radius-lg);
+      overflow: hidden;
+    }
+    .net-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--rdt-border-subtle);
+      font-family: var(--rdt-font-mono);
+      font-size: 12px;
+      border-left: 2.5px solid transparent;
+    }
+    .net-row.is-err { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+    .net-row.new-in {
+      animation: rowSlideIn 220ms var(--rdt-ease-enter) forwards;
+    }
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateY(-8px); background-color: var(--rdt-accent-soft); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= ⌘K Command Palette ================= */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 12vh;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--rdt-duration-fast) var(--rdt-ease-exit);
+    }
+    .cmd-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity var(--rdt-duration-normal) var(--rdt-ease-enter);
+    }
+    .cmd-modal {
+      width: 520px;
+      max-width: calc(100vw - 32px);
+      background: var(--rdt-surface-elevated);
+      border: 1px solid var(--rdt-border-strong);
+      box-shadow: inset 0 1px 0 var(--rdt-highlight-top), var(--rdt-shadow-lg);
+      border-radius: 12px;
+      overflow: hidden;
+      transform: scale(0.97) translateY(-8px);
+      transition: transform var(--rdt-duration-fast) var(--rdt-ease-exit);
+    }
+    .cmd-backdrop.open .cmd-modal {
+      transform: scale(1) translateY(0);
+      transition: transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy);
+    }
+    .cmd-input {
+      width: 100%;
+      height: 48px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--rdt-border-subtle);
+      padding: 0 18px;
+      color: var(--rdt-text);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .cmd-list { padding: 8px; max-height: 300px; overflow-y: auto; }
+    .cmd-item {
+      padding: 9px 12px;
+      border-radius: var(--rdt-radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--rdt-text-secondary);
+      transition: background-color 100ms var(--rdt-ease-standard), color 100ms var(--rdt-ease-standard);
+    }
+    .cmd-item:hover, .cmd-item.selected {
+      background: var(--rdt-accent-soft);
+      color: var(--rdt-text);
+    }
+
+    /* ================= Bottom-Left Pixel Mascot Launcher ================= */
+    .mascot-launcher {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 50;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .mascot-body {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--rdt-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform var(--rdt-duration-fast) var(--rdt-ease-spring);
+    }
+    .mascot-shadow {
+      width: 28px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.35);
+      margin-top: 4px;
+      transition: transform var(--rdt-duration-fast) var(--rdt-ease-standard), opacity var(--rdt-duration-fast) var(--rdt-ease-standard);
+    }
+    .mascot-launcher:hover .mascot-body { transform: translateY(-4px) scale(1.05); }
+    .mascot-launcher:hover .mascot-shadow { transform: scale(0.85); opacity: 0.55; }
+    .mascot-launcher:active .mascot-body { transform: scale(0.94); }
+
+    /* Motion Control Bar (Demo Only) */
+    .demo-bar {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      background: var(--rdt-surface-elevated);
+      border: 1px solid var(--rdt-border-strong);
+      box-shadow: var(--rdt-shadow-lg);
+      border-radius: 99px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--rdt-text-secondary);
+    }
+    .demo-bar button {
+      background: var(--rdt-surface-2);
+      border: 1px solid var(--rdt-border);
+      color: var(--rdt-text);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .demo-bar button.active {
+      background: var(--rdt-accent-soft);
+      border-color: var(--rdt-accent-border);
+      color: var(--rdt-accent-text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 52px Minimal Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" onclick="switchView('overview')">
+        <span class="brand-icon">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <rect width="10" height="6" rx="1" fill="#edf2f7"/>
+            <rect x="2" y="2" width="2" height="2" fill="#0e1117"/>
+            <rect x="6" y="2" width="2" height="2" fill="#0e1117"/>
+          </svg>
+        </span>
+        @rinova/devtools
+      </a>
+      <nav class="nav-links">
+        <button class="nav-link active" data-nav="overview" onclick="switchView('overview')">总览</button>
+        <button class="nav-link" data-nav="guide" onclick="switchView('guide')">指南</button>
+        <button class="nav-link" data-nav="showcase" onclick="switchView('showcase')">案例</button>
+        <button class="nav-link" data-nav="component" onclick="switchView('component')">组件</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn-cmd" onclick="openCmd()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/>
+        </svg>
+        ⌘K
+      </button>
+
+      <button class="btn-appearance" id="appearanceBtn" onclick="toggleAppearance(event)">
+        <span class="theme-dot-mini"></span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M6.5 2A5.5 5.5 0 1 0 13.5 9.8 4.3 4.3 0 1 1 6.5 2Z"/>
+        </svg>
+      </button>
+
+      <button class="btn-panel" onclick="switchView('showcase')">体验面板</button>
+
+      <!-- Appearance Popover -->
+      <div class="popover" id="appearancePopover">
+        <div class="pop-row">
+          <span class="pop-label">主题色</span>
+          <div class="theme-dots">
+            <button class="theme-dot active" style="background:#3b82f6" onclick="setTheme('default', this)"></button>
+            <button class="theme-dot" style="background:#10b981" onclick="setTheme('emerald', this)"></button>
+            <button class="theme-dot" style="background:#8b5cf6" onclick="setTheme('violet', this)"></button>
+            <button class="theme-dot" style="background:#f59e0b" onclick="setTheme('amber', this)"></button>
+            <button class="theme-dot" style="background:#94a3b8" onclick="setTheme('slate', this)"></button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">深浅模式</span>
+          <div class="seg">
+            <button class="seg-btn active" onclick="setMode('dark', this)">Dark</button>
+            <button class="seg-btn" onclick="setMode('light', this)">Light</button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">视图档位</span>
+          <div class="seg">
+            <button class="seg-btn" onclick="setSize('sm', this)">SM</button>
+            <button class="seg-btn active" onclick="setSize('md', this)">MD</button>
+            <button class="seg-btn" onclick="setSize('lg', this)">LG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- ==================== 1. OVERVIEW ==================== -->
+    <section class="view-panel active" id="view-overview">
+      <div class="overview-wrap">
+        <div class="pill-badge stagger stagger-1">
+          <span class="dot-ok"></span> 框架无关 · 零 UI 依赖
+        </div>
+        <h1 class="hero-title stagger stagger-2">面向业务的应用内调试台</h1>
+        <p class="hero-sub stagger stagger-2">一行代码接入 Native、Vue 3 与 React 18+，内置 6 大面板与 34 个原生组件</p>
+
+        <div class="hero-actions stagger stagger-3">
+          <button class="btn-primary" onclick="switchView('guide')">快速开始 →</button>
+          <div class="install-box">
+            <span>$ pnpm add @rinova/devtools</span>
+            <button class="btn-copy" onclick="copyText(this)">复制</button>
+          </div>
+        </div>
+
+        <div class="code-card stagger stagger-4">
+          <div class="code-header">
+            <div class="tabs-track" id="overviewTabs">
+              <button class="tab-item active" onclick="switchFramework(this, 'native')">Native</button>
+              <button class="tab-item" onclick="switchFramework(this, 'vue')">Vue 3</button>
+              <button class="tab-item" onclick="switchFramework(this, 'react')">React 18+</button>
+              <div class="tab-indicator" id="overviewIndicator"></div>
+            </div>
+            <span style="font-size:11.5px; color:var(--rdt-text-tertiary);">Shadow DOM 隔离 · &lt; 35KB gzip</span>
+          </div>
+          <div class="code-body" id="overviewCode">
+            <div><span class="tok-kw">import</span> { createDevTools } <span class="tok-kw">from</span> <span class="tok-str">'@rinova/devtools'</span></div>
+            <div style="margin-top:6px;"><span class="tok-fn">createDevTools</span>({ title: <span class="tok-str">'Order Console'</span>, theme: <span class="tok-str">'default'</span> })</div>
+          </div>
+        </div>
+
+        <div class="entries-grid stagger stagger-4">
+          <div class="entry-col" onclick="switchView('guide')">
+            <div class="entry-tag">01 / 接入指南</div>
+            <div class="entry-title">三端快速接入</div>
+            <div class="entry-desc">安装、配置持久化、快捷动作与 CSP 隔离</div>
+            <div class="entry-go">进入指南 <span>→</span></div>
+          </div>
+          <div class="entry-col" onclick="switchView('showcase')">
+            <div class="entry-tag" style="color:#10b981;">02 / 实战案例</div>
+            <div class="entry-title">4 大业务场景</div>
+            <div class="entry-desc">多环境联调、接口诊断、日志存储与插件</div>
+            <div class="entry-go">体验案例 <span>→</span></div>
+          </div>
+          <div class="entry-col" onclick="switchView('component')">
+            <div class="entry-tag" style="color:#8b5cf6;">03 / 内置组件</div>
+            <div class="entry-title">34 个独立文档</div>
+            <div class="entry-desc">表单 15 · 数据 6 · 布局 9 · 浮层 4</div>
+            <div class="entry-go">浏览组件 <span>→</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTEGRATION GUIDE ==================== -->
+    <section class="view-panel" id="view-guide">
+      <div class="two-col">
+        <aside class="side-nav">
+          <div class="side-group">接入指南</div>
+          <button class="side-item active">01 快速起步</button>
+          <button class="side-item">02 业务配置持久化</button>
+          <button class="side-item">03 快捷动作与确认</button>
+          <button class="side-item">04 自定义业务插件</button>
+          <button class="side-item">05 主题与多语言</button>
+          <button class="side-item">06 生产隔离与 CSP</button>
+        </aside>
+        <div>
+          <div style="font-family:var(--rdt-font-mono); font-size:11.5px; color:var(--rdt-accent-text); margin-bottom:6px;">接入指南 / 01</div>
+          <h1 class="doc-h1">快速起步</h1>
+          <p class="doc-lead">安装对应框架适配器并完成挂载，即可启用 6 大内置面板。点击代码块顶部切换三端查看滑动指示条。</p>
+
+          <h3 style="font-size:15px; margin-bottom:10px;">1. 安装依赖</h3>
+          <div class="install-box" style="width:100%; justify-content:space-between; margin-bottom:24px;">
+            <span>$ pnpm add @rinova/devtools-vue</span>
+            <button class="btn-copy" onclick="copyText(this)">复制</button>
+          </div>
+
+          <h3 style="font-size:15px; margin-bottom:10px;">2. 在应用根组件挂载</h3>
+          <div class="code-card">
+            <div class="code-header">
+              <div class="tabs-track" id="guideTabs">
+                <button class="tab-item" onclick="switchGuideTab(this, 'native')">Native</button>
+                <button class="tab-item active" onclick="switchGuideTab(this, 'vue')">Vue 3</button>
+                <button class="tab-item" onclick="switchGuideTab(this, 'react')">React 18+</button>
+                <div class="tab-indicator" id="guideIndicator"></div>
+              </div>
+              <button class="btn-copy" onclick="copyText(this)">复制代码</button>
+            </div>
+            <div class="code-body" id="guideCode">
+              <div><span class="tok-kw">import</span> { RinovaDevTools } <span class="tok-kw">from</span> <span class="tok-str">'@rinova/devtools-vue'</span></div>
+              <div style="margin-top:8px; border-left:2px solid var(--rdt-accent); background:var(--rdt-accent-soft); padding:2px 10px;">
+                &lt;RinovaDevTools title="Order Admin" theme="default" /&gt;
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SHOWCASE RECIPES ==================== -->
+    <section class="view-panel" id="view-showcase">
+      <div style="margin-bottom:24px;">
+        <h1 class="doc-h1" style="font-size:24px;">实战案例 · 接口诊断联动</h1>
+        <p class="doc-lead" style="margin-bottom:0;">点击左侧触发器，观察右侧 DevTools 面板的实时滑入与状态高亮。</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div>
+          <button class="trigger-btn" onclick="pushNetwork('GET', '/api/orders/1024', 200, '42ms', false)">
+            <span><span style="color:#10b981;">●</span> 发送正常订单请求</span>
+            <span style="font-family:var(--rdt-font-mono); font-size:11.5px; color:#10b981;">200 OK</span>
+          </button>
+          <button class="trigger-btn" style="border-color:rgba(239,68,68,0.35);" onclick="pushNetwork('POST', '/api/checkout/submit', 500, '148ms', true)">
+            <span style="color:#fca5a5;"><span style="color:#ef4444;">●</span> 触发结算库存异常</span>
+            <span style="font-family:var(--rdt-font-mono); font-size:11.5px; color:#ef4444;">500 ERR</span>
+          </button>
+          <button class="trigger-btn" style="border-color:rgba(245,158,11,0.35);" onclick="pushNetwork('GET', '/api/inventory/check', 200, '1820ms', false)">
+            <span style="color:#fcd34d;"><span style="color:#f59e0b;">●</span> 触发 1.8s 慢请求</span>
+            <span style="font-family:var(--rdt-font-mono); font-size:11.5px; color:#f59e0b;">1820ms</span>
+          </button>
+
+          <button class="accordion-btn" id="accBtn" onclick="toggleAccordion()">
+            <span class="accordion-chevron">▸</span>
+            <span>查看该场景接入配置代码</span>
+          </button>
+          <div class="accordion-panel" id="accPanel">
+            <div class="accordion-inner">
+              <div class="code-card" style="margin-top:8px; margin-bottom:0;">
+                <div class="code-body" style="padding:12px 14px; font-size:11.5px;">
+                  <div>network: { redactHeaders: [<span class="tok-str">'authorization'</span>] }</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="devtools-panel">
+          <div class="code-header">
+            <span style="font-size:12px; font-weight:600;">Order Console · 网络</span>
+            <span style="font-size:11px; color:#10b981;">● 实时联动</span>
+          </div>
+          <div id="networkFeed">
+            <div class="net-row is-err">
+              <span><strong style="color:#fca5a5;">POST</strong> /api/checkout/submit</span>
+              <span style="color:#ef4444;">500 · 142ms</span>
+            </div>
+            <div class="net-row">
+              <span><strong style="color:#10b981;">GET</strong> /api/orders/1024</span>
+              <span style="color:#10b981;">200 · 48ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. COMPONENT DOC (TOGGLE) ==================== -->
+    <section class="view-panel" id="view-component">
+      <div class="two-col">
+        <aside class="side-nav">
+          <div class="side-group">表单控件 (15)</div>
+          <button class="side-item">Button</button>
+          <button class="side-item">Input</button>
+          <button class="side-item">Switch</button>
+          <button class="side-item active">Toggle</button>
+          <button class="side-item">Select</button>
+          <div class="side-group">数据展示 (6)</div>
+          <button class="side-item">Table</button>
+          <button class="side-item">JsonView</button>
+        </aside>
+
+        <div>
+          <h1 class="doc-h1">Toggle <span class="doc-pill">RdtToggle</span></h1>
+          <p class="doc-lead">工具栏中的二态锁存开关，用于区分一次性动作（Button）与设置项（Switch）。</p>
+
+          <div class="stage-tabs-header">
+            <div class="tabs-track" id="stageTabs">
+              <button class="tab-item active" onclick="switchStageTab(this, 'preview')">预览</button>
+              <button class="tab-item" onclick="switchStageTab(this, 'code')">代码</button>
+              <div class="tab-indicator" id="stageIndicator"></div>
+            </div>
+            <span style="font-size:11.5px; color:var(--rdt-text-tertiary);">Native · Vue 3 · React 18+</span>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-dotgrid" id="stagePreview">
+              <button class="rdt-toggle is-pressed" id="demoToggle1" onclick="toggleSelf(this)">
+                <span class="spinner"></span>
+                <span>录制请求</span>
+                <span class="mini-track"><span class="mini-thumb"></span></span>
+              </button>
+
+              <button class="rdt-toggle" id="demoToggle2" onclick="toggleSelf(this)">
+                <span class="spinner"></span>
+                <span>仅看异常</span>
+                <span class="mini-track"><span class="mini-thumb"></span></span>
+              </button>
+
+              <button class="rdt-toggle rdt-toggle-icon is-pressed" id="demoToggle3" onclick="toggleSelf(this)" title="仅图标 LED 状态灯">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="8" cy="8" r="5"/>
+                </svg>
+                <span class="led-bar"></span>
+              </button>
+            </div>
+
+            <div class="stage-code" id="stageCode">
+              <div><span class="tok-kw">&lt;RdtToggle</span> v-model:pressed=<span class="tok-str">"recording"</span>&gt;录制请求<span class="tok-kw">&lt;/RdtToggle&gt;</span></div>
+            </div>
+
+            <div class="stage-controls">
+              <span class="ctrl-label">状态控制</span>
+              <button class="prop-pill active" id="propPressed" onclick="toggleProp('pressed', this)">pressed ✓</button>
+              <button class="prop-pill" id="propReadonly" onclick="toggleProp('readonly', this)">readonly</button>
+              <button class="prop-pill" id="propLoading" onclick="toggleProp('loading', this)">loading</button>
+              <button class="prop-pill" id="propDisabled" onclick="toggleProp('disabled', this)">disabled</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom-Left Pixel Mascot -->
+  <div class="mascot-launcher" title="点击或悬停查看悬浮球动效" onclick="openCmd()">
+    <div class="mascot-body">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
+        <rect x="2" y="2" width="14" height="8" rx="2" fill="#edf2f7"/>
+        <rect x="5" y="4.5" width="2.5" height="2.5" fill="#0e1117"/>
+        <rect x="10.5" y="4.5" width="2.5" height="2.5" fill="#0e1117"/>
+      </svg>
+    </div>
+    <div class="mascot-shadow"></div>
+  </div>
+
+  <!-- ⌘K Command Palette -->
+  <div class="cmd-backdrop" id="cmdBackdrop" onclick="closeCmd(event)">
+    <div class="cmd-modal" onclick="event.stopPropagation()">
+      <input class="cmd-input" id="cmdInput" placeholder="搜索组件、指南、或输入「切换深浅」..." oninput="filterCmd(this.value)" />
+      <div class="cmd-list" id="cmdList">
+        <div class="cmd-item selected" onclick="runCmd('component')"><span>Toggle · 锁存开关</span><span>组件 ↵</span></div>
+        <div class="cmd-item" onclick="runCmd('guide')"><span>接入指南 · 快速起步</span><span>指南</span></div>
+        <div class="cmd-item" onclick="runCmd('showcase')"><span>实战案例 · 接口诊断联动</span><span>案例</span></div>
+        <div class="cmd-item" onclick="runCmd('toggle-mode')"><span>切换深浅模式（Dark / Light）</span><span>动作</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Motion Acceptance Bar -->
+  <div class="demo-bar">
+    <span>动效验收台</span>
+    <button onclick="replayHero()">重播入场</button>
+    <button id="reduceBtn" onclick="toggleReduceMotion(this)">减弱动效: 关</button>
+  </div>
+
+  <script>
+    // Position sliding indicators on load
+    function updateIndicator(trackId, indicatorId) {
+      const track = document.getElementById(trackId);
+      const ind = document.getElementById(indicatorId);
+      if (!track || !ind) return;
+      const active = track.querySelector('.tab-item.active');
+      if (!active) return;
+      ind.style.width = active.offsetWidth + 'px';
+      ind.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateIndicator('overviewTabs', 'overviewIndicator');
+      updateIndicator('guideTabs', 'guideIndicator');
+      updateIndicator('stageTabs', 'stageIndicator');
+    });
+
+    function switchView(name) {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === name);
+      });
+      setTimeout(() => {
+        updateIndicator('overviewTabs', 'overviewIndicator');
+        updateIndicator('guideTabs', 'guideIndicator');
+        updateIndicator('stageTabs', 'stageIndicator');
+      }, 20);
+    }
+
+    function replayHero() {
+      switchView('overview');
+      const panel = document.getElementById('view-overview');
+      panel.classList.remove('active');
+      void panel.offsetWidth;
+      panel.classList.add('active');
+    }
+
+    function toggleReduceMotion(btn) {
+      const reduced = document.documentElement.classList.toggle('reduce-motion');
+      btn.classList.toggle('active', reduced);
+      btn.textContent = reduced ? '减弱动效: 开' : '减弱动效: 关';
+    }
+
+    // Appearance Popover
+    function toggleAppearance(e) {
+      e.stopPropagation();
+      document.getElementById('appearancePopover').classList.toggle('open');
+    }
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('appearancePopover');
+      if (!pop.contains(e.target) && e.target.id !== 'appearanceBtn') {
+        pop.classList.remove('open');
+      }
+    });
+
+    function setTheme(theme, btn) {
+      document.documentElement.setAttribute('data-theme', theme);
+      btn.parentElement.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setMode(mode, btn) {
+      document.documentElement.setAttribute('data-mode', mode);
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setSize(size, btn) {
+      document.documentElement.setAttribute('data-size', size);
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Copy Micro-Feedback
+    function copyText(btn) {
+      const orig = btn.textContent;
+      btn.classList.add('copied');
+      btn.textContent = '✓ 已复制';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = orig;
+      }, 1400);
+    }
+
+    // Framework Tabs
+    const fwSnippets = {
+      native: `<div><span class="tok-kw">import</span> { createDevTools } <span class="tok-kw">from</span> <span class="tok-str">'@rinova/devtools'</span></div><div style="margin-top:6px;"><span class="tok-fn">createDevTools</span>({ title: <span class="tok-str">'Order Console'</span>, theme: <span class="tok-str">'default'</span> })</div>`,
+      vue: `<div><span class="tok-kw">import</span> { RinovaDevTools } <span class="tok-kw">from</span> <span class="tok-str">'@rinova/devtools-vue'</span></div><div style="margin-top:6px;">&lt;<span class="tok-fn">RinovaDevTools</span> title=<span class="tok-str">"Order Console"</span> /&gt;</div>`,
+      react: `<div><span class="tok-kw">import</span> { RinovaDevTools } <span class="tok-kw">from</span> <span class="tok-str">'@rinova/devtools-react'</span></div><div style="margin-top:6px;">&lt;<span class="tok-fn">RinovaDevTools</span> title=<span class="tok-str">"Order Console"</span> /&gt;</div>`
+    };
+
+    function switchFramework(btn, fw) {
+      btn.parentElement.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateIndicator('overviewTabs', 'overviewIndicator');
+      const box = document.getElementById('overviewCode');
+      box.classList.add('fading');
+      setTimeout(() => { box.innerHTML = fwSnippets[fw]; box.classList.remove('fading'); }, 100);
+    }
+
+    function switchGuideTab(btn, fw) {
+      btn.parentElement.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateIndicator('guideTabs', 'guideIndicator');
+    }
+
+    function switchStageTab(btn, tab) {
+      btn.parentElement.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateIndicator('stageTabs', 'stageIndicator');
+      document.getElementById('stagePreview').style.display = tab === 'preview' ? 'flex' : 'none';
+      document.getElementById('stageCode').style.display = tab === 'code' ? 'block' : 'none';
+    }
+
+    // Toggle Interactions
+    function toggleSelf(el) {
+      if (el.classList.contains('is-readonly') || el.classList.contains('is-disabled')) return;
+      el.classList.toggle('is-pressed');
+    }
+    function toggleProp(prop, btn) {
+      btn.classList.toggle('active');
+      const active = btn.classList.contains('active');
+      const cls = 'is-' + prop;
+      if (prop === 'pressed') btn.textContent = active ? 'pressed ✓' : 'pressed';
+      ['demoToggle1', 'demoToggle2', 'demoToggle3'].forEach(id => {
+        document.getElementById(id).classList.toggle(cls, active);
+      });
+    }
+
+    // Showcase Feed + Accordion
+    function pushNetwork(method, url, status, ms, isErr) {
+      const feed = document.getElementById('networkFeed');
+      const row = document.createElement('div');
+      row.className = 'net-row new-in' + (isErr ? ' is-err' : '');
+      const mColor = isErr ? '#fca5a5' : '#10b981';
+      const sColor = isErr ? '#ef4444' : (parseInt(ms) > 1000 ? '#f59e0b' : '#10b981');
+      row.innerHTML = `<span><strong style="color:${mColor};">${method}</strong> ${url}</span><span style="color:${sColor};">${status} · ${ms}</span>`;
+      feed.prepend(row);
+      if (feed.children.length > 6) feed.lastElementChild.remove();
+    }
+
+    function toggleAccordion() {
+      document.getElementById('accBtn').classList.toggle('open');
+      document.getElementById('accPanel').classList.toggle('open');
+    }
+
+    // ⌘K Command Palette
+    function openCmd() {
+      document.getElementById('cmdBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('cmdInput').focus(), 40);
+    }
+    function closeCmd(e) {
+      if (!e || e.target.id === 'cmdBackdrop') {
+        document.getElementById('cmdBackdrop').classList.remove('open');
+      }
+    }
+    function runCmd(action) {
+      closeCmd();
+      if (action === 'toggle-mode') {
+        const cur = document.documentElement.getAttribute('data-mode');
+        document.documentElement.setAttribute('data-mode', cur === 'dark' ? 'light' : 'dark');
+      } else {
+        switchView(action);
+      }
+    }
+    function filterCmd(q) {
+      const items = document.querySelectorAll('#cmdList .cmd-item');
+      items.forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(q.toLowerCase()) ? 'flex' : 'none';
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const bd = document.getElementById('cmdBackdrop');
+        bd.classList.contains('open') ? closeCmd() : openCmd();
+      } else if (e.key === 'Escape') {
+        closeCmd();
+      }
+    });
+  </script>
+</body>
+</html>

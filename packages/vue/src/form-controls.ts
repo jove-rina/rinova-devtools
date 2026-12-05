@@ -267,9 +267,9 @@ export const RdtTabs = wrap(Tabs, ['items', 'ariaLabel', 'activeKey', 'defaultAc
 export const RdtToolbar = wrap(Toolbar, ['title', 'content', 'actions'], {
   project: (props, target) => ({ ...props, content: target('default') ?? props.content, actions: target('actions') ?? props.actions })
 })
-export const RdtSection = wrap(Section, ['title', 'content', 'collapsible', 'defaultOpen'], {
+export const RdtSection = wrap(Section, ['title', 'content', 'collapsible', 'defaultOpen', 'actions'], {
   booleans: ['collapsible', 'defaultOpen'],
-  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+  project: (props, target) => ({ ...props, content: target('default') ?? props.content, actions: target('actions') ?? props.actions })
 })
 export const RdtField = wrap(Field, ['label', 'control', 'hint', 'error', 'layout'], {
   project: (props, target) => ({ ...props, control: target('default') ?? props.control })

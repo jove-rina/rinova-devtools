@@ -52,7 +52,10 @@ describe('M5 Design Tokens v2 与全样式零硬编码审计', () => {
       '--rdt-resize-origin-x',
       '--rdt-resize-origin-y',
       '--rdt-table-head-h',
-      '--rdt-mascot-amp'
+      '--rdt-mascot-amp',
+      '--rdt-kv-cols',
+      '--rdt-split-first',
+      '--rdt-split-second'
     ])
 
     const allFiles = (await fs.readdir(stylesDir)).filter((f) => f.endsWith('.less'))

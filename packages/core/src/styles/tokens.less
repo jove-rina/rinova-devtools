@@ -242,8 +242,8 @@
   --rdt-launcher-border-hover: rgba(96, 165, 250, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(96, 165, 250, 0.26), transparent 62%);
   --rdt-launcher-pulse-color: var(--rdt-accent);
-  --rdt-launcher-idle-opacity: 0.72;
-  --rdt-launcher-tuck-offset: 32%;
+  --rdt-launcher-idle-opacity: 0.55;
+  --rdt-launcher-tuck-offset: 55%;
   --rdt-launcher-pill-bg: var(--rdt-bg-translucent);
   --rdt-launcher-pill-border: var(--rdt-border-glass);
   --rdt-launcher-badge-bg: var(--rdt-error);
@@ -251,8 +251,8 @@
   --rdt-launcher-badge-ring: #0e1117;
   --rdt-launcher-mascot-size: 32px;
   --rdt-launcher-mascot-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
-  --rdt-launcher-ground: rgba(0, 0, 0, 0.22);
-  --rdt-launcher-ground-open: var(--rdt-accent);
+  --rdt-launcher-ground: rgba(0, 0, 0, 0.38);
+  --rdt-launcher-ground-open: color-mix(in srgb, var(--rdt-accent) 46%, transparent);
 
   /* 像素角色 Mascot 气泡配色（形象原画色写在 ui/mascot-avatars.ts，见设计规范「像素角色」） */
   --rdt-mascot-heart: #ff5c8a;
@@ -289,7 +289,7 @@
 
   /* Table 列宽把柄（里程碑 2 设计规范 5.1） */
   --rdt-table-grip: var(--rdt-text-tertiary);
-  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
 
   --rdt-switch-w: 32px;
@@ -428,7 +428,7 @@
   --rdt-launcher-border: rgba(15, 23, 42, 0.14);
   --rdt-launcher-border-hover: rgba(37, 99, 235, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(37, 99, 235, 0.1), transparent 62%);
-  --rdt-launcher-idle-opacity: 0.78;
+  --rdt-launcher-ground: rgba(15, 23, 42, 0.16);
   --rdt-launcher-badge-ring: #ffffff;
 
   --rdt-switch-thumb: #ffffff;
@@ -436,7 +436,7 @@
   --rdt-switch-thumb-disabled: #64748b;
 
   --rdt-table-grip: #64748b;
-  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
 }
 
