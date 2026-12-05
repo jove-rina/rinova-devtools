@@ -2,6 +2,7 @@ import { defineComponent } from './component'
 import { button, h, icon } from './dom'
 import { createPopup, type PopupCloseReason, type PopupPlacement } from './popup'
 import type { IconName } from '../types'
+import { tr } from '../i18n/active'
 
 type PopupEvents = { open: undefined; close: PopupCloseReason }
 
@@ -246,7 +247,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
     const id = `rdt-popover-${++nextId}`
     const content = h('div', { id, role: 'dialog', tabIndex: -1, class: 'rdt-popover' })
     const body = h('div')
-    const closeButton = button('', { icon: 'x', tone: 'ghost', ariaLabel: '关闭浮层' })
+    const closeButton = button('', { icon: 'x', tone: 'ghost', ariaLabel: tr('component.overlay.close') })
     content.append(closeButton, body)
     let disposed = false
     const options = {
@@ -292,7 +293,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
       options.placement = props.placement
       options.closeOnOutside = props.closeOnOutside
       paintTrigger(trigger, defaultTrigger, props.label)
-      content.setAttribute('aria-label', props.ariaLabel ?? props.label ?? '浮层')
+      content.setAttribute('aria-label', props.ariaLabel ?? props.label ?? tr('component.overlay.label'))
       if (props.open === true) actuallyOpen()
       else if (props.open === false && popup.isOpen()) popup.close()
     }
@@ -427,7 +428,7 @@ export const ContextMenu = defineComponent<ContextMenuProps, PopupEvents & { sel
       props = next
       options.placement = props.placement
       paintTrigger(trigger, defaultTrigger, props.label)
-      menu.setAttribute('aria-label', props.label ?? '菜单')
+      menu.setAttribute('aria-label', props.label ?? tr('component.overlay.menu'))
       if (changed && popup.isOpen()) {
         const value = (current() as HTMLElement | null)?.dataset.value
         render()

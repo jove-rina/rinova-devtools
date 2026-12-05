@@ -134,6 +134,18 @@ export const devtoolsPlugin = createVueDevtools({
   size: 'md',
   storagePrefix: 'polemoment-devtools',
   exposeGlobal: true,
+  // 里程碑 4 需求 4 演示：覆盖内置文案、新增键、新增语言（fr-FR 只给部分键，其余回退 en-US；仅验证消费端扩展能力，不代表内置法语）
+  locales: [{ code: 'fr-FR', label: 'Français' }],
+  messages: {
+    'zh-CN': { 'settings.subtitle': '视图大小、主题、语言与本地数据', 'demo.greeting': '你好，PoleMoment' },
+    'en-US': { 'demo.greeting': 'Hello, PoleMoment' },
+    'fr-FR': {
+      'common.cancel': 'Annuler',
+      'common.confirm': 'Confirmer',
+      'settings.title': 'Paramètres',
+      'demo.greeting': 'Bonjour, PoleMoment'
+    }
+  },
   themes: [
     {
       id: 'emerald-dark',

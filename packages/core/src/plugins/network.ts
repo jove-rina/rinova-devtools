@@ -9,10 +9,12 @@ import { CodeEditor } from '../ui/code-editor'
 import { Toolbar } from '../ui/layout'
 import { Tabs } from '../ui/tabs'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
-import { defineTable, type TableColumn, type TableProps } from '../ui/table'
+import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
+import { createQuickSearch } from '../ui/list-nav'
 import { createCellTooltip, createMasterDetail } from './master-detail'
 import { mountReplayEditor } from './replay-edit'
 import { persistTableState } from './table-state'
+import { bindText, tr } from '../i18n/active'
 
 type Filter = 'all' | 'fetchxhr' | 'error' | 'img' | 'socket'
 
@@ -72,13 +74,13 @@ const statusRank = (row: NetRow) => (row.entry.pending ? 1e6 : row.entry.error ?
 
 /** 交互设计 6.4「网络列表」 */
 const COLUMNS: TableColumn<NetRow>[] = [
-  { key: 'url', title: '路径', fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
+  { key: 'url', get title() { return tr('network.path') }, fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
   {
-    key: 'method', title: '方法', width: '72px',
+    key: 'method', title: tr('common.method'), width: '72px',
     render: (_value, row) => h('span', { class: 'rdt-net-method', text: row.method, dataset: { method: row.method } })
   },
   {
-    key: 'status', title: '状态', width: '72px', sortable: true,
+    key: 'status', title: tr('common.status'), width: '72px', sortable: true,
     compare: (a, b) => statusRank(a) - statusRank(b),
     render: (_value, row) => h('span', {
       class: 'rdt-net-status',
@@ -87,17 +89,17 @@ const COLUMNS: TableColumn<NetRow>[] = [
     })
   },
   {
-    key: 'duration', title: '耗时', width: '76px', align: 'right', sortable: true,
+    key: 'duration', title: tr('common.duration'), width: '76px', align: 'right', sortable: true,
     compare: (a, b) => (a.entry.pending ? Infinity : a.duration) - (b.entry.pending ? Infinity : b.duration),
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.entry.pending ? '…' : formatDuration(row.duration) })
   },
   {
-    key: 'size', title: '大小', width: '76px', align: 'right', sortable: true,
+    key: 'size', title: tr('common.size'), width: '76px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.size ? formatBytes(row.size) : '—' })
   },
-  { key: 'kind', title: '类型', width: '72px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
+  { key: 'kind', get title() { return tr('common.type') }, width: '72px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
   {
-    key: 'startAt', title: '开始时间', width: '120px', align: 'right', sortable: true,
+    key: 'startAt', title: tr('network.startTime'), width: '120px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatDateTime(row.startAt) })
   }
 ]
@@ -105,13 +107,17 @@ const COLUMNS: TableColumn<NetRow>[] = [
 export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'network',
-    title: '网络',
+    get title() {
+      return rt.t('network.title')
+    },
     icon: 'activity',
     order: 40,
     subtitle: () => {
       const entries = rt.network.entries()
       const failed = entries.filter(isFailed).length
-      return `${entries.length} 条记录${failed ? ` · ${failed} 个异常` : ''}`
+      return failed
+        ? rt.t('network.subtitleFailed', { count: entries.length, failed })
+        : rt.t('network.subtitle', { count: entries.length })
     },
     badge: () => {
       const failed = rt.network.entries().filter(isFailed).length
@@ -136,8 +142,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const searchView = mount(Input, {
         type: 'search',
-        placeholder: '过滤 URL / 方法 / 状态',
-        ariaLabel: '过滤请求',
+        placeholder: tr('network.filterPlaceholder'),
+        ariaLabel: tr('network.filterLabel'),
         onInput: (value) => {
           query = value.trim().toLowerCase()
           renderList()
@@ -148,22 +154,22 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const filterbar = h('div', { class: 'rdt-filterbar' })
 
       const captureSwitch = mount(Switch, {
-        ariaLabel: '网络采集',
+        ariaLabel: tr('network.captureLabel'),
         defaultValue: ctx.network.capturing(),
         onChange: (next) => {
           ctx.network.setCapturing(next)
           renderList()
         }
       })
-      captureSwitch.el.title = '暂停 / 恢复采集'
+      captureSwitch.el.title = tr('network.toggleCapture')
 
       const clearButton = mount(Button, {
         label: '',
         icon: 'trash',
         tone: 'ghost',
-        title: '清空记录',
-        ariaLabel: '清空记录',
-        confirm: '再次点击确认清空',
+        title: tr('network.clear'),
+        ariaLabel: tr('network.clear'),
+        confirm: tr('common.clickAgainToClear'),
         onClick: () => {
           ctx.network.clear()
           rowCache.clear()
@@ -175,7 +181,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const toolbar = mount(Toolbar, {
         content: [searchView.el, countEl, filterbar],
         actions: [
-          h('label', { class: 'rdt-selectall' }, [h('span', { text: '采集' }), captureSwitch.el]),
+          h('label', { class: 'rdt-selectall' }, [bindText(h('span'), 'network.capture'), captureSwitch.el]),
           clearButton.el
         ]
       })
@@ -184,7 +190,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const rowHeight = () => PANEL_SIZE_SPECS[rt.ui.getSize()].rowHeight
       const persisted = persistTableState(ctx.storage)
       const tableProps = (rows: NetRow[]): TableProps<NetRow> => ({
-        ariaLabel: '网络请求列表',
+        ariaLabel: tr('network.list'),
         columns: COLUMNS,
         rows,
         rowKey: 'id',
@@ -192,9 +198,16 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         ...persisted,
         virtual: { rowHeight: rowHeight(), overscan: 6 },
         defaultHiddenKeys: persisted.defaultHiddenKeys ?? ['size', 'kind'],
-        activeRowKey: selectedId ?? lastViewedId,
+        // 当前行底色只表示详情正在展示该行；详情关闭后不再保留第二处高亮
+        activeRowKey: selectedId,
         rowClass: netRowClass,
-        onRowClick: (key) => openDetail(String(key))
+        // 读屏逐行移动时先听到关键信息：方法 + 状态 + 路径；完整 URL 仍在路径列 Tooltip
+        rowAriaLabel: (row) => `${row.method} ${statusText(row.entry)} ${pathOf(row.url)}`,
+        onRowClick: (key) => openDetail(String(key)),
+        onRowFocus: (key) => {
+          // 分栏详情打开时键盘移动只换详情内容，不抢列表行焦点
+          if (master.isOpen()) openDetail(String(key), { focusDetail: false })
+        }
       })
       const table = mount(NetTable, tableProps([]))
       table.el.classList.add('rdt-netlist')
@@ -207,7 +220,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         plugin: 'network',
         list: listEl,
         scroller,
-        detailLabel: '请求详情',
+        detailLabel: tr('network.detail'),
         onClosed: (focus) => {
           if (selectedId) lastViewedId = selectedId
           selectedId = null
@@ -237,22 +250,41 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const netRoot = h('div', { class: 'rdt-net' }, [toolbar.el, master.el])
       container.append(netRoot)
+      const searchInput = () => searchView.el.querySelector<HTMLInputElement>('input')
+      searchInput()?.setAttribute('aria-keyshortcuts', '/')
+      const paintSearchHint = () => {
+        const input = searchInput()
+        if (!input) return
+        // 快捷键可发现性：Tooltip / 无障碍描述中露出 `/`（占位符仍只描述过滤本身）
+        const hint = tr('command.slashHint', { label: tr('network.filterLabel') })
+        input.title = hint
+        input.setAttribute('aria-description', hint)
+      }
+      paintSearchHint()
+      const nav = () => tableNav.get(table.el)
+      const quickSearch = createQuickSearch({
+        root: netRoot,
+        input: searchInput,
+        // 窄屏替换形态下列表不可见：搜索框 Esc 放行给详情关闭链路
+        canReturn: () => !master.isOpen() || master.isSplit(),
+        hasRows: () => (nav()?.keys().length ?? 0) > 0,
+        focusFirst: () => {
+          const first = nav()?.keys()[0]
+          return first === undefined ? false : Boolean(nav()?.focusKey(first))
+        },
+        focusCurrent: () => Boolean(nav()?.focusKey(null))
+      })
       master.bindEscape(netRoot)
-      // 原行不存在（被过滤）时焦点落在列表区域
+      // 没有任何行可聚焦时（全空）焦点落在列表区域
       listEl.tabIndex = -1
       const tips = createCellTooltip(netRoot)
 
-      const renderedRow = (id: string) => table.el.querySelector<HTMLElement>(`tbody tr[data-row-key="${CSS.escape(id)}"]`)
       const focusRow = (id: string | null) => {
-        let row = id ? renderedRow(id) : null
-        if (id && !row) {
-          // 虚拟列表里原行可能已滚出窗口：Table 只在 activeRowKey 变化时 reveal，先复位再设回以滚到可见
-          table.patchProps({ activeRowKey: null })
-          table.patchProps({ activeRowKey: id })
-          row = renderedRow(id)
-        }
-        if (row) row.focus({ preventScroll: true })
-        else listEl.focus({ preventScroll: true })
+        const control = nav()
+        if (id && control?.focusKey(id)) return
+        // 原行被过滤或删除时，Table 的 roving key 已移到相邻行
+        if (control?.focusKey(null)) return
+        listEl.focus({ preventScroll: true })
       }
 
       const matches = (entry: NetworkEntry): boolean => {
@@ -270,9 +302,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderFilterbar = (entries: NetworkEntry[]) => {
         const items: Array<{ id: Filter; label: string; count: number }> = [
-          { id: 'all', label: '全部', count: entries.length },
+          { id: 'all', label: tr('common.all'), count: entries.length },
           { id: 'fetchxhr', label: 'Fetch/XHR', count: entries.filter((entry) => entry.kind === 'fetch' || entry.kind === 'xhr').length },
-          { id: 'error', label: '异常', count: entries.filter(isFailed).length },
+          { id: 'error', label: tr('network.failed'), count: entries.filter(isFailed).length },
           { id: 'img', label: 'IMG', count: entries.filter((entry) => entry.kind === 'img').length },
           { id: 'socket', label: 'Socket', count: entries.filter((entry) => entry.kind === 'socket').length }
         ]
@@ -338,8 +370,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         countEl.textContent = `${rows.length} / ${entries.length}`
         renderFilterbar(entries)
         table.setProps(tableProps(rows))
-        if (!entries.length) setEmpty(empty('还没有请求记录。触发一次接口调用后，这里会自动出现。', 'activity'))
-        else if (!rows.length) setEmpty(empty('没有匹配当前条件的请求。', 'search'))
+        if (!entries.length) setEmpty(empty(tr('network.empty'), 'activity'))
+        else if (!rows.length) setEmpty(empty(tr('network.noMatch'), 'search'))
         else setEmpty(null)
       }
 
@@ -364,8 +396,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const openBtn = button('', {
           icon: 'external-link',
           tone: 'ghost',
-          title: '在新标签打开原图',
-          ariaLabel: '在新标签打开原图',
+          title: tr('network.openImage'),
+          ariaLabel: tr('network.openImage'),
           onClick: openOriginal
         })
         const box = h('div', { class: 'rdt-img-preview' })
@@ -373,11 +405,11 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           box.replaceChildren(
             h('div', { class: 'rdt-img-preview__fallback' }, [
               icon('eye-off', 'sm'),
-              h('span', { text: '图片无法预览（原图已失效或无法访问）' })
+              h('span', { text: tr('network.imageFailed') })
             ])
           )
         }
-        const img = h('img', { class: 'rdt-img-preview__img', alt: '', role: 'button', 'aria-label': '在新标签打开原图' })
+        const img = h('img', { class: 'rdt-img-preview__img', alt: '', role: 'button', 'aria-label': tr('network.openImage') })
         img.addEventListener('load', () => {
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
             box.append(h('div', {
@@ -394,7 +426,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         img.src = entry.url
         box.append(img)
         return h('div', { class: 'rdt-detail__section' }, [
-          h('div', { class: 'rdt-detail__title' }, [h('span', { text: '预览' }), openBtn]),
+          h('div', { class: 'rdt-detail__title' }, [h('span', { text: tr('network.preview') }), openBtn]),
           box
         ])
       }
@@ -421,12 +453,12 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             lastViewedId = replayed.id
             detailSignature = ''
             renderAll()
-            ctx.toast('已重放请求', 'success')
+            ctx.toast(tr('network.replayed'), 'success')
           }
         })
         detailHandles.push(editor)
         master.title.replaceChildren(
-          h('span', { class: 'rdt-detail-bar__text', text: '调试' }),
+          h('span', { class: 'rdt-detail-bar__text', text: tr('network.debug') }),
           h('div', { class: 'rdt-toolbar__spacer' }),
           ...editor.titleActions
         )
@@ -450,13 +482,16 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ])
         )
 
-      const openDetail = (entryId: string) => {
+      const openDetail = (entryId: string, options: { focusDetail?: boolean } = {}) => {
         // 编辑态中点选其它行：丢弃草稿，直接看新条目的只读详情
         if (editingId && editingId !== entryId) editingId = null
         selectedId = entryId
         lastViewedId = entryId
         table.patchProps({ activeRowKey: entryId })
         renderDetail()
+        // 列表首次并入 Splitter 时 DOM 移动会让行焦点丢失；分栏下按当前行恢复，窄屏则交给「返回」
+        if (master.isOpen() && master.isSplit()) nav()?.focusKey(entryId)
+        else if ((options.focusDetail ?? true) && master.isOpen()) master.focusBack()
       }
 
       const renderDetail = () => {
@@ -500,7 +535,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         const replayable = entry.kind === 'fetch' || entry.kind === 'xhr'
         // 「重放」进入按当前请求预填的编辑页，改完再发送（原「编辑并重放」并入「重放」）
-        const replay = button('调试', {
+        const replay = button(tr('network.debug'), {
           icon: 'refresh-cw',
           onClick: () => startEdit(entry)
         })
@@ -520,8 +555,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           icon: 'copy',
           tone: 'ghost',
           size: 'sm',
-          title: '复制 URL',
-          ariaLabel: '复制 URL',
+          title: tr('network.copyUrl'),
+          ariaLabel: tr('network.copyUrl'),
           onClick: () => {
             flashCopied(copyUrl)
             void ctx.copy(fullUrl(entry.url))
@@ -531,18 +566,18 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const meta = h('div', { class: 'rdt-kv' }, [
           h('span', { class: 'rdt-kv__key', text: 'URL' }),
           h('span', { class: 'rdt-kv__value' }, [h('span', { text: fullUrl(entry.url) }), copyUrl]),
-          h('span', { class: 'rdt-kv__key', text: '状态' }),
+          h('span', { class: 'rdt-kv__key', text: tr('common.status') }),
           h('span', { class: 'rdt-kv__value' }, [
             h('span', {
               class: `rdt-tag rdt-tag--${statusTone(entry)}`,
               text: entry.pending ? 'pending' : `${entry.status} ${entry.statusText}`.trim()
             })
           ]),
-          h('span', { class: 'rdt-kv__key', text: '耗时' }),
-          h('span', { class: 'rdt-kv__value', text: entry.pending ? '进行中' : formatDuration(entry.duration) }),
-          h('span', { class: 'rdt-kv__key', text: '大小' }),
+          h('span', { class: 'rdt-kv__key', text: tr('common.duration') }),
+          h('span', { class: 'rdt-kv__value', text: entry.pending ? tr('network.pending') : formatDuration(entry.duration) }),
+          h('span', { class: 'rdt-kv__key', text: tr('common.size') }),
           h('span', { class: 'rdt-kv__value', text: entry.responseSize ? formatBytes(entry.responseSize) : '—' }),
-          h('span', { class: 'rdt-kv__key', text: '类型' }),
+          h('span', { class: 'rdt-kv__key', text: tr('common.type') }),
           h('span', { class: 'rdt-kv__value', text: `${entry.kind} · ${formatClock(entry.startAt)}` })
         ])
 
@@ -551,7 +586,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (entry.error) {
           detailEl.appendChild(
             h('div', { class: 'rdt-detail__section' }, [
-              h('div', { class: 'rdt-detail__title', text: '错误' }),
+              h('div', { class: 'rdt-detail__title', text: tr('common.error') }),
               h('pre', { class: 'rdt-code', text: entry.error })
             ])
           )
@@ -564,24 +599,24 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const headerNames = Object.keys(entry.requestHeaders)
         const queryRows = queryEntries(entry.url) ?? []
         const reqSection = h('div', { class: 'rdt-detail__section' }, [
-          headTitle('请求头', '仅页面可见', 'cURL 不含浏览器自动添加的头'),
-          headerNames.length ? kv(entry.requestHeaders) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+          headTitle(tr('common.requestHeaders'), tr('network.pageVisibleOnly'), tr('network.curlNote')),
+          headerNames.length ? kv(entry.requestHeaders) : h('div', { class: 'rdt-faint rdt-mono', text: tr('common.none') })
         ])
         detailEl.appendChild(reqSection)
         const reqTabs = mount(Tabs, {
-          ariaLabel: '请求体与参数',
+          ariaLabel: tr('common.bodyAndParams'),
           defaultActiveKey: 'body',
           items: [
             {
               key: 'body',
-              label: '请求体',
-              content: entry.requestBody ? bodyView('请求体', entry.requestBody) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+              label: tr('common.requestBody'),
+              content: entry.requestBody ? bodyView(tr('common.requestBody'), entry.requestBody) : h('div', { class: 'rdt-faint rdt-mono', text: tr('common.none') })
             },
             {
               key: 'query',
-              label: '参数',
+              label: tr('common.params'),
               badge: queryRows.length,
-              content: queryRows.length ? kv(queryRows) : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+              content: queryRows.length ? kv(queryRows) : h('div', { class: 'rdt-faint rdt-mono', text: tr('common.none') })
             }
           ]
         })
@@ -589,20 +624,20 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         detailEl.appendChild(h('div', { class: 'rdt-detail__section' }, [reqTabs.el]))
 
         const resSection = h('div', { class: 'rdt-detail__section' }, [
-          headTitle('响应头', '仅 CORS 公开', 'Set-Cookie 不对页面公开'),
+          headTitle(tr('network.responseHeaders'), tr('network.corsOnly'), tr('network.setCookieNote')),
           Object.keys(entry.responseHeaders).length
             ? kv(entry.responseHeaders)
-            : h('div', { class: 'rdt-faint rdt-mono', text: '无' })
+            : h('div', { class: 'rdt-faint rdt-mono', text: tr('common.none') })
         ])
         if (entry.pending) {
           resSection.appendChild(
             h('div', { class: 'rdt-detail__section rdt-muted rdt-mono' }, [
               h('span', { class: 'rdt-spinner' }),
-              h('span', { text: ' 请求进行中…' })
+              h('span', { text: ` ${tr('network.inProgress')}` })
             ])
           )
         } else if (entry.responseBody) {
-          resSection.append(...bodyBlock('响应体', entry.responseBody))
+          resSection.append(...bodyBlock(tr('network.responseBody'), entry.responseBody))
         }
         detailEl.appendChild(resSection)
       }
@@ -634,6 +669,15 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
         master.relayout()
       }
+      // 语言切换：原地改写工具栏文案并重绘列表与详情，保留筛选、选中与采集状态
+      ctx.on('ui:locale', () => {
+        searchView.patchProps({ placeholder: tr('network.filterPlaceholder'), ariaLabel: tr('network.filterLabel') })
+        paintSearchHint()
+        captureSwitch.patchProps({ ariaLabel: tr('network.captureLabel') })
+        captureSwitch.el.title = tr('network.toggleCapture')
+        clearButton.patchProps({ title: tr('network.clear'), ariaLabel: tr('network.clear'), confirm: tr('common.clickAgainToClear') })
+        renderAll()
+      })
       ctx.on('open', () => {
         if (rt.ui.activePlugin() === 'network') refresh()
       })
@@ -648,6 +692,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.onDispose(() => {
         disposeDetail()
         tips.dispose()
+        quickSearch.dispose()
         master.dispose()
         table.dispose()
         searchView.dispose()

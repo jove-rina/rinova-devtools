@@ -4,6 +4,7 @@ import type { DevtoolsAvatar } from '../types'
 import { createMascot } from './mascot'
 import { DEFAULT_AVATAR } from './mascot-avatars'
 import { Tooltip } from './overlays'
+import { tr } from '../i18n/active'
 
 type NoEvents = Record<never, never>
 
@@ -22,8 +23,8 @@ export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
       class: 'rdt-iconbtn rdt-window-controls__close',
       type: 'button',
       // 面板没有全局 Escape 关闭（交互设计 6.2），提示不声明快捷键
-      title: '关闭',
-      'aria-label': '关闭'
+      title: tr('common.close'),
+      'aria-label': tr('common.close')
     }, icon('x', 13, 2))
     const el = h('div', { class: 'rdt-header__actions rdt-window-controls' }, [maximize, close])
     let current = props
@@ -34,7 +35,7 @@ export const WindowControls = defineComponent<WindowControlsProps, NoEvents>({
     const update = (next: WindowControlsProps) => {
       current = next
       clear(maximize)
-      const label = next.maximized ? '还原' : '放大'
+      const label = next.maximized ? tr('shell.restore') : tr('shell.maximize')
       maximize.appendChild(icon(next.maximized ? 'minimize-2' : 'maximize-2', 13, 2))
       maximize.title = label
       maximize.setAttribute('aria-label', label)
@@ -76,7 +77,7 @@ export const TitleBar = defineComponent<TitleBarProps, NoEvents>({
       'header',
       {
         class: 'rdt-panel__header rdt-title-bar',
-        title: '按住可任意拖拽位置 · 双击放大/还原'
+        title: tr('shell.dragHint')
       },
       [
         brand,
@@ -213,7 +214,7 @@ export const SideNav = defineComponent<SideNavProps, NoEvents>({
     const footer = h('div', { class: 'rdt-rail__footer' })
     const el = h(
       'nav',
-      { class: 'rdt-rail', role: 'tablist', 'aria-label': props.ariaLabel ?? '调试工具面板' },
+      { class: 'rdt-rail', role: 'tablist', 'aria-label': props.ariaLabel ?? tr('shell.panelLabel') },
       [indicatorHost, items, h('div', { class: 'rdt-rail__spacer' }), footer]
     )
 

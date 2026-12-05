@@ -1,9 +1,10 @@
 import { defineComponent } from './component'
-import { button, h, paintButton } from './dom'
+import { button, deepActiveElement, h, paintButton } from './dom'
 import { resolveTrigger } from './overlays'
 import { watchLayout, type LayoutWatch } from './layout-watch'
 import { closeDialogPopups } from './popup'
 import { pageOverlayRoot } from './page-layer'
+import { tr } from '../i18n/active'
 
 export type DialogResult = 'confirm' | 'cancel'
 
@@ -39,14 +40,15 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     const { trigger, defaultTrigger } = resolveTrigger(props)
     trigger.setAttribute('aria-haspopup', 'dialog')
     const title = h('h3', { id: `rdt-dialog-title-${++nextId}` })
-    const titlebar = h('div', { class: 'rdt-dialog__titlebar', title: '按住标题可拖动' }, [title])
+    const titlebar = h('div', { class: 'rdt-dialog__titlebar', title: tr('component.dialog.dragHint') }, [title])
     const body = h('div')
-    const cancel = button('')
+    // 取消与确定走同一条文字按钮绘制路径（里程碑 4 需求 1）：不再以空文案创建，避免残留 icon-only
+    const cancel = button(tr('common.cancel'))
     const confirm = button('', { tone: 'primary' })
     const error = h('p', { class: 'rdt-dialog__error', role: 'alert' })
     error.hidden = true
     const dialog = h('dialog', { class: 'rdt-dialog', 'aria-labelledby': title.id }, [
-      h('div', { class: 'rdt-dialog__body' }, [titlebar, body, error, h('footer', null, [cancel, confirm])])
+      h('div', { class: 'rdt-dialog__body' }, [titlebar, body, error, h('footer', { class: 'rdt-dialog__footer' }, [cancel, confirm])])
     ])
     // Keep an already-mounted custom trigger where it is; only wrap unmounted / default triggers.
     const keepTriggerInPlace = Boolean(!defaultTrigger && trigger.isConnected)
@@ -55,6 +57,8 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
     let escapeRoot: HTMLElement | undefined
     let backdropDown = false
     let watch: LayoutWatch | undefined
+    /** 打开前的深层焦点元素（命令面板等程序化唤起路径的焦点恢复目标） */
+    let preOpenActive: HTMLElement | null = null
     let submitting = false
     let dragOffset: { x: number; y: number } | null = null
     const inerted: HTMLElement[] = []
@@ -85,7 +89,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       if (reason !== undefined && reason !== null) {
         if (reason instanceof Error) text = reason.message.trim()
         else if (typeof reason === 'string') text = reason.trim()
-        if (!text) text = '操作失败，请重试'
+        if (!text) text = tr('common.actionFailed')
       }
       error.textContent = text
       error.hidden = !text
@@ -99,12 +103,21 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
 
     function paintConfirm(loading = false) {
       const tone = props.confirmTone === 'danger' ? 'danger' : 'primary'
-      paintButton(confirm, props.confirmLabel ?? '确定', {
+      paintButton(confirm, props.confirmLabel ?? tr('common.confirm'), {
         tone,
         loading,
         disabled: loading || Boolean(props.confirmDisabled)
       })
-      confirm.title = props.confirmLabel ?? '确定'
+      confirm.title = props.confirmLabel ?? tr('common.confirm')
+      confirm.classList.add('rdt-dialog__action')
+      paintCancel()
+    }
+
+    function paintCancel() {
+      // 提交中取消呈禁用态（设计规范 §2.9 页脚按钮口径第 7 条）
+      paintButton(cancel, props.cancelLabel ?? tr('common.cancel'), { disabled: submitting })
+      cancel.classList.add('rdt-dialog__action')
+      cancel.hidden = Boolean(props.hideCancel)
     }
 
     function layerHost(): HTMLElement {
@@ -380,7 +393,14 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
       hideDialog()
       resetSubmitState()
       closeDialogPopups(dialog)
-      if (restoreFocus) trigger.focus()
+      if (restoreFocus) {
+        // 优先恢复打开前的真实焦点（穿越 Shadow DOM）：命令面板等程序化唤起没有先点触发器，
+        // 回到触发器会跳焦点。body / 已脱节 / 对话框内部元素都视为无效，回退触发器（沿用现行行为）。
+        const pre = preOpenActive
+        const validPre = pre && pre !== ownerDoc().body && pre.isConnected && !dialog.contains(pre) ? pre : null
+        ;(validPre ?? trigger).focus()
+      }
+      preOpenActive = null
       if (notify) {
         props.onOpenChange?.(false)
         props.onClose?.(result)
@@ -390,6 +410,7 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
 
     function openDialog() {
       if (dialog.open || !el.isConnected) return
+      preOpenActive = deepActiveElement(ownerDoc())
       resetSubmitState()
       showDialog()
       ;(props.hideCancel ? confirm : cancel).focus()
@@ -526,9 +547,6 @@ export const Dialog = defineComponent<DialogProps, { close: DialogResult }>({
         if (props.label) trigger.setAttribute('aria-label', props.label)
       }
       title.textContent = props.title
-      cancel.textContent = cancel.title = props.cancelLabel ?? '取消'
-      cancel.hidden = Boolean(props.hideCancel)
-      cancel.removeAttribute('aria-label')
       paintConfirm(submitting)
       if (props.open === true) openDialog()
       else if (props.open === false && dialog.open) finish('cancel', true, true)

@@ -1,6 +1,7 @@
 import { defineComponent } from './component'
 import { h } from './dom'
 import { createLayoutSlot } from './layout'
+import { tr } from '../i18n/active'
 
 export interface SplitterProps {
   first?: Node | string
@@ -115,7 +116,7 @@ export const Splitter = defineComponent<SplitterProps, { resize: number }>({
       el.classList.toggle('is-vertical', vertical)
       el.style.height = props.height === undefined ? '' : `${Math.max(0, finite(props.height, 0))}px`
       handle.setAttribute('aria-orientation', vertical ? 'horizontal' : 'vertical')
-      handle.setAttribute('aria-label', props.ariaLabel ?? '调整分栏大小')
+      handle.setAttribute('aria-label', props.ariaLabel ?? tr('component.splitter.resize'))
       handle.setAttribute('aria-valuemin', String(min))
       handle.setAttribute('aria-valuemax', String(max))
       setFirst(props.first)

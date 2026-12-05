@@ -4,6 +4,7 @@ import { button, flashCopied, h } from './dom'
 import { Input } from './form-controls'
 import type { CopyResult } from './inspectors'
 import { isProbablyJSON, prettyJSON } from '../utils/format'
+import { tr } from '../i18n/active'
 
 /** 超过该行数时不再做语法高亮，只保留纯文本与行号 */
 export const CODE_EDITOR_HIGHLIGHT_MAX_LINES = 500
@@ -202,17 +203,17 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult; c
     let anchor = 0
     const searchField = mount(Input, {
       type: 'search',
-      placeholder: '搜索代码',
-      ariaLabel: '搜索代码',
+      placeholder: tr('component.codeEditor.search'),
+      ariaLabel: tr('component.codeEditor.search'),
       clearable: true,
       onInput: () => find()
     })
     const search = searchField.el.querySelector('input')!
     const status = h('span', { role: 'status' })
-    const previous = button('↑', { ariaLabel: '上一个结果', size: 'md' })
-    const next = button('↓', { ariaLabel: '下一个结果', size: 'md' })
-    const copy = button('复制代码', { icon: 'copy', size: 'md' })
-    const format = button('格式化', { size: 'md', title: '格式化 JSON' })
+    const previous = button('↑', { ariaLabel: tr('component.codeEditor.prevMatch'), size: 'md' })
+    const next = button('↓', { ariaLabel: tr('component.codeEditor.nextMatch'), size: 'md' })
+    const copy = button(tr('component.codeEditor.copy'), { icon: 'copy', size: 'md' })
+    const format = button(tr('component.codeEditor.format'), { size: 'md', title: tr('component.codeEditor.formatJson') })
     const view = h('pre', { class: 'rdt-code-editor__view', tabIndex: 0 })
     const code = h('code')
     // 纯文本模式只渲染可视区的行，用不可见的最宽行撑开横向滚动范围
@@ -435,8 +436,8 @@ export const CodeEditor = defineComponent<CodeEditorProps, { copy: CopyResult; c
       props = next
       if (next.code !== value) value = next.code
       if (input.value !== value) input.value = value
-      view.setAttribute('aria-label', props.ariaLabel ?? '只读代码')
-      input.setAttribute('aria-label', props.ariaLabel ?? '代码编辑')
+      view.setAttribute('aria-label', props.ariaLabel ?? tr('component.codeEditor.readonlyLabel'))
+      input.setAttribute('aria-label', props.ariaLabel ?? tr('component.codeEditor.editLabel'))
       paintChrome()
       if (changed || !lines.length) render()
     }

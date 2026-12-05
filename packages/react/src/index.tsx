@@ -28,11 +28,15 @@ export interface UseDevtoolsReturn {
   /** 配置值快照；任意键变更后整体替换 */
   values: ValueMap
   isOpen: boolean
+  /** 当前语言（里程碑 4 需求 4） */
+  locale: string
   open(pluginId?: string): void
   close(): void
   toggle(): void
   getValue<T extends ConfigValue = ConfigValue>(key: string, fallback?: T): T
   setValue(key: string, value: ConfigValue): void
+  setLocale(code: string): void
+  t(key: string, params?: Parameters<DevtoolsInstance['t']>[1]): string
 }
 
 const DevtoolsContext = createContext<DevtoolsInstance | null>(null)
@@ -60,6 +64,15 @@ export function useDevtools(): UseDevtoolsReturn {
 
   const valuesRef = useRef<ValueMap>({ ...devtools.getValues() })
   const openRef = useRef(devtools.isOpen())
+  const localeRef = useRef(devtools.getLocale())
+  const subscribeLocaleStore = useCallback(
+    (onChange: () => void) =>
+      devtools.on<{ locale: string }>('ui:locale', (payload) => {
+        localeRef.current = payload.locale
+        onChange()
+      }),
+    [devtools]
+  )
 
   const subscribeValuesStore = useCallback(
     (onChange: () => void) => subscribeValues(devtools, onChange, valuesRef),
@@ -84,12 +97,14 @@ export function useDevtools(): UseDevtoolsReturn {
 
   const values = useSyncExternalStore(subscribeValuesStore, () => valuesRef.current, () => valuesRef.current)
   const isOpen = useSyncExternalStore(subscribeOpenStore, () => openRef.current, () => openRef.current)
+  const locale = useSyncExternalStore(subscribeLocaleStore, () => localeRef.current, () => localeRef.current)
 
   return useMemo(
     () => ({
       devtools,
       values,
       isOpen,
+      locale,
       open: (pluginId?: string) => devtools.open(pluginId),
       close: () => devtools.close(),
       toggle: () => devtools.toggle(),
@@ -98,9 +113,15 @@ export function useDevtools(): UseDevtoolsReturn {
       },
       setValue(key: string, value: ConfigValue): void {
         devtools.setValue(key, value)
+      },
+      setLocale(code: string): void {
+        devtools.setLocale(code)
+      },
+      t(key: string, params?: Parameters<DevtoolsInstance['t']>[1]): string {
+        return devtools.t(key, params)
       }
     }),
-    [devtools, values, isOpen]
+    [devtools, values, isOpen, locale]
   )
 }
 

@@ -817,3 +817,70 @@
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* 里程碑 4 需求 2：边框拖拽动效（设计规范 §2.12）。
+   面板 overflow: hidden，反馈画在独立装饰层上：2px 强调色高亮线贴边，
+   发光用 drop-shadow；不占布局、不拦截指针；跟随几何同帧，松手淡出。 */
+.rdt-panel__edge-feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px var(--rdt-resizer-active));
+  transform-origin: var(--rdt-resize-origin-x, 50%) var(--rdt-resize-origin-y, 50%);
+  transition: opacity var(--rdt-duration-fast) var(--rdt-ease-exit);
+}
+
+.rdt-panel[data-resize-active='true'] .rdt-panel__edge-feedback {
+  opacity: 1;
+  transition: none;
+  animation: rdt-edge-feedback-in var(--rdt-duration-fast) var(--rdt-ease-enter);
+}
+
+.rdt-panel[data-resize-edge*='top'] .rdt-panel__edge-feedback { border-top-color: var(--rdt-accent); }
+.rdt-panel[data-resize-edge*='bottom'] .rdt-panel__edge-feedback { border-bottom-color: var(--rdt-accent); }
+.rdt-panel[data-resize-edge*='left'] .rdt-panel__edge-feedback { border-left-color: var(--rdt-accent); }
+.rdt-panel[data-resize-edge*='right'] .rdt-panel__edge-feedback { border-right-color: var(--rdt-accent); }
+
+.rdt-panel[data-resize-edge='top'] .rdt-panel__edge-feedback,
+.rdt-panel[data-resize-edge='bottom'] .rdt-panel__edge-feedback {
+  --rdt-resize-scale-x: 0.4;
+  --rdt-resize-scale-y: 1;
+}
+
+.rdt-panel[data-resize-edge='left'] .rdt-panel__edge-feedback,
+.rdt-panel[data-resize-edge='right'] .rdt-panel__edge-feedback {
+  --rdt-resize-scale-x: 1;
+  --rdt-resize-scale-y: 0.4;
+}
+
+/* 角手柄：原有角标同步换成强调色 */
+.rdt-panel[data-resize-active='true'][data-resize-edge='top-left'] .rdt-panel__resize[data-edge='top-left']::after,
+.rdt-panel[data-resize-active='true'][data-resize-edge='top-right'] .rdt-panel__resize[data-edge='top-right']::after,
+.rdt-panel[data-resize-active='true'][data-resize-edge='bottom-left'] .rdt-panel__resize[data-edge='bottom-left']::after,
+.rdt-panel[data-resize-active='true'][data-resize-edge='bottom-right'] .rdt-panel__resize[data-edge='bottom-right']::after {
+  border-color: var(--rdt-accent);
+}
+
+@keyframes rdt-edge-feedback-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--rdt-resize-scale-x, 0.4), var(--rdt-resize-scale-y, 0.4));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-panel__edge-feedback,
+  .rdt-panel[data-resize-active='true'] .rdt-panel__edge-feedback {
+    animation: none;
+    transition: none;
+  }
+}

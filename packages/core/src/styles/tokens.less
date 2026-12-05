@@ -113,9 +113,12 @@
   --rdt-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
   --rdt-scrollbar-track: transparent;
   --rdt-resizer-active: var(--rdt-accent-border);
+  /* 边框拖拽动效展开起始比例（设计规范 §2.12）：单边沿边方向 0.4，角为双向 0.4 */
+  --rdt-resize-scale-x: 0.4;
+  --rdt-resize-scale-y: 0.4;
 
   /* 8. 排版系统 (Typography —— 默认档 md = 14px 基准字号) */
-  --rdt-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+  --rdt-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --rdt-font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
   --rdt-font-base: 14px;
@@ -163,6 +166,9 @@
   --rdt-log-py: 4.5px;
   --rdt-control-h-sm: 25px;
   --rdt-control-h: 30px;
+  --rdt-dialog-min-w: 280px;
+  --rdt-dialog-action-min-w: 84px;
+  --rdt-dialog-action-max-w: 128px;
   --rdt-tag-h: 20px;
   --rdt-panel-gap: 12px;
   --rdt-panel-pad-x: 11px;
@@ -458,6 +464,9 @@
   --rdt-log-py: 3px;
   --rdt-control-h-sm: 21px;
   --rdt-control-h: 26px;
+  --rdt-dialog-min-w: 240px;
+  --rdt-dialog-action-min-w: 72px;
+  --rdt-dialog-action-max-w: 112px;
   --rdt-tag-h: 17px;
   --rdt-switch-w: 28px;
   --rdt-switch-h: 16px;
@@ -496,6 +505,9 @@
   --rdt-log-py: 6px;
   --rdt-control-h-sm: 28px;
   --rdt-control-h: 34px;
+  --rdt-dialog-min-w: 320px;
+  --rdt-dialog-action-min-w: 96px;
+  --rdt-dialog-action-max-w: 144px;
   --rdt-tag-h: 22px;
   --rdt-switch-w: 36px;
   --rdt-switch-h: 20px;

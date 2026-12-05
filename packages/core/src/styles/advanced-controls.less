@@ -1,7 +1,7 @@
 .rdt-dialog {
   .rdt-scrollbars();
   padding: 0;
-  min-width: min(280px, calc(100vw - 32px));
+  min-width: min(var(--rdt-dialog-min-w, 280px), calc(100vw - 32px));
   max-width: min(440px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   border: 1px solid var(--rdt-border);
@@ -386,4 +386,62 @@
 
 .rdt-code-editor.is-bare .rdt-code-editor__toolbar {
   display: none;
+}
+
+/* 里程碑 4 需求 1：对话框页脚取消 / 确定同高同宽（设计规范 §2.9、Dialog.md §5）。
+   max-content 宽度的 grid + 1fr 列让两列都取较宽文案的宽度，再由最小 / 最大宽度夹住。 */
+.rdt-dialog__body footer.rdt-dialog__footer {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--rdt-space-2);
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.rdt-dialog__footer .rdt-btn.rdt-dialog__action {
+  width: 100%;
+  height: var(--rdt-control-h);
+  min-width: var(--rdt-dialog-action-min-w);
+  max-width: var(--rdt-dialog-action-max-w);
+  position: relative;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.rdt-dialog__footer .rdt-btn.rdt-dialog__action[aria-busy='true'] {
+  /* 宽度只按文案算：加载时文案隐藏但保留占位，转圈居中（设计规范 §2.9 第 7 条） */
+  .rdt-btn__label {
+    visibility: hidden;
+  }
+
+  .rdt-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+}
+
+.rdt-dialog__footer .rdt-btn.rdt-dialog__action[hidden] {
+  display: none;
+}
+
+.rdt-dialog__footer .rdt-dialog__action .rdt-btn__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdt-dialog__footer .rdt-btn--danger.rdt-dialog__action {
+  border-color: var(--rdt-error);
+  background: var(--rdt-error);
+  color: var(--rdt-on-error);
+}
+
+.rdt-dialog__footer .rdt-btn--danger.rdt-dialog__action:hover:not(:disabled) {
+  border-color: var(--rdt-error-hover);
+  background: var(--rdt-error-hover);
 }

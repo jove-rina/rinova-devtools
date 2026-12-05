@@ -1,6 +1,7 @@
 import { defineComponent } from './component'
 import { h, icon, tag } from './dom'
 import type { IconName } from '../types'
+import { tr } from '../i18n/active'
 
 export interface TabItem {
   key: string
@@ -57,7 +58,7 @@ export const Tabs = defineComponent<TabsProps, { change: string }>({
       const vertical = props.placement === 'left'
       el.classList.toggle('is-vertical', vertical)
       list.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal')
-      list.setAttribute('aria-label', props.ariaLabel ?? '标签页')
+      list.setAttribute('aria-label', props.ariaLabel ?? tr('component.tabs.label'))
       const keys = new Set(props.items.map(({ key }) => key))
       for (const [key, entry] of entries) {
         if (keys.has(key)) continue

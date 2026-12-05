@@ -1167,6 +1167,17 @@
   color: var(--rdt-log-error);
 }
 
+/* D3 焦点行：selected 底替换级别淡底；左侧 2px 级别竖条（box-shadow）保留 */
+.rdt-logrow:focus-visible {
+  background: var(--rdt-selected);
+  outline: 2px solid var(--rdt-focus-outline);
+  outline-offset: -2px;
+}
+
+.rdt-logrow:focus-visible:hover {
+  background: var(--rdt-accent-soft-hover);
+}
+
 .rdt-logrow__msg {
   color: var(--rdt-text);
   white-space: pre-wrap;
@@ -1233,6 +1244,17 @@
 
 .rdt-action[data-armed='true'] {
   border-color: var(--rdt-error-border);
+}
+
+/* D3 焦点卡片：selected 底 + 内侧焦点环；确认态边框与行内按钮样式不变 */
+.rdt-action:focus-visible {
+  background: var(--rdt-selected);
+  outline: 2px solid var(--rdt-focus-outline);
+  outline-offset: -2px;
+}
+
+.rdt-action:focus-visible:hover {
+  background: var(--rdt-accent-soft-hover);
 }
 
 .rdt-action__icon {

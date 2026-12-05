@@ -915,6 +915,195 @@ await check(
   true
 )
 
+// ---------------------------------------------------------------- 里程碑 4 阶段 B：E2E-M4-01～06
+const m4Shadow = 'document.querySelector("rinova-devtools").shadowRoot'
+const m4Sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const m4Rect = () => evaluate(m4Page, `(() => { const b = ${m4Shadow}.querySelector(".rdt-panel").getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) } })()`)
+const m4State = () => evaluate(m4Page, `(() => {
+  const s = ${m4Shadow}; const p = s.querySelector(".rdt-panel"); const f = s.querySelector(".rdt-panel__edge-feedback"); const cs = f && getComputedStyle(f)
+  return { max: p.dataset.maximized, active: p.dataset.resizeActive ?? null, edge: p.dataset.resizeEdge ?? null,
+    btn: s.querySelector('button[aria-label="放大"]') ? "放大" : s.querySelector('button[aria-label="还原"]') ? "还原" : null,
+    opacity: cs ? Number(cs.opacity) : null, anim: cs ? cs.animationName : null }
+})()`)
+const m4ToggleMax = async () => {
+  await evaluate(m4Page, `(${m4Shadow}.querySelector('button[aria-label="放大"]') || ${m4Shadow}.querySelector('button[aria-label="还原"]')).click()`)
+  await m4Sleep(450)
+}
+const m4EnsureMax = async (want) => { if (((await m4State()).max === 'true') !== want) await m4ToggleMax() }
+const m4Point = (edge) => evaluate(m4Page, `(() => { const b = ${m4Shadow}.querySelector('[data-edge="${edge}"]').getBoundingClientRect(); const c = "${edge}".includes("-"); return { x: Math.round(b.left + b.width / 2 + (c ? ("${edge}".includes("left") ? 6 : -6) : 0)), y: Math.round(b.top + b.height / 2 + (c ? ("${edge}".includes("top") ? 6 : -6) : 0)) } })()`)
+const m4Pointer = (type, edge, x, y) => evaluate(m4Page, `(() => {
+  const handle = ${m4Shadow}.querySelector('[data-edge="${edge}"]')
+  const opts = { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: ${x}, clientY: ${y}, button: 0, buttons: ${type === 'pointerup' ? 0 : 1} }
+  if ("${type}" === "pointerdown") handle.dispatchEvent(new PointerEvent("pointerdown", opts))
+  else window.dispatchEvent(new PointerEvent("${type}", opts))
+  handle.getBoundingClientRect()
+})()`)
+// 从放大态拖 edge：先过 3px 阈值，再到 (dx, dy)；hold 为 true 时不松手
+const m4Drag = async (edge, dx, dy, hold = false) => {
+  const p = await m4Point(edge)
+  await m4Pointer('pointerdown', edge, p.x, p.y)
+  await m4Pointer('pointermove', edge, p.x + Math.sign(dx) * 10, p.y + Math.sign(dy) * 10)
+  await m4Pointer('pointermove', edge, p.x + dx, p.y + dy)
+  await m4Sleep(40)
+  const release = async () => { await m4Pointer('pointerup', edge, p.x + dx, p.y + dy); await m4Sleep(350) }
+  if (!hold) await release()
+  return release
+}
+
+// 独立标签页跑，避免拉小、放大等几何状态串到后续 Vanilla 用例；结束时把本地存储恢复成进入前的样子
+const m4Page = await openPage(`${origin}/vanilla.html`)
+await waitFor(m4Page, '!!window.__RINOVA_DEVTOOLS__ && !!document.querySelector("rinova-devtools")?.shadowRoot')
+const m4SavedUi = await evaluate(m4Page, 'localStorage.getItem("rinova-devtools:ui")')
+await m4Page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
+await evaluate(m4Page, 'window.__RINOVA_DEVTOOLS__.open("vanilla-note")')
+await m4Sleep(400)
+
+await check(
+  'E2E-M4-01 对话框页脚：三档取消与确定同宽同高、超长尾部省略、加载态宽度不变',
+  m4Page,
+  async () => {
+    const tiers = { sm: [72, 112, 26], md: [84, 128, 30], lg: [96, 144, 34] }
+    const bad = []
+    for (const [size, [minW, maxW, h]] of Object.entries(tiers)) {
+      const r = await evaluate(m4Page, `(async () => {
+        const s = ${m4Shadow}
+        const root = s.querySelector(".rdt-root")
+        if ("${size}" === "md") root.removeAttribute("data-size"); else root.setAttribute("data-size", "${size}")
+        const view = s.querySelector('.rdt-plugin-view[data-plugin="vanilla-note"]')
+        ;[...view.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "复杂控件").click()
+        ;[...view.querySelectorAll(".rdt-dialog-trigger > button")].find((btn) => btn.textContent === "打开确认框").click()
+        await new Promise((r) => setTimeout(r, 250))
+        const d = s.querySelector(".rdt-dialog.is-page")
+        const [cancel, confirm] = [...d.querySelectorAll("footer button")]
+        const box = (b) => { const x = b.getBoundingClientRect(); return [+x.width.toFixed(1), +x.height.toFixed(1)] }
+        const base = [box(cancel), box(confirm)]
+        const titles = cancel.title === "取消" && confirm.title === "确定"
+        // 超长：只改文案节点，检查封顶与尾部省略（CSS 层）
+        const label = confirm.querySelector(".rdt-btn__label")
+        const keep = label.textContent
+        label.textContent = "MMMMMMMMMMMMMM"
+        const long = [box(cancel), box(confirm)]
+        const ellipsis = label.scrollWidth > label.clientWidth && getComputedStyle(label).textOverflow === "ellipsis"
+        label.textContent = keep
+        // 加载态：aria-busy 时文案隐藏占位，宽高不变
+        confirm.setAttribute("aria-busy", "true")
+        const busy = box(confirm)
+        const hidden = getComputedStyle(label).visibility === "hidden"
+        confirm.removeAttribute("aria-busy")
+        const fr = d.querySelector("footer").getBoundingClientRect(), dr = d.getBoundingClientRect()
+        const fits = fr.right <= dr.right + 0.5 && fr.left >= dr.left - 0.5
+        ;[...d.querySelectorAll("footer button")].find((b) => b.textContent === "取消").click()
+        await new Promise((r) => setTimeout(r, 200))
+        root.removeAttribute("data-size")
+        return { base, long, busy, hidden, ellipsis, titles, fits }
+      })()`)
+      const eq = (a, b) => Math.abs(a - b) < 0.6
+      const ok = eq(r.base[0][0], r.base[1][0]) && eq(r.base[0][1], h) && eq(r.base[1][1], h) && r.base[0][0] >= minW - 0.6 &&
+        eq(r.long[0][0], r.long[1][0]) && eq(r.long[1][0], maxW) && eq(r.long[1][1], h) && r.ellipsis &&
+        eq(r.busy[0], r.base[1][0]) && eq(r.busy[1], r.base[1][1]) && r.hidden && r.titles && r.fits
+      if (!ok) bad.push({ size, ...r })
+    }
+    return bad.length ? bad : true
+  },
+  true
+)
+
+await check(
+  'E2E-M4-02 放大态按下不移动不跳变；有效移动从放大矩形起步并退出放大态、拖动边高亮',
+  m4Page,
+  async () => {
+    await m4EnsureMax(true)
+    const max = await m4Rect()
+    const p = await m4Point('right')
+    await m4Pointer('pointerdown', 'right', p.x, p.y)
+    await m4Pointer('pointermove', 'right', p.x - 2, p.y)
+    const still = { rect: await m4Rect(), st: await m4State() }
+    await m4Pointer('pointerup', 'right', p.x - 2, p.y)
+    await m4Sleep(250)
+    const afterTap = { rect: await m4Rect(), st: await m4State() }
+    const release = await m4Drag('right', -200, 0, true)
+    const mid = { rect: await m4Rect(), st: await m4State() }
+    await release()
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+    const ok = same(still.rect, max) && still.st.active === null && same(afterTap.rect, max) && afterTap.st.max === 'true' &&
+      mid.rect.x === max.x && mid.rect.y === max.y && mid.rect.h === max.h && Math.abs(mid.rect.w - (max.w - 200)) <= 1 &&
+      mid.st.max === 'false' && mid.st.active === 'true' && mid.st.edge === 'right' && mid.st.anim === 'rdt-edge-feedback-in'
+    return ok || { max, still, afterTap, mid }
+  },
+  true
+)
+
+await check(
+  'E2E-M4-03 松手保持拖出尺寸、按钮回到「放大」；再放大→还原回到拖出尺寸',
+  m4Page,
+  async () => {
+    await m4EnsureMax(true)
+    const max = await m4Rect()
+    await m4Drag('right', -160, 0)
+    const dragged = await m4Rect()
+    const st = await m4State()
+    await m4ToggleMax()
+    await m4ToggleMax()
+    const back = await m4Rect()
+    const ok = Math.abs(dragged.w - (max.w - 160)) <= 1 && dragged.x === max.x && st.max === 'false' && st.btn === '放大' &&
+      st.active === null && st.opacity === 0 && JSON.stringify(back) === JSON.stringify(dragged)
+    return ok || { max, dragged, st, back }
+  },
+  true
+)
+
+await check(
+  'E2E-M4-04 放大态向内拉到底停在最小 280×220',
+  m4Page,
+  async () => {
+    await m4EnsureMax(true)
+    await m4Drag('top-right', -5000, 5000)
+    const r = await m4Rect()
+    return (r.w === 280 && r.h === 220) || r
+  },
+  true
+)
+
+await check(
+  'E2E-M4-05 放大态向外拉不超出放大范围与视口安全边距',
+  m4Page,
+  async () => {
+    await m4EnsureMax(true)
+    const max = await m4Rect()
+    const release = await m4Drag('right', 800, 0, true)
+    const out = await m4Rect()
+    await release()
+    const ok = out.w <= max.w + 1 && out.r <= max.r + 1 && out.x >= 0 && out.r <= 1280 - 7
+    return ok || { max, out }
+  },
+  true
+)
+
+await check(
+  'E2E-M4-06 减少动态效果：拖动边静态高亮直接出现，松手直接消失',
+  m4Page,
+  async () => {
+    await m4Page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    try {
+      await m4EnsureMax(true)
+      const release = await m4Drag('left', 150, 0, true)
+      const during = await m4State()
+      await release()
+      const after = await m4State()
+      const ok = during.active === 'true' && during.edge === 'left' && during.anim === 'none' && during.opacity === 1 && after.opacity === 0
+      return ok || { during, after }
+    } finally {
+      await m4Page.send('Emulation.setEmulatedMedia', { features: [] })
+      await m4EnsureMax(false)
+    }
+  },
+  true
+)
+await evaluate(m4Page, m4SavedUi === null
+  ? 'localStorage.removeItem("rinova-devtools:ui")'
+  : `localStorage.setItem("rinova-devtools:ui", ${JSON.stringify(m4SavedUi)})`)
+await m4Page.send('Page.navigate', { url: 'about:blank' })
+
 const react = await openPage(`${origin}/react.html`)
 await waitFor(react, 'document.querySelector("main h1") !== null')
 await new Promise((resolve) => setTimeout(resolve, 500))
@@ -1303,9 +1492,11 @@ await check(
     const urlInput = fieldOf("URL")?.querySelector("input")
     const bodyArea = fieldOf("请求体")?.querySelector("textarea")
     const addHeader = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "+ 添加请求头")
-    const cancel = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "取消")
-    const sendBtn = [...s.querySelectorAll(".rdt-detail button")].find((b) => b.textContent === "发送请求")
-    const formOk = !!(methodSel && urlInput && bodyArea && addHeader && cancel && sendBtn)
+    // 现行口径（根目录 PRD 重放编辑态）：编辑态无「取消」，详情栏为「返回」+「发送请求」
+    const bar = [...s.querySelectorAll(".rdt-detail-bar button")]
+    const back = s.querySelector(".rdt-detail-bar__back")
+    const sendBtn = bar.find((b) => b.textContent.trim() === "发送请求")
+    const formOk = !!(methodSel && urlInput && bodyArea && addHeader && back && sendBtn)
     if (!formOk) return JSON.stringify({ formOk })
     // 草稿：改成 GET + 换查询串 + 加请求头；GET 后请求体禁用
     urlInput.value = "/api/quotes?edited=1"
@@ -1345,8 +1536,11 @@ await check(
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
       dt.open("network")
       await sleep(150)
-      s.querySelector(".rdt-detail-bar__back")?.click()
-      await sleep(150)
+      // 上一条用例可能停在编辑态或详情，逐层「返回」直到回到列表，避免用例间状态串联
+      for (let i = 0; i < 3 && s.querySelector(".rdt-detail-bar__back"); i++) {
+        s.querySelector(".rdt-detail-bar__back").click()
+        await sleep(150)
+      }
       const tip = location.origin + "/api/users?rdt-path=1"
       let cell
       for (let i = 0; i < 15 && !(cell = [...s.querySelectorAll(".rdt-net-url")].find((el) => el.dataset.tip === tip)); i++) await sleep(100)
@@ -1660,7 +1854,8 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     resizer.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: startX, clientY: 0 }))
     window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: startX + 80, clientY: 0 }))
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: startX + 80, clientY: 0 }))
-    await frame()
+    // 列宽经状态更新后再布局，等待实际宽度而不是赌单个 rAF；判定阈值不放松。
+    for (let i = 0; i < 12 && livePath.getBoundingClientRect().width < startWidth + 70; i++) await frame()
     const resized = livePath.getBoundingClientRect().width >= startWidth + 70
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
 
@@ -1752,7 +1947,13 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       // 分页条滚入后须完整落在滚动区可视范围内（见下方 pagerInScroll）
     if (scrollHost) {
       footer.scrollIntoView({ block: "nearest" })
-      await frame()
+      // scrollIntoView 后的嵌套滚动与重排不保证一个 rAF 内全部结算；等待实际进入可视区，判定本身不放松。
+      for (let i = 0; i < 12; i++) {
+        await frame()
+        const probeFoot = footer.getBoundingClientRect()
+        const probeScroll = scrollHost.getBoundingClientRect()
+        if (probeFoot.top >= probeScroll.top - 1 && probeFoot.bottom <= probeScroll.bottom + 1) break
+      }
     }
     const footNow = footer.getBoundingClientRect()
     const scrollNow = scrollHost ? scrollHost.getBoundingClientRect() : null
@@ -1766,7 +1967,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     navigator.clipboard.writeText = async (text) => { copied.push(text) }
     valueBtn.click()
     pathBtn.click()
-    await frame()
+    for (let i = 0; i < 12 && copied.length < 2; i++) await frame()
     const copiedOk = copied.length === 2 && copied[0] !== copied[1]
     const folded = overlays.querySelector(".rdt-json-view__text.is-folded")
     const longFolded = Boolean(folded) && folded.getBoundingClientRect().height > 0
@@ -1791,16 +1992,16 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     const toolbarEven = Math.abs(copyH - prevH) <= 2 && Math.abs(wrapH - copyH) <= 4
     const beforeCopy = copied.length
     copyBtn.click()
-    await frame()
+    for (let i = 0; i < 12 && copied.length < beforeCopy + 1; i++) await frame()
     navigator.clipboard.writeText = originalCopy
     const editorReady = editor.classList.contains("is-plain")
       && !search.hidden && !search.disabled && copied.length === beforeCopy + 1 && toolbarEven
+    const executed = overlays.textContent.includes("已确认执行")
+    const detail = { keyColReadable, hiddenOk, resized, formLock, selectLocked,
+      blocked, yearBlocked, picked, labeled, copiedOk, pagerVisible, pagerInScroll, longFolded,
+      armed, executed, editorReady }
 
-    return keyColReadable && hiddenOk && resized && formLock && selectLocked
-      && blocked && yearBlocked && picked
-      && labeled && copiedOk && pagerVisible && pagerInScroll && longFolded
-      && armed && overlays.textContent.includes("已确认执行")
-      && editorReady
+    return Object.values(detail).every(Boolean) ? true : JSON.stringify(detail)
   })()`, true)
 
   await check(`${name} S6 JsonView 翻页保持分页条位置并重置树区滚动`, page, `(async () => {
@@ -1863,6 +2064,10 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       scroll: scrollHost ? scrollHost.getBoundingClientRect() : null
     })
     const status = () => footer.textContent
+    // 先把分页条滚入可视区作为固定前置条件；本项验证的是“翻页后仍可视”，
+    // 不是验证上一用例碰巧留下了什么滚动位置。
+    footer.scrollIntoView({ block: "nearest" })
+    await frame()
     const before = box()
     const beforeStatus = status()
     const beforeFirst = tree.querySelector(".rdt-json-view__leaf")?.textContent
@@ -2481,6 +2686,850 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
     true
   )
 }
+
+
+// ---------------------------------------------------------------------------
+// 里程碑 4 需求 3（D1 命令面板 / D3 面板内键盘导航）E2E-M4-07～20。
+// 用例放在所有既有断言之后，使用全新的 Vue playground 页面实例，避免污染旧用例状态。
+const r3KeyDefs = {
+  Enter: { key: 'Enter', code: 'Enter', vk: 13 }, Escape: { key: 'Escape', code: 'Escape', vk: 27 },
+  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', vk: 40 }, ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', vk: 38 },
+  Home: { key: 'Home', code: 'Home', vk: 36 }, End: { key: 'End', code: 'End', vk: 35 },
+  PageUp: { key: 'PageUp', code: 'PageUp', vk: 33 }, PageDown: { key: 'PageDown', code: 'PageDown', vk: 34 },
+  Tab: { key: 'Tab', code: 'Tab', vk: 9 }, '/': { key: '/', code: 'Slash', vk: 191, text: '/' },
+  j: { key: 'j', code: 'KeyJ', vk: 74, text: 'j' }, k: { key: 'k', code: 'KeyK', vk: 75, text: 'k' },
+  x: { key: 'x', code: 'KeyX', vk: 88, text: 'x' },
+  ' ': { key: ' ', code: 'Space', vk: 32, text: ' ' }
+}
+async function r3Press(page, name, options = {}) {
+  const def = r3KeyDefs[name]
+  if (!def) throw new Error(`未知按键 ${name}`)
+  const modifiers = (options.alt ? 1 : 0) | (options.ctrl ? 2 : 0) | (options.meta ? 4 : 0) | (options.shift ? 8 : 0)
+  for (const type of ['keyDown', 'keyUp']) {
+    await page.send('Input.dispatchKeyEvent', {
+      type,
+      key: def.key,
+      code: def.code,
+      windowsVirtualKeyCode: def.vk,
+      nativeVirtualKeyCode: def.vk,
+      modifiers,
+      ...(type === 'keyDown' && options.repeat ? { autoRepeat: true } : {}),
+      ...(type === 'keyDown' && def.text && !modifiers ? { text: def.text } : {})
+    })
+  }
+  await new Promise((resolve) => setTimeout(resolve, options.settle ?? 50))
+}
+function r3Eval(page, expression) { return evaluate(page, expression) }
+function r3Sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)) }
+async function r3Input(page, text) {
+  await r3Eval(page, `(() => {
+    const input = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__search input')
+    input.value = ''
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    input.value = ${JSON.stringify(text)}
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: input.value }))
+    return input.value
+  })()`)
+  await r3Sleep(70)
+}
+
+async function r3OpenPalette(page, query = '') {
+  if (await r3Eval(page, `document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length`)) {
+    await r3Press(page, 'Escape')
+    await r3Sleep(190)
+  }
+  await r3Eval(page, `(() => { const entry = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command-entry'); entry.focus(); entry.click() })()`)
+  await waitFor(page, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__search input') !== null`)
+  // 辅助打开路径统一把焦点放进搜索框；自动聚焦本身由 E2E-M4-07 的真实键盘路径单独验收。
+  await r3Eval(page, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__search input').focus()`)
+  if (query) await r3Input(page, query)
+}
+async function r3Activate(page, query, exactName, kind) {
+  await r3OpenPalette(page, query)
+  const index = await r3Eval(page, `(() => {
+    const rows = [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')]
+    return rows.findIndex((row) => row.dataset.kind === ${JSON.stringify(kind || '')} && row.querySelector('.rdt-command__name')?.textContent === ${JSON.stringify(exactName || '')})
+  })()`)
+  assert.notEqual(index, -1, `命令结果不存在：${exactName}`)
+  for (let i = 0; i < index; i += 1) await r3Press(page, 'ArrowDown', { settle: 20 })
+  await r3Press(page, 'Enter', { settle: 120 })
+  await r3Sleep(120)
+}
+
+const r3 = await openPage(`${origin}/`)
+await waitFor(r3, 'document.querySelector("rinova-devtools") !== null')
+await r3.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
+await r3.send('Page.bringToFront')
+await evaluate(r3, `Object.keys(localStorage).filter((key) => key.startsWith('polemoment-devtools')).forEach((key) => localStorage.removeItem(key))`)
+await r3.send('Page.reload')
+await waitFor(r3, 'document.querySelector("rinova-devtools") !== null')
+await r3Sleep(350)
+await evaluate(r3, 'window.__RINOVA_DEVTOOLS__.open("network")')
+await r3Sleep(260)
+
+await check('E2E-M4-07 Ctrl/⌘+K 唤起、Esc/再按关闭、焦点恢复且首行自动选中', r3, async () => {
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-rail__item[data-plugin="network"]').focus()`)
+  await r3Press(r3, 'k', { ctrl: true, settle: 120 })
+  const first = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-command__search input')
+    const rows = [...s.querySelectorAll('.rdt-command__row')]
+    const firstRow = rows[0]
+    return {
+      open: s.querySelectorAll('.rdt-command').length === 1,
+      focus: s.activeElement === input,
+      expanded: input?.getAttribute('aria-expanded') === 'true',
+      active: input?.getAttribute('aria-activedescendant') === firstRow?.id,
+      firstSelected: firstRow?.getAttribute('aria-selected') === 'true',
+      label: s.querySelector('.rdt-command')?.getAttribute('aria-label') === '命令面板'
+    }
+  })()`)
+  if (!first.open || !first.focus || !first.expanded || !first.active || !first.firstSelected || !first.label) return first
+  await r3Press(r3, 'Escape', { settle: 240 })
+  const escClosed = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { closed: s.querySelectorAll('.rdt-command').length === 0, restored: s.activeElement?.dataset.plugin === 'network' }
+  })()`)
+  if (!escClosed.closed || !escClosed.restored) return { step: 'esc', ...escClosed }
+  // ⌘K 用真实浏览器键事件分发；headless Chrome 对系统级快捷键的拦截差异较大，因此以合成可信路径等价覆盖 metaKey 分支。
+  await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    s.querySelector('.rdt-rail__item[data-plugin="network"]').focus()
+    s.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }))
+  })()`)
+  await r3Sleep(120)
+  const metaOpen = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length === 1`)
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }))`)
+  await r3Sleep(230)
+  const metaClosed = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { closed: s.querySelectorAll('.rdt-command').length === 0, restored: s.activeElement?.dataset.plugin === 'network' }
+  })()`)
+  return metaOpen && metaClosed.closed && metaClosed.restored ? true : { metaOpen, metaClosed }
+}, true)
+
+await check('E2E-M4-08 宿主不响应面板内唤起、repeat 只按一次、未处理组合键穿透', r3, async () => {
+  await r3Eval(r3, `(() => {
+    if (window.__r3HostProbe) return true
+    const input = document.createElement('input')
+    input.id = 'r3-host-input'
+    input.style.cssText = 'position:fixed;left:8px;top:8px;z-index:10;width:120px'
+    document.body.appendChild(input)
+    window.__r3HostProbe = { ctrlK: 0, ctrlJ: 0, altK: 0, x: 0, clicks: 0 }
+    document.addEventListener('keydown', (event) => {
+      const k = String(event.key).toLowerCase()
+      if (event.ctrlKey && k === 'k') window.__r3HostProbe.ctrlK += 1
+      if (event.ctrlKey && k === 'j') window.__r3HostProbe.ctrlJ += 1
+      if (event.altKey && k === 'k') window.__r3HostProbe.altK += 1
+      if (!event.ctrlKey && !event.altKey && !event.metaKey && k === 'x') window.__r3HostProbe.x += 1
+    })
+    document.addEventListener('click', () => { window.__r3HostProbe.clicks += 1 }, true)
+    return true
+  })()`)
+  await r3Eval(r3, `document.getElementById('r3-host-input').focus()`)
+  await r3Press(r3, 'k', { ctrl: true, settle: 120 })
+  await r3Press(r3, 'x', { settle: 60 })
+  const host = await r3Eval(r3, `({ ...window.__r3HostProbe, palette: document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length })`)
+  if (!(host.ctrlK === 1 && host.x === 1 && host.palette === 0)) return { step: 'host', host }
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-rail__item[data-plugin="network"]').focus()`)
+  const before = await r3Eval(r3, 'window.__r3HostProbe.ctrlK')
+  await r3Press(r3, 'k', { ctrl: true, settle: 90 })
+  for (let i = 0; i < 3; i += 1) await r3Press(r3, 'k', { ctrl: true, repeat: true, settle: 25 })
+  await r3Sleep(100)
+  const repeat = await r3Eval(r3, `({ layers: document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length, host: window.__r3HostProbe.ctrlK })`)
+  if (!(repeat.layers === 1 && repeat.host === before)) return { step: 'repeat', before, repeat }
+  await r3Press(r3, 'j', { ctrl: true, settle: 35 })
+  await r3Press(r3, 'k', { alt: true, settle: 35 })
+  await r3Press(r3, 'x', { settle: 35 })
+  const pass = await r3Eval(r3, '({ ...window.__r3HostProbe })')
+  await r3Press(r3, 'Escape', { settle: 220 })
+  return pass.ctrlJ >= 1 && pass.altK >= 1 && pass.x >= 2 ? true : { step: 'pass-through', pass }
+}, true)
+
+await check('E2E-M4-09 面板、配置字段、设置行与动作结果执行 / 定位链路', r3, async () => {
+  await r3Activate(r3, '报价', '报价单', 'panel')
+  const panel = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const rail = s.querySelector('.rdt-rail__item[data-plugin="quotes"]')
+    return { active: rail?.getAttribute('aria-selected') === 'true', focus: s.activeElement === rail, view: Boolean(s.querySelector('.rdt-plugin-view[data-plugin="quotes"].is-active')) }
+  })()`)
+  if (!panel.active || !panel.focus || !panel.view) return { step: 'panel', panel }
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setValue('gateway', 'https://before.example')`)
+  const beforeGateway = await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.getValue('gateway')`)
+  await r3Activate(r3, '网关', '网关', 'config')
+  await r3Sleep(280)
+  const config = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const row = s.querySelector('[data-config-key="gateway"]')
+    return {
+      active: s.querySelector('.rdt-rail__item[data-plugin="config"]')?.getAttribute('aria-selected') === 'true',
+      focusInRow: Boolean(s.activeElement?.closest?.('[data-config-key="gateway"]')),
+      flash: Boolean(row?.classList.contains('rdt-locate-flash')),
+      value: window.__RINOVA_DEVTOOLS__.getValue('gateway')
+    }
+  })()`)
+  if (!config.active || !config.focusInRow || config.value !== beforeGateway) return { step: 'config', config }
+  await r3Activate(r3, '语言', '语言 · Language', 'config')
+  await r3Sleep(220)
+  const setting = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return {
+      active: s.querySelector('.rdt-rail__item[data-plugin="settings"]')?.getAttribute('aria-selected') === 'true',
+      focusInRow: Boolean(s.activeElement?.closest?.('[data-setting="locale"]')),
+      locale: window.__RINOVA_DEVTOOLS__.getLocale(),
+      changed: s.querySelector('[data-setting="locale"] [aria-checked="true"]')?.textContent
+    }
+  })()`)
+  if (!setting.active || !setting.focusInRow || setting.locale !== 'zh-CN') return { step: 'setting', setting }
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setValue('gateway', 'https://before.example')`)
+  await r3Activate(r3, 'Mock', '切换到 Mock 网关', 'action')
+  await r3Sleep(280)
+  const action = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return {
+      value: window.__RINOVA_DEVTOOLS__.getValue('gateway'),
+      toast: [...s.querySelectorAll('.rdt-toast')].some((el) => el.textContent.includes('Mock')),
+      focusEntry: Boolean(s.activeElement?.classList?.contains('rdt-command-entry')),
+      closed: s.querySelectorAll('.rdt-command').length === 0
+    }
+  })()`)
+  return action.value === 'http://127.0.0.1:8100' && action.toast && action.focusEntry && action.closed ? true : { step: 'action', action }
+}, true)
+
+await check('E2E-M4-10 危险动作两段式确认、超时/移动/改词取消与对话框确认动作', r3, async () => {
+  await r3Eval(r3, `localStorage.setItem('pm-demo-draft', 'x'); localStorage.setItem('pm-demo-filter', 'x')`)
+  await r3Eval(r3, `window.__r3MoveProbeDispose = window.__RINOVA_DEVTOOLS__.registerAction({ id: 'm4-move-probe', label: '清空辅助动作', run: () => {} })`)
+  await r3Activate(r3, '清空', '清空演示存储', 'action')
+  await r3Sleep(160)
+  let armed = await r3Eval(r3, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__row.is-armed'))`)
+  // 第一次 Enter 不应关闭面板或执行；若上面 helper 的 Enter 已因索引/焦点问题直接执行，会在下面立即暴露。
+  if (!armed) return { step: 'first-enter-not-armed', armed }
+  await r3Sleep(2750)
+  const timeout = await r3Eval(r3, `({
+    armed: Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__row.is-armed')),
+    keys: [localStorage.getItem('pm-demo-draft'), localStorage.getItem('pm-demo-filter')],
+    open: document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length
+  })`)
+  if (timeout.armed || timeout.keys.some((v) => v === null) || timeout.open !== 1) return { step: 'timeout-cancel', timeout }
+  await r3Press(r3, 'Enter', { settle: 100 })
+  await r3Press(r3, 'ArrowDown', { settle: 80 })
+  const moveCancel = await r3Eval(r3, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__row.is-armed'))`)
+  if (moveCancel) return { step: 'move-cancel' }
+  await r3Press(r3, 'ArrowUp', { settle: 50 })
+  await r3Press(r3, 'Enter', { settle: 70 })
+  await r3Input(r3, '清空演示')
+  const editCancel = await r3Eval(r3, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__row.is-armed'))`)
+  if (editCancel) return { step: 'edit-cancel' }
+  await r3Input(r3, '清空')
+  const idx = await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')].findIndex((row) => row.querySelector('.rdt-command__name')?.textContent === '清空演示存储')`)
+  for (let i = 0; i < idx; i += 1) await r3Press(r3, 'ArrowDown', { settle: 15 })
+  await r3Press(r3, 'Enter', { settle: 80 })
+  await r3Press(r3, 'Enter', { settle: 180 })
+  const executed = await r3Eval(r3, `({
+    keys: [localStorage.getItem('pm-demo-draft'), localStorage.getItem('pm-demo-filter')],
+    closed: document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command').length === 0,
+    toast: [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-toast')].some((el) => el.textContent.includes('清空'))
+  })`)
+  if (!(executed.keys.every((v) => v === null) && executed.closed && executed.toast)) return { step: 'danger-execute', executed }
+  // 对话框确认动作：当前 Vue 夹具尚无此类动作，临时注册等价动作并复用 vanilla 页面中既有的确认 Dialog 控件。
+  const dialogPage = await openPage(`${origin}/vanilla.html`)
+  await waitFor(dialogPage, 'document.querySelector("rinova-devtools") !== null')
+  await dialogPage.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 700, deviceScaleFactor: 1, mobile: false })
+  await evaluate(dialogPage, `window.__RINOVA_DEVTOOLS__.registerAction({
+    id: 'e2e-dialog-action', label: '弹原对话框测试', icon: 'search',
+    run: () => {
+      window.__RINOVA_DEVTOOLS__.open('vanilla-note')
+      setTimeout(() => {
+        const s = document.querySelector('rinova-devtools').shadowRoot
+        const advanced = [...s.querySelectorAll('[role="tab"]')].find((el) => el.textContent === '复杂控件')
+        advanced?.click()
+        setTimeout(() => [...s.querySelectorAll('button')].find((el) => el.textContent === '打开确认框')?.click(), 30)
+      }, 30)
+    }
+  })`)
+  await dialogPage.send('Page.bringToFront')
+  await evaluate(dialogPage, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-launcher').click()`)
+  await r3Sleep(180)
+  await r3OpenPalette(dialogPage, '弹原')
+  await r3Press(dialogPage, 'Enter', { settle: 420 })
+  const dialogOpen = await evaluate(dialogPage, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-dialog[open]'))`)
+  if (!dialogOpen) return { step: 'dialog-open' }
+  await r3Press(dialogPage, 'Escape', { settle: 260 })
+  const cancel = await evaluate(dialogPage, `({
+    closed: !document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-dialog[open]'),
+    toast: [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-toast')].some((el) => el.textContent.includes('已取消'))
+  })`)
+  if (!cancel.closed || !cancel.toast) return { step: 'dialog-cancel', cancel }
+  await r3OpenPalette(dialogPage, '弹原')
+  await r3Press(dialogPage, 'Enter', { settle: 430 })
+  await evaluate(dialogPage, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-dialog[open] .rdt-dialog__action')].at(-1)?.click()`)
+  await r3Sleep(240)
+  const confirm = await evaluate(dialogPage, `({
+    closed: !document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-dialog[open]'),
+    toast: [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-toast')].some((el) => el.textContent.includes('已确认'))
+  })`)
+  await dialogPage.send('Page.close').catch(() => null)
+  await r3.send('Page.bringToFront')
+  await r3Sleep(120)
+  await r3Eval(r3, `window.__r3MoveProbeDispose?.()`)
+  return confirm.closed && confirm.toast ? true : { step: 'dialog-confirm', confirm }
+}, true)
+
+
+await check('E2E-M4-11 内置条目双语搜索与切换语言关键词保留', r3, async () => {
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setLocale('zh-CN')`)
+  await r3OpenPalette(r3, 'network')
+  const zh = await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')].some((row) => row.dataset.kind === 'panel' && row.querySelector('.rdt-command__name')?.textContent === '网络')`)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setLocale('en-US')`)
+  await r3Sleep(180)
+  const switched = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { keyword: s.querySelector('.rdt-command__search input')?.value, zhHit: [...s.querySelectorAll('.rdt-command__row')].some((row) => row.dataset.kind === 'panel' && row.querySelector('.rdt-command__name')?.textContent === 'Network') }
+  })()`)
+  await r3Input(r3, '网络')
+  const enByZh = await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')].some((row) => row.dataset.kind === 'panel' && row.querySelector('.rdt-command__name')?.textContent === 'Network')`)
+  await r3Input(r3, 'quotes')
+  const consumer = await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')].some((row) => row.querySelector('.rdt-command__name')?.textContent === '报价单')`)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setLocale('zh-CN')`)
+  await r3Press(r3, 'Escape', { settle: 210 })
+  return zh && switched.keyword === 'network' && switched.zhHit && enByZh && !consumer ? true : { zh, switched, enByZh, consumer }
+}, true)
+
+await check('E2E-M4-12 运行时注册 / 注销条目在打开期间同步刷新', r3, async () => {
+  await r3OpenPalette(r3, '临时E2E')
+  const initiallyEmpty = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row').length === 0`)
+  await r3Eval(r3, `(() => {
+    const dt = window.__RINOVA_DEVTOOLS__
+    window.__r3Dispose = [
+      dt.registerAction({ id: 'tmp-e2e-action', label: '临时E2E动作', run: () => {} }),
+      dt.registerConfigField({ key: 'tmpE2EField', type: 'text', label: '临时E2E字段', defaultValue: '' })
+    ]
+    dt.registerPlugin({ id: 'tmp-e2e-panel', title: '临时E2E面板', icon: 'search', order: 6, render(el) { el.textContent = '临时E2E' } })
+    return true
+  })()`)
+  await r3Sleep(220)
+  const added = await r3Eval(r3, `(() => {
+    const rows = [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row')]
+    return { kinds: rows.map((row) => row.dataset.kind).sort().join(','), count: rows.length, selected: document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__search input')?.getAttribute('aria-activedescendant') }
+  })()`)
+  if (!initiallyEmpty || added.count < 3 || !added.kinds.includes('action') || !added.kinds.includes('config') || !added.kinds.includes('panel')) return { step: 'add', initiallyEmpty, added }
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.removePlugin('tmp-e2e-panel')`)
+  await r3Sleep(200)
+  const afterRemove = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const rows = [...s.querySelectorAll('.rdt-command__row')]
+    const active = s.querySelector('.rdt-command__search input')?.getAttribute('aria-activedescendant')
+    const activeRow = rows.find((row) => row.id === active)
+    return { count: rows.length, panelGone: !rows.some((row) => row.dataset.kind === 'panel'), activeKind: activeRow?.dataset.kind ?? null, activeValid: Boolean(activeRow) }
+  })()`)
+  await r3Eval(r3, `window.__r3Dispose.splice(0).forEach((dispose) => dispose())`)
+  await r3Sleep(220)
+  const emptyAgain = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-command__row').length === 0`)
+  await r3Press(r3, 'Escape', { settle: 200 })
+  return afterRemove.count === 2 && afterRemove.panelGone && afterRemove.activeValid && emptyAgain ? true : { step: 'remove', afterRemove, emptyAgain }
+}, true)
+
+await check('E2E-M4-13 命令面板三档 × 1440 / 1024 / 390 几何矩阵', r3, async () => {
+  const report = []
+  const measure = async (label, probeScroll = false) => {
+    // 命令层进入动画含 scale/位移；几何验收必须等动画结算后的静止视觉状态。
+    await r3Sleep(180)
+    const item = await r3Eval(r3, `(() => {
+      const s = document.querySelector('rinova-devtools').shadowRoot
+      const panelEl = s.querySelector('.rdt-panel')
+      const layerEl = s.querySelector('.rdt-command-layer')
+      const boxEl = s.querySelector('.rdt-command')
+      if (!panelEl || !layerEl || !boxEl) return { label: ${JSON.stringify('')}, missing: true }
+      const panel = panelEl.getBoundingClientRect()
+      const layer = layerEl.getBoundingClientRect()
+      const box = boxEl.getBoundingClientRect()
+      const header = panelEl.querySelector('.rdt-panel__header')?.getBoundingClientRect()
+      const search = boxEl.querySelector('.rdt-command__search')?.getBoundingClientRect()
+      const input = boxEl.querySelector('.rdt-command__search input')
+      const results = boxEl.querySelector('.rdt-command__results')
+      const expected = Math.min(panel.width * 0.88, 560)
+      const topGap = header && header.height > 0 ? box.top - header.bottom : box.top - panel.top
+      let resultScrollable = null
+      let resultScrolled = null
+      let searchFixed = null
+      if (${probeScroll ? 'true' : 'false'} && results && search) {
+        const beforeBottom = search.bottom
+        const oldTop = results.scrollTop
+        results.scrollTop = results.scrollHeight
+        resultScrollable = results.scrollHeight > results.clientHeight + 1
+        resultScrolled = results.scrollTop > 0
+        searchFixed = Math.abs(boxEl.querySelector('.rdt-command__search').getBoundingClientRect().bottom - beforeBottom) <= 0.5
+        results.scrollTop = oldTop
+      }
+      const controlH = Number.parseFloat(getComputedStyle(panelEl).getPropertyValue('--rdt-control-h'))
+      const inputBox = input?.getBoundingClientRect()
+      return {
+        width: innerWidth,
+        size: panelEl.dataset.size,
+        panelW: panel.width,
+        panelH: panel.height,
+        boxW: box.width,
+        boxH: box.height,
+        inlineW: boxEl.style.width,
+        expected,
+        topGap,
+        centered: Math.abs((box.left + box.width / 2) - (panel.left + panel.width / 2)) <= 1,
+        within: box.left >= layer.left - 0.75 && box.right <= layer.right + 0.75 && box.top >= layer.top - 0.75 && box.bottom <= layer.bottom + 0.75,
+        noX: boxEl.scrollWidth <= boxEl.clientWidth + 1 && (!results || results.scrollWidth <= results.clientWidth + 1),
+        ratioOk: Math.abs(box.width - expected) <= 1,
+        topOk: Math.abs(topGap - 12) <= 1,
+        inputH: inputBox?.height ?? null,
+        controlH,
+        inputStandard: Boolean(input && inputBox && controlH && Math.abs(inputBox.height - controlH) <= 1 && !input.classList.contains('rdt-input--sm') && !input.closest('.rdt-input-wrap')?.classList.contains('has-sm')),
+        resultScrollable,
+        resultScrolled,
+        searchFixed
+      }
+    })()`)
+    item.label = label
+    report.push(item)
+    return item
+  }
+  const geomOk = (item, needScroll = false) => Boolean(
+    item && !item.missing && item.centered && item.within && item.noX && item.ratioOk && item.topOk && item.inputStandard
+      && (!needScroll || (item.resultScrollable && item.resultScrolled && item.searchFixed))
+  )
+  const bad = []
+  const expectGeom = (item, needScroll = false) => {
+    if (!geomOk(item, needScroll)) bad.push(item)
+  }
+  const setSize = async (size) => {
+    // 实例公开 API 不提供 setSize；通过真实设置行控件切档。打开命令面板后为程序化 click，
+    // 用来验证几何重算，不声称它是真实指针路径（透明捕获层会先关闭浮层）。
+    await r3Eval(r3, `(() => {
+      const s = document.querySelector('rinova-devtools').shadowRoot
+      window.__RINOVA_DEVTOOLS__.open('settings')
+      const label = '${size}' === 'sm' ? '小' : '${size}' === 'md' ? '中' : '大'
+      const item = [...s.querySelectorAll('[data-setting="size"] .rdt-segmented__item')].find((el) => el.textContent.trim() === label)
+      item?.click()
+      return Boolean(item)
+    })()`)
+    await r3Sleep(430)
+  }
+  const setViewport = async (width, height = 800) => {
+    await r3.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+    await r3Sleep(300)
+  }
+
+  // 1) 三档 × 1440 / 1024 / 390 矩阵。用公开 setSize API 切档，避免只写 data-size 造成宽度变量不变的假矩阵。
+  for (const width of [1440, 1024, 390]) {
+    await setViewport(width)
+    for (const size of ['sm', 'md', 'lg']) {
+      await setSize(size)
+      await r3OpenPalette(r3)
+      await r3Sleep(120)
+      expectGeom(await measure(`matrix-${width}-${size}`))
+      await r3Press(r3, 'Escape', { settle: 190 })
+    }
+  }
+
+  // 2) 命令面板保持打开时，公开切档 API 与视口变化都应触发几何重算（设计规范 §4.8 第 4 条）。
+  await setViewport(1280)
+  await setSize('lg')
+  await r3OpenPalette(r3)
+  expectGeom(await measure('open-lg-1280'))
+  await setViewport(390)
+  expectGeom(await measure('open-lg-viewport390'))
+  await setViewport(1280)
+  expectGeom(await measure('open-lg-back1280'))
+  await setSize('sm')
+  expectGeom(await measure('open-size-sm'))
+  await r3Press(r3, 'Escape', { settle: 200 })
+
+  // 3) 面板先拖到最小 280×220，再打开命令面板：搜索框固定、结果区内部滚动、浮层完整。
+  //    真实“保持命令面板打开的同时从边缘拖拽”与「外部第一次按下只关闭不穿透」规则冲突；
+  //    打开中的几何跟随由上面的公开切档 / 视口变化覆盖，拖拽部分覆盖关闭浮层后可真实到达的最小尺寸路径。
+  await setViewport(1280)
+  await setSize('sm')
+  await r3Eval(r3, `(() => {
+    window.__r3PanelDrag = {
+      state: null,
+      start(edge) {
+        const handle = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-panel__resize[data-edge="' + edge + '"]')
+        if (!handle) return { ok: false, reason: 'missing-handle' }
+        const rect = handle.getBoundingClientRect()
+        const x = rect.left + rect.width / 2
+        const y = rect.top + rect.height / 2
+        this.state = { x, y, lastX: x, lastY: y }
+        handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: 1 }))
+        return { ok: true, x, y }
+      },
+      move(dx, dy) {
+        if (!this.state) return { ok: false, reason: 'not-started' }
+        const x = this.state.x + dx
+        const y = this.state.y + dy
+        this.state.lastX = x
+        this.state.lastY = y
+        window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: 1 }))
+        return { ok: true, x, y }
+      },
+      end() {
+        if (!this.state) return { ok: false, reason: 'not-started' }
+        const { lastX, lastY } = this.state
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'mouse', isPrimary: true, clientX: lastX, clientY: lastY, button: 0, buttons: 0 }))
+        this.state = null
+        return { ok: true }
+      }
+    }
+    return true
+  })()`)
+  const dragStart = await r3Eval(r3, `window.__r3PanelDrag.start('bottom-right')`)
+  await r3Eval(r3, `window.__r3PanelDrag.move(-1000, -1000)`)
+  await r3Sleep(80)
+  const dragEnd = await r3Eval(r3, `window.__r3PanelDrag.end()`)
+  await r3Sleep(260)
+  const minPanel = await r3Eval(r3, `(() => { const r = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-panel').getBoundingClientRect(); return { w: r.width, h: r.height } })()`)
+  await r3OpenPalette(r3)
+  const minMeasure = await measure('min-280x220', true)
+  expectGeom(minMeasure, true)
+  await r3Press(r3, 'Escape', { settle: 200 })
+
+  // 清理本次拖拽尺寸，避免影响后续 D3 用例；随后的用例会自行切到大档与窄屏。
+  // 实例公开 API 同样不暴露 resetAll；走设置里的真实「清除本工具数据」两段式按钮恢复默认尺寸。
+  await r3Eval(r3, `(() => { window.__RINOVA_DEVTOOLS__.open('settings'); document.querySelector('rinova-devtools').shadowRoot.querySelector('[data-setting="data"] button')?.click() })()`)
+  await r3Sleep(120)
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('[data-setting="data"] button')?.click()`)
+  await setViewport(1280)
+  await r3Sleep(430)
+
+  const capRows = report.filter((item) => item.label === 'matrix-1440-lg')
+  const capOk = capRows.some((item) => item.panelW >= 600 && Math.abs(item.expected - 560) <= 0.01 && Math.abs(item.boxW - 560) <= 1)
+  const minPanelOk = Math.abs(minPanel.w - 280) <= 1 && Math.abs(minPanel.h - 220) <= 1
+  const dragOk = dragStart.ok && dragEnd.ok
+  if (!capOk) bad.push({ label: 'cap-560', capRows })
+  if (!minPanelOk) bad.push({ label: 'min-panel', minPanel })
+  if (!dragOk) bad.push({ label: 'drag-min', dragStart, dragEnd })
+  return bad.length === 0 ? true : { bad: bad.slice(0, 8), total: report.length, capOk, minPanel, dragOk }
+}, true)
+
+await check('E2E-M4-14 网络列表键盘导航、详情跟随与 Esc 往返', r3, async () => {
+  await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    window.__RINOVA_DEVTOOLS__.open('settings')
+    ;[...s.querySelectorAll('[data-setting="size"] .rdt-segmented__item')].find((el) => el.textContent.trim() === '大')?.click()
+  })()`)
+  await r3Sleep(420)
+  await r3Eval(r3, `(async () => { for (let i = 0; i < 34; i++) await fetch('/api/users?m4nav=' + i); window.__RINOVA_DEVTOOLS__.open('network') })()`)
+  await r3Sleep(450)
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net__list tbody tr[data-row-key]')?.focus()`)
+  const keyAt = async () => r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey ?? null`)
+  const first = await keyAt()
+  await r3Press(r3, 'ArrowDown')
+  const down = await keyAt()
+  await r3Press(r3, 'j')
+  const jkey = await keyAt()
+  await r3Press(r3, 'End')
+  const end = await keyAt()
+  await r3Press(r3, 'Home')
+  const home = await keyAt()
+  await r3Press(r3, 'PageDown')
+  const page = await keyAt()
+  if (!(first && down !== first && jkey !== down && end !== home && home === first && page !== home)) return { step: 'move', first, down, jkey, end, home, page }
+  await r3Press(r3, 'Enter', { settle: 180 })
+  const opened = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { layout: s.querySelector('.rdt-net .rdt-master-detail')?.dataset.layout, detail: Boolean(s.querySelector('.rdt-detail')), focusRow: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), key: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey, active: s.querySelector('.rdt-detail')?.textContent.length > 0 }
+  })()`)
+  if (!(opened.detail && opened.focusRow)) return { step: 'open', opened }
+  await r3Press(r3, 'ArrowDown')
+  await r3Press(r3, 'ArrowDown', { settle: 180 })
+  const followed = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { focusRow: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), key: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey, detail: Boolean(s.querySelector('.rdt-detail')) }
+  })()`)
+  await r3Press(r3, 'Escape', { settle: 220 })
+  const closed = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { detail: Boolean(s.querySelector('.rdt-detail')), focusRow: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), key: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey }
+  })()`)
+  return followed.focusRow && followed.detail && !closed.detail && closed.focusRow && closed.key === followed.key ? true : { step: 'follow-close', opened, followed, closed }
+}, true)
+
+await check('E2E-M4-15 存储、日志、快捷操作的 Enter 语义', r3, async () => {
+  // 存储行 Enter 打开详情；日志 Enter 无额外操作；动作行 Enter/Space 与点击走同一执行链路。
+  await r3Eval(r3, `localStorage.setItem('m4-enter-key', JSON.stringify({ a: 1 })); window.__RINOVA_DEVTOOLS__.open('storage')`)
+  await r3Sleep(300)
+  await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-store tr[data-row-key]')].find((row) => row.textContent.includes('m4-enter-key'))?.focus()`)
+  const storageFocus = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { rows: s.querySelectorAll('.rdt-store tr[data-row-key]').length, active: s.activeElement?.tagName, key: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey ?? null, text: s.activeElement?.textContent ?? null }
+  })()`)
+  await r3Press(r3, 'Enter', { settle: 260 })
+  const storageOpen = await r3Eval(r3, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-store .rdt-detail, .rdt-store .rdt-store-edit'))`)
+  await r3Press(r3, 'Escape', { settle: 150 })
+  await r3Eval(r3, `for (let i = 0; i < 4; i++) console.log('m4-enter-log-' + i); window.__RINOVA_DEVTOOLS__.open('console')`)
+  await r3Sleep(260)
+  await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-logrow')].find((row) => row.textContent.includes('m4-enter-log-1'))?.focus()`)
+  const beforeLog = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement?.textContent`)
+  await r3Press(r3, 'Enter', { settle: 130 })
+  const logNoop = await r3Eval(r3, `({ same: document.querySelector('rinova-devtools').shadowRoot.activeElement?.textContent === ${JSON.stringify(beforeLog ?? '')}, detail: Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-plugin-view[data-plugin="console"] .rdt-detail')), toast: document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-toast').length })`)
+  await r3Eval(r3, `(() => {
+    window.__r3ActionCount = 0
+    window.__r3ActionDispose = window.__RINOVA_DEVTOOLS__.registerAction({ id: 'm4-enter-action', label: 'M4 Enter 动作', run: () => { window.__r3ActionCount += 1 } })
+    window.__RINOVA_DEVTOOLS__.open('actions')
+  })()`)
+  await r3Sleep(280)
+  await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-action')].find((row) => row.dataset.action === 'm4-enter-action')?.focus()`)
+  await r3Press(r3, 'Enter', { settle: 160 })
+  const countEnter = await r3Eval(r3, 'window.__r3ActionCount')
+  await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-action')].find((row) => row.dataset.action === 'm4-enter-action')?.focus()`)
+  await r3Press(r3, ' ', { settle: 140 })
+  const countSpace = await r3Eval(r3, 'window.__r3ActionCount')
+  await r3Eval(r3, `[...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-action')].find((row) => row.dataset.action === 'clear-storage')?.focus()`)
+  await r3Press(r3, 'Enter', { settle: 120 })
+  const armed = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-action[data-action="clear-storage"]')?.dataset.armed === 'true'`)
+  await r3Press(r3, 'Enter', { settle: 160 })
+  const disarmed = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-action[data-action="clear-storage"]')?.dataset.armed !== 'true'`)
+  const actionSemantics = await r3Eval(r3, `(() => {
+    const card = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-action[data-action="m4-enter-action"]')
+    const visual = card?.querySelector('.rdt-action__run .rdt-btn')
+    return {
+      roleButton: card?.getAttribute('role') === 'button',
+      singleControl: !card?.querySelector('button, a, input, select, textarea, [tabindex]'),
+      visualHidden: visual?.getAttribute('aria-hidden') === 'true',
+      visualNotButton: visual?.tagName !== 'BUTTON'
+    }
+  })()`)
+  await r3Eval(r3, `window.__r3ActionDispose?.()`)
+  return storageOpen && logNoop.same && !logNoop.detail && countEnter === 1 && countSpace === 2 && armed && disarmed && Object.values(actionSemantics).every(Boolean) ? true : { storageOpen, storageFocus, logNoop, countEnter, countSpace, armed, disarmed, actionSemantics, beforeLog }
+}, true)
+
+
+await check('E2E-M4-16 快速搜索往返与过滤为空', r3, async () => {
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(220)
+  // 先清空旧过滤，再聚焦一行
+  await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    if (input) { input.value = ''; input.dispatchEvent(new InputEvent('input', { bubbles: true })) }
+    s.querySelector('.rdt-net__list tbody tr[data-row-key]')?.focus()
+  })()`)
+  await r3Sleep(90)
+  const rowBefore = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey`)
+  await r3Press(r3, '/', { settle: 90 })
+  const slash = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    return { focus: s.activeElement === input, type: input?.type, selected: input ? input.selectionStart === 0 && input.selectionEnd === input.value.length : false }
+  })()`)
+  if (!slash.focus) return { step: 'slash', slash, rowBefore }
+  await r3Eval(r3, `(() => {
+    const input = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    input.value = 'm4nav=1'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: input.value }))
+  })()`)
+  await r3Sleep(180)
+  await r3Press(r3, 'ArrowDown', { settle: 120 })
+  const entered = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { row: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey ?? null, rows: s.querySelectorAll('.rdt-net__list tbody tr[data-row-key]').length }
+  })()`)
+  if (!entered.row || entered.rows < 1) return { step: 'arrowdown', entered }
+  await r3Press(r3, '/', { settle: 70 })
+  const backSearch = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    return { focus: s.activeElement === input, value: input?.value }
+  })()`)
+  await r3Press(r3, 'Escape', { settle: 100 })
+  const esc = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    return { rowFocus: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), filter: input?.value }
+  })()`)
+  if (!(backSearch.focus && esc.rowFocus && esc.filter === 'm4nav=1')) return { step: 'esc-return', backSearch, esc }
+  await r3Eval(r3, `(() => {
+    const input = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    input.focus()
+    input.value = 'no-such-m4-filter'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: input.value }))
+  })()`)
+  await r3Sleep(190)
+  await r3Press(r3, 'ArrowDown', { settle: 90 })
+  const empty = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    return { focusInput: s.activeElement === input, rows: s.querySelectorAll('.rdt-net__list tbody tr[data-row-key]').length, emptyText: s.querySelector('.rdt-net')?.textContent.includes('无') || Boolean(s.querySelector('.rdt-net .rdt-empty')) }
+  })()`)
+  await r3Eval(r3, `(() => {
+    const input = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    input.value = ''
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })()`)
+  return empty.focusInput && empty.rows === 0 ? true : { step: 'empty', empty }
+}, true)
+
+await check('E2E-M4-17 roving tabindex、行内按钮自然 Tab 与命令面板 ARIA 同步', r3, async () => {
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('storage')`)
+  await r3Sleep(260)
+  const tab = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const rows = [...s.querySelectorAll('.rdt-store tbody tr[data-row-key]')]
+    const row = rows.find((item) => item.querySelector('.rdt-store-actions button')) ?? rows[0]
+    row?.focus()
+    return { rows: rows.length, zero: rows.filter((item) => item.tabIndex === 0).length, minus: rows.filter((item) => item.tabIndex === -1).length, row: Boolean(row), buttons: row?.querySelectorAll('.rdt-store-actions button').length ?? 0 }
+  })()`)
+  if (!(tab.rows > 0 && tab.zero === 1 && tab.row && tab.buttons > 0)) return { step: 'initial-roving', tab }
+  await r3Press(r3, 'Tab', { settle: 100 })
+  const intoButton = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { tag: s.activeElement?.tagName, inActions: Boolean(s.activeElement?.closest?.('.rdt-store-actions')), text: s.activeElement?.textContent }
+  })()`)
+  await r3Press(r3, 'ArrowDown', { settle: 80 })
+  const arrowOnButton = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { sameButton: Boolean(s.activeElement?.closest?.('.rdt-store-actions')), key: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey }
+  })()`)
+  await r3OpenPalette(r3)
+  await r3Press(r3, 'ArrowDown', { settle: 50 })
+  const aria = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-command__search input')
+    const listbox = s.querySelector('.rdt-command__results')
+    const rows = [...s.querySelectorAll('.rdt-command__row')]
+    const active = rows.find((row) => row.id === input?.getAttribute('aria-activedescendant'))
+    return {
+      combobox: input?.getAttribute('role') === 'combobox', expanded: input?.getAttribute('aria-expanded') === 'true', controls: input?.getAttribute('aria-controls') === listbox?.id,
+      listbox: listbox?.getAttribute('role') === 'listbox', options: rows.every((row) => row.getAttribute('role') === 'option'),
+      activeValid: Boolean(active), activeSelected: active?.getAttribute('aria-selected') === 'true', oneSelected: rows.filter((row) => row.getAttribute('aria-selected') === 'true').length === 1
+    }
+  })()`)
+  await r3Press(r3, 'Escape', { settle: 200 })
+  return intoButton.inActions && arrowOnButton.sameButton && Object.values(aria).every(Boolean) ? true : { intoButton, arrowOnButton, aria, tab }
+}, true)
+
+await check('E2E-M4-18 实时新增、删除与过滤时焦点行稳定', r3, async () => {
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(250)
+  const target = await r3Eval(r3, `(() => {
+    const rows = [...document.querySelector('rinova-devtools').shadowRoot.querySelectorAll('.rdt-net__list tbody tr[data-row-key]')]
+    const row = rows[Math.min(3, rows.length - 1)]
+    row?.focus()
+    return row?.dataset.rowKey ?? null
+  })()`)
+  await r3Eval(r3, `Promise.all(Array.from({ length: 5 }, (_, i) => fetch('/api/users?m4live=' + i + '-' + Date.now())))`)
+  await r3Sleep(360)
+  const stable = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey`)
+  if (!target || stable !== target) return { step: 'insert-stable', target, stable }
+  await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const input = s.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    input.value = 'no-row-match-m4live'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: input.value }))
+  })()`)
+  await r3Sleep(240)
+  const filtered = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { focusInRows: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), active: s.activeElement?.tagName, rows: s.querySelectorAll('.rdt-net__list tbody tr[data-row-key]').length }
+  })()`)
+  // 无匹配行时按规格焦点留在搜索框或列表容器；关键是不得停在已脱离 DOM 的旧行。
+  const orphan = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return Boolean(s.activeElement && !s.activeElement.isConnected)
+  })()`)
+  await r3Eval(r3, `(() => {
+    const input = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net input[type="search"], .rdt-net input')
+    input.value = ''
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })()`)
+  return !orphan && filtered.rows === 0 ? true : { step: 'filter', filtered, orphan }
+}, true)
+
+await check('E2E-M4-19 390px 窄屏替换详情焦点进入返回 / 关闭控件，分栏对照焦点留行', r3, async () => {
+  await r3.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false })
+  await r3Sleep(320)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(240)
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net__list tbody tr[data-row-key]')?.focus()`)
+  const rowKey = await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey`)
+  await r3Press(r3, 'Enter', { settle: 260 })
+  const opened = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const master = s.querySelector('.rdt-net .rdt-master-detail')
+    return { layout: master?.dataset.layout, listVisible: Boolean(s.querySelector('.rdt-net__list')?.isConnected), focus: s.activeElement?.className, focusBack: Boolean(s.activeElement?.closest?.('.rdt-detail-bar__back') || s.activeElement?.closest?.('.rdt-detail-bar')) }
+  })()`)
+  if (!(opened.layout === 'detail' && opened.focusBack)) return { step: 'narrow-open', opened, rowKey }
+  await r3Press(r3, 'Escape', { settle: 260 })
+  const closed = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { detail: Boolean(s.querySelector('.rdt-detail')), row: s.activeElement?.closest?.('tr[data-row-key]')?.dataset.rowKey ?? null }
+  })()`)
+  await r3.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
+  await r3Sleep(330)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(170)
+  await r3Eval(r3, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net__list tbody tr[data-row-key]')?.focus()`)
+  await r3Press(r3, 'Enter', { settle: 180 })
+  const split = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { layout: s.querySelector('.rdt-net .rdt-master-detail')?.dataset.layout, focusRow: Boolean(s.activeElement?.closest?.('tr[data-row-key]')), detail: Boolean(s.querySelector('.rdt-detail')) }
+  })()`)
+  await r3Press(r3, 'Escape', { settle: 180 })
+  return !closed.detail && closed.row === rowKey && split.layout === 'split' && split.focusRow && split.detail ? true : { step: 'compare', closed, rowKey, split }
+}, true)
+
+await check('E2E-M4-20 浏览器合成输入法事件中 Enter / Esc / Ctrl+K 不响应', r3, async () => {
+  // 用新的前台页做 IME 用例：前面的对话框夹具页曾在独立标签页中打开，
+  // headless Chrome 对后台标签页的程序化焦点限制会干扰“组字结束后恢复”的判定。
+  const imePage = await openPage(`${origin}/`)
+  await waitFor(imePage, 'document.querySelector("rinova-devtools") !== null')
+  await imePage.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
+  await imePage.send('Page.bringToFront')
+  await r3Sleep(360)
+  const imeKey = (targetExpr, key, extra = '') => `(() => {
+    const target = ${targetExpr}
+    target.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    const event = new KeyboardEvent('keydown', { key: '${key}', ${extra} bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'isComposing', { value: true })
+    target.dispatchEvent(event)
+    return true
+  })()`
+  const imeEnd = (targetExpr) => `(() => { const target = ${targetExpr}; target.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true })); return true })()`
+  await r3Eval(imePage, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(180)
+  await r3OpenPalette(imePage)
+  const inputExpr = `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-command__search input')`
+  const initial = await r3Eval(imePage, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { inputFocus: s.activeElement === s.querySelector('.rdt-command__search input'), open: s.querySelectorAll('.rdt-command').length }
+  })()`)
+  await r3Eval(imePage, imeKey(inputExpr, 'Enter'))
+  await r3Eval(imePage, imeKey(inputExpr, 'Escape'))
+  await r3Eval(imePage, imeKey(inputExpr, 'k', 'ctrlKey: true,'))
+  await r3Sleep(180)
+  const during = await r3Eval(imePage, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { open: s.querySelectorAll('.rdt-command').length, detail: Boolean(s.querySelector('.rdt-detail')), inputFocus: s.activeElement === s.querySelector('.rdt-command__search input') }
+  })()`)
+  if (!(during.open === 1 && !during.detail)) return { step: 'command-during', initial, during }
+  await r3Eval(imePage, imeEnd(inputExpr))
+  await r3Press(imePage, 'Escape', { settle: 240 })
+  const afterCloseInfo = await r3Eval(imePage, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    return { closed: s.querySelectorAll('.rdt-command').length === 0, count: s.querySelectorAll('.rdt-command').length, active: s.activeElement?.className ?? s.activeElement?.tagName ?? null, inputFocus: s.activeElement === s.querySelector('.rdt-command__search input') }
+  })()`)
+  const afterClose = afterCloseInfo.closed
+  await r3Eval(imePage, `(async () => { await fetch('/api/users?m4ime=1'); window.__RINOVA_DEVTOOLS__.open('network') })()`)
+  await r3Sleep(280)
+  await r3Eval(imePage, `document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net__list tbody tr[data-row-key]')?.focus()`)
+  const rowExpr = `document.querySelector('rinova-devtools').shadowRoot.activeElement`
+  await r3Eval(imePage, imeKey(rowExpr, 'Enter'))
+  await r3Sleep(120)
+  const rowDuring = await r3Eval(imePage, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-detail'))`)
+  await r3Eval(imePage, imeEnd(rowExpr))
+  await r3Press(imePage, 'Enter', { settle: 170 })
+  const rowAfter = await r3Eval(imePage, `Boolean(document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-detail'))`)
+  await r3Press(imePage, 'Escape', { settle: 160 })
+  await imePage.send('Page.close').catch(() => null)
+  await r3.send('Page.bringToFront').catch(() => null)
+  return afterClose && !rowDuring && rowAfter ? true : { step: 'row', initial, afterClose, afterCloseInfo, rowDuring, rowAfter }
+}, true)
 
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)
 

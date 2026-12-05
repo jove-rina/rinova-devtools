@@ -5,16 +5,20 @@ import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Input } from '../ui/form-controls'
 import { ScrollArea, Toolbar } from '../ui/layout'
+import { createListNav, createQuickSearch } from '../ui/list-nav'
+import { tr } from '../i18n/active'
 
 type LevelFilter = 'all' | LogLevel
 
 export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'console',
-    title: '日志',
+    get title() {
+      return rt.t('console.title')
+    },
     icon: 'terminal',
     order: 50,
-    subtitle: 'console 与未捕获异常 · 双击复制',
+    subtitle: () => rt.t('console.subtitle'),
     badge: () => {
       const errors = rt.logs.entries().filter((entry) => entry.level === 'error').length
       return errors || null
@@ -25,23 +29,27 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const searchView = mount(Input, {
         type: 'search',
-        placeholder: '搜索日志',
-        ariaLabel: '搜索日志',
+        placeholder: tr('console.search'),
+        ariaLabel: tr('console.search'),
         onInput: (value) => {
           query = value.trim().toLowerCase()
           renderList()
         }
       })
       const filterbar = h('div', { class: 'rdt-filterbar' })
-      const listView = mount(ScrollArea, { ariaLabel: '日志列表' })
+      const listView = mount(ScrollArea, { ariaLabel: tr('console.list') })
       listView.el.classList.add('rdt-loglist')
+      // 行本身承担唯一 Tab 停靠点；ScrollArea 不再额外占一站
+      listView.el.removeAttribute('tabindex')
+      listView.el.setAttribute('role', 'list')
       const listEl = listView.el
+      const nav = createListNav({ container: listEl })
       const countEl = h('span', { class: 'rdt-count' })
 
       const copyAllBtn = button('', {
         icon: 'copy',
         tone: 'ghost',
-        title: '复制当前筛选结果',
+        title: tr('console.copyFiltered'),
         onClick: () => {
           flashCopied(copyAllBtn)
           const text = filtered()
@@ -49,7 +57,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             .reverse()
             .map((entry) => `[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
             .join('\n')
-          void ctx.copy(text || '(空)')
+          void ctx.copy(text || tr('console.emptyValue'))
         }
       })
 
@@ -57,9 +65,9 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         label: '',
         icon: 'trash',
         tone: 'ghost',
-        title: '清空日志',
-        ariaLabel: '清空日志',
-        confirm: '再次点击确认清空',
+        title: tr('console.clear'),
+        ariaLabel: tr('console.clear'),
+        confirm: tr('common.clickAgainToClear'),
         onClick: () => {
           rt.logs.clear()
           renderAll()
@@ -70,9 +78,40 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         content: [searchView.el, countEl, filterbar],
         actions: [copyAllBtn, clearButton.el]
       })
+
+      // 语言切换：原地改写工具栏文案并重绘列表，保留搜索词与级别筛选
+      ctx.on('ui:locale', () => {
+        searchView.patchProps({ placeholder: tr('console.search'), ariaLabel: tr('console.search') })
+        paintSearchHint()
+        listView.el.setAttribute('aria-label', tr('console.list'))
+        copyAllBtn.title = tr('console.copyFiltered')
+        clearButton.patchProps({ title: tr('console.clear'), ariaLabel: tr('console.clear'), confirm: tr('common.clickAgainToClear') })
+        renderAll()
+      })
       toolbar.el.classList.add('rdt-toolbar')
 
-      container.append(h('div', { class: 'rdt-logs' }, [toolbar.el, listEl]))
+      const root = h('div', { class: 'rdt-logs' }, [toolbar.el, listEl])
+      container.append(root)
+      const searchInput = () => searchView.el.querySelector<HTMLInputElement>('input')
+      searchInput()?.setAttribute('aria-keyshortcuts', '/')
+      const paintSearchHint = () => {
+        const input = searchInput()
+        if (!input) return
+        const hint = tr('command.slashHint', { label: tr('console.search') })
+        input.title = hint
+        input.setAttribute('aria-description', hint)
+      }
+      paintSearchHint()
+      const quickSearch = createQuickSearch({
+        root,
+        input: searchInput,
+        hasRows: () => nav.keys().length > 0,
+        focusFirst: () => {
+          const first = nav.keys()[0]
+          return first === undefined ? false : nav.focusKey(first)
+        },
+        focusCurrent: () => nav.focusKey(null)
+      })
 
       const filtered = () => {
         return rt.logs.entries().filter((entry) => {
@@ -86,14 +125,14 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const renderFilterbar = () => {
         const entries = rt.logs.entries()
         const items: Array<{ id: LevelFilter; label: string; count: number }> = [
-          { id: 'all', label: '全部', count: entries.length },
+          { id: 'all', label: tr('common.all'), count: entries.length },
           {
             id: 'info',
-            label: '信息',
+            label: tr('console.info'),
             count: entries.filter((entry) => entry.level === 'info' || entry.level === 'log').length
           },
-          { id: 'warn', label: '警告', count: entries.filter((entry) => entry.level === 'warn').length },
-          { id: 'error', label: '错误', count: entries.filter((entry) => entry.level === 'error').length }
+          { id: 'warn', label: tr('console.warn'), count: entries.filter((entry) => entry.level === 'warn').length },
+          { id: 'error', label: tr('common.error'), count: entries.filter((entry) => entry.level === 'error').length }
         ]
         clear(filterbar)
         for (const item of items) {
@@ -116,42 +155,48 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const renderList = () => {
         const entries = filtered()
-        clear(listEl)
         countEl.textContent = `${entries.length} / ${rt.logs.entries().length}`
         renderFilterbar()
 
-        if (!entries.length) {
-          listEl.appendChild(
-            empty(
-              rt.logs.entries().length ? '没有匹配的日志。' : '还没有日志。console.log 输出会实时出现在这里。',
-              'terminal'
+        nav.paint(() => {
+          clear(listEl)
+          if (!entries.length) {
+            listEl.appendChild(
+              empty(
+                rt.logs.entries().length ? tr('console.noMatch') : tr('console.empty'),
+                'terminal'
+              )
             )
-          )
-          return
-        }
+            return
+          }
 
-        for (const entry of entries) {
-          const row = h(
-            'div',
-            {
-              class: 'rdt-logrow',
-              dataset: { level: entry.level },
-              title: '双击复制这条日志',
-              onDblclick: () => {
-                void ctx.copy(`[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
-              }
-            },
-            [
-              h('span', { class: 'rdt-logrow__time', text: formatClock(entry.at), title: formatClock(entry.at) }),
-              h('span', { class: 'rdt-logrow__level', text: entry.level }),
-              h('span', { class: 'rdt-logrow__msg' }, [
-                h('span', { text: entry.args }),
-                entry.count > 1 ? h('span', { class: 'rdt-logrow__count', text: String(entry.count) }) : null
-              ])
-            ]
-          )
-          listEl.appendChild(row)
-        }
+          for (const entry of entries) {
+            const key = String(entry.id)
+            const row = h(
+              'div',
+              {
+                class: 'rdt-logrow',
+                role: 'listitem',
+                tabindex: '-1',
+                dataset: { level: entry.level, listKey: key },
+                'aria-label': `${entry.level} ${formatClock(entry.at)} ${entry.args}${entry.count > 1 ? ` ×${entry.count}` : ''}`,
+                title: tr('console.copyEntry'),
+                onDblclick: () => {
+                  void ctx.copy(`[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
+                }
+              },
+              [
+                h('span', { class: 'rdt-logrow__time', text: formatClock(entry.at), title: formatClock(entry.at) }),
+                h('span', { class: 'rdt-logrow__level', text: entry.level }),
+                h('span', { class: 'rdt-logrow__msg' }, [
+                  h('span', { text: entry.args }),
+                  entry.count > 1 ? h('span', { class: 'rdt-logrow__count', text: String(entry.count) }) : null
+                ])
+              ]
+            )
+            listEl.appendChild(row)
+          }
+        })
       }
 
       const renderAll = () => {
@@ -161,6 +206,8 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       renderAll()
       ctx.onDispose(rt.logs.subscribeChange(() => renderAll()))
       ctx.onDispose(() => {
+        quickSearch.dispose()
+        nav.dispose()
         searchView.dispose()
         listView.dispose()
         clearButton.dispose()

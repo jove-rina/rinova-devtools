@@ -1,5 +1,6 @@
 import type { ConfigChangePayload, ConfigField, ConfigGroup, ConfigValue, ValueMap } from '../types'
 import type { SafeStorage } from './storage'
+import { tr } from '../i18n/active'
 
 const GENERAL_GROUP = 'general'
 
@@ -106,7 +107,7 @@ export class ConfigStore {
       const groupId = field.group ?? GENERAL_GROUP
       if (!seen.has(groupId)) {
         seen.add(groupId)
-        result.push({ id: groupId, label: groupId === GENERAL_GROUP ? '常规' : groupId })
+        result.push({ id: groupId, label: groupId === GENERAL_GROUP ? tr('config.defaultGroup') : groupId })
       }
     }
     return result

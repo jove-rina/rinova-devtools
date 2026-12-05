@@ -4,6 +4,7 @@ import { h } from '../ui/dom'
 import { Button, type ButtonProps } from '../ui/form-controls'
 import { Tooltip, type TooltipProps } from '../ui/overlays'
 import { Splitter, type SplitterProps } from '../ui/splitter'
+import { tr } from '../i18n/active'
 
 /** 插件内容区实宽 W 达到该值且详情打开时才分栏（交互设计 6.4） */
 export const SPLIT_MIN_WIDTH = 584
@@ -50,6 +51,8 @@ export interface MasterDetail {
   close(focus?: boolean): void
   /** 重新判断分栏 / 替换形态 */
   relayout(): void
+  /** 窄屏替换形态打开详情后，把焦点交给顶栏「返回」控件 */
+  focusBack(): void
   /** 把 Escape 监听挂到插件根（含工具栏、页签与详情），焦点在其中任一处都能先关详情 */
   bindEscape(scope: HTMLElement): void
   dispose(): void
@@ -81,12 +84,12 @@ export interface MasterDetailOptions {
 export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
   const { rt, plugin, list } = options
   const back: ComponentHandle<ButtonProps, { click: MouseEvent }, HTMLButtonElement> = mount(Button, {
-    label: '返回',
+    label: tr('common.back'),
     icon: 'arrow-left',
     tone: 'ghost',
     size: 'sm',
-    title: '返回列表',
-    ariaLabel: '返回列表',
+    title: tr('component.masterDetail.backToList'),
+    ariaLabel: tr('component.masterDetail.backToList'),
     onClick: () => {
       // 编辑态等内层状态先消费「返回」：回到只读详情而不是列表
       if (options.onBack?.()) return
@@ -147,7 +150,7 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
           defaultSize: SPLIT_DEFAULT,
           ...range(),
           size: ratio(),
-          ariaLabel: `调整列表与${options.detailLabel}宽度`,
+          ariaLabel: tr('component.masterDetail.resize', { detail: options.detailLabel }),
           onResize: (size) => {
             rt.ui.setSplit(plugin, size === SPLIT_DEFAULT ? null : size)
             splitter?.patchProps({ size })
@@ -225,6 +228,9 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     },
     close,
     relayout: () => layout(false),
+    focusBack() {
+      back.el.focus({ preventScroll: true })
+    },
     bindEscape(scope) {
       escapeScope.removeEventListener('keydown', onKeydown)
       escapeScope = scope

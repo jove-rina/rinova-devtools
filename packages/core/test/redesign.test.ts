@@ -26,7 +26,9 @@ describe('Design Tokens 零遗漏与零硬编码审计', () => {
       '--rdt-x',
       '--rdt-y',
       '--rdt-drag-tilt',
-      '--rdt-confirm-ms'
+      '--rdt-confirm-ms',
+      '--rdt-resize-origin-x',
+      '--rdt-resize-origin-y'
     ])
 
     const files = ['tokens.less', 'base.less', 'launcher.less', 'panel.less', 'widgets.less']

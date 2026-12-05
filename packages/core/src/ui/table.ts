@@ -3,6 +3,7 @@ import { h, icon } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
 import { createPopup, type PopupPoint } from './popup'
 import { previewValue } from '../utils/format'
+import { tr as translate } from '../i18n/active'
 
 export type TableRowKey = string | number
 
@@ -60,9 +61,13 @@ export interface TableProps<Row extends object = object> {
   virtual?: boolean | TableVirtualOptions
   /** 行级附加类 */
   rowClass?: (row: Row, key: TableRowKey) => string | undefined
+  /** 行级可读名称（内置详情列表用于提供「方法 + 状态 + 路径」等关键信息） */
+  rowAriaLabel?: (row: Row, key: TableRowKey) => string | undefined
   onSortChange?: (sort: TableSort | null) => void
   onSelectionChange?: (keys: TableRowKey[]) => void
   onRowClick?: (key: TableRowKey, row: Row) => void
+  /** 键盘在数据行之间移动焦点后触发；点击、程序性 focusKey 与 focusin 收养不触发 */
+  onRowFocus?: (key: TableRowKey, row: Row) => void
   onColumnVisibilityChange?: (hiddenKeys: string[]) => void
   onColumnWidthChange?: (widths: Record<string, number>) => void
 }
@@ -75,9 +80,21 @@ const DEFAULT_OVERSCAN = 6
 /** 把柄热区宽度与越过列边界的左半宽（px） */
 const GRIP_WIDTH = 11
 const GRIP_HALF = 5
+/** 出厂中文提示；组件内部按当前语言取 component.table.columnHint */
 export const TABLE_SETTINGS_HINT = '右键或 Shift+F10 打开列设置'
 /** 单元格内这些元素自己处理点击与按键，不触发行点击 */
 const INTERACTIVE = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [contenteditable="true"]'
+
+/** 内部表格行导航控制句柄；以 Table 根元素为键，供内置插件在关闭详情 / 删除行后还原焦点。 */
+export interface TableNavController {
+  /** 按 ordered 全量顺序返回行 key（包含虚拟滚动尚未渲染的行） */
+  keys(): TableRowKey[]
+  /** 聚焦指定行；`null` 聚焦当前 roving 行（无则第一行）。虚拟行先滚入渲染窗口。 */
+  focusKey(key: TableRowKey | null): boolean
+}
+
+/** 内部 API：不作为消费端公共组件能力开放。 */
+export const tableNav = new WeakMap<HTMLElement, TableNavController>()
 
 const read = (row: object, key: string) => (row as Record<string, unknown>)[key]
 
@@ -148,7 +165,7 @@ export function defineTable<Row extends object = object>() {
       scroller.append(grips, table)
       el.append(scroller)
       const settingsPanel = h('div', {
-        class: 'rdt-table__column-menu', role: 'dialog', 'aria-label': '列设置', tabindex: -1
+        class: 'rdt-table__column-menu', role: 'dialog', 'aria-label': translate('component.table.columnSettings'), tabindex: -1
       })
       let returnFocus: (() => HTMLElement | undefined) | undefined
       // 没有可见入口：弹出层以表格为锚，打开位置由指针或表头单元格给出
@@ -170,6 +187,11 @@ export function defineTable<Row extends object = object>() {
 
       // 当前渲染状态，滚动时只重画表体
       let ordered: Array<{ row: Row; key: TableRowKey }> = []
+      // D3 行键盘导航的 roving 行：按行 key 记忆，虚拟滚动 / 新数据插入时不按序号跳动
+      let navKey: TableRowKey | undefined
+      let navIndex = -1
+      // 未进入过列表时 roving 停靠点始终跟视觉第一行；进入后才按行 key 保持稳定
+      let navAdopted = false
       // 行键索引只在行点击、reveal 时用到，按需构建，避免每次刷新为千行建 Map
       let byKeyCache: Map<string, { row: Row; key: TableRowKey; index: number }> | null = null
       const byKey = () => {
@@ -216,6 +238,100 @@ export function defineTable<Row extends object = object>() {
         }
       }
       const activeElement = () => (el.getRootNode() as Document | ShadowRoot).activeElement
+
+      // ---- D3 行键盘导航（roving tabindex；只接管焦点正好在行上的按键） ----
+      const sameRowKey = (a: TableRowKey | undefined, b: TableRowKey | undefined) =>
+        a !== undefined && b !== undefined && String(a) === String(b)
+      const orderedIndexOf = (key: TableRowKey | undefined) => key === undefined
+        ? -1
+        : ordered.findIndex((item) => sameRowKey(item.key, key))
+
+      /** 数据重排 / 过滤 / 删除后校正 roving 行；失效时落到同一序号位置（原下一行），越界则末行 */
+      function syncRowNav() {
+        if (!ordered.length) {
+          navKey = undefined
+          navIndex = -1
+          navAdopted = false
+          return
+        }
+        let index = navAdopted ? orderedIndexOf(navKey) : -1
+        if (index < 0) {
+          index = navAdopted && navIndex >= 0 ? Math.min(navIndex, ordered.length - 1) : 0
+          navKey = ordered[index]?.key
+        }
+        navIndex = index
+      }
+
+      function applyRowRoving() {
+        if (!clickable()) return
+        for (const row of body.querySelectorAll<HTMLElement>('tr[data-row-key]')) {
+          row.tabIndex = row.dataset.rowKey === String(navKey) ? 0 : -1
+        }
+      }
+
+      /** 虚拟列表的 roving 行可能尚未渲染：Tab 停靠点临时落在窗口第一行，focusin 时再收养 */
+      function ensureRenderedRovingStop() {
+        if (!clickable()) return
+        const renderedRows = [...body.querySelectorAll<HTMLElement>('tr[data-row-key]')]
+        if (!renderedRows.length) return
+        if (renderedRows.some((row) => row.dataset.rowKey === String(navKey))) {
+          applyRowRoving()
+          return
+        }
+        renderedRows.forEach((row, index) => {
+          row.tabIndex = index === 0 ? 0 : -1
+        })
+      }
+
+      function revealStaticRow(row: HTMLElement) {
+        if (typeof row.scrollIntoView === 'function') {
+          try {
+            row.scrollIntoView({ block: 'nearest' })
+            return
+          } catch {
+            // jsdom 未实现时退到手写估算
+          }
+        }
+        const viewport = scroller.clientHeight
+        if (!viewport) return
+        const headHeight = head.getBoundingClientRect().height
+        const top = row.offsetTop
+        const bottom = top + (row.offsetHeight || DEFAULT_ROW_HEIGHT)
+        if (top < scroller.scrollTop + headHeight) scroller.scrollTop = Math.max(0, top - headHeight)
+        else if (bottom > scroller.scrollTop + viewport) scroller.scrollTop = bottom - viewport
+      }
+
+      function rowPageStep() {
+        const virtual = virtualOf()
+        let rowHeight = virtual?.rowHeight ?? 0
+        if (!rowHeight) {
+          const first = body.querySelector<HTMLElement>('tr[data-row-key]')
+          rowHeight = first ? first.getBoundingClientRect().height || first.offsetHeight || DEFAULT_ROW_HEIGHT : DEFAULT_ROW_HEIGHT
+        }
+        const viewport = virtual
+          ? viewportOf(virtual)
+          : Math.max(rowHeight, scroller.clientHeight - head.getBoundingClientRect().height)
+        return Math.max(1, Math.floor(viewport / Math.max(1, rowHeight)))
+      }
+
+      /** 移动 roving 焦点到 ordered 全量顺序中的某一行；虚拟行先 reveal，再恢复 DOM 焦点 */
+      function focusNavIndex(index: number, notify: boolean): boolean {
+        if (!ordered.length) return false
+        const clamped = Math.max(0, Math.min(ordered.length - 1, index))
+        const item = ordered[clamped]
+        if (!item) return false
+        navKey = item.key
+        navIndex = clamped
+        navAdopted = true
+        if (virtualOf()) reveal(item.key)
+        applyRowRoving()
+        const row = rowCache.get(String(item.key))?.tr
+        if (!row) return false
+        row.focus({ preventScroll: true })
+        if (!virtualOf()) revealStaticRow(row)
+        if (notify) props.onRowFocus?.(item.key, item.row)
+        return true
+      }
 
       /** 列宽是否由用户或消费端定下（定下后填充列不再填充） */
       function fixedWidth(column: TableColumn<Row>): number | undefined {
@@ -504,7 +620,7 @@ export function defineTable<Row extends object = object>() {
             class: index === columns.length - 1 ? 'rdt-table__last-data-header' : undefined,
             dataset: sortable ? { key: item.key, sortable: 'true' } : { key: item.key },
             'aria-sort': direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined,
-            'aria-description': settingsEnabled ? TABLE_SETTINGS_HINT : undefined,
+            'aria-description': settingsEnabled ? translate('component.table.columnHint') : undefined,
             style: { textAlign: item.align ?? 'left' }
           }, [
             sortable ? h('button', {
@@ -542,13 +658,13 @@ export function defineTable<Row extends object = object>() {
             type: 'checkbox',
             tabindex: -1,
             checked: all,
-            'aria-label': '全选',
+            'aria-label': translate('component.table.selectAll'),
             onChange: () => commitSelection(all ? [] : keys)
           })
           headerCheck.indeterminate = checkedCount > 0 && !all
           headers.unshift(h('th', {
             scope: 'col',
-            'aria-label': '选择',
+            'aria-label': translate('component.table.select'),
             class: 'rdt-table__select',
             tabindex: headerFocus === SELECT_KEY ? 0 : -1
           }, headerCheck))
@@ -575,7 +691,7 @@ export function defineTable<Row extends object = object>() {
         if (props.selectable) {
           const box = h('input', {
             type: 'checkbox',
-            'aria-label': `选择行 ${key}`,
+            'aria-label': translate('component.table.selectRow', { key }),
             onClick: (event: Event) => event.stopPropagation(),
             onChange: () => {
               const next = new Set(selectionOf())
@@ -602,8 +718,12 @@ export function defineTable<Row extends object = object>() {
           if (next) entry.tr.className = next
           else entry.tr.removeAttribute('class')
         }
+        const rowLabel = props.rowAriaLabel?.(entry.row, key)
+        if (rowLabel) entry.tr.setAttribute('aria-label', rowLabel)
+        else entry.tr.removeAttribute('aria-label')
         if (canClick) {
-          if (entry.tr.getAttribute('tabindex') !== '0') entry.tr.tabIndex = 0
+          const stop = sameRowKey(key, navKey) ? 0 : -1
+          if (entry.tr.tabIndex !== stop) entry.tr.tabIndex = stop
         } else if (entry.tr.hasAttribute('tabindex')) entry.tr.removeAttribute('tabindex')
         if (entry.check && entry.check.checked !== picked.has(key)) entry.check.checked = picked.has(key)
         const height = rowHeight ? `${rowHeight}px` : ''
@@ -638,7 +758,7 @@ export function defineTable<Row extends object = object>() {
           rowCache.clear()
           spareRows.clear()
           body.replaceChildren(h('tr', null, h('td', {
-            colspan: Math.max(1, columns.length + (props.selectable ? 1 : 0)), text: props.empty ?? '暂无数据'
+            colspan: Math.max(1, columns.length + (props.selectable ? 1 : 0)), text: props.empty ?? translate('common.empty')
           })))
           return
         }
@@ -693,9 +813,12 @@ export function defineTable<Row extends object = object>() {
           if (cursor === node) cursor = cursor.nextSibling
           else body.insertBefore(node, cursor)
         }
-        if (focusedKey !== undefined) {
-          const entry = rowCache.get(focusedKey)
-          if (entry && focusedSelf && activeElement() !== entry.tr) entry.tr.focus({ preventScroll: true })
+        ensureRenderedRovingStop()
+        if (focusedSelf && focusedKey !== undefined) {
+          // 原行仍在则用原 key；被删除 / 过滤掉时 syncRowNav 已把 roving key 移到相邻行
+          const restoreKey = rowCache.has(focusedKey) ? focusedKey : navKey === undefined ? undefined : String(navKey)
+          const entry = restoreKey === undefined ? undefined : rowCache.get(restoreKey)
+          if (entry && activeElement() !== entry.tr) entry.tr.focus({ preventScroll: true })
         }
       }
 
@@ -720,6 +843,8 @@ export function defineTable<Row extends object = object>() {
           lastRowKey = props.rowKey
           lastOrderColumns = props.columns
         }
+        // ordered 是排序后的视觉 / 全量顺序；即使行数组未变，过滤外因导致的行数变化也要在这里校正 roving key
+        syncRowNav()
         // 列结构变化时作废行缓存（rowClass 每次 paintRow 都会重新应用，不影响行内容，不作废缓存）
         const nextStructure = `${columns.map((column) => column.key).join('\u0000')}|${Boolean(props.selectable)}`
         if (nextStructure !== structure || lastColumns !== props.columns) {
@@ -768,6 +893,14 @@ export function defineTable<Row extends object = object>() {
       }
 
       function activate(key: TableRowKey, row: Row) {
+        // 指针点击也更新 roving 记忆：详情关闭后 Escape 能回到刚操作过的行
+        const index = orderedIndexOf(key)
+        if (index >= 0) {
+          navKey = key
+          navIndex = index
+          navAdopted = true
+          applyRowRoving()
+        }
         if (props.activeRowKey === undefined) {
           localActive = key
           renderBody(true)
@@ -789,12 +922,39 @@ export function defineTable<Row extends object = object>() {
         const hit = rowFromEvent(event)
         if (hit?.item) activate(hit.item.key, hit.item.row)
       })
+      body.addEventListener('focusin', (event) => {
+        const target = event.target instanceof Element ? event.target : null
+        const tr = target?.closest<HTMLElement>('tr[data-row-key]')
+        if (!tr || !body.contains(tr)) return
+        const item = byKey().get(tr.dataset.rowKey ?? '')
+        if (!item || sameRowKey(item.key, navKey)) return
+        navKey = item.key
+        navIndex = item.index
+        navAdopted = true
+        applyRowRoving()
+      })
       body.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        if (!clickable()) return
+        if (!clickable() || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
         const hit = rowFromEvent(event)
         if (!hit?.item || event.target !== hit.tr) return
+        const index = orderedIndexOf(hit.item.key)
+        if (index < 0) return
+        const target = event.key === 'ArrowDown' || event.key === 'j' ? Math.min(ordered.length - 1, index + 1)
+          : event.key === 'ArrowUp' || event.key === 'k' ? Math.max(0, index - 1)
+            : event.key === 'Home' ? 0
+              : event.key === 'End' ? ordered.length - 1
+                : event.key === 'PageDown' ? Math.min(ordered.length - 1, index + rowPageStep())
+                  : event.key === 'PageUp' ? Math.max(0, index - rowPageStep())
+                    : undefined
+        if (target !== undefined) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (target !== index) focusNavIndex(target, true)
+          return
+        }
+        if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
+        event.stopPropagation()
         if (event.repeat) return
         activate(hit.item.key, hit.item.row)
       })
@@ -902,6 +1062,18 @@ export function defineTable<Row extends object = object>() {
         }
       })
 
+      tableNav.set(el, {
+        keys: () => ordered.map((item) => item.key),
+        focusKey(key) {
+          syncRowNav()
+          const index = key === null
+            ? orderedIndexOf(navKey) >= 0 ? orderedIndexOf(navKey) : 0
+            : orderedIndexOf(key)
+          if (index < 0) return false
+          return focusNavIndex(index, false)
+        }
+      })
+
       const update = (next: TableProps<Row>) => {
         const previousActive = props.activeRowKey
         props = next
@@ -925,6 +1097,7 @@ export function defineTable<Row extends object = object>() {
       }
       update(props)
       return { el, update, dispose: () => {
+        tableNav.delete(el)
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('pointerup', onPointerUp)
         observer?.disconnect()

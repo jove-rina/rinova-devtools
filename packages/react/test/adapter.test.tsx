@@ -235,3 +235,16 @@ it('clicks a Field label to toggle the wrapped Switch without duplicating its id
   expect(toggle.getAttribute('aria-checked')).toBe('true')
 })
 
+
+it('React useDevtools 暴露当前语言、切换与翻译（里程碑 4 需求 4）', () => {
+  let api: ReturnType<typeof useDevtools> | null = null
+  function Probe() {
+    api = useDevtools()
+    return <span id="loc">{api.locale}</span>
+  }
+  render(<RinovaDevtools><Probe /></RinovaDevtools>)
+  expect(document.getElementById('loc')?.textContent).toBe('zh-CN')
+  act(() => api!.setLocale('en-US'))
+  expect(document.getElementById('loc')?.textContent).toBe('en-US')
+  expect(api!.t('common.cancel')).toBe('Cancel')
+})

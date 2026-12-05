@@ -15,6 +15,7 @@ import type {
 import { themeDisplayName, themeSideTokens, isBuiltinThemeId } from '../themes'
 import type { Runtime } from '../core/runtime'
 import { copyText } from '../core/storage'
+import { runDevtoolsAction } from '../core/action-runner'
 import { mount, type ComponentHandle } from './component'
 import { clear, h, icon } from './dom'
 import { createMascot, mascotOf, type Mascot, type MascotMood, type MascotReaction } from './mascot'
@@ -22,8 +23,14 @@ import { PANEL_MOVE_EVENT } from './layout-watch'
 import { Tooltip, type TooltipProps } from './overlays'
 import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
 import { MIN_PANEL_HEIGHT, MIN_PANEL_WIDTH, SAFE_GAP, maximizedRect, pickMaximizeAnchor, type PanelRect } from './maximize'
+import { createCommandPalette, type CommandPaletteController, type CommandPaletteEntry } from './command-palette'
+import { tr } from '../i18n/active'
+import { zhCN } from '../i18n/zh-CN'
+import { enUS } from '../i18n/en-US'
 
 export interface ShellUiState {
+  /** 用户在设置里选的语言；null / 缺省表示未选过，按 options.locale */
+  locale?: string | null
   theme: DevtoolsTheme
   /** 深浅模式：深 / 浅 / 跟随系统，与 theme 正交（交互设计 §3） */
   themeMode: DevtoolsThemeMode
@@ -72,6 +79,46 @@ interface PluginEntry {
 
 const DEFAULT_RIGHT_GAP = 12
 const DEFAULT_BOTTOM_OFFSET = 56
+/** 命令面板（D1）：内置面板标题的 i18n 键，双语别名取自内置文案表（不受消费端覆盖影响） */
+const BUILTIN_PANEL_TITLE_KEYS: Record<string, keyof typeof zhCN> = {
+  network: 'network.title',
+  console: 'console.title',
+  storage: 'storage.title',
+  config: 'config.title',
+  actions: 'actions.title',
+  settings: 'settings.title'
+}
+/**
+ * 命令面板索引的设置行目录（内部清单，与 settings.ts 的 data-setting 锚一一对应）。
+ * 命令面板对这些行只定位、不执行（PRD §4.3.3）；「本地数据」行同样只定位。
+ */
+const SETTINGS_CATALOG: Array<{ id: string; labelKey: keyof typeof zhCN; hintKey: keyof typeof zhCN }> = [
+  { id: 'locale', labelKey: 'settings.language', hintKey: 'settings.languageHint' },
+  { id: 'size', labelKey: 'settings.size', hintKey: 'settings.sizeHint' },
+  { id: 'theme', labelKey: 'settings.theme', hintKey: 'settings.themeHint' },
+  { id: 'theme-mode', labelKey: 'settings.mode', hintKey: 'settings.modeHint' },
+  { id: 'avatar', labelKey: 'settings.avatar', hintKey: 'settings.avatarHint' },
+  { id: 'plugin-order', labelKey: 'settings.order', hintKey: 'settings.orderHint' },
+  { id: 'position', labelKey: 'settings.position', hintKey: 'settings.positionHint' },
+  { id: 'autotuck', labelKey: 'settings.autoTuck', hintKey: 'settings.autoTuckHint' },
+  { id: 'data', labelKey: 'settings.data', hintKey: 'settings.dataHint' }
+]
+/** 设置面板的语言行标签固定双语（与 settings.ts 的 LANGUAGE_LABEL 一致） */
+const SETTINGS_LANGUAGE_LABEL = '语言 · Language'
+const COMMAND_RECENT_LIMIT = 20
+/** 定位高亮常亮时长（设计规范 §4.10：900ms 后开始淡出） */
+const LOCATE_FLASH_HOLD_MS = 900
+/**
+ * 定位高亮淡出收尾余量：淡出动画本身是 CSS transition（--rdt-duration-slow，当前 280ms），
+ * 这里取略大于该令牌的固定余量，保证类清理发生在淡出播完之后；令牌若加大到超过 300ms 需同步调整
+ */
+const LOCATE_FLASH_FADE_MS = 300
+
+type CommandPayload =
+  | { type: 'panel'; id: string }
+  | { type: 'action'; id: string }
+  | { type: 'config-field'; key: string }
+  | { type: 'setting'; id: string }
 const RESIZE_HANDLES = {
   top: [0, -1],
   bottom: [0, 1],
@@ -102,6 +149,28 @@ function sanitizeTokenName(raw: string): string | null {
   const name = raw.startsWith('--rdt-') ? raw : raw.startsWith('--') ? null : `--rdt-${raw}`
   if (!name || !/^--rdt-[a-zA-Z0-9_-]+$/.test(name)) return null
   return name
+}
+
+/** 行 / 面板内第一个可用控件：跳过 disabled 与 aria-disabled；roving tabindex=-1 的控件仍算可用（方向键可继续操作） */
+function firstFocusableControl(root: HTMLElement): HTMLElement | null {
+  const candidates = root.querySelectorAll<HTMLElement>(
+    'input, textarea, select, button, [role="combobox"], [role="button"], [role="switch"], a[href], [tabindex]:not([tabindex="-1"])'
+  )
+  for (const candidate of candidates) {
+    if (
+      candidate instanceof HTMLButtonElement ||
+      candidate instanceof HTMLInputElement ||
+      candidate instanceof HTMLTextAreaElement ||
+      candidate instanceof HTMLSelectElement
+    ) {
+      if (candidate.disabled) continue
+    }
+    if (candidate.getAttribute('aria-disabled') === 'true') continue
+    // 隐藏控件不算可用（如 Input 无内容时的清除按钮）：禁用时才能落到行容器（§4.10 第 5 条）
+    if (candidate.hidden || candidate.closest('[hidden]')) continue
+    return candidate
+  }
+  return null
 }
 
 function sanitizeCssValue(raw: string): string {
@@ -142,6 +211,12 @@ export class Shell {
   private statusNet: HTMLElement
   private statusLogs: HTMLElement
   private statusCapture: HTMLButtonElement
+  /** 命令面板（D1）：状态栏右端搜索入口、浮层控制器与最近使用记录 */
+  private commandEntry: HTMLButtonElement
+  private commandEntryTip?: { dispose(): void; setProps(props: TooltipProps): void }
+  private commandPalette: CommandPaletteController
+  private commandRecentList: Array<{ kind: string; id: string }> | null = null
+  private readonly locateGen = new WeakMap<HTMLElement, number>()
   private entries = new Map<string, PluginEntry>()
   private emptyView: HTMLElement | null = null
   private openState = false
@@ -168,6 +243,8 @@ export class Shell {
   private railDragCleanup: (() => void) | null = null
   private finishPanelResize?: () => void
   /** 进入放大态时锁定的基础矩形、锚定角与档位（交互设计 6.2）；视口变化只按快照重算放大矩形 */
+  /** 放大态缩放进行中：首次有效移动退出放大态时不结束这次缩放 */
+  private resizeFromMaximized = false
   private maxSnapshot: { base: PanelRect; anchor: DefaultCorner; size: PanelSize } | null = null
   /** 还原时把档位恢复为放大前的值，此时不重算位置、不清尺寸记忆 */
   private restoringSize = false
@@ -198,7 +275,7 @@ export class Shell {
     this.themeButton = h('button', {
       class: 'rdt-iconbtn rdt-rail__theme',
       type: 'button',
-      'aria-label': '切换主题',
+      'aria-label': tr('shell.toggleTheme'),
       onClick: () => this.toggleTheme()
     })
     this.windowControls = mount(WindowControls, {
@@ -223,7 +300,7 @@ export class Shell {
         class: 'rdt-launcher',
         type: 'button',
         title: `${this.rt.options.appName} · Rinova DevTools`,
-        'aria-label': '打开 Rinova DevTools',
+        'aria-label': tr('shell.openDevtools'),
         'aria-expanded': 'false',
         'data-open': 'false',
         'data-tucked': 'false'
@@ -242,7 +319,7 @@ export class Shell {
       {
         class: 'rdt-launcher-pill',
         role: 'toolbar',
-        'aria-label': '开发者工具快捷入口'
+        'aria-label': tr('shell.launcherLabel')
       },
       [
         h('span', { class: 'rdt-launcher-pill__env' }, [
@@ -267,12 +344,30 @@ export class Shell {
     this.statusCapture = h('button', {
       class: 'rdt-statusbar__item rdt-statusbar__capture',
       type: 'button',
-      title: '暂停 / 恢复网络采集',
+      title: tr('shell.toggleCapture'),
       onClick: () => {
         this.rt.network.setCapturing(!this.rt.network.capturing())
         this.refreshBadges()
       }
     })
+    // 命令面板指针入口（设计规范 §4.1）：幽灵文本按钮，图标 + 文案 + 平台感知快捷键提示
+    this.commandEntry = h(
+      'button',
+      {
+        class: 'rdt-statusbar__item rdt-command-entry',
+        type: 'button',
+        'aria-keyshortcuts': 'Control+K Meta+K',
+        onClick: () => {
+          if (!this.openState) return
+          this.commandPalette.toggle()
+        }
+      },
+      [
+        icon('search', 'sm', 2),
+        h('span', { class: 'rdt-command-entry__label' }),
+        h('span', { class: 'rdt-command-entry__keys' })
+      ]
+    )
     this.toastsEl = h('div', { class: 'rdt-toasts', role: 'status', 'aria-live': 'polite' })
     // 侧栏排序播报：每个面板一个视觉隐藏 aria-live 区（交互设计 1.3）
     this.railLive = h('div', { class: 'rdt-sr-only', role: 'status', 'aria-live': 'polite' })
@@ -315,9 +410,13 @@ export class Shell {
         h('footer', { class: 'rdt-statusbar' }, [
           this.statusCapture,
           this.statusNet,
-          this.statusLogs
+          this.statusLogs,
+          h('span', { class: 'rdt-statusbar__spacer' }),
+          this.commandEntry
         ]),
         this.railLive,
+        // 边框拖拽动效的装饰层（设计规范 §2.12）：只负责画高亮线，不拦截指针
+        h('div', { class: 'rdt-panel__edge-feedback', 'aria-hidden': 'true' }),
         ...Object.entries(RESIZE_HANDLES).map(([edge, [horizontal, vertical]]) => {
           const handle = h('div', {
             class: 'rdt-panel__resize',
@@ -333,6 +432,22 @@ export class Shell {
     )
 
     this.root.append(this.panel, this.launcherPill, this.launcher, this.toastsEl)
+
+    // 命令面板（D1）：面板级浮层控制器 + 状态栏入口 Tooltip；Ctrl/⌘+K 走 shadow 捕获监听（只在本实例内响应）
+    this.commandPalette = createCommandPalette(this.panel, {
+      items: () => this.commandItems(),
+      execute: (entry) => this.executeCommand(entry)
+    })
+    this.commandEntryTip = mount(Tooltip, {
+      trigger: this.commandEntry,
+      text: '',
+      delay: 0,
+      dismiss: 'immediate',
+      placement: 'top'
+    })
+    this.syncCommandEntry()
+    this.shadow.addEventListener('keydown', this.onCommandKeydown as EventListener, true)
+
     this.mascot.enter()
     this.titleMascot?.enter()
 
@@ -358,6 +473,7 @@ export class Shell {
       }),
       rt.bus.on('network:change', () => this.refreshBadges()),
       rt.bus.on('log:change', () => this.refreshBadges()),
+      rt.bus.on('ui:locale', () => this.onLocaleChange()),
       rt.bus.on('ui:themes', () => {
         this.syncCustomThemeStyles()
         this.applyTheme()
@@ -382,8 +498,13 @@ export class Shell {
       rt.bus.on('ui:plugin-order', ({ reset }: { order: string[] | null; reset?: boolean }) => {
         this.renderRail()
         // 「恢复默认顺序」由设置面板触发，播报交给这里的统一出口
-        if (reset) this.announceRail('已恢复默认顺序')
+        if (reset) this.announceRail(tr('shell.orderReset'))
+        this.commandPalette.refresh()
       }),
+      // 命令面板索引动态刷新（PRD §4.3.3 规则 2）：动作 / 配置字段注册注销即时反映
+      rt.bus.on('actions:change', () => this.commandPalette.refresh()),
+      rt.bus.on('config:fields', () => this.commandPalette.refresh()),
+      () => this.shadow.removeEventListener('keydown', this.onCommandKeydown as EventListener, true),
       rt.bus.on('ui:size', ({ size, prev }: { size: PanelSize; prev: PanelSize }) => {
         this.onSizeTransition(size, prev)
         if (size !== prev) this.react('cheer')
@@ -482,6 +603,7 @@ export class Shell {
     }
     this.ui.size = size
     this.root.dataset.size = size
+    this.root.lang = this.rt.ui.getLocale()
     this.panel.dataset.size = size
     this.applyPanelGeometry()
     this.sideNav.setProps(this.sideNavProps())
@@ -492,6 +614,9 @@ export class Shell {
   private defaultCorner(): DefaultCorner {
     return resolveDefaultCorner(this.rt.options.defaultCorner)
   }
+
+  /** 拖动悬浮球时按松手吸附后的落点算放大态避让（M4-04）；不拖动时为 null，取已保存位置 */
+  private launcherPreview: PanelPosition | null = null
 
   private launcherClearance(): number {
     return this.rt.options.launcher === false ? SAFE_GAP : DEFAULT_BOTTOM_OFFSET
@@ -533,7 +658,7 @@ export class Shell {
 
   private launcherRect(): PanelRect | null {
     if (this.rt.options.launcher === false) return null
-    const point = this.launcherPoint()
+    const point = this.launcherPreview ?? this.launcherPoint()
     return { x: point.x, y: point.y, width: LAUNCHER_SIZE, height: LAUNCHER_SIZE }
   }
 
@@ -543,7 +668,8 @@ export class Shell {
   }
 
   private onMaximizedTransition(maximized: boolean): void {
-    this.finishPanelResize?.()
+    // 放大态缩放首次有效移动时由缩放本身退出放大态，不能把正在进行的缩放结束掉
+    if (!(this.resizeFromMaximized && !maximized)) this.finishPanelResize?.()
     if (maximized && typeof window !== 'undefined') this.maxSnapshot = this.captureMaxSnapshot()
     this.ui.maximized = maximized
     this.panel.dataset.maximized = String(maximized)
@@ -722,8 +848,8 @@ export class Shell {
   private themeLabel(): string {
     const name = themeDisplayName(this.ui.theme, this.rt.themes)
     const mode = this.ui.themeMode
-    const modeText = mode === 'auto' ? '跟随系统' : mode === 'dark' ? '深色' : '浅色'
-    return `主题：${name} · ${modeText}`
+    const modeText = mode === 'auto' ? tr('common.system') : mode === 'dark' ? tr('common.dark') : tr('common.light')
+    return tr('shell.themeTitle', { name, mode: modeText })
   }
 
   private toggleTheme(): void {
@@ -747,16 +873,16 @@ export class Shell {
       this.emptyView = h('div', { class: 'rdt-plugin-view is-active', dataset: { plugin: '__empty__' } }, [
         h('div', { class: 'rdt-empty' }, [
           icon('layers', 20, 1.6),
-          h('p', { class: 'rdt-empty__text', text: '还没有可用的调试面板' }),
+          h('p', { class: 'rdt-empty__text', text: tr('shell.noPluginsTitle') }),
           h('p', {
             class: 'rdt-empty__text',
-            text: '通过 options.plugins 或 devtools.registerPlugin() 注册第一个面板。'
+            text: tr('shell.noPluginsHint')
           })
         ])
       ])
       this.bodyEl.appendChild(this.emptyView)
-      this.titleEl.textContent = '开发者工具'
-      this.subtitleEl.textContent = '暂无面板'
+      this.titleEl.textContent = tr('shell.title')
+      this.subtitleEl.textContent = tr('shell.noPlugins')
       this.subtitleEl.style.display = ''
       this.schedule(() => this.syncTitleTooltip(), 0)
       return
@@ -818,7 +944,7 @@ export class Shell {
     } catch (error) {
       view.appendChild(
         h('div', { class: 'rdt-empty' }, [
-          h('p', { class: 'rdt-empty__text', text: `面板「${plugin.title}」渲染失败：${String(error)}` })
+          h('p', { class: 'rdt-empty__text', text: tr('shell.renderFailed', { title: plugin.title, error: String(error) }) })
         ])
       )
       console.error(`[rinova-devtools] plugin "${plugin.id}" failed to render`, error)
@@ -827,6 +953,8 @@ export class Shell {
     if (wasEmpty && !this.activeId) this.activate(plugin.id)
     else if (this.activeId === plugin.id) this.applyActive(this.activeId)
     this.refreshBadges(true)
+    // 命令面板索引动态刷新（PRD §4.3.3 规则 2）：新注册面板即时可搜
+    this.commandPalette.refresh()
   }
 
   unregisterPlugin(id: string): void {
@@ -852,6 +980,8 @@ export class Shell {
     }
     this.renderRail()
     this.renderQuickPill()
+    // 命令面板索引动态刷新：已注销条目即时消失；选中项被移除时浮层选中下一条
+    this.commandPalette.refresh()
   }
 
   /**
@@ -931,7 +1061,7 @@ export class Shell {
     ids.splice(target, 0, ...ids.splice(index, 1))
     this.rt.ui.setPluginOrder(ids)
     entry.railButton.focus()
-    this.announceRail(`${entry.plugin.title}已移到第 ${target + 1} 位，共 ${ids.length} 个面板`)
+    this.announceRail(tr('shell.pluginMoved', { title: entry.plugin.title, position: target + 1, total: ids.length }))
   }
 
   private onRailKeydown(event: KeyboardEvent, entry: PluginEntry): void {
@@ -1063,7 +1193,7 @@ export class Shell {
         const ids = this.sortableIds()
         ids.splice(targetIndex, 0, ...ids.splice(fromIndex, 1))
         this.rt.ui.setPluginOrder(ids)
-        this.announceRail(`${entry.plugin.title}已移到第 ${targetIndex + 1} 位，共 ${ids.length} 个面板`)
+        this.announceRail(tr('shell.pluginMoved', { title: entry.plugin.title, position: targetIndex + 1, total: ids.length }))
       }
       this.suppressedClick = true
       this.schedule(() => {
@@ -1138,6 +1268,24 @@ export class Shell {
     this.renderQuickPill()
   }
 
+  /** 语言切换（里程碑 4 需求 4）：原地刷新壳层文字，不重建插件、不关面板、不改当前页 */
+  private onLocaleChange(): void {
+    // 面板根节点 lang 跟随当前语言（里程碑 4 设计规范 §3.1 第 7 条）
+    this.root.lang = this.rt.ui.getLocale()
+    this.renderRail()
+    this.syncRailTips()
+    const id = this.rt.ui.activePlugin()
+    if (this.entries.has(id)) this.applyActive(id)
+    this.syncWindowControls()
+    this.renderQuickPill()
+    // 命令面板：已输入的关键词保留，结果与浮层自身文字按新语言原地刷新（PRD §4.3.5 第 4 条）
+    this.syncCommandEntry()
+    this.commandPalette.refresh()
+    // 读屏播报新语言名称一次（设计规范 §3.1 第 6 条），不弹 Toast
+    const def = this.rt.ui.getLocales().find((item) => item.code === this.rt.ui.getLocale())
+    if (def) this.announceRail(def.label)
+  }
+
   private syncRailTips(): void {
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
@@ -1160,7 +1308,7 @@ export class Shell {
     this.themeTip?.dispose()
     this.themeTip = undefined
     this.themeButton.removeAttribute('title')
-    const text = this.themeButton.getAttribute('aria-label') || '切换主题'
+    const text = this.themeButton.getAttribute('aria-label') || tr('shell.toggleTheme')
     this.themeTip = mount(Tooltip, {
       trigger: this.themeButton,
       text,
@@ -1205,8 +1353,8 @@ export class Shell {
           {
             class: 'rdt-launcher-pill__btn',
             type: 'button',
-            title: `打开「${entry.plugin.title}」`,
-            'aria-label': `打开${entry.plugin.title}`,
+            title: tr('shell.openPlugin', { title: entry.plugin.title }),
+            'aria-label': tr('shell.openPluginLabel', { title: entry.plugin.title }),
             dataset: { quickPlugin: entry.plugin.id },
             onClick: () => {
               this.hidePill(true)
@@ -1307,10 +1455,12 @@ export class Shell {
         capturing: () => rt.network.capturing(),
         setCapturing: (value: boolean) => rt.network.setCapturing(value)
       },
+      t: (key, params) => rt.t(key, params),
+      getLocale: () => rt.ui.getLocale(),
       toast: (text, tone) => rt.toast(text, tone),
       copy: async (text: string) => {
         const ok = await copyText(text)
-        rt.toast(ok ? '已复制到剪贴板' : '复制失败，请手动选择', ok ? 'success' : 'error')
+        rt.toast(rt.t(ok ? 'common.copiedToClipboard' : 'common.copyFailedManual'), ok ? 'success' : 'error')
         return ok
       },
       onDispose(fn) {
@@ -1447,15 +1597,273 @@ export class Shell {
     this.syncMascot()
 
     clear(this.statusNet)
-    this.statusNet.appendChild(h('span', { text: `${net.length} 请求` }))
+    this.statusNet.appendChild(h('span', { text: tr('shell.statusRequests', { count: net.length }) }))
     clear(this.statusLogs)
-    this.statusLogs.appendChild(h('span', { text: `${this.rt.logs.entries().length} 日志` }))
+    this.statusLogs.appendChild(h('span', { text: tr('shell.statusLogs', { count: this.rt.logs.entries().length }) }))
 
     clear(this.statusCapture)
     const dot = h('span', { class: `rdt-statusbar__dot${capturing ? '' : ' is-off'}` })
-    this.statusCapture.append(dot, h('span', { text: capturing ? '采集' : '暂停' }))
+    this.statusCapture.append(dot, h('span', { text: capturing ? tr('shell.capturing') : tr('shell.paused') }))
     this.updateSubtitle()
     this.syncQuickPillBadges()
+  }
+
+  // ---------------------------------------------------- command palette
+
+  /** 平台感知的快捷键提示（设计规范 §4.1 第 3 条）：macOS `⌘K`，其它 `Ctrl+K` */
+  private commandKeyHint(): string {
+    if (typeof navigator === 'undefined') return 'Ctrl+K'
+    const platform = `${navigator.platform ?? ''} ${navigator.userAgent ?? ''}`
+    return /mac/i.test(platform) ? '⌘K' : 'Ctrl+K'
+  }
+
+  private syncCommandEntry(): void {
+    const keys = this.commandKeyHint()
+    const hint = tr('command.entryHint', { keys })
+    const label = this.commandEntry.querySelector('.rdt-command-entry__label')
+    if (label) label.textContent = tr('command.entry')
+    const keysEl = this.commandEntry.querySelector('.rdt-command-entry__keys')
+    if (keysEl) keysEl.textContent = keys
+    // 无论收起程度，无障碍名称与 Tooltip 始终给完整名称与快捷键（设计规范 §4.1 第 5 条）
+    this.commandEntry.setAttribute('aria-label', hint)
+    this.commandEntryTip?.setProps({
+      trigger: this.commandEntry,
+      text: hint,
+      delay: 0,
+      dismiss: 'immediate',
+      placement: 'top'
+    })
+  }
+
+  /**
+   * Ctrl/⌘+K 捕获监听：挂在本实例 shadow root 上，焦点在哪个实例哪个实例响应（PRD §4.5）。
+   * 输入框内同样生效（带修饰键不与文字输入冲突）；宿主页面按键根本到不了这里，天然隔离。
+   */
+  private onCommandKeydown = (event: KeyboardEvent): void => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+    if (event.key !== 'k' && event.key !== 'K') return
+    // 输入法组字中不响应（PRD §4.5）
+    if (event.isComposing) return
+    // 命令面板属于打开中的面板；面板关闭时不响应，也不负责打开面板（PRD §4.2 规则 2）
+    if (!this.openState) return
+    // 面板内有锁定交互的对话框打开时不响应唤起（PRD §4.3.2）；已打开的浮层仍可用唤起键关闭
+    if (!this.commandPalette.isOpen() && this.shadow.querySelector('.rdt-dialog[open]')) return
+    event.preventDefault()
+    event.stopPropagation()
+    // 长按 repeat 不反复开关，但事件仍消费掉，不落浏览器默认行为
+    if (event.repeat) return
+    this.commandPalette.toggle()
+  }
+
+  /** 最近使用读取 + schema 清洗：只留 kind/id 合法的条目，按 kind+id 去重，限量 */
+  private loadCommandRecent(): Array<{ kind: string; id: string }> {
+    if (this.commandRecentList) return this.commandRecentList
+    const raw = this.rt.storage.getJSON<unknown>('command-recent', [])
+    const list: Array<{ kind: string; id: string }> = []
+    const seen = new Set<string>()
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (!item || typeof item !== 'object') continue
+        const { kind, id } = item as { kind?: unknown; id?: unknown }
+        if (kind !== 'panel' && kind !== 'action' && kind !== 'config') continue
+        if (typeof id !== 'string' || !id) continue
+        const dedupeKey = `${kind}:${id}`
+        if (seen.has(dedupeKey)) continue
+        seen.add(dedupeKey)
+        list.push({ kind, id })
+        if (list.length >= COMMAND_RECENT_LIMIT) break
+      }
+    }
+    this.commandRecentList = list
+    return list
+  }
+
+  private recordCommandUsage(kind: string, id: string): void {
+    const list = this.loadCommandRecent().filter((item) => !(item.kind === kind && item.id === id))
+    list.unshift({ kind, id })
+    this.commandRecentList = list.slice(0, COMMAND_RECENT_LIMIT)
+    this.rt.storage.setJSON('command-recent', this.commandRecentList)
+  }
+
+  /**
+   * 命令目录（PRD §4.3.3）：面板按生效顺序，动作 / 配置项带所属面板限定语；
+   * 内置条目的双语别名取内置文案表原文，不受当前语言、回退组合与消费端覆盖影响（PRD §4.3.5）。
+   */
+  private commandItems(): CommandPaletteEntry[] {
+    const items: CommandPaletteEntry[] = []
+    const locale = this.rt.ui.getLocale()
+    for (const entry of this.sortedEntries()) {
+      const titleKey = BUILTIN_PANEL_TITLE_KEYS[entry.plugin.id]
+      const variants: string[] = []
+      if (titleKey) {
+        for (const text of [zhCN[titleKey], enUS[titleKey]]) {
+          if (text && text !== entry.plugin.title && !variants.includes(text)) variants.push(text)
+        }
+      }
+      items.push({
+        key: `panel:${entry.plugin.id}`,
+        kind: 'panel',
+        name: entry.plugin.title,
+        variants,
+        icon: entry.plugin.icon ?? 'circle',
+        // 与设置行同一规则（设计规范 §4.4 第 8 条）：文字全层级缺失、显示为键名本身时用 mono 渲染
+        keyFallback: titleKey !== undefined && this.rt.i18n.lookup(titleKey, locale) === undefined,
+        payload: { type: 'panel', id: entry.plugin.id } satisfies CommandPayload
+      })
+    }
+    // 动作随快捷操作面板的存在与否进出索引（规则 3：未启用 / 已注销不出现）
+    const actionsPanel = this.entries.get('actions')
+    if (actionsPanel) {
+      for (const action of this.rt.actions) {
+        items.push({
+          key: `action:${action.id}`,
+          kind: 'action',
+          name: action.label,
+          description: action.description,
+          icon: action.icon ?? 'zap',
+          qualifier: actionsPanel.plugin.title,
+          confirm: Boolean(action.confirm),
+          tone: action.tone ?? 'default',
+          payload: { type: 'action', id: action.id } satisfies CommandPayload
+        })
+      }
+    }
+    const configPanel = this.entries.get('config')
+    if (configPanel) {
+      for (const field of this.rt.config.fields) {
+        items.push({
+          key: `config:field:${field.key}`,
+          kind: 'config',
+          name: field.label,
+          description: field.description,
+          icon: 'sliders-horizontal',
+          qualifier: configPanel.plugin.title,
+          payload: { type: 'config-field', key: field.key } satisfies CommandPayload
+        })
+      }
+    }
+    // 设置行走内部目录（PRD §4.3.3 配置项组）：只定位，不直接修改、不直接执行
+    const settingsPanel = this.entries.get('settings')
+    if (settingsPanel) {
+      for (const row of SETTINGS_CATALOG) {
+        const bilingual = row.id === 'locale'
+        const name = bilingual ? SETTINGS_LANGUAGE_LABEL : this.rt.t(row.labelKey)
+        const variants: string[] = []
+        for (const text of [zhCN[row.labelKey], enUS[row.labelKey]]) {
+          if (text && text !== name && !variants.includes(text)) variants.push(text)
+        }
+        items.push({
+          key: `config:setting:${row.id}`,
+          kind: 'config',
+          name,
+          description: this.rt.t(row.hintKey),
+          variants,
+          icon: 'settings',
+          // 文字全层级缺失时显示的是键名本身，用 mono 渲染（设计规范 §4.4 第 8 条）
+          keyFallback: !bilingual && this.rt.i18n.lookup(row.labelKey, locale) === undefined,
+          qualifier: settingsPanel.plugin.title,
+          payload: { type: 'setting', id: row.id } satisfies CommandPayload
+        })
+      }
+    }
+    // 合并最近使用序号：序号越大越近，供同档排序 tie-break 与空输入「最近使用」
+    const recent = this.loadCommandRecent()
+    if (recent.length) {
+      const scores = new Map<string, number>()
+      recent.forEach((item, index) => scores.set(`${item.kind}:${item.id}`, recent.length - index))
+      for (const item of items) item.recent = scores.get(item.key) ?? 0
+    }
+    return items
+  }
+
+  /**
+   * 执行已确认条目。浮层已先行关闭：动作已恢复唤起前焦点，面板 / 配置定位未恢复（焦点去目标）。
+   * 动作到达这里即「真正执行」（两段确认在浮层内完成），面板与配置定位即使用，统一记最近使用。
+   */
+  private executeCommand(entry: CommandPaletteEntry): void {
+    const payload = entry.payload as CommandPayload | undefined
+    if (!payload) return
+    this.recordCommandUsage(entry.kind, entry.key.slice(entry.kind.length + 1))
+    switch (payload.type) {
+      case 'panel': {
+        if (!this.entries.has(payload.id)) return
+        this.activate(payload.id)
+        // 焦点去向与点击侧栏对应项一致：落在该面板的侧栏按钮上（PRD §4.3.3）
+        this.entries.get(payload.id)?.railButton.focus()
+        break
+      }
+      case 'config-field':
+        if (!this.entries.has('config')) return
+        this.activate('config')
+        this.locateRow('config', `[data-config-key="${CSS.escape(payload.key)}"]`)
+        break
+      case 'setting':
+        if (!this.entries.has('settings')) return
+        this.activate('settings')
+        this.locateRow('settings', `[data-setting="${CSS.escape(payload.id)}"]`)
+        break
+      case 'action':
+        this.runCommandAction(payload.id)
+        break
+    }
+  }
+
+  /** 经命令面板执行动作：与快捷操作面板同一执行上下文与反馈（共享助手，X1 收口） */
+  private runCommandAction(id: string): void {
+    const action = this.rt.actions.find((item) => item.id === id)
+    if (!action) return
+    void runDevtoolsAction(this.rt, action)
+  }
+
+  /** 定位配置字段 / 设置行：滚动可见、聚焦行内首个可用控件（禁用则落行容器）、播一次行级高亮；绝不改值 */
+  private locateRow(panelId: string, selector: string): void {
+    const entry = this.entries.get(panelId)
+    if (!entry) return
+    const row = entry.view.querySelector<HTMLElement>(selector)
+    if (!row) {
+      entry.railButton.focus()
+      return
+    }
+    try {
+      row.scrollIntoView?.({ block: 'nearest' })
+    } catch {
+      /* jsdom 无布局，忽略 */
+    }
+    const control = firstFocusableControl(row)
+    if (control) {
+      control.focus()
+    } else {
+      // 禁用字段没有可聚焦控件：焦点落在行容器上（设计规范 §4.10 第 5 条）
+      if (!row.hasAttribute('tabindex')) row.tabIndex = -1
+      row.focus()
+    }
+    this.flashLocate(row)
+  }
+
+  /** 行级定位高亮（设计规范 §4.10）：立即出现 900ms 后淡出；减少动态效果时静态 2s；同一行重复定位重新计时 */
+  private flashLocate(row: HTMLElement): void {
+    const gen = (this.locateGen.get(row) ?? 0) + 1
+    this.locateGen.set(row, gen)
+    const stillCurrent = () => this.locateGen.get(row) === gen && row.isConnected
+    row.classList.remove('rdt-locate-flash', 'is-fading')
+    row.classList.add('rdt-locate-flash')
+    const reduced =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      this.schedule(() => {
+        if (stillCurrent()) row.classList.remove('rdt-locate-flash', 'is-fading')
+      }, 2000)
+      return
+    }
+    // 淡出本身由 CSS transition 承担，时长取 --rdt-duration-slow（当前 280ms）：
+    // is-fading 在 900ms 准点加上即开始淡出；类清理只是淡出播完后的不可见收尾，
+    // 因此取略大于 slow 令牌的 300ms 余量（900+300=1200ms > 900+280ms 淡出结束点）。
+    this.schedule(() => {
+      if (stillCurrent()) row.classList.add('is-fading')
+    }, LOCATE_FLASH_HOLD_MS)
+    this.schedule(() => {
+      if (stillCurrent()) row.classList.remove('rdt-locate-flash', 'is-fading')
+    }, LOCATE_FLASH_HOLD_MS + LOCATE_FLASH_FADE_MS)
   }
 
   // ---------------------------------------------------------------- panel
@@ -1486,6 +1894,8 @@ export class Shell {
   close(): void {
     if (!this.openState) return
     this.finishPanelResize?.()
+    // 面板关闭时命令面板一并关闭（PRD §4.3.2），不恢复焦点、不播淡出（面板整体已不可见）
+    this.commandPalette.close(false, true)
     this.openState = false
     this.panel.classList.remove('is-open')
     this.launcher.dataset.open = 'false'
@@ -1680,6 +2090,14 @@ export class Shell {
       }
       const pos = this.clampLauncher(originX + dx, originY + dy)
       this.positionLauncher(pos.x, pos.y)
+      if (this.ui.maximized) {
+        const target = this.snapTarget(pos.x, pos.y).pos
+        const prev = this.launcherPreview
+        if (!prev || prev.x !== target.x || prev.y !== target.y) {
+          this.launcherPreview = target
+          this.applyPanelGeometry()
+        }
+      }
     }
 
     const finish = (event: PointerEvent) => {
@@ -1705,6 +2123,9 @@ export class Shell {
         const snapped = this.snapLauncher(projectedX, currentY)
         this.positionLauncher(snapped.x, snapped.y)
         this.saveUi({ launcher: snapped })
+        this.launcherPreview = null
+        // 松手吸附后按新位置重算放大矩形（M4-04）
+        if (this.ui.maximized) this.applyPanelGeometry()
         this.scheduleTuck()
         this.suppressedClick = true
         this.schedule(() => {
@@ -1759,6 +2180,13 @@ export class Shell {
   }
 
   private snapLauncher(x: number, y: number): PanelPosition {
+    const { pos, edge } = this.snapTarget(x, y)
+    this.launcher.dataset.edge = edge
+    return pos
+  }
+
+  /** 吸附落点（无副作用）：拖动中预判松手后的位置 */
+  private snapTarget(x: number, y: number): { pos: PanelPosition; edge: string } {
     const maxX = window.innerWidth - LAUNCHER_SIZE
     const maxY = window.innerHeight - LAUNCHER_SIZE
     let nextX = x
@@ -1775,8 +2203,7 @@ export class Shell {
       nextY = maxY - LAUNCHER_MARGIN
       if (!edge) edge = 'bottom'
     }
-    this.launcher.dataset.edge = edge
-    return this.clampLauncher(nextX, nextY)
+    return { pos: this.clampLauncher(nextX, nextY), edge }
   }
 
   private positionLauncher(x: number, y: number): void {
@@ -1811,6 +2238,19 @@ export class Shell {
 
   // -------------------------------------------------------------- panel resize and drag
 
+  /** 放大态下面板当前的矩形：取 applyPanelGeometry 写入的几何变量，避免读到过渡中的中间值。 */
+  private currentMaximizedRect(): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+    const read = (name: string) => Number.parseFloat(this.root.style.getPropertyValue(name))
+    const left = read('--rdt-x')
+    const top = read('--rdt-y')
+    const width = read('--rdt-w')
+    const height = read('--rdt-h')
+    if ([left, top, width, height].every(Number.isFinite)) {
+      return { left, top, width, height, right: left + width, bottom: top + height }
+    }
+    return this.panel.getBoundingClientRect()
+  }
+
   private startPanelResize(
     event: PointerEvent,
     handle: HTMLElement,
@@ -1819,20 +2259,41 @@ export class Shell {
   ): void {
     if (event.button !== 0 || !this.openState || this.finishPanelResize ||
       this.panel.classList.contains('is-moving')) return
-    // 放大态下缩放：先还原，再从还原后的尺寸开始调整
-    if (this.ui.maximized) this.restoreFromMaximized(null)
+    // 里程碑 4 需求 2（方案 B）：放大态下缩放以放大后的矩形为起点；按下不还原、不跳变，
+    // 首次有效移动才退出放大态并保持拖出的尺寸与位置，放大前记录作废。
+    // 标题栏拖动仍是「先还原再拖动」，见 restoreFromMaximized。
+    const wasMaximized = this.ui.maximized
     event.preventDefault()
-    this.panel.classList.add('is-resizing')
 
     const { pointerId, clientX, clientY } = event
-    const origin = this.panel.getBoundingClientRect()
+    const origin = wasMaximized ? this.currentMaximizedRect() : this.panel.getBoundingClientRect()
     const originWidth = Math.round(origin.width)
     const originHeight = Math.round(origin.height)
-    const originPos = this.ui.panelPos
-    const originDimensions = this.ui.panelDimensions
+    const originPos = wasMaximized ? { x: Math.round(origin.left), y: Math.round(origin.top) } : this.ui.panelPos
+    const originDimensions = wasMaximized ? { width: originWidth, height: originHeight } : this.ui.panelDimensions
     const preferred = originDimensions ?? PANEL_SIZE_SPECS[this.ui.size]
+    const edge = handle.dataset.edge ?? ''
     let width = originWidth
     let height = originHeight
+    let active = false
+    let exitedMaximized = false
+
+    const activate = () => {
+      active = true
+      this.panel.classList.add('is-resizing')
+      if (wasMaximized) {
+        this.resizeFromMaximized = true
+        this.maxSnapshot = null
+        this.ui.panelPos = originPos
+        this.ui.panelDimensions = originDimensions
+        this.rt.ui.setMaximized(false)
+        exitedMaximized = true
+      }
+      this.panel.style.setProperty('--rdt-resize-origin-x', `${Math.round(clientX - origin.left)}px`)
+      this.panel.style.setProperty('--rdt-resize-origin-y', `${Math.round(clientY - origin.top)}px`)
+      this.panel.dataset.resizeEdge = edge
+      this.panel.dataset.resizeActive = 'true'
+    }
 
     const limit = (value: number, minimum: number, available: number) => {
       const max = Math.max(0, Math.floor(available))
@@ -1840,9 +2301,33 @@ export class Shell {
     }
     const onMove = (move: PointerEvent) => {
       if (move.pointerId !== pointerId) return
+      if (!active) {
+        // 与标题栏拖动同一阈值：按下但未移动不改变任何状态
+        if (Math.hypot(move.clientX - clientX, move.clientY - clientY) <= 3) return
+        activate()
+      }
       // Keep the opposite edge fixed; an unpositioned dock keeps its default-corner edges anchored.
-      const maxWidth = horizontal < 0 ? origin.right - SAFE_GAP : window.innerWidth - origin.left - SAFE_GAP
-      const maxHeight = vertical < 0 ? origin.bottom - SAFE_GAP : window.innerHeight - origin.top - SAFE_GAP
+      // 放大态起步时上限就是放大后的范围（已含安全边距与启动器避让）。
+      let maxWidth = wasMaximized
+        ? originWidth
+        : horizontal < 0 ? origin.right - SAFE_GAP : window.innerWidth - origin.left - SAFE_GAP
+      let maxHeight = wasMaximized
+        ? originHeight
+        : vertical < 0 ? origin.bottom - SAFE_GAP : window.innerHeight - origin.top - SAFE_GAP
+      // 向外拖动与放大态同一上限：同一列上的悬浮球不被盖住，止于球外 SAFE_GAP（设计规范「视口断点与默认几何」）
+      const ball = wasMaximized ? null : this.launcherRect()
+      if (ball && ball.y < origin.bottom && origin.top < ball.y + ball.height) {
+        if (horizontal > 0 && ball.x >= origin.right) maxWidth = Math.min(maxWidth, ball.x - SAFE_GAP - origin.left)
+        if (horizontal < 0 && ball.x + ball.width <= origin.left) {
+          maxWidth = Math.min(maxWidth, origin.right - ball.x - ball.width - SAFE_GAP)
+        }
+      }
+      if (ball && ball.x < origin.right && origin.left < ball.x + ball.width) {
+        if (vertical > 0 && ball.y >= origin.bottom) maxHeight = Math.min(maxHeight, ball.y - SAFE_GAP - origin.top)
+        if (vertical < 0 && ball.y + ball.height <= origin.top) {
+          maxHeight = Math.min(maxHeight, origin.bottom - ball.y - ball.height - SAFE_GAP)
+        }
+      }
       const nextWidth = horizontal
         ? limit(originWidth + horizontal * (move.clientX - clientX), MIN_PANEL_WIDTH, maxWidth)
         : originWidth
@@ -1875,7 +2360,10 @@ export class Shell {
       handle.removeEventListener('lostpointercapture', onEnd)
       if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId)
       this.panel.classList.remove('is-resizing')
-      if (width !== originWidth || height !== originHeight) {
+      this.resizeFromMaximized = false
+      // 保留 data-resize-edge，让高亮线按原边淡出
+      delete this.panel.dataset.resizeActive
+      if (exitedMaximized || width !== originWidth || height !== originHeight) {
         this.saveUi({ panelDimensions: this.ui.panelDimensions, panelPos: this.ui.panelPos })
       }
     }
@@ -1897,7 +2385,7 @@ export class Shell {
   }
 
   /**
-   * 放大态下开始拖拽或缩放：先还原。传入按下点时，还原后的面板保持按下点在面板内的相对位置，
+   * 放大态下拖动标题栏：先还原（缩放手柄不走这里，见 startPanelResize）。传入按下点时，还原后的面板保持按下点在面板内的相对位置，
    * 不会跳到还原位置的角上；仅缩放时（pointer 为 null）只还原，尺寸从还原后的值开始调整。
    */
   private restoreFromMaximized(pointer: { x: number; y: number } | null): void {
@@ -2057,6 +2545,8 @@ export class Shell {
     this.ui.maximized = false
     this.maxSnapshot = null
     this.ui.panelPos = null
+    // 「清除本工具数据」：命令面板最近使用一并清空（PRD §4.3.4 第 4 条）；命名空间已被清，只重置缓存
+    this.commandRecentList = []
     this.root.dataset.size = this.ui.size
     this.panel.dataset.size = this.ui.size
     this.panel.dataset.maximized = 'false'
@@ -2074,6 +2564,9 @@ export class Shell {
     this.finishPanelResize?.()
     this.railDragCleanup?.()
     this.railDragCleanup = null
+    this.commandPalette.dispose()
+    this.commandEntryTip?.dispose()
+    this.commandEntryTip = undefined
     for (const tip of this.railTips) tip.dispose()
     this.railTips = []
     this.themeTip?.dispose()

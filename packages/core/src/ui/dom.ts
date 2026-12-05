@@ -98,6 +98,17 @@ export function clear(node: Element): void {
   while (node.firstChild) node.removeChild(node.firstChild)
 }
 
+/** 穿越 Shadow DOM 的深层焦点元素：document.activeElement 逐层下到最内层 shadow root */
+export function deepActiveElement(doc: Document): HTMLElement | null {
+  let active: Element | null = doc.activeElement
+  for (;;) {
+    const inner = active instanceof Element ? active.shadowRoot?.activeElement : null
+    if (!inner) break
+    active = inner
+  }
+  return active instanceof HTMLElement ? active : null
+}
+
 export interface ButtonOptions {
   icon?: IconName
   tone?: 'default' | 'primary' | 'danger' | 'ghost'

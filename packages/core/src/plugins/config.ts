@@ -5,6 +5,7 @@ import { mount } from '../ui/component'
 import { Input, Switch, Tag, Textarea } from '../ui/form-controls'
 import { Field, ScrollArea, Section } from '../ui/layout'
 import { Select } from '../ui/select'
+import { tr } from '../i18n/active'
 
 interface Control {
   sync(): void
@@ -24,10 +25,12 @@ function isFocused(el: Element): boolean {
 export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'config',
-    title: '配置',
+    get title() {
+      return rt.t('config.title')
+    },
     icon: 'sliders-horizontal',
     order: 10,
-    subtitle: () => `${rt.config.fields.length} 项 · 修改即时生效`,
+    subtitle: () => rt.t('config.subtitle', { count: rt.config.fields.length }),
     render(container, ctx) {
       const handles: Array<{ dispose(): void }> = []
       const track = <T extends { dispose(): void }>(handle: T): T => {
@@ -39,7 +42,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const config = h('div', { class: 'rdt-config' })
-      const scroll = mount(ScrollArea, { content: [config], ariaLabel: '配置' })
+      const scroll = mount(ScrollArea, { content: [config], ariaLabel: tr('config.title') })
       scroll.el.classList.add('rdt-scroll-body')
       container.appendChild(scroll.el)
 
@@ -47,7 +50,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let savedTimer: ReturnType<typeof setTimeout> | undefined
       const savedHint = h('span', { class: 'rdt-field__saved' })
       const markSaved = () => {
-        savedHint.textContent = '已保存'
+        savedHint.textContent = tr('common.saved')
         savedHint.style.opacity = '1'
         if (savedTimer) clearTimeout(savedTimer)
         savedTimer = setTimeout(() => {
@@ -61,7 +64,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             mount(Input, {
               mono: true,
               value: String(ctx.getValue(field.key, field.defaultValue ?? '')),
-              placeholder: field.placeholder ?? '输入或选择预设值',
+              placeholder: field.placeholder ?? tr('config.placeholder'),
               disabled: field.disabled,
               onInput: (value) => ctx.setValue(field.key, value)
             })
@@ -80,7 +83,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                     inputView.setProps({
                       mono: true,
                       value: option.value,
-                      placeholder: field.placeholder ?? '输入或选择预设值',
+                      placeholder: field.placeholder ?? tr('config.placeholder'),
                       disabled: field.disabled,
                       onInput: (value) => ctx.setValue(field.key, value)
                     })
@@ -101,8 +104,8 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             {
               class: 'rdt-input-addon',
               type: 'button',
-              title: '选择预设',
-              'aria-label': '选择预设',
+              title: tr('config.preset'),
+              'aria-label': tr('config.preset'),
               disabled: field.disabled,
               onClick: (event: MouseEvent) => {
                 event.stopPropagation()
@@ -140,7 +143,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                 inputView.setProps({
                   mono: true,
                   value: String(ctx.getValue(field.key, '')),
-                  placeholder: field.placeholder ?? '输入或选择预设值',
+                  placeholder: field.placeholder ?? tr('config.placeholder'),
                   disabled: field.disabled,
                   onInput: (value) => ctx.setValue(field.key, value)
                 })
@@ -312,7 +315,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             }
           })
           if (field.copyable) {
-            const copyBtn = button('复制', {
+            const copyBtn = button(tr('common.copy'), {
               icon: 'copy',
               onClick: () => {
                 flashCopied(copyBtn)
@@ -333,10 +336,12 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             control
           })
         )
+        // 稳定定位锚：命令面板（D1）按字段 key 找到行并聚焦行内控件，值重渲染不影响
+        fieldView.el.dataset.configKey = field.key
         if (field.persist === false) {
-          const tag = track(mount(Tag, { text: '仅本页' }))
+          const tag = track(mount(Tag, { text: tr('config.pageOnly') }))
           tag.el.classList.add('rdt-field__badge')
-          tag.el.title = '不写入 localStorage'
+          tag.el.title = tr('config.notPersisted')
           fieldView.el.querySelector('.rdt-field__text')?.append(tag.el)
         }
         return fieldView.el
@@ -368,20 +373,21 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
         const hasSensitive = rt.config.fields.some((field) => field.persist === false)
         const footer = h('div', { class: 'rdt-config__footer' }, [
-          button('恢复默认', {
+          button(tr('common.restoreDefault'), {
+            ariaLabel: tr('settings.restoreDefaultLabel'),
             icon: 'rotate-ccw',
             onClick: () => {
               rt.config.reset()
               controls.forEach((control) => control.sync())
-              ctx.toast('已恢复默认配置', 'success')
+              ctx.toast(tr('config.restored'), 'success')
             }
           }),
           savedHint,
           h('span', { class: 'rdt-statusbar__spacer' }),
-          h('span', { text: hasSensitive ? '敏感字段仅本页，其余自动保存' : '自动保存到本地' })
+          h('span', { text: hasSensitive ? tr('config.footerSensitive') : tr('config.footerAuto') })
         ])
         config.appendChild(footer)
-        scroll.setProps({ content: [config], ariaLabel: '配置' })
+        scroll.setProps({ content: [config], ariaLabel: tr('config.title') })
       }
 
       build()
@@ -390,6 +396,8 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         controls.forEach((control) => control.sync())
       })
       ctx.on('config:fields', () => build())
+      // 语言切换：按当前值重建表单（配置修改即时保存，不丢输入）
+      ctx.on('ui:locale', () => build())
       ctx.on('plugin:activate', ({ id }: { id: string }) => {
         if (id === 'config') controls.forEach((control) => control.sync())
       })

@@ -37,7 +37,7 @@
 // Header cells and clickable rows are keyboard targets; outline stays inside the cell.
 .rdt-table th[data-key]:focus-visible,
 .rdt-table tbody tr.is-clickable:focus-visible {
-  outline: 2px solid var(--rdt-accent-border);
+  outline: 2px solid var(--rdt-focus-outline);
   outline-offset: -2px;
 }
 
@@ -275,6 +275,15 @@
 }
 
 .rdt-table tbody tr.is-active:hover {
+  background: var(--rdt-accent-soft-hover);
+}
+
+/* D3 焦点行：selected 底 + 行内侧焦点环；该规则放在 hover 之后，避免键盘焦点行被普通 hover 底色盖掉 */
+.rdt-table tbody tr.is-clickable:focus-visible {
+  background: var(--rdt-selected);
+}
+
+.rdt-table tbody tr.is-clickable:focus-visible:hover {
   background: var(--rdt-accent-soft-hover);
 }
 

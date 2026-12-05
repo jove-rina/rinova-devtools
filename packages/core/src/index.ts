@@ -3,6 +3,8 @@ import type { ConfigField, DevtoolsPlugin } from './types'
 
 export { createDevtools }
 export { VERSION } from './version'
+export { BUILTIN_LOCALES, DEFAULT_FALLBACK_LOCALE, DEFAULT_LOCALE, formatMessage } from './i18n'
+export type { BuiltinMessageKey, DevtoolsLocaleDefinition, DevtoolsMessages, MessageParams } from './i18n'
 export { h, icon, button, field, empty, tag, segmented } from './ui/dom'
 export type { ButtonOptions } from './ui/dom'
 export type { EmptyOptions, FieldOptions } from './ui/dom'

@@ -1,10 +1,11 @@
 import { defineComponent } from './component'
 import { button, h, icon, paintButton, type ButtonOptions } from './dom'
 import type { IconName } from '../types'
+import { tr } from '../i18n/active'
 
 /** 两段式确认倒计时，与快捷操作一致 */
 export const BUTTON_CONFIRM_MS = 2600
-const DEFAULT_CONFIRM_LABEL = '确认执行？'
+const defaultConfirmLabel = () => tr('common.confirmRun')
 
 export interface ButtonProps extends ButtonOptions {
   label: string
@@ -20,7 +21,7 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
     let timer: ReturnType<typeof setTimeout> | undefined
     const confirmLabel = () => typeof props.confirm === 'string' && props.confirm.trim()
       ? props.confirm
-      : DEFAULT_CONFIRM_LABEL
+      : defaultConfirmLabel()
     const disarm = () => {
       armed = false
       if (timer) {
@@ -124,7 +125,7 @@ export const Input = defineComponent<InputProps, InputEvents, HTMLElement>({
   create(props, emit) {
     const field = h('input', { class: 'rdt-input' })
     const prefix = h('span', { class: 'rdt-input-wrap__prefix', 'aria-hidden': 'true' })
-    const clear = button('', { icon: 'x', tone: 'ghost', ariaLabel: '清除' })
+    const clear = button('', { icon: 'x', tone: 'ghost', ariaLabel: tr('common.clear') })
     const el = h('span', { class: 'rdt-input-wrap' }, [prefix, field, clear])
     field.value = props.value ?? props.defaultValue ?? ''
     const assign = (value: string, event: 'input' | 'change') => {
@@ -155,7 +156,7 @@ export const Input = defineComponent<InputProps, InputEvents, HTMLElement>({
       prefix.hidden = !iconName
       const showClear = Boolean(props.clearable ?? type === 'search') && Boolean(field.value) && !field.disabled && !field.readOnly
       clear.hidden = !showClear
-      paintButton(clear, '', { icon: 'x', tone: 'ghost', size: props.size === 'sm' ? 'sm' : 'md', ariaLabel: '清除' })
+      paintButton(clear, '', { icon: 'x', tone: 'ghost', size: props.size === 'sm' ? 'sm' : 'md', ariaLabel: tr('common.clear') })
       el.classList.toggle('has-prefix', Boolean(iconName))
       el.classList.toggle('has-clear', showClear)
       el.classList.toggle('has-sm', props.size === 'sm')

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" font-family="PingFang SC, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title>弹窗页脚按钮口径示意（md 档）</title>
+  <desc>设计规范 §2.9「弹窗页脚按钮口径」的示意。数值取 md 档：控件高 30px、最小宽 84px、最大宽 128px、间距 4px、对话框内边距 6px。颜色为深色主题取值的近似示意，实际以 Token 为准。</desc>
+  <rect x="0" y="0" width="960" height="340" fill="#11161c"/>
+
+  <!-- 标注 -->
+  <text x="40" y="34" fill="#e8eef5" font-size="14" font-weight="600">1 · 中文 2 字，取值为最小宽</text>
+  <text x="340" y="34" fill="#e8eef5" font-size="14" font-weight="600">2 · 英文危险确认，同宽同高</text>
+  <text x="640" y="34" fill="#e8eef5" font-size="14" font-weight="600">3 · 长文案，超出最大宽后省略</text>
+
+  <!-- 示例 1：中文主次 -->
+  <g>
+    <rect x="40" y="48" width="280" height="150" rx="6" fill="#1d242e" stroke="#27303c"/>
+    <text x="56" y="78" fill="#e8eef5" font-size="15" font-weight="600">删除文件</text>
+    <text x="56" y="106" fill="#9ba8b8" font-size="14">删除后无法恢复。</text>
+    <!-- 取消：次按钮 84 x 30 -->
+    <rect x="142" y="162" width="84" height="30" rx="6" fill="#262f3b" stroke="#384454"/>
+    <text x="184" y="182" fill="#e8eef5" font-size="14" font-weight="500" text-anchor="middle">取消</text>
+    <!-- 确定：主按钮 84 x 30 -->
+    <rect x="230" y="162" width="84" height="30" rx="6" fill="#3b82f6"/>
+    <text x="272" y="182" fill="#ffffff" font-size="14" font-weight="500" text-anchor="middle">确定</text>
+  </g>
+
+  <!-- 示例 2：英文危险确认 -->
+  <g>
+    <rect x="340" y="48" width="280" height="150" rx="6" fill="#1d242e" stroke="#27303c"/>
+    <text x="356" y="78" fill="#e8eef5" font-size="15" font-weight="600">Delete file</text>
+    <text x="356" y="106" fill="#9ba8b8" font-size="14">This cannot be undone.</text>
+    <rect x="442" y="162" width="84" height="30" rx="6" fill="#262f3b" stroke="#384454"/>
+    <text x="484" y="182" fill="#e8eef5" font-size="14" font-weight="500" text-anchor="middle">Cancel</text>
+    <rect x="530" y="162" width="84" height="30" rx="6" fill="#f85149"/>
+    <text x="572" y="182" fill="#ffffff" font-size="14" font-weight="500" text-anchor="middle">Delete</text>
+  </g>
+
+  <!-- 示例 3：长文案，两枚都取最大宽 128 -->
+  <g>
+    <rect x="640" y="48" width="280" height="150" rx="6" fill="#1d242e" stroke="#27303c"/>
+    <text x="656" y="78" fill="#e8eef5" font-size="15" font-weight="600">Unsaved changes</text>
+    <text x="656" y="106" fill="#9ba8b8" font-size="14">Your edits will be lost.</text>
+    <rect x="654" y="162" width="128" height="30" rx="6" fill="#262f3b" stroke="#384454"/>
+    <text x="718" y="182" fill="#e8eef5" font-size="14" font-weight="500" text-anchor="middle">Cancel</text>
+    <rect x="786" y="162" width="128" height="30" rx="6" fill="#3b82f6"/>
+    <text x="850" y="182" fill="#ffffff" font-size="14" font-weight="500" text-anchor="middle">Save and conti…</text>
+  </g>
+
+  <!-- 说明 -->
+  <text x="40" y="236" fill="#9ba8b8" font-size="13">示例 1、2：两枚同高 30px、同宽 84px（最小宽），间距 4px，靠右对齐。</text>
+  <text x="40" y="256" fill="#9ba8b8" font-size="13">示例 2：危险确认为实心错误色，取消仍为描边次按钮。</text>
+  <text x="640" y="236" fill="#9ba8b8" font-size="13">示例 3：宽度取较宽文案并夹在最大宽 128px 内，两枚同宽；</text>
+  <text x="640" y="256" fill="#9ba8b8" font-size="13">文案超出部分尾部省略，悬停 title 显示完整文案，不换行。</text>
+  <text x="40" y="306" fill="#6e7d8f" font-size="12">md 档 Token：--rdt-control-h 30px · --rdt-dialog-action-min-w 84px · --rdt-dialog-action-max-w 128px · --rdt-space-2 4px。sm / lg 档按设计规范 §2.9 同表取值。</text>
+</svg>

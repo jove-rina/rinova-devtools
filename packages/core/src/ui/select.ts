@@ -1,6 +1,7 @@
 import { defineComponent } from './component'
 import { h, icon } from './dom'
 import { createPopup } from './popup'
+import { tr } from '../i18n/active'
 
 export interface SelectOption {
   value: string
@@ -64,9 +65,9 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       type: 'search', class: 'rdt-input rdt-select-search',
       'aria-autocomplete': 'list', 'aria-controls': id
     })
-    const clear = h('button', { type: 'button', class: 'rdt-select-clear', text: '清空选择', tabIndex: -1 })
-    const empty = h('div', { class: 'rdt-select-empty', role: 'status', text: '没有匹配的选项' })
-    const notice = h('div', { class: 'rdt-readonly-notice', text: '只读' })
+    const clear = h('button', { type: 'button', class: 'rdt-select-clear', text: tr('component.select.clear'), tabIndex: -1 })
+    const empty = h('div', { class: 'rdt-select-empty', role: 'status', text: tr('component.select.noMatch') })
+    const notice = h('div', { class: 'rdt-readonly-notice', text: tr('common.readonly') })
     const content = h('div', { class: 'rdt-select-popup' }, [notice, search, clear, list, empty])
     let visible: SelectOption[] = []
     let rows: HTMLElement[] = []
@@ -92,7 +93,7 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       const labels = selected.map((value) => props.options.find((option) => option.value === value)?.label ?? value)
       if (!selected.length) label.textContent = props.placeholder ?? '—'
       else if (!multiple || selected.length === 1) label.textContent = labels.join(', ')
-      else label.textContent = `已选 ${selected.length} 项`
+      else label.textContent = tr('component.select.selectedCount', { count: selected.length })
       trigger.title = labels.join('、')
       clear.hidden = !props.clearable || !selected.length || Boolean(props.readonly)
       if (props.clearable) trigger.setAttribute('aria-keyshortcuts', 'Delete')
@@ -261,7 +262,7 @@ function createSelect<P extends SelectProps | MultiSelectProps>(
       trigger.setAttribute('aria-label', props.ariaLabel)
       list.setAttribute('aria-label', props.ariaLabel)
       search.hidden = !props.searchable
-      search.placeholder = props.searchPlaceholder ?? '搜索选项'
+      search.placeholder = props.searchPlaceholder ?? tr('component.select.search')
       search.setAttribute('aria-label', `${props.ariaLabel}: ${search.placeholder}`)
       paintLabel()
       if (!popup.isOpen()) return

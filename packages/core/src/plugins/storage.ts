@@ -5,9 +5,11 @@ import { mount, type ComponentHandle } from '../ui/component'
 import { CodeEditor } from '../ui/code-editor'
 import { Button, Input, type ButtonProps } from '../ui/form-controls'
 import { Field, Toolbar } from '../ui/layout'
-import { defineTable, type TableColumn, type TableProps } from '../ui/table'
+import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
+import { createQuickSearch } from '../ui/list-nav'
 import { createCellTooltip, createMasterDetail } from './master-detail'
 import { persistTableState } from './table-state'
+import { tr } from '../i18n/active'
 
 type StoreKind = 'local' | 'session' | 'cookie'
 
@@ -24,15 +26,27 @@ const KIND_NAME: Record<StoreKind, string> = {
 }
 
 const CLEAR_LABEL: Record<StoreKind, string> = {
-  local: '清空 localStorage',
-  session: '清空 sessionStorage',
-  cookie: '清空可读 Cookie'
+  get local() {
+    return tr('storage.clearLocal')
+  },
+  get session() {
+    return tr('storage.clearSession')
+  },
+  get cookie() {
+    return tr('storage.clearCookie')
+  }
 }
 
 const EMPTY_TEXT: Record<StoreKind, string> = {
-  local: '这个存储空间是空的。',
-  session: '这个存储空间是空的。',
-  cookie: '当前页面没有可读取的 Cookie（HttpOnly 不可见）。'
+  get local() {
+    return tr('storage.empty')
+  },
+  get session() {
+    return tr('storage.empty')
+  },
+  get cookie() {
+    return tr('storage.noCookie')
+  }
 }
 
 function byteSize(value: string): number {
@@ -93,10 +107,12 @@ const StoreTable = defineTable<StoreItem>()
 export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'storage',
-    title: '存储',
+    get title() {
+      return rt.t('storage.title')
+    },
     icon: 'database',
     order: 60,
-    subtitle: 'localStorage / sessionStorage / Cookie，可直接编辑',
+    subtitle: () => rt.t('storage.subtitle'),
     render(container, ctx) {
       let kind: StoreKind = 'local'
       let query = ''
@@ -113,11 +129,11 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const readUser = (target: StoreKind): StoreItem[] =>
         readStore(target).filter((item) => target === 'cookie' || !item.key.startsWith(namespace))
 
-      const tabsEl = h('div', { class: 'rdt-store-tabs', role: 'tablist', 'aria-label': '存储类型' })
+      const tabsEl = h('div', { class: 'rdt-store-tabs', role: 'tablist', 'aria-label': tr('storage.kind') })
       const searchView = mount(Input, {
         type: 'search',
-        placeholder: '按 key 过滤',
-        ariaLabel: '过滤存储项',
+        placeholder: tr('storage.filterPlaceholder'),
+        ariaLabel: tr('storage.filterLabel'),
         onInput: (value) => {
           query = value.trim().toLowerCase()
           renderList()
@@ -131,7 +147,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         { id: 'cookie', label: 'Cookie' }
       ]
 
-      const addButton = button('新增', {
+      const addButton = button(tr('storage.add'), {
         icon: 'plus',
         onClick: () => {
           creating = true
@@ -143,7 +159,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const refreshButton = button('', {
         icon: 'refresh-cw',
         tone: 'ghost',
-        title: '刷新',
+        title: tr('storage.refresh'),
         onClick: () => renderAll()
       })
 
@@ -153,7 +169,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         tone: 'ghost',
         title: CLEAR_LABEL[kind],
         ariaLabel: CLEAR_LABEL[kind],
-        confirm: '再次点击确认清空',
+        confirm: tr('common.clickAgainToClear'),
         disabled: readUser(kind).length === 0,
         onClick: () => clearCurrent()
       })
@@ -187,8 +203,8 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const copy = button('', {
           icon: 'copy',
           tone: 'ghost',
-          title: '复制值',
-          ariaLabel: `复制 ${row.key} 的值`,
+          title: tr('common.copyValue'),
+          ariaLabel: tr('storage.copyKeyValue', { key: row.key }),
           onClick: () => {
             flashCopied(copy)
             void ctx.copy(row.value)
@@ -198,10 +214,10 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           label: '',
           icon: 'trash',
           tone: 'ghost',
-          title: '删除',
-          ariaLabel: `删除 ${row.key}`,
-          confirm: '再次点击确认删除',
-          onClick: () => deleteAndFocus(row.key, kind === 'cookie' ? `已删除 Cookie ${row.key}` : `已删除 ${row.key}`)
+          title: tr('common.delete'),
+          ariaLabel: tr('storage.deleteKey', { key: row.key }),
+          confirm: tr('storage.clickAgainToDelete'),
+          onClick: () => deleteAndFocus(row.key, kind === 'cookie' ? tr('storage.deletedCookie', { key: row.key }) : tr('storage.deleted', { key: row.key }))
         })
         rowHandles.set(row.key, [remove])
         return h('span', { class: 'rdt-store-actions' }, [copy, remove.el])
@@ -217,26 +233,32 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           render: (_value, row) => h('span', { class: 'rdt-store-value', text: row.value || '—', dataset: { tip: row.value } })
         },
         {
-          key: 'size', title: '大小', width: '72px', align: 'right', sortable: true,
+          key: 'size', title: tr('common.size'), width: '72px', align: 'right', sortable: true,
           render: (_value, row) => h('span', { class: 'rdt-store-size', text: formatBytes(row.size) })
         },
         {
-          key: 'actions', title: '操作', width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
+          key: 'actions', title: tr('storage.actions'), width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
           render: (_value, row) => renderActions(row)
         }
       ]
 
       const persisted = persistTableState(ctx.storage)
       const tableProps = (rows: StoreItem[]): TableProps<StoreItem> => ({
-        ariaLabel: `${KIND_NAME[kind]} 列表`,
+        ariaLabel: tr('storage.list', { kind: KIND_NAME[kind] }),
         columns,
         rows,
         rowKey: 'key',
         dense: true,
         ...persisted,
-        // 新增时列表没有高亮行（交互设计 6.4）
-        activeRowKey: creating ? undefined : editing ? editing.key : lastViewedKey,
-        onRowClick: (_key, row) => openItem(row)
+        // 当前行底色只表示详情正在展示该行；新增与详情关闭后都不保留高亮
+        activeRowKey: creating || !editing ? null : editing.key,
+        // 读屏行名：键 + 存储类型 + 值摘要
+        rowAriaLabel: (row) => `${row.key} ${KIND_NAME[kind]} ${row.value || '—'}`,
+        onRowClick: (_key, row) => openItem(row),
+        onRowFocus: (_key, row) => {
+          // 编辑器详情跟随键盘焦点行；新增草稿不属于任何行，不被方向键悄悄丢弃
+          if (master.isOpen() && editing && !creating && editing.key !== row.key) openItem(row)
+        }
       })
       const table = mount(StoreTable, tableProps([]))
       table.el.classList.add('rdt-list', 'rdt-store-table')
@@ -249,7 +271,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         plugin: 'storage',
         list: listEl,
         scroller,
-        detailLabel: '存储详情',
+        detailLabel: tr('storage.detail'),
         onClosed: (focus) => {
           const wasCreating = creating
           if (editing && !creating) lastViewedKey = editing.key
@@ -258,11 +280,15 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           disposeEditor()
           renderList()
           if (!focus) return
-          // 回到原行；原行不存在（被过滤、或刚才是新增）时聚焦列表区域（交互设计 6.4）
-          const row = wasCreating || lastViewedKey === null ? null
-            : [...table.el.querySelectorAll<HTMLElement>('tbody tr[data-row-key]')].find((item) => item.dataset.rowKey === lastViewedKey)
-          if (row) row.focus({ preventScroll: false })
-          else listEl.focus({ preventScroll: true })
+          // 新增详情没有对应行，关闭后仍回列表区域；普通详情回原行，原行被过滤时回 roving 校正后的相邻行
+          if (wasCreating) {
+            listEl.focus({ preventScroll: true })
+            return
+          }
+          const control = tableNav.get(table.el)
+          if (lastViewedKey && control?.focusKey(lastViewedKey)) return
+          if (control?.focusKey(null)) return
+          listEl.focus({ preventScroll: true })
         }
       })
       master.el.classList.add('rdt-store__body')
@@ -270,15 +296,38 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const storeRoot = h('div', { class: 'rdt-net rdt-store' }, [tabsEl, toolbar.el, master.el])
       container.append(storeRoot)
+      searchInput()?.setAttribute('aria-keyshortcuts', '/')
+      const paintSearchHint = () => {
+        const input = searchInput()
+        if (!input) return
+        // 快捷键可发现性：Tooltip / 无障碍描述中露出 `/`（占位符仍只描述过滤本身）
+        const hint = tr('command.slashHint', { label: tr('storage.filterLabel') })
+        input.title = hint
+        input.setAttribute('aria-description', hint)
+      }
+      paintSearchHint()
+      const nav = () => tableNav.get(table.el)
+      const quickSearch = createQuickSearch({
+        root: storeRoot,
+        input: searchInput,
+        canReturn: () => !master.isOpen() || master.isSplit(),
+        hasRows: () => (nav()?.keys().length ?? 0) > 0,
+        focusFirst: () => {
+          const first = nav()?.keys()[0]
+          return first === undefined ? false : Boolean(nav()?.focusKey(first))
+        },
+        focusCurrent: () => Boolean(nav()?.focusKey(null))
+      })
       master.bindEscape(storeRoot)
       listEl.tabIndex = -1
       const tips = createCellTooltip(storeRoot)
 
       const focusKey = (key: string | null) => {
-        const rows = [...table.el.querySelectorAll<HTMLElement>('tbody tr[data-row-key]')]
-        const target = (key === null ? undefined : rows.find((row) => row.dataset.rowKey === key)) ?? rows[0]
-        if (target) target.focus({ preventScroll: false })
-        else if (kind === 'cookie') searchInput()?.focus()
+        const control = nav()
+        if (key && control?.focusKey(key)) return
+        // 原 key 不存在时 roving 已按相邻行校正；没有任何行才退回工具栏控件
+        if (control?.focusKey(null)) return
+        if (kind === 'cookie') searchInput()?.focus()
         else addButton.focus()
       }
 
@@ -293,7 +342,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const index = visibleKeys.indexOf(key)
         const neighbor = visibleKeys[index + 1] ?? visibleKeys[index - 1] ?? null
         if (removeItem(key)) ctx.toast(message, 'success')
-        else ctx.toast(kind === 'cookie' ? `删除失败：Cookie ${key} 设置在其它 path 或 domain 上，当前页面无法删除` : '删除失败', 'error')
+        else ctx.toast(kind === 'cookie' ? tr('storage.cookieDeleteFailed', { key }) : tr('storage.deleteFailed'), 'error')
         if (lastViewedKey === key) lastViewedKey = null
         const wasEditing = editing && !creating && editing.key === key
         if (wasEditing) {
@@ -315,10 +364,10 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           else failed += 1
         }
         if (failed && kind === 'cookie') {
-          ctx.toast(`已清空可读 Cookie（${removed} 个），${failed} 个设置在其它 path 或 domain 上，当前页面无法删除`, 'error')
-        } else if (failed) ctx.toast('清空失败', 'error')
-        else if (kind === 'cookie') ctx.toast(`已清空可读 Cookie（${removed} 个），HttpOnly Cookie 不可见，未清除`, 'success')
-        else ctx.toast(`已清空 ${KIND_NAME[kind]}（${removed} 项）`, 'success')
+          ctx.toast(tr('storage.cookiePartialCleared', { removed, failed }), 'error')
+        } else if (failed) ctx.toast(tr('storage.clearFailed'), 'error')
+        else if (kind === 'cookie') ctx.toast(tr('storage.cookieCleared', { removed }), 'success')
+        else ctx.toast(tr('storage.cleared', { kind: KIND_NAME[kind], removed }), 'success')
         lastViewedKey = null
         if (master.isOpen()) {
           editing = null
@@ -381,7 +430,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         addButton.style.display = kind === 'cookie' ? 'none' : ''
         // 存储为空时（含有搜索词）显示空存储文案
         if (!items.length) setEmpty(empty(EMPTY_TEXT[kind], 'database'))
-        else if (!rows.length) setEmpty(empty('没有匹配的 key。', 'search'))
+        else if (!rows.length) setEmpty(empty(tr('storage.noMatch'), 'search'))
         else setEmpty(null)
       }
 
@@ -391,6 +440,9 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         lastViewedKey = item.key
         renderEditor()
         table.patchProps({ activeRowKey: item.key })
+        // 列表首次并入 Splitter 时 DOM 移动会让行焦点丢失；分栏按当前行恢复，窄屏交给「返回」
+        if (master.isOpen() && master.isSplit()) tableNav.get(table.el)?.focusKey(item.key)
+        else if (master.isOpen()) master.focusBack()
       }
 
       const renderEditor = () => {
@@ -402,7 +454,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const current = editing
         master.title.replaceChildren(
           ...(creating
-            ? [h('span', { class: 'rdt-detail-bar__text', text: `新增 ${KIND_NAME[kind]} 项` })]
+            ? [h('span', { class: 'rdt-detail-bar__text', text: tr('storage.addItem', { kind: KIND_NAME[kind] }) })]
             : [
                 h('span', { class: 'rdt-tag', text: KIND_NAME[kind] }),
                 h('span', { class: 'rdt-detail-bar__text rdt-store-edit__key', text: current.key, dataset: { tip: current.key } })
@@ -433,8 +485,8 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const copyValue = button('', {
           icon: 'copy',
           tone: 'ghost',
-          title: '复制值',
-          ariaLabel: '复制值',
+          title: tr('common.copyValue'),
+          ariaLabel: tr('common.copyValue'),
           onClick: () => {
             flashCopied(copyValue)
             void ctx.copy(draft)
@@ -448,30 +500,30 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (kind !== 'cookie') {
           if (!creating) {
             const remove = mount(Button, {
-              label: '删除',
+              label: tr('common.delete'),
               icon: 'trash',
               tone: 'danger',
-              confirm: '确认删除',
-              onClick: () => deleteAndFocus(current.key, `已删除 ${current.key}`)
+              confirm: tr('storage.confirmDelete'),
+              onClick: () => deleteAndFocus(current.key, tr('storage.deleted', { key: current.key }))
             })
             editorHandles.push(remove)
             actions.appendChild(remove.el)
           }
           actions.appendChild(
-            button('保存', {
+            button(tr('common.save'), {
               icon: 'check',
               tone: 'primary',
               onClick: () => {
                 const key = keyInput.value.trim()
                 if (!key) {
-                  ctx.toast('key 不能为空', 'error')
+                  ctx.toast(tr('storage.keyRequired'), 'error')
                   return
                 }
                 try {
                   webStore(kind).setItem(key, minifyJSON(draft))
-                  ctx.toast('已保存', 'success')
+                  ctx.toast(tr('common.saved'), 'success')
                 } catch {
-                  ctx.toast('写入失败（可能超出配额）', 'error')
+                  ctx.toast(tr('storage.writeFailed'), 'error')
                   return
                 }
                 lastViewedKey = key
@@ -485,11 +537,11 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
         } else {
           const remove = mount(Button, {
-            label: '删除',
+            label: tr('common.delete'),
             icon: 'trash',
             tone: 'danger',
-            confirm: '确认删除',
-            onClick: () => deleteAndFocus(current.key, `已删除 Cookie ${current.key}`)
+            confirm: tr('storage.confirmDelete'),
+            onClick: () => deleteAndFocus(current.key, tr('storage.deletedCookie', { key: current.key }))
           })
           editorHandles.push(remove)
           actions.appendChild(remove.el)
@@ -515,11 +567,22 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (!editing) renderAll()
         master.relayout()
       })
+      // 语言切换：原地改写工具栏文案并重绘；正在编辑时只刷新外围，不丢输入
+      ctx.on('ui:locale', () => {
+        searchView.patchProps({ placeholder: tr('storage.filterPlaceholder'), ariaLabel: tr('storage.filterLabel') })
+        paintSearchHint()
+        addButton.querySelector('.rdt-btn__label')?.replaceChildren(tr('storage.add'))
+        refreshButton.title = tr('storage.refresh')
+        clearButton.patchProps(clearProps())
+        if (editing) renderList()
+        else renderAll()
+      })
       ctx.on('ui:size', () => master.relayout())
       ctx.onDispose(() => {
         disposeEditor()
         for (const key of [...rowHandles.keys()]) disposeRow(key)
         tips.dispose()
+        quickSearch.dispose()
         master.dispose()
         table.dispose()
         searchView.dispose()

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { click, mountDevtools, q, qa } from './helpers'
 
 function pointer(target: Element, type: string, x: number, y: number) {
-  target.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y, pointerId: 7 }))
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, button: 0, clientX: x, clientY: y, pointerId: 7 }))
 }
 
 it('放大态下拖动标题栏：先还原，面板跟随指针移动', () => {
@@ -22,7 +22,7 @@ it('放大态下拖动标题栏：先还原，面板跟随指针移动', () => {
   expect(devtools.isOpen()).toBe(true)
 })
 
-it('放大态下缩放手柄仍然可用：拖动后先还原，并调整尺寸', () => {
+it('放大态下缩放手柄仍然可用：首次有效移动后退出放大态', () => {
   const devtools = mountDevtools({ storagePrefix: 'max-resize' })
   devtools.open()
   click(q('button[aria-label="放大"]'))

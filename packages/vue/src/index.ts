@@ -76,11 +76,15 @@ export interface UseDevtoolsReturn {
   /** 配置值的响应式快照，任意键变更后整体替换 */
   values: ShallowRef<ValueMap>
   isOpen: ShallowRef<boolean>
+  /** 当前语言（里程碑 4 需求 4），切换后替换 */
+  locale: ShallowRef<string>
   open(pluginId?: string): void
   close(): void
   toggle(): void
   getValue<T extends ConfigValue = ConfigValue>(key: string, fallback?: T): T
   setValue(key: string, value: ConfigValue): void
+  setLocale(code: string): void
+  t(key: string, params?: Parameters<DevtoolsInstance['t']>[1]): string
 }
 
 /**
@@ -95,10 +99,14 @@ export function useDevtools(): UseDevtoolsReturn {
 
   const values = shallowRef<ValueMap>({ ...devtools.getValues() })
   const isOpen = shallowRef(devtools.isOpen())
+  const locale = shallowRef(devtools.getLocale())
 
   const disposers: Array<() => void> = [
     devtools.on<ConfigChangePayload>('config:change', (payload) => {
       values.value = { ...payload.values }
+    }),
+    devtools.on<{ locale: string }>('ui:locale', (payload) => {
+      locale.value = payload.locale
     }),
     devtools.on('open', () => {
       isOpen.value = true
@@ -116,11 +124,14 @@ export function useDevtools(): UseDevtoolsReturn {
     devtools,
     values,
     isOpen,
+    locale,
     open: (pluginId?: string) => devtools.open(pluginId),
     close: () => devtools.close(),
     toggle: () => devtools.toggle(),
     getValue: (key, fallback) => devtools.getValue(key, fallback),
-    setValue: (key, value) => devtools.setValue(key, value)
+    setValue: (key, value) => devtools.setValue(key, value),
+    setLocale: (code: string) => devtools.setLocale(code),
+    t: (key, params) => devtools.t(key, params)
   }
 }
 

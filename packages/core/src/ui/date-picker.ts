@@ -1,6 +1,7 @@
 import { defineComponent } from './component'
 import { button, h, icon } from './dom'
 import { createPopup } from './popup'
+import { tr } from '../i18n/active'
 
 export type DateRange = readonly [start: string, end: string]
 export type DatePickerValue = string | DateRange | null
@@ -20,7 +21,7 @@ export interface DatePickerProps {
   onChange?: (value: DatePickerValue) => void
 }
 
-const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+const monthLabel = (index: number) => tr('component.datePicker.month', { month: index + 1 })
 const YEAR_SPAN = 12
 
 function iso(date: Date): string {
@@ -89,7 +90,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       class: 'rdt-date-clear',
       role: 'button',
       tabIndex: -1,
-      'aria-label': '清除日期'
+      'aria-label': tr('component.datePicker.clear')
     }, icon('x', 'sm'))
     const trigger = button('', { icon: 'calendar' })
     trigger.classList.add('rdt-date-trigger')
@@ -101,9 +102,9 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     heading.className = 'rdt-calendar__title'
     heading.setAttribute('aria-live', 'polite')
     const days = h('div', { class: 'rdt-calendar__grid', dataset: { level: 'day' } })
-    const previous = button('‹', { ariaLabel: '上个月', size: 'sm' })
-    const next = button('›', { ariaLabel: '下个月', size: 'sm' })
-    const notice = h('div', { class: 'rdt-readonly-notice', text: '只读' })
+    const previous = button('‹', { ariaLabel: tr('component.datePicker.prevMonth'), size: 'sm' })
+    const next = button('›', { ariaLabel: tr('component.datePicker.nextMonth'), size: 'sm' })
+    const notice = h('div', { class: 'rdt-readonly-notice', text: tr('common.readonly') })
     calendar.append(notice, h('div', { class: 'rdt-calendar__heading' }, [previous, heading, next]), days)
     trigger.setAttribute('aria-haspopup', 'dialog')
     trigger.setAttribute('aria-expanded', 'false')
@@ -119,7 +120,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
     })
     const locked = () => Boolean(props.disabled || props.readonly)
     function emptyLabel() {
-      return props.placeholder ?? (props.range ? '开始日期 – 结束日期' : '选择日期')
+      return props.placeholder ?? (props.range ? tr('component.datePicker.rangePlaceholder') : tr('component.datePicker.placeholder'))
     }
     function display() {
       return typeof value === 'string' ? value : value ? `${value[0]} – ${value[1]}` : ''
@@ -166,20 +167,20 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       days.classList.toggle('is-months', level === 'month')
       days.classList.toggle('is-years', level === 'year')
       if (level === 'day') {
-        heading.textContent = `${year}年 ${index + 1}月`
-        heading.setAttribute('aria-label', `选择月份，当前 ${year}年 ${index + 1}月`)
-        previous.setAttribute('aria-label', '上个月')
-        next.setAttribute('aria-label', '下个月')
+        heading.textContent = tr('component.datePicker.monthTitle', { year, month: index + 1 })
+        heading.setAttribute('aria-label', tr('component.datePicker.monthTitleLabel', { year, month: index + 1 }))
+        previous.setAttribute('aria-label', tr('component.datePicker.prevMonth'))
+        next.setAttribute('aria-label', tr('component.datePicker.nextMonth'))
       } else if (level === 'month') {
-        heading.textContent = `${year}年`
-        heading.setAttribute('aria-label', `选择年份，当前 ${year}年`)
-        previous.setAttribute('aria-label', '上一年')
-        next.setAttribute('aria-label', '下一年')
+        heading.textContent = tr('component.datePicker.yearTitle', { year })
+        heading.setAttribute('aria-label', tr('component.datePicker.yearTitleLabel', { year }))
+        previous.setAttribute('aria-label', tr('component.datePicker.prevYear'))
+        next.setAttribute('aria-label', tr('component.datePicker.nextYear'))
       } else {
         heading.textContent = `${start} – ${start + YEAR_SPAN - 1}`
-        heading.setAttribute('aria-label', `当前年段 ${start} 至 ${start + YEAR_SPAN - 1}`)
-        previous.setAttribute('aria-label', '上一年段')
-        next.setAttribute('aria-label', '下一年段')
+        heading.setAttribute('aria-label', tr('component.datePicker.decadeTitle', { start, end: start + YEAR_SPAN - 1 }))
+        previous.setAttribute('aria-label', tr('component.datePicker.prevDecade'))
+        next.setAttribute('aria-label', tr('component.datePicker.nextDecade'))
       }
       heading.disabled = level === 'year'
     }
@@ -191,7 +192,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       const tabDate = focus ?? iso(first)
       const start = pending ?? (Array.isArray(value) ? value[0] : typeof value === 'string' ? value : undefined)
       const end = pending ? undefined : Array.isArray(value) ? value[1] : typeof value === 'string' ? value : undefined
-      days.replaceChildren(...['日', '一', '二', '三', '四', '五', '六'].map((text) => h('span', { text })))
+      days.replaceChildren(...[tr('component.datePicker.weekday0'), tr('component.datePicker.weekday1'), tr('component.datePicker.weekday2'), tr('component.datePicker.weekday3'), tr('component.datePicker.weekday4'), tr('component.datePicker.weekday5'), tr('component.datePicker.weekday6')].map((text) => h('span', { text })))
       for (let i = 0; i < first.getUTCDay(); i++) days.append(h('span', { 'aria-hidden': 'true' }))
       for (let day = 1; day <= last.getUTCDate(); day++) {
         const date = new Date(Date.UTC(year, index, day))
@@ -222,7 +223,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
       const year = month.getUTCFullYear()
       const current = month.getUTCMonth()
       const selectedMonth = typeof value === 'string' ? value : value?.[0]
-      days.replaceChildren(...MONTHS.map((label, index) => {
+      days.replaceChildren(...Array.from({ length: 12 }, (_, index) => monthLabel(index)).map((label, index) => {
         const unavailable = monthBlocked(year, index, props.min, props.max)
         const key = `${year}-${String(index + 1).padStart(2, '0')}`
         const selected = selectedMonth?.startsWith(key)
@@ -230,7 +231,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
           type: 'button',
           text: label,
           dataset: { month: String(index) },
-          'aria-label': `${year}年${label}`,
+          'aria-label': tr('component.datePicker.yearMonth', { year, month: index + 1 }),
           'aria-pressed': String(Boolean(selected)),
           class: [index === current ? 'is-current' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ') || undefined,
           disabled: unavailable,
@@ -257,7 +258,7 @@ export const DatePicker = defineComponent<DatePickerProps, { change: DatePickerV
           type: 'button',
           text: String(year),
           dataset: { year: String(year) },
-          'aria-label': `${year}年`,
+          'aria-label': tr('component.datePicker.yearTitle', { year }),
           'aria-pressed': String(Boolean(selected)),
           class: [current ? 'is-current' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ') || undefined,
           disabled: unavailable,

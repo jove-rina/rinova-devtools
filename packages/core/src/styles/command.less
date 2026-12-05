@@ -1,0 +1,289 @@
+/* 命令面板（D1，里程碑 4 需求 3）。
+   视觉规格：里程碑 4 设计规范 §4.1–4.10；零新增 Token，全部引用根目录设计规范现行 Token。 */
+
+/* ---------------------------------------------------------------- 状态栏入口（§4.1） */
+
+.rdt-command-entry {
+  gap: var(--rdt-space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rdt-radius-sm);
+  background: transparent;
+  color: var(--rdt-text-tertiary);
+  font: inherit;
+  font-size: var(--rdt-text-xs);
+  cursor: pointer;
+  transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-command-entry .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+  color: var(--rdt-icon);
+  transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+}
+
+.rdt-command-entry:hover,
+.rdt-command-entry:focus-visible {
+  color: var(--rdt-text);
+}
+
+/* 焦点环统一走 --rdt-focus-ring（设计规范 §4.1 第 2 条），不用 base.less 按钮通用 outline */
+.rdt-command-entry:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-command-entry:hover .rdt-icon,
+.rdt-command-entry:focus-visible .rdt-icon {
+  color: var(--rdt-icon-hover);
+}
+
+/* 快捷键提示：等宽、tertiary，不另做 keycap 描边片（§4.1 第 3 条） */
+.rdt-command-entry__keys {
+  font-family: var(--rdt-font-mono);
+  color: var(--rdt-text-tertiary);
+}
+
+/* 收起顺序（§4.1 第 4 条）：sm 档隐藏快捷键提示；任何档位拖窄仍放不下时只留图标 */
+.rdt-panel[data-size='sm'] .rdt-command-entry__keys {
+  display: none;
+}
+
+@container (max-width: 300px) {
+  .rdt-command-entry__label,
+  .rdt-command-entry__keys {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 浮层（§4.2） */
+
+/* 透明捕获层：盖住整个面板，第一次按下只关闭不穿透；不压暗面板内容 */
+.rdt-command-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--rdt-z-command);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: inherit;
+}
+
+.rdt-command {
+  display: flex;
+  flex-direction: column;
+  /* 宽度兜底值：实际宽度由 JS 按面板外框（border box）88% 测量后写死像素（M4-05，见 command-palette.ts
+     applyGeometry）——绝对定位层的百分比起算盒是面板内盒（padding box），直接 88% 会系统性小 88%×2px 边框。
+     无布局环境测不到时才回落到这里的百分比。 */
+  width: 88%;
+  max-width: 560px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--rdt-surface-elevated);
+  border: 1px solid var(--rdt-border-strong);
+  border-radius: var(--rdt-radius-lg);
+  box-shadow: var(--rdt-shadow-lg);
+  animation: rdt-menu-in var(--rdt-duration-fast) var(--rdt-ease-enter);
+}
+
+/* 退场只淡出（§4.2 第 8 条） */
+.rdt-command-layer.is-leaving .rdt-command {
+  animation: rdt-command-out var(--rdt-duration-fast) var(--rdt-ease-exit) forwards;
+}
+
+@keyframes rdt-command-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- 搜索框（§4.3） */
+
+.rdt-command__search {
+  flex: none;
+  padding: var(--rdt-space-3) var(--rdt-space-4);
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-command__search .rdt-input-wrap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
+.rdt-command__search .rdt-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- 结果区（§4.4） */
+
+.rdt-command__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--rdt-space-2);
+}
+
+.rdt-command__heading {
+  margin-top: var(--rdt-space-3);
+  padding: 0 var(--rdt-space-4);
+  margin-bottom: var(--rdt-space-1);
+  font-size: var(--rdt-text-2xs);
+  letter-spacing: var(--rdt-tracking-wide);
+  text-transform: uppercase;
+  color: var(--rdt-text-tertiary);
+}
+
+.rdt-command__section:first-child .rdt-command__heading {
+  margin-top: 0;
+}
+
+/* 行结构（单行不换行）：[图标][名称][可选说明] …… [右侧限定语] */
+.rdt-command__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--rdt-space-3);
+  height: var(--rdt-row-h);
+  padding: 0 var(--rdt-space-4);
+  border-radius: var(--rdt-radius-sm);
+  color: var(--rdt-text);
+  font-size: var(--rdt-text-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.rdt-command__row-icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--rdt-icon);
+}
+
+.rdt-command__row-icon .rdt-icon {
+  width: var(--rdt-icon-sm);
+  height: var(--rdt-icon-sm);
+}
+
+.rdt-command__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdt-command__name--key {
+  font-family: var(--rdt-font-mono);
+}
+
+.rdt-command__desc {
+  flex: 0 2 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--rdt-text-xs);
+  color: var(--rdt-text-tertiary);
+}
+
+/* 右侧限定语：空间不足时整段省略（hidden），不做部分截断，故不设 max-width 上限；
+   省略后全文经行 title / aria-label 保留（截断优先级见 command-palette.ts fitRows） */
+.rdt-command__qualifier {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: var(--rdt-space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--rdt-text-xs);
+  color: var(--rdt-text-tertiary);
+}
+
+/* 匹配高亮：字重 + 颜色双通道（§4.4 第 6 条） */
+.rdt-command__hit {
+  font-weight: var(--rdt-weight-semibold);
+  color: var(--rdt-accent-text);
+}
+
+/* ---------------------------------------------------------------- 行状态（§4.5） */
+
+/* 选中（键盘移动 / 鼠标悬停；悬停即选中，不再叠加 hover 加深） */
+.rdt-command__row[aria-selected='true'] {
+  background: var(--rdt-selected);
+}
+
+.rdt-command__row[aria-selected='true'] .rdt-command__row-icon {
+  color: var(--rdt-icon-active);
+}
+
+/* 危险动作常态：仅图标转 error；选中时图标仍保持 error（危险标记优先） */
+.rdt-command__row[data-tone='danger'] .rdt-command__row-icon,
+.rdt-command__row[data-tone='danger'][aria-selected='true'] .rdt-command__row-icon {
+  color: var(--rdt-error);
+}
+
+/* 危险两段式·待确认（armed）：error-soft 替换选中底色，名称与图标转 error，
+   右侧限定语位置换为确认提示，行底内侧 2px 倒计时条不占布局 */
+.rdt-command__row.is-armed {
+  background: var(--rdt-error-soft);
+  color: var(--rdt-error);
+}
+
+.rdt-command__row.is-armed .rdt-command__row-icon,
+.rdt-command__row.is-armed .rdt-command__name,
+.rdt-command__row.is-armed .rdt-command__qualifier {
+  color: var(--rdt-error);
+}
+
+.rdt-command__countdown {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-error);
+  transform-origin: left center;
+  animation: rdt-countdown var(--rdt-confirm-ms, 2600ms) linear forwards;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- 空态（§4.6） */
+
+.rdt-command__empty {
+  padding: var(--rdt-space-7) var(--rdt-space-4);
+  text-align: center;
+  font-size: var(--rdt-text-sm);
+  color: var(--rdt-text-tertiary);
+}
+
+/* ---------------------------------------------------------------- 定位高亮（§4.10） */
+
+.rdt-locate-flash {
+  background-color: var(--rdt-accent-soft);
+}
+
+.rdt-locate-flash.is-fading {
+  background-color: transparent;
+  transition: background-color var(--rdt-duration-slow) var(--rdt-ease-standard);
+}
+
+/* 禁用字段定位时焦点落在行容器：内侧焦点环口径（§4.10 第 5 条）。
+   行容器只可能被程序化聚焦，:focus 即表达「焦点在这里」。 */
+.rdt-field:focus {
+  outline: 2px solid var(--rdt-focus-outline);
+  outline-offset: -2px;
+}
+
+/* ---------------------------------------------------------------- 减少动态效果（§4.9 第 3 条） */
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-command,
+  .rdt-command-layer.is-leaving .rdt-command {
+    animation: none;
+  }
+}

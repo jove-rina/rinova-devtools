@@ -8,6 +8,7 @@ import { Input } from '../ui/form-controls'
 import { Select } from '../ui/select'
 import { Field } from '../ui/layout'
 import { Tabs } from '../ui/tabs'
+import { tr } from '../i18n/active'
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
 const NO_BODY_METHODS = new Set(['GET', 'HEAD'])
@@ -82,8 +83,8 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
       rows.splice(rows.indexOf(row), 1)
     }
     const add = (key = '', value = '') => {
-      const keyView = mount(Input, { mono: true, placeholder: 'key', value: key, ariaLabel: `${noun}名`, onInput: onChange })
-      const valueView = mount(Input, { mono: true, placeholder: 'value', value, ariaLabel: `${noun}值`, onInput: onChange })
+      const keyView = mount(Input, { mono: true, placeholder: 'key', value: key, ariaLabel: (noun === tr('common.params') ? tr('replay.paramName') : tr('replay.headerName')), onInput: onChange })
+      const valueView = mount(Input, { mono: true, placeholder: 'value', value, ariaLabel: (noun === tr('common.params') ? tr('replay.paramValue') : tr('replay.headerValue')), onInput: onChange })
       const row: KvRow = {
         key: keyView.el.querySelector('input')!,
         value: valueView.el.querySelector('input')!,
@@ -93,8 +94,8 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
       const remove = button('', {
         icon: 'x',
         tone: 'ghost',
-        title: `删除${noun}`,
-        ariaLabel: `删除${noun}`,
+        title: (noun === tr('common.params') ? tr('replay.deleteParam') : tr('replay.deleteHeader')),
+        ariaLabel: (noun === tr('common.params') ? tr('replay.deleteParam') : tr('replay.deleteHeader')),
         onClick: () => {
           drop(row)
           onChange()
@@ -122,9 +123,9 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
   }
 
   // —— 请求头 / 参数：两个 Tab 各自一个键值编辑器；URL 是唯一数据源，两者双向同步 ——
-  const headers = kvEditor('请求头', '+ 添加请求头', () => syncTabs())
+  const headers = kvEditor(tr('common.requestHeaders'), tr('replay.addHeader'), () => syncTabs())
   for (const [key, value] of Object.entries(entry.requestHeaders)) headers.add(key, value)
-  const query = kvEditor('参数', '+ 添加参数', () => syncUrlFromQuery())
+  const query = kvEditor(tr('common.params'), tr('replay.addParam'), () => syncUrlFromQuery())
   for (const [key, value] of queryEntries(draft.url) ?? []) query.add(key, value)
 
   // —— 方法 / URL / 请求体 ——
@@ -133,7 +134,7 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
     label: value
   }))
   const methodView = keep(mount(Select, {
-    ariaLabel: '请求方法',
+    ariaLabel: tr('replay.method'),
     options: methodOptions,
     value: draft.method,
     onChange: (next) => {
@@ -159,17 +160,17 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
     language: isProbablyJSON(draft.body) ? 'json' : 'text',
     editable: true,
     disabled: !bodyAllowed(),
-    ariaLabel: '请求体',
+    ariaLabel: tr('common.requestBody'),
     onChange: (value) => {
       draft.body = value
       bodyView.patchProps({ code: value, language: isProbablyJSON(value) ? 'json' : 'text' })
     }
   }))
-  const bodyField = keep(mount(Field, { label: '请求体', control: bodyView.el }))
+  const bodyField = keep(mount(Field, { label: tr('common.requestBody'), control: bodyView.el }))
   const syncBody = () => {
     const allowed = bodyAllowed()
     bodyView.patchProps({ disabled: !allowed })
-    bodyField.patchProps({ hint: allowed ? undefined : 'GET / HEAD 请求不带请求体' })
+    bodyField.patchProps({ hint: allowed ? undefined : tr('replay.noBody') })
   }
 
   /** 参数行编辑后回写 URL（程序写 input.value 不会触发 input 事件，不会循环） */
@@ -198,7 +199,7 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
       void options.copy(toCurl(draftEntry()))
     }
   })
-  const sendBtn = button('发送请求', { icon: 'send', tone: 'primary', onClick: () => void send() })
+  const sendBtn = button(tr('replay.send'), { icon: 'send', tone: 'primary', onClick: () => void send() })
   const syncSend = () => {
     sendBtn.disabled = !validUrl()
   }
@@ -220,7 +221,7 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
         options.onSent(replayed)
       } else {
         // 采集暂停或 URL 被忽略：如实提示，草稿保留可再试
-        options.toast('重放失败', 'error')
+        options.toast(tr('replay.failed'), 'error')
       }
     } finally {
       sending = false
@@ -228,14 +229,14 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
     }
   }
 
-  const methodField = keep(mount(Field, { label: '方法', control: methodView.el }))
+  const methodField = keep(mount(Field, { label: tr('common.method'), control: methodView.el }))
   const urlField = keep(mount(Field, { label: 'URL', control: urlView.el }))
-  const headersField = keep(mount(Field, { label: '请求头', control: headers.el }))
+  const headersField = keep(mount(Field, { label: tr('common.requestHeaders'), control: headers.el }))
   const tabItems = () => [
-    { key: 'body', label: '请求体', content: bodyField.el },
-    { key: 'query', label: '参数', badge: query.count(), content: query.el }
+    { key: 'body', label: tr('common.requestBody'), content: bodyField.el },
+    { key: 'query', label: tr('common.params'), badge: query.count(), content: query.el }
   ]
-  const tabs = keep(mount(Tabs, { ariaLabel: '请求体与参数', defaultActiveKey: 'body', items: tabItems() }))
+  const tabs = keep(mount(Tabs, { ariaLabel: tr('common.bodyAndParams'), defaultActiveKey: 'body', items: tabItems() }))
   const syncTabs = () => tabs.patchProps({ items: tabItems() })
 
   syncBody()

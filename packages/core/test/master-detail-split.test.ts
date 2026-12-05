@@ -104,7 +104,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     expect(separator()?.getAttribute('aria-valuenow') ?? '67').toBe('67')
   })
 
-  it('「返回」与 Escape 关闭详情：回到列表占满，刚看过的行仍高亮且获得焦点', async () => {
+  it('「返回」与 Escape 关闭详情：回到列表占满，当前行底色清除且焦点回到原行', async () => {
     await mountNet('split-net-back', ['/api/a', '/api/b', '/api/c'])
     setWidth('.rdt-net', 760)
     const target = netRows()[1]
@@ -113,7 +113,7 @@ describe('网络：列表与详情两栏（交互设计 6.4）', () => {
     click(q('.rdt-detail-bar__back'))
     expect(layout()).toBe('list')
     const row = netRows().find((item) => item.dataset.rowKey === key)!
-    expect(row.classList.contains('is-active')).toBe(true)
+    expect(row.classList.contains('is-active')).toBe(false)
     expect(shadow().activeElement).toBe(row)
 
     click(netRows()[2])
@@ -287,7 +287,7 @@ describe('存储：用户键过滤、Cookie 删除反馈与高亮（交互设计
     setWidth('.rdt-store', 700)
     click(storeRows().find((row) => row.dataset.rowKey === 'k1')!)
     click(q('.rdt-store .rdt-detail-bar__back'))
-    expect(storeRows().find((row) => row.dataset.rowKey === 'k1')?.classList.contains('is-active')).toBe(true)
+    expect(storeRows().find((row) => row.dataset.rowKey === 'k1')?.classList.contains('is-active')).toBe(false)
     click(qa<HTMLButtonElement>('.rdt-store button').find((button) => button.textContent?.includes('新增'))!)
     expect(storeRows().some((row) => row.classList.contains('is-active'))).toBe(false)
   })

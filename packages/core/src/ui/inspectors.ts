@@ -2,6 +2,7 @@ import { copyText } from '../core/storage'
 import { previewValue } from '../utils/format'
 import { defineComponent } from './component'
 import { button, COPY_FEEDBACK_MS, flashCopied, h } from './dom'
+import { tr } from '../i18n/active'
 
 export interface CopyResult {
   text: string
@@ -37,7 +38,7 @@ export const KeyValue = defineComponent<KeyValueProps, { copy: CopyResult }, HTM
       el.classList.toggle('is-compact', Boolean(props.compact))
       el.style.setProperty('--rdt-kv-cols', String(Math.max(1, Math.min(4, Math.floor(props.columns ?? 1))) || 1))
       if (!props.items.length) {
-        el.replaceChildren(h('div', { class: 'rdt-key-value__empty' }, props.empty ?? '暂无数据'))
+        el.replaceChildren(h('div', { class: 'rdt-key-value__empty' }, props.empty ?? tr('common.empty')))
         return
       }
       el.replaceChildren(...props.items.map((item) => {
@@ -47,8 +48,8 @@ export const KeyValue = defineComponent<KeyValueProps, { copy: CopyResult }, HTM
             icon: 'copy',
             tone: 'ghost',
             size: 'sm',
-            ariaLabel: `复制 ${item.key}`,
-            title: `复制 ${item.key}`
+            ariaLabel: tr('component.inspector.copyKey', { key: item.key }),
+            title: tr('component.inspector.copyKey', { key: item.key })
           })
           copy.addEventListener('click', async () => {
             const text = display(item.value, Infinity)
@@ -200,8 +201,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
     }
 
     const copyActions = (path: string, value: unknown) => {
-      const successLabel = '已复制'
-      const failureLabel = '复制失败'
+      const successLabel = tr('common.copied')
+      const failureLabel = tr('common.copyFailed')
       const makeCopyButton = (label: string, title: string) => {
         const btn = button(label, { tone: 'ghost', size: 'sm', title, ariaLabel: label })
         btn.replaceChildren(h('span', { class: 'rdt-json-view__copy-labels' }, [
@@ -211,8 +212,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         ]))
         return btn
       }
-      const valueBtn = makeCopyButton('复制值', '复制值')
-      const pathBtn = makeCopyButton('复制路径', `复制路径 ${path}`)
+      const valueBtn = makeCopyButton(tr('common.copyValue'), tr('common.copyValue'))
+      const pathBtn = makeCopyButton(tr('component.inspector.copyPath'), tr('component.inspector.copyPathLabel', { path }))
       const run = async (event: Event, text: string, btn: HTMLButtonElement, successMessage: string) => {
         event.preventDefault()
         event.stopPropagation()
@@ -224,8 +225,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
         props.onCopy?.(result)
         emit('copy', result)
       }
-      valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn, '已复制值'))
-      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn, '已复制路径'))
+      valueBtn.addEventListener('click', (event) => run(event, serializeValue(value), valueBtn, tr('component.inspector.copiedValue')))
+      pathBtn.addEventListener('click', (event) => run(event, path, pathBtn, tr('component.inspector.copiedPath')))
       return h('span', { class: 'rdt-json-view__actions' }, [valueBtn, pathBtn])
     }
 
@@ -244,7 +245,7 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
           class: `rdt-json-view__string rdt-json-view__text${folded ? ' is-folded' : ''}`,
           text: value
         })
-        const toggle = button(folded ? '展开' : '收起', { tone: 'ghost', size: 'sm', ariaLabel: folded ? '展开长文本' : '收起长文本' })
+        const toggle = button(folded ? tr('common.expand') : tr('common.collapse'), { tone: 'ghost', size: 'sm', ariaLabel: folded ? tr('component.inspector.expandText') : tr('component.inspector.collapseText') })
         toggle.addEventListener('click', (event) => {
           event.preventDefault()
           event.stopPropagation()
@@ -252,8 +253,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
           else expandedTexts.add(path)
           const open = expandedTexts.has(path)
           body.classList.toggle('is-folded', !open)
-          toggle.textContent = open ? '收起' : '展开'
-          toggle.setAttribute('aria-label', open ? '收起长文本' : '展开长文本')
+          toggle.textContent = open ? tr('common.collapse') : tr('common.expand')
+          toggle.setAttribute('aria-label', open ? tr('component.inspector.collapseText') : tr('component.inspector.expandText'))
         })
         row.append(body, toggle, copyActions(path, value))
         return row
@@ -316,8 +317,8 @@ export const JsonView = defineComponent<JsonViewProps, { copy: CopyResult }>({
     }
 
     function paintPager(status: string, page: number, pageCount: number, onPage: (next: number) => void): HTMLElement {
-      const prev = button('上一页', { size: 'sm', disabled: page === 0 })
-      const next = button('下一页', { size: 'sm', disabled: page >= pageCount - 1 })
+      const prev = button(tr('common.prevPage'), { size: 'sm', disabled: page === 0 })
+      const next = button(tr('common.nextPage'), { size: 'sm', disabled: page >= pageCount - 1 })
       prev.addEventListener('click', (event) => {
         event.preventDefault()
         event.stopPropagation()

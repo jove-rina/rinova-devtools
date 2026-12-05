@@ -311,6 +311,10 @@ export interface PluginContext {
   network: NetworkApi
   toast(text: string, tone?: ToastTone): void
   copy(text: string): Promise<boolean>
+  /** 按当前语言取文案（查找链同实例 t）；语言切换时派发 `ui:locale`，可用 on 订阅后刷新自身文字 */
+  t(key: string, params?: MessageParams): string
+  /** 当前显示语言 */
+  getLocale(): string
   /** 在插件被移除 / devtools 销毁时执行 */
   onDispose(fn: () => void): void
   devtools: DevtoolsInstance
@@ -350,6 +354,10 @@ export interface NetworkCaptureOptions {
   ignore?: string[]
 }
 
+import type { DevtoolsLocaleDefinition, DevtoolsMessages, MessageParams } from './i18n'
+
+export type { DevtoolsLocaleDefinition, DevtoolsMessages, MessageParams }
+
 export interface DevtoolsOptions {
   /** 面板标题与应用名，默认取 document.title */
   appName?: string
@@ -365,6 +373,14 @@ export interface DevtoolsOptions {
   themeMode?: DevtoolsThemeMode
   /** 自定义主题列表，也可在运行时通过 registerTheme 动态添加 */
   themes?: DevtoolsThemeDefinition[]
+  /** 默认语言，出厂 'zh-CN'；用户在设置里选过语言后以本地记忆为准。按完整标签精确匹配 */
+  locale?: string
+  /** 回退语言，当前语言缺键时使用，出厂 'en-US' */
+  fallbackLocale?: string
+  /** 新增语言（code + 显示名），也可在运行时通过 registerLocale 添加 */
+  locales?: DevtoolsLocaleDefinition[]
+  /** 按语言、按键提供文案：键在内置清单内即覆盖，不在即新增；空字符串视为未提供 */
+  messages?: Record<string, DevtoolsMessages>
   /** 面板视图大小档位：'sm'（小）| 'md'（中）| 'lg'（大），出厂默认 'lg' */
   size?: PanelSize
   /**
@@ -445,6 +461,18 @@ export interface DevtoolsInstance {
   registerConfigField(field: ConfigField): () => void
   registerTheme(theme: DevtoolsThemeDefinition): () => void
   listThemes(): DevtoolsThemeDefinition[]
+  /** 切换语言并写入本地记忆；未注册的语言代码被忽略 */
+  setLocale(code: string): void
+  /** 当前显示语言 */
+  getLocale(): string
+  /** 可选语言列表（内置 + 已注册） */
+  listLocales(): DevtoolsLocaleDefinition[]
+  /** 运行时新增语言或改显示名，可同时提供文案 */
+  registerLocale(locale: DevtoolsLocaleDefinition, messages?: DevtoolsMessages): void
+  /** 运行时为某语言覆盖或新增键，同一键后注册者生效 */
+  registerMessages(code: string, messages: DevtoolsMessages): void
+  /** 按查找链取文案，`{name}` 按 params 替换 */
+  t(key: string, params?: MessageParams): string
   getValues(): ValueMap
   getValue<T extends ConfigValue = ConfigValue>(key: string, fallback?: T): T
   setValue(key: string, value: ConfigValue): void

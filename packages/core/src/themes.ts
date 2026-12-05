@@ -1,4 +1,5 @@
 import type { DevtoolsThemeDefinition, DevtoolsThemeMode } from './types'
+import { tr } from './i18n/active'
 
 /**
  * 内置主题清单（里程碑 3 设计规范 §2.2）。
@@ -7,11 +8,11 @@ import type { DevtoolsThemeDefinition, DevtoolsThemeMode } from './types'
 export const BUILTIN_THEME_IDS = ['default', 'emerald', 'violet', 'amber', 'slate'] as const
 
 export const BUILTIN_THEMES: DevtoolsThemeDefinition[] = [
-  { id: 'default', label: '默认', preview: ['#11161c', '#3b82f6'] },
-  { id: 'emerald', label: '翠绿', preview: ['#11161c', '#10b981'] },
-  { id: 'violet', label: '紫罗兰', preview: ['#11161c', '#8b5cf6'] },
-  { id: 'amber', label: '琥珀', preview: ['#11161c', '#f59e0b'] },
-  { id: 'slate', label: '岩灰', preview: ['#11161c', '#94a3b8'] }
+  { id: 'default', get label() { return tr('theme.default') }, preview: ['#11161c', '#3b82f6'] },
+  { id: 'emerald', get label() { return tr('theme.emerald') }, preview: ['#11161c', '#10b981'] },
+  { id: 'violet', get label() { return tr('theme.violet') }, preview: ['#11161c', '#8b5cf6'] },
+  { id: 'amber', get label() { return tr('theme.amber') }, preview: ['#11161c', '#f59e0b'] },
+  { id: 'slate', get label() { return tr('theme.slate') }, preview: ['#11161c', '#94a3b8'] }
 ]
 
 const BUILTIN_THEME_ID_SET = new Set<string>(BUILTIN_THEME_IDS)

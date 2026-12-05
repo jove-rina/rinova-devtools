@@ -5,16 +5,24 @@ import { button, h } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Segmented, Switch } from '../ui/form-controls'
 import { Field, ScrollArea } from '../ui/layout'
+import { Select } from '../ui/select'
 import { createMascot } from '../ui/mascot'
 import { AVATAR_ART } from '../ui/mascot-avatars'
+import { tr } from '../i18n/active'
+
+/** 语言行标签固定双语，不随当前语言变化（设计规范 §3.1 第 2 条） */
+const LANGUAGE_LABEL = '语言 · Language'
+const LANGUAGE_LABEL_ARIA = '语言 / Language'
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
     id: 'settings',
-    title: '设置',
+    get title() {
+      return rt.t('settings.title')
+    },
     icon: 'settings',
     order: 90,
-    subtitle: '视图大小、主题与本地数据',
+    subtitle: () => rt.t('settings.subtitle'),
     render(container, ctx) {
       const handles: Array<{ dispose(): void }> = []
       const track = <T extends { dispose(): void }>(handle: T): T => {
@@ -25,7 +33,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         for (const handle of handles.splice(0)) handle.dispose()
       }
 
-      const scroll = mount(ScrollArea, { ariaLabel: '设置' })
+      const scroll = mount(ScrollArea, { ariaLabel: tr('settings.title') })
       scroll.el.classList.add('rdt-settings')
       container.appendChild(scroll.el)
 
@@ -69,19 +77,40 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const autoTuck = rt.ui.getAutoTuck()
         const avatar = rt.ui.getAvatar()
 
+        // 语言（里程碑 4 设计规范 §3.1）：外观组第一行；标签固定双语，选项用母语名；≤ 3 种用 Segmented，否则 Select
+        const locales = rt.ui.getLocales()
+        const languageControl = locales.length <= 3
+          ? track(
+              mount(Segmented, {
+                items: locales.map((def) => ({ value: def.code, label: def.label })),
+                value: rt.ui.getLocale(),
+                ariaLabel: LANGUAGE_LABEL_ARIA,
+                onChange: (value) => rt.ui.setLocale(String(value))
+              })
+            ).el
+          : track(
+              mount(Select, {
+                options: locales.map((def) => ({ value: def.code, label: def.label })),
+                value: rt.ui.getLocale(),
+                ariaLabel: LANGUAGE_LABEL_ARIA,
+                onChange: (value: unknown) => rt.ui.setLocale(String(value))
+              })
+            ).el
+        const languageField = setting('locale', LANGUAGE_LABEL, tr('settings.languageHint'), languageControl)
+
         const sizeField = setting(
           'size',
-          '视图大小',
-          '小 12px · 中 14px · 大 16px',
+          tr('settings.size'),
+          tr('settings.sizeHint'),
           track(
             mount(Segmented, {
               items: [
-                { value: 'sm', label: '小' },
-                { value: 'md', label: '中' },
-                { value: 'lg', label: '大' }
+                { value: 'sm', label: tr('settings.sizeSm') },
+                { value: 'md', label: tr('settings.sizeMd') },
+                { value: 'lg', label: tr('settings.sizeLg') }
               ],
               value: size,
-              ariaLabel: '视图大小',
+              ariaLabel: tr('settings.size'),
               onChange: (value) => rt.ui.setSize(value as typeof size)
             })
           ).el
@@ -91,7 +120,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const themeDefs = new Map<string, DevtoolsThemeDefinition>()
         for (const def of BUILTIN_THEMES) themeDefs.set(def.id, def)
         for (const def of customThemes) themeDefs.set(def.id, def)
-        const swatchGroup = h('div', { class: 'rdt-theme-presets', role: 'radiogroup', 'aria-label': '主题' })
+        const swatchGroup = h('div', { class: 'rdt-theme-presets', role: 'radiogroup', 'aria-label': tr('settings.theme') })
         for (const item of themeDefs.values()) {
           const dot = h('span', { class: 'rdt-theme-swatch__dot' })
           dot.style.background = item.preview
@@ -113,28 +142,28 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             )
           )
         }
-        const themeField = setting('theme', '主题', '内置 5 种与自定义主题，每种含深浅两套色板', swatchGroup)
+        const themeField = setting('theme', tr('settings.theme'), tr('settings.themeHint'), swatchGroup)
 
         const modeField = setting(
           'theme-mode',
-          '深浅模式',
-          '对当前主题生效；跟随系统随外观实时切换',
+          tr('settings.mode'),
+          tr('settings.modeHint'),
           track(
             mount(Segmented, {
               items: [
-                { value: 'dark', label: '深色', icon: 'moon' },
-                { value: 'light', label: '浅色', icon: 'sun' },
-                { value: 'auto', label: '跟随系统' }
+                { value: 'dark', label: tr('common.dark'), icon: 'moon' },
+                { value: 'light', label: tr('common.light'), icon: 'sun' },
+                { value: 'auto', label: tr('common.system') }
               ],
               value: themeMode,
-              ariaLabel: '深浅模式',
+              ariaLabel: tr('settings.mode'),
               onChange: (value) => rt.ui.setThemeMode(value as DevtoolsThemeMode)
             })
           ).el
         )
 
         // 形象：悬浮球与面板品牌标共用，每个选项带一个会呼吸眨眼的小预览，role=radiogroup
-        const avatarGroup = h('div', { class: 'rdt-avatar-presets', role: 'radiogroup', 'aria-label': '形象' })
+        const avatarGroup = h('div', { class: 'rdt-avatar-presets', role: 'radiogroup', 'aria-label': tr('settings.avatar') })
         for (const art of Object.values(AVATAR_ART)) {
           const active = avatar === art.id
           const preview = createMascot({ avatar: art.id })
@@ -154,48 +183,50 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
           handles.push(preview)
         }
-        const avatarField = setting('avatar', '形象', '悬浮球与面板左上角的像素角色', avatarGroup)
+        const avatarField = setting('avatar', tr('settings.avatar'), tr('settings.avatarHint'), avatarGroup)
 
         // 面板顺序行：无排序记忆时「恢复默认顺序」禁用（交互设计 1.4）
         const orderField = setting(
           'plugin-order',
-          '面板顺序',
-          '侧栏图标可拖拽或用 Ctrl/⌘ + ↑↓ 排序；恢复后回到代码配置顺序',
-          button('恢复默认顺序', {
+          tr('settings.order'),
+          tr('settings.orderHint'),
+          button(tr('settings.orderReset'), {
+            ariaLabel: tr('settings.orderResetLabel'),
             icon: 'rotate-ccw',
             tone: 'ghost',
             disabled: !hasOrderMemory,
             onClick: () => {
               rt.ui.resetPluginOrder()
-              ctx.toast('已恢复默认顺序', 'success')
+              ctx.toast(tr('shell.orderReset'), 'success')
             }
           })
         )
 
-        const rows: Node[] = [sizeField, themeField, modeField, avatarField, orderField]
+        const rows: Node[] = [languageField, sizeField, themeField, modeField, avatarField, orderField]
 
         rows.push(
           setting(
             'position',
-            '面板与悬浮球位置',
-            '面板顶栏与悬浮球均可任意拖拽；复位后回到出厂默认角',
-            button('复位位置', {
+            tr('settings.position'),
+            tr('settings.positionHint'),
+            button(tr('settings.positionReset'), {
+              ariaLabel: tr('settings.positionResetLabel'),
               icon: 'rotate-ccw',
               onClick: () => {
                 rt.ui.setMaximized(false)
                 rt.ui.setPanelPos(null)
                 rt.ui.resetLauncher()
-                ctx.toast('面板与悬浮球已复位', 'success')
+                ctx.toast(tr('settings.positionDone'), 'success')
               }
             })
           ),
           setting(
             'autotuck',
-            '悬浮球贴边隐匿',
-            '空闲 4 秒后悬浮球向吸附边轻度半隐',
+            tr('settings.autoTuck'),
+            tr('settings.autoTuckHint'),
             track(
               mount(Switch, {
-                ariaLabel: '悬浮球贴边隐匿',
+                ariaLabel: tr('settings.autoTuck'),
                 value: autoTuck,
                 onChange: (next) => rt.ui.setAutoTuck(next)
               })
@@ -206,26 +237,26 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         // 两段式确认统一走官方 Button.confirm（倒计时 BUTTON_CONFIRM_MS，Escape 复原）
         const resetButton = track(
           mount(Button, {
-            label: '清除本工具数据',
+            label: tr('settings.clearData'),
             icon: 'trash',
             tone: 'danger',
-            confirm: '确认清除？',
+            confirm: tr('settings.clearConfirm'),
             onClick: () => {
               rt.ui.resetAll()
-              ctx.toast('已清除本地数据并恢复默认', 'success')
+              ctx.toast(tr('settings.cleared'), 'success')
             }
           })
         ).el
 
-        rows.push(setting('data', '本地数据', '清除配置值、界面偏好与插件存储；不影响业务自身的存储', resetButton))
+        rows.push(setting('data', tr('settings.data'), tr('settings.dataHint'), resetButton))
         rows.push(
           h('div', { class: 'rdt-about' }, [
             h('div', { text: `Rinova DevTools v${rt.options.version}` }),
-            h('div', { text: `存储命名空间：${rt.options.storagePrefix}` })
+            h('div', { text: tr('settings.namespace', { prefix: rt.options.storagePrefix }) })
           ])
         )
 
-        scroll.setProps({ ariaLabel: '设置', content: rows })
+        scroll.setProps({ ariaLabel: tr('settings.title'), content: rows })
         restoreFocus(restore)
       }
 
@@ -234,6 +265,8 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.on('ui:theme', () => render())
       ctx.on('ui:theme-mode', () => render())
       ctx.on('ui:themes', () => render())
+      // 语言切换：重绘设置页（无输入现场需要保留）
+      ctx.on('ui:locale', () => render())
       ctx.on('ui:plugin-order', () => render())
       ctx.on('ui:autotuck', () => render())
       ctx.on('ui:avatar', () => render())

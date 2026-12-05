@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="13">
+  <title>需求 3 交互方向草图（待确认，仅供讨论）</title>
+  <rect width="900" height="420" fill="#0b0f14"/>
+  <text x="30" y="28" fill="#e3a830" font-weight="600">待确认：仅供讨论，不是规则，不进入开发</text>
+  <!-- D1 -->
+  <g transform="translate(30,50)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D1 命令面板</text>
+    <rect x="0" y="12" width="260" height="160" rx="12" fill="#11161c" stroke="#27303c"/>
+    <rect x="26" y="28" width="208" height="128" rx="8" fill="#1f2732" stroke="#384454"/>
+    <rect x="34" y="36" width="192" height="24" rx="6" fill="#0b0f14"/>
+    <text x="42" y="53" fill="#9ba8b8">搜索面板、动作、配置…</text>
+    <text x="38" y="78" fill="#6e7d8f" font-size="10">面板</text>
+    <rect x="30" y="84" width="200" height="22" rx="5" fill="rgba(59,130,246,0.14)"/>
+    <text x="40" y="99" fill="#e8eef5"><tspan font-weight="700">网</tspan>络</text>
+    <text x="38" y="122" fill="#6e7d8f" font-size="10">动作</text>
+    <text x="40" y="142" fill="#e8eef5">清空<tspan font-weight="700">网</tspan>络记录</text>
+    <rect x="176" y="130" width="46" height="16" rx="4" fill="rgba(248,81,73,0.13)"/>
+    <text x="184" y="142" fill="#f85149" font-size="10">需确认</text>
+  </g>
+  <!-- D4 -->
+  <g transform="translate(320,50)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D4 日志 → 请求</text>
+    <rect x="0" y="12" width="260" height="160" rx="12" fill="#11161c" stroke="#27303c"/>
+    <rect x="8" y="24" width="244" height="24" rx="6" fill="rgba(59,130,246,0.14)"/>
+    <text x="16" y="40" fill="#60a5fa" font-size="12">← 来自日志 12:03:41</text>
+    <text x="236" y="40" fill="#9ba8b8" font-size="12">×</text>
+    <text x="16" y="72" fill="#9ba8b8" font-family="monospace" font-size="12">GET /api/user 200</text>
+    <rect x="8" y="82" width="244" height="24" rx="5" fill="rgba(59,130,246,0.22)"/>
+    <text x="16" y="99" fill="#e8eef5" font-family="monospace" font-size="12">POST /api/order 500</text>
+    <text x="16" y="128" fill="#9ba8b8" font-family="monospace" font-size="12">GET /api/cart 200</text>
+    <text x="16" y="160" fill="#6e7d8f" font-size="11">目标行闪现一次后保持选中</text>
+  </g>
+  <!-- D6 -->
+  <g transform="translate(610,50)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D6 吸附参考线</text>
+    <rect x="0" y="12" width="260" height="160" rx="4" fill="#161c23" stroke="#27303c" stroke-dasharray="4 4"/>
+    <line x1="12" y1="12" x2="12" y2="172" stroke="#3b82f6"/>
+    <rect x="20" y="40" width="140" height="100" rx="12" fill="#11161c" stroke="#27303c"/>
+    <circle cx="232" cy="150" r="14" fill="#1d242e" stroke="#384454"/>
+    <text x="170" y="70" fill="#6e7d8f" font-size="11">距边 8px 内</text>
+    <text x="170" y="86" fill="#6e7d8f" font-size="11">出现 1px 参考线</text>
+  </g>
+  <!-- D7 -->
+  <g transform="translate(30,250)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D7 首次引导</text>
+    <rect x="0" y="12" width="260" height="140" rx="12" fill="#11161c" stroke="#27303c"/>
+    <rect x="0" y="12" width="40" height="140" rx="12" fill="#161c23"/>
+    <rect x="50" y="40" width="180" height="70" rx="8" fill="#1f2732" stroke="#384454"/>
+    <path d="M50 60 l-8 6 l8 6 z" fill="#1f2732"/>
+    <text x="62" y="62" fill="#e8eef5">在这里切换面板</text>
+    <text x="62" y="98" fill="#9ba8b8" font-size="12">跳过</text>
+    <text x="180" y="98" fill="#60a5fa" font-size="12">1 / 3 下一步</text>
+  </g>
+  <!-- D7 空状态 -->
+  <g transform="translate(320,250)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D7 空状态</text>
+    <rect x="0" y="12" width="260" height="140" rx="12" fill="#11161c" stroke="#27303c"/>
+    <circle cx="130" cy="52" r="14" fill="none" stroke="#5c6a7b" stroke-width="2"/>
+    <text x="130" y="88" fill="#e8eef5" text-anchor="middle">还没有请求</text>
+    <text x="130" y="106" fill="#9ba8b8" font-size="12" text-anchor="middle">页面发出请求后会出现在这里</text>
+    <rect x="92" y="116" width="76" height="24" rx="6" fill="#1d242e" stroke="#27303c"/>
+    <text x="130" y="132" fill="#e8eef5" font-size="12" text-anchor="middle">刷新页面</text>
+  </g>
+  <!-- D5 -->
+  <g transform="translate(610,250)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">D5 并排（建议维持不做）</text>
+    <rect x="0" y="12" width="260" height="140" rx="12" fill="#11161c" stroke="#27303c"/>
+    <rect x="132" y="20" width="120" height="124" rx="8" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.48)" stroke-dasharray="4 3"/>
+    <text x="192" y="86" fill="#60a5fa" font-size="12" text-anchor="middle">落点区</text>
+  </g>
+</svg>

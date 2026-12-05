@@ -12,6 +12,7 @@ import type {
   ToastTone,
   ValueMap
 } from '../types'
+import type { DevtoolsLocaleDefinition, I18nRegistry, MessageParams } from '../i18n'
 import type { ConfigStore } from './config-store'
 import type { ConsoleCapture } from './console-capture'
 import type { Emitter } from './emitter'
@@ -27,6 +28,8 @@ export interface ResolvedOptions extends DevtoolsOptions {
   size: PanelSize
   avatar: DevtoolsAvatar
   storagePrefix: string
+  locale: string
+  fallbackLocale: string
 }
 
 export type SplitPlugin = 'network' | 'storage'
@@ -35,6 +38,10 @@ export interface RuntimeUi {
   getTheme(): DevtoolsTheme
   getThemes(): DevtoolsThemeDefinition[]
   getThemeMode(): DevtoolsThemeMode
+  /** 当前显示语言：本地记忆（已注册时）> options.locale > fallbackLocale */
+  getLocale(): string
+  getLocales(): DevtoolsLocaleDefinition[]
+  setLocale(code: string): void
   getSize(): PanelSize
   getMaximized(): boolean
   getAutoTuck(): boolean
@@ -73,6 +80,9 @@ export interface Runtime {
   bus: Emitter
   actions: DevtoolsAction[]
   themes: Map<string, DevtoolsThemeDefinition>
+  i18n: I18nRegistry
+  /** 按当前语言取文案 */
+  t(key: string, params?: MessageParams): string
   ui: RuntimeUi
   app: { name: string; version: string; mode: string }
   getInstance(): DevtoolsInstance

@@ -189,7 +189,10 @@ it('Table 虚拟滚动、填充列、不可拖/不可隐藏、行键盘激活与
   expect([...table.querySelectorAll<HTMLElement>('.rdt-table__resizer')].map((item) => item.dataset.key)).toEqual(['id', 'url'])
   const row = table.querySelector<HTMLElement>('tbody tr[data-row-key="1"]')!
   expect(row.classList.contains('is-failed')).toBe(true)
-  expect(row.getAttribute('tabindex')).toBe('0')
+  // M4 起数据行为 roving tabindex：首行是唯一 Tab 停靠点，其余行 -1；聚焦行上 Enter 仍触发行点击
+  expect(table.querySelector<HTMLElement>('tbody tr[data-row-key="0"]')!.getAttribute('tabindex')).toBe('0')
+  expect(row.getAttribute('tabindex')).toBe('-1')
+  act(() => { row.focus() })
   act(() => { row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })) })
   expect(clicks).toEqual([1])
 })

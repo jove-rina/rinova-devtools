@@ -1,5 +1,6 @@
 import { defineComponent } from './component'
 import { bindFieldControl, empty, h, type EmptyOptions, type FieldOptions } from './dom'
+import { tr } from '../i18n/active'
 
 export type LayoutNode = Node | string
 export type LayoutContent = LayoutNode | readonly LayoutNode[]
@@ -118,7 +119,7 @@ export const ScrollArea = defineComponent<ScrollAreaProps, NoEvents>({
     const el = h('div', { class: 'rdt-scroll rdt-layout-scroll', tabIndex: 0, role: 'region' })
     const setBody = slot(el)
     const update = (next: ScrollAreaProps) => {
-      el.setAttribute('aria-label', next.ariaLabel ?? '滚动内容')
+      el.setAttribute('aria-label', next.ariaLabel ?? tr('component.layout.scrollContent'))
       el.style.maxHeight = next.maxHeight === undefined ? '' : `${Math.max(0, next.maxHeight)}px`
       setBody(next.content)
     }

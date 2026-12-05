@@ -76,6 +76,7 @@ handle.dispose()
 | `confirmTone` | `'primary'`（默认）或 `'danger'` |
 | `confirmDisabled` | 禁用确认按钮 |
 | `hideCancel` | 隐藏取消，只留确认（适合只读查看）。取消按钮带 `hidden`，样式上也会从布局中去掉 |
+| 页脚按钮 | 取消与确定同高（`--rdt-control-h`）同宽：宽度取较宽文案，夹在 `--rdt-dialog-action-min-w` 与 `--rdt-dialog-action-max-w` 之间（sm / md / lg 为 72–112 / 84–128 / 96–144px）。加载时文案隐藏但保留占位、转圈居中，按钮带 `aria-busy="true"`，宽度不变。文案单行，超出以省略号截断，完整文字见 `title`。异步确认进行中取消呈禁用态；`confirmTone: 'danger'` 为实色红底 |
 | `closeOnBackdrop` | 默认点击遮罩关闭；提交中不会取消。无遮罩时点击背景不能关闭 |
 | `mask` | 是否显示遮罩，默认 `true`，与 `modal`、`closeOnBackdrop` 独立。页面级无遮罩时不渲染遮罩，也不能点背景关闭 |
 | `modal` | `'page'`（默认，锚在页面上，不用 `showModal()`，遮罩会为面板标题栏留出点击区域，窗口操作仍可用）或 `'panel'`（遮罩只盖住标题栏以下的内容区，用非模态 `show()`）。两种模式都可用 Escape 取消 |
@@ -98,6 +99,8 @@ handle.dispose()
 | `sort` / `defaultSort` / `onSortChange` | 受控或非受控排序；可清空为 `null`（三态） |
 | `selectable` / `selectedKeys` / `onSelectionChange` | 行选择；表头全选 / 半选 |
 | `activeRowKey` / `onRowClick` | 当前行与点击。可点行（有 `onRowClick` 或受控 `activeRowKey`）带 `tabindex="0"`，Enter / Space 同样触发；单元格内的按钮、输入框等交互控件点击或按键不触发行点击 |
+| `onRowFocus` | `(key, row) => void`，键盘在数据行之间移动焦点后触发；点击、程序性聚焦与 Tab 进入不触发。可点行的数据行是 roving tabindex 单列一站：`↑`/`↓`/`j`/`k` 逐行、`Home`/`End` 到首尾、`PageUp`/`PageDown` 按一屏移动；到首尾停住不循环，排序后按视觉顺序移动，虚拟滚动按全量顺序移动并滚入可见；行被删除或过滤掉时焦点移到相邻行，焦点不在列表内时数据刷新不抢焦点 |
+| `rowAriaLabel` | `(row, key) => string \| undefined`，行级可读名称（如「方法 + 状态 + 路径」），写在行元素的 `aria-label` 上 |
 | `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
 | `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾，移到当前不可见的列时横向滚入可见；`selectable` 时全选列也并入同一停靠点（复选框本身不进 Tab 序列，在该单元格上按 Space / Enter 切换全选），右键选择列不拦截、保留浏览器默认菜单；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
@@ -148,7 +151,7 @@ handle.dispose()
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，工具栏不再给出额外说明。只读且内容超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000 字符）时只展示前面一段，末尾以 `… [truncated N chars]` 标出被截断的字符数，「复制代码」仍复制全文；编辑态（`editable`）始终是全文。降级后只渲染可视区附近的行（滚动时按需替换），搜索只作用于展示的内容（即预览）。单段文本最多标记 1000 处命中，超长行分段渲染。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
 - **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'faye'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
-- **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。放大态下拖动标题栏或拖动缩放手柄会先还原，再开始拖动或缩放（拖动标题栏时面板保持按下点在面板内的相对位置）；单击或双击标题栏仍只切换放大 / 还原。悬浮球单击只开关面板。
+- **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。放大态下拖动标题栏会先还原，再开始拖动（面板保持按下点在面板内的相对位置）；放大态下拖动缩放手柄则以放大后的矩形为起点，按下未移动不改变任何状态，首次有效移动（超过 3px）即退出放大态并保持拖出的尺寸与位置，放大前记录作废，之后再放大 / 还原回到拖出的尺寸；缩放上限为放大后的范围。缩放时被拖动的边（角手柄为相邻两边，并把角标换成强调色）显示 2px 强调色高亮线与外发光，首次有效移动才出现，松手淡出，`prefers-reduced-motion: reduce` 下只保留静态高亮。单击或双击标题栏仍只切换放大 / 还原。悬浮球单击只开关面板。
 - **SideNav**：`items`、`footer`、`indicator`、`ariaLabel`。选中态为左缘 2px 中性竖条（主文字色）、图标主文字色、无底色；悬停只有中性浅底；无渐变、彩色阴影与按下缩放。主题 Token：`--rdt-nav-indicator`、`--rdt-nav-icon`、`--rdt-nav-icon-hover`、`--rdt-nav-icon-selected`、`--rdt-nav-bg-hover`、`--rdt-nav-bg-selected`、`--rdt-nav-radius`；`--rdt-rail-indicator` 保留一个版本作为 `--rdt-nav-indicator` 的别名，已弃用，自定义主题请改用新 Token。侧栏只有图标一种形态，没有展开 / 收起与名称标签；页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
 
@@ -421,7 +424,10 @@ devtools.on('config:change', ({ values, changed, source }) => {
 | --- | --- |
 | `<prefix>:values` | 持久化字段的配置值（JSON，`persist:false` 的键不会出现） |
 | `<prefix>:ui` | 主题 id（`theme`）、深浅模式（`themeMode`）、面板顺序记忆（`pluginOrder`）、视图大小（`size`）、面板尺寸与坐标（`panelDimensions`、`panelPos`）、放大态（`maximized`）、上次面板（`activePlugin`）、悬浮球坐标与贴边隐匿（`launcher`、`autoTuck`）、像素形象（`avatar`）、网络 / 存储分栏比例（`splitNetwork`、`splitStorage`） |
+| `<prefix>:command-recent` | 命令面板「最近使用」记录（条目种类 + id，去重，按最近一次使用倒序）。同 prefix 持久、跨 prefix 隔离；「清除本工具数据」一并清除 |
 | `<prefix>:plugin:<id>:<key>` | 插件私有状态 |
+
+阶段 C 起 `ui` 新增 `locale`：用户在设置里选的语言代码。未选过时按 `options.locale` 生效；「清除本工具数据」会一并清除，恢复为 `options.locale`。
 
 界面偏好的优先级同样是"本地保存值 > options 默认值"。`ui` 里的 `themeMode` / `pluginOrder` 缺省（未保存）时按 `options.themeMode` / `options.pluginOrder` 生效。面板不再支持全局快捷键：接入端应删除 `options.shortcut`，旧的本地快捷键设置会被忽略。
 
@@ -460,6 +466,39 @@ createDevtools({
 
 Table、JsonView、CodeEditor 等组件内滚动条与 ScrollArea 共用主题 Token（`--rdt-scrollbar-*`），原生控件也按主题声明 `color-scheme`。颜色全部收敛在 `packages/core/src/styles/tokens.less` 的 CSS 变量里；业务不需要、也不应该覆盖内部 class。需要品牌化时优先换 `--rdt-accent`。
 
+
+### 9. 语言（I18N）
+
+> 里程碑 4 起提供。架构见 [架构设计.md](./架构设计.md)「国际化（I18N）架构方案」。内置可覆盖键以 `packages/core/src/i18n/zh-CN.ts` 为准，清单见 [docs/logs/developer/2026-12-04-M4内置文案键清单.md](./logs/developer/2026-12-04-M4内置文案键清单.md)。
+
+- **设置入口**：设置「外观」组第一行是语言行，标签固定「语言 · Language」，选项显示各语言的显示名（`label`）；可选语言不超过 3 种用分段按钮，更多时用下拉选择。切换即生效，读屏播报新语言名，面板根节点 `lang` 跟随当前语言。
+- **原地刷新**：切换语言不重建插件、不关面板、不改当前页；内置插件在 `ui:locale` 时自行刷新文字，筛选、选中与编辑中的输入保留。自定义插件需要跟随语言时，在 `render` 里用 `ctx.t()` 取文案，并在 `ctx.on('ui:locale', ...)` 里刷新自己的文字。
+- **事件**：`ui:locale` 载荷为 `{ locale: string }`（当前生效语言）。
+- **Vue / React**：`useDevtools()` 额外返回 `locale`（Vue 为 `ShallowRef<string>`，React 为 `string`，切换后更新）、`setLocale(code)`、`t(key, params?)`。
+
+面板自身的界面文字可在内置的 `zh-CN`（简体中文）与 `en-US`（English）之间切换，消费端可按键覆盖、新增键与新增语言。网络、日志、存储等用户数据原样展示；日期与数字格式本期不随语言变化；消费端自己传入的 `label`、`title`、插件标题等字符串由消费端自行本地化，面板不翻译。
+
+| 选项 | 类型 | 出厂值 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string` | `'zh-CN'` | 默认语言。用户在设置里选过语言后以用户选择为准，修改此项不覆盖用户选择 |
+| `fallbackLocale` | `string` | `'en-US'` | 回退语言，当前语言缺键时使用 |
+| `locales` | `{ code: string; label: string }[]` | `[]` | 新增语言；`label` 为语言列表里的显示名，新增语言必须提供 |
+| `messages` | `Record<locale, Record<key, string>>` | `{}` | 按语言、按键提供文案；键在内置清单内即覆盖，不在即新增 |
+
+查找顺序：消费端覆盖 · 当前语言 → 内置 · 当前语言 → 消费端覆盖 · 回退语言 → 内置 · 回退语言 → 键名本身。**空字符串视为未提供**，继续向下一层查找，最终回退到 `en-US`。语言代码按完整标签精确匹配，`en` 与 `en-US` 是两种语言；未注册的语言代码不报错，按默认语言显示。
+
+实例方法（与 `registerTheme` / `listThemes` 对称）：
+
+| 方法 | 说明 |
+| --- | --- |
+| `setLocale(code)` | 切换语言，即时生效并写入 `ui.locale`；面板保持打开，当前页、筛选、数据与正在输入的内容不变，已展示的对话框、Tooltip、Toast、悬浮球提示随之刷新 |
+| `getLocale()` | 当前语言代码 |
+| `listLocales()` | 可选语言列表（内置 + 已注册），每项含 `code` 与 `label` |
+| `registerLocale({ code, label }, messages?)` | 运行时新增语言 |
+| `registerMessages(code, messages)` | 运行时为某语言覆盖或新增键；同一键后注册者生效 |
+| `t(key, params?)` | 按上面的查找顺序取文案；`{name}` 形式的占位符按 `params` 替换，缺参时保留原文 |
+
+事件：切换语言派发 `ui:locale`，载荷为新语言代码。插件上下文提供同一个 `t`，插件需要刷新自身文字时用现有的 `on('ui:locale', …)` 订阅。Vue / React 的 `useDevtools()` 增加只读的当前语言与切换方法，`createVueDevtools` 与 React Provider 直接透传上述选项。语言入口在「设置」中。
 
 ---
 
@@ -1069,8 +1108,8 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 ### 5. 快捷操作（actions）
 
 - 展示 `actions` 选项与 `registerAction()` 注册的动作。
-- 卡片整体可点击，右侧也有执行按钮；`Enter / Space` 可触发。
-- `tone: 'danger'` 使用红色图标；`confirm` 启用两段式确认（第一次点击变成"确认执行？"，2.6 秒后复原）。
+- 整张卡片是唯一的行级可执行控件：点击卡片任意区域、聚焦卡片按 `Enter` / `Space` 都走同一条确认与执行链路；右侧「执行」仅作视觉强调与确认状态呈现，不是独立按钮，也不额外占 Tab 停靠点。卡片本身只占一个 Tab 停靠点（roving tabindex），方向键按注册顺序线性移动（大档双列展示时同样线性，不做二维导航）。
+- `tone: 'danger'` 使用红色图标；`confirm` 启用两段式确认（第一次激活后「执行」视觉变为确认态并播倒计时收缩条，2.6 秒后复原）。
 - 动作异常会被捕获并 toast，不会中断面板。
 
 ### 6. 设置（settings）
@@ -1097,6 +1136,23 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 - 窄屏（< 720px）：面板全屏，隐藏 resize 手柄。
 - 面板打开时悬浮球淡出，避免遮挡关闭按钮。
 - 严格 CSP：`styleNonce` 同时写到 Shadow DOM 的 `<style>` 上；见 05 第 9 节。
+
+#### 命令面板
+
+- 焦点在面板内时按 `Ctrl`/`⌘+K`（或点状态栏右端「搜索」入口）唤起；再按一次或 `Esc` 关闭，焦点回到唤起前的元素。焦点在宿主页面时不唤起、不拦截宿主行为；输入框组字（IME）中不响应；长按 repeat 不反复开关。
+- 索引范围：全部已注册面板、快捷操作（随快捷操作面板启用）、配置字段（随配置面板启用）、设置行（只定位，不修改值、不直接执行危险操作）；网络 / 日志 / 存储等用户数据不进索引。未注册、已注销或未启用的条目不出现；运行中注册 / 注销即时刷新。
+- 匹配：大小写不敏感、空格分词无序、全半角归一；内置条目固定可用 zh-CN 与 en-US 两种内置名称搜到（不受当前语言影响），消费端条目按当前实际显示文字匹配。命中片段高亮；不做拼音与纠错。
+- 执行：选中面板结果切换面板（焦点落在侧栏对应项）；选中配置字段 / 设置行切到对应面板、滚动定位并聚焦行内首个可用控件（禁用则聚焦行容器）并播一次行级定位高亮（常亮 900ms 后淡出；系统开减少动态效果时静态 2s），**绝不改值**；选中动作即执行，`confirm` 动作在结果行内两段式确认（2600ms，与快捷操作面板同一确认与执行链路）。
+- 空输入时列出全部面板；有使用记录时列「最近使用」（≤5 条，按最近一次使用倒序，去重，持久化键 `<prefix>:command-recent`）。
+- 浮层内 `↑`/`↓` 跨组循环移动选中（`aria-activedescendant`，DOM 焦点始终留在搜索框），悬停即选中、点击等同回车，`Tab` 不离开浮层；被浮层消费的按键不再传播到宿主页面。打开期间切换语言：关键词保留，结果与浮层文字按新语言原地刷新。
+- 边界：本轮不开放消费端自定义命令、不提供改键能力、不新增动作 hidden / disabled API；已注册动作按快捷操作面板同一可执行状态处理。
+
+#### 列表键盘导航与快速搜索
+
+- 网络、存储、日志、快捷操作四个内置列表共用一套键位：列表本身在 Tab 顺序中只占一站（roving tabindex），`↑`/`↓`/`j`/`k` 逐行移动（首尾停住不循环）、`Home`/`End` 到首尾、`PageUp`/`PageDown` 按一屏移动；`Enter` 打开详情（网络 / 存储）或执行（快捷操作），日志行 `Enter` 不产生额外操作。
+- 行内按钮（存储行的复制 / 删除等）保留自然 Tab 可达，不接管方向键导航；焦点位于输入控件、带 `Ctrl`/`⌘`/`Alt` 修饰、输入法组字中时面板不拦截按键。
+- 详情分栏打开时键盘移动使详情跟随当前行；`Esc` 关闭详情回到原行。窄屏替换形态下 `Enter` 打开详情后焦点进入返回 / 关闭控件。
+- `/` 快速搜索：焦点在面板内且不在可输入控件内时按 `/` 聚焦当前面板的搜索 / 过滤框并全选已有文字（当前面板无搜索框时不响应）；搜索框内 `Esc` 回到列表原行且**过滤条件保留**，`↓` 进入第一条匹配行（过滤为空时不移动）。窄屏详情替换列表时 `/` 仍可聚焦可见搜索框，但搜索框内 `Esc` 继续走详情关闭链路、`↓` 不进入不可见列表。该快捷键写进搜索框的 Tooltip 与无障碍描述（`aria-keyshortcuts`），不写进占位符。
 
 ### 8. 视觉规范
 

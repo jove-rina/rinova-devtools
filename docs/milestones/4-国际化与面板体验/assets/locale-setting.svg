@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="14">
+  <title>设置面板语言行示意（里程碑 4 需求 4）</title>
+  <rect width="900" height="340" fill="#0b0f14"/>
+  <!-- 中文界面 -->
+  <g transform="translate(30,30)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">当前语言 zh-CN（2 种语言，Segmented）</text>
+    <rect x="0" y="16" width="400" height="260" rx="12" fill="#11161c" stroke="#27303c"/>
+    <text x="16" y="44" fill="#6e7d8f" font-size="11">外观</text>
+    <rect x="8" y="56" width="384" height="56" rx="8" fill="#1d242e"/>
+    <text x="20" y="80" fill="#e8eef5">语言 · Language</text>
+    <text x="20" y="100" fill="#9ba8b8" font-size="12">界面文字，切换立即生效</text>
+    <rect x="220" y="70" width="160" height="28" rx="6" fill="#0b0f14"/>
+    <rect x="222" y="72" width="78" height="24" rx="5" fill="#262f3b"/>
+    <text x="232" y="89" fill="#e8eef5" font-size="13">简体中文</text>
+    <text x="314" y="89" fill="#9ba8b8" font-size="13">English</text>
+    <text x="20" y="144" fill="#e8eef5">视图大小</text>
+    <text x="20" y="190" fill="#e8eef5">主题</text>
+    <text x="20" y="236" fill="#e8eef5">深浅模式</text>
+  </g>
+  <!-- 英文界面 + 4 种语言 -->
+  <g transform="translate(470,30)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">当前语言 en-US（消费端新增语言，共 4 种，Select）</text>
+    <rect x="0" y="16" width="400" height="260" rx="12" fill="#11161c" stroke="#27303c"/>
+    <text x="16" y="44" fill="#6e7d8f" font-size="11">APPEARANCE</text>
+    <rect x="8" y="56" width="384" height="56" rx="8" fill="#1d242e"/>
+    <text x="20" y="80" fill="#e8eef5">语言 · Language</text>
+    <text x="20" y="100" fill="#9ba8b8" font-size="12">Interface text, applies instantly</text>
+    <rect x="250" y="70" width="130" height="28" rx="6" fill="#0b0f14" stroke="#27303c"/>
+    <text x="262" y="89" fill="#e8eef5" font-size="13">English</text>
+    <path d="M362 82 l5 5 l5 -5" stroke="#9ba8b8" fill="none"/>
+    <rect x="250" y="102" width="130" height="122" rx="8" fill="#1f2732" stroke="#384454"/>
+    <text x="262" y="126" fill="#9ba8b8" font-size="13">简体中文</text>
+    <rect x="254" y="134" width="122" height="26" rx="5" fill="rgba(59,130,246,0.14)"/>
+    <text x="262" y="152" fill="#e8eef5" font-size="13">English</text>
+    <text x="262" y="182" fill="#9ba8b8" font-size="13">Français</text>
+    <text x="262" y="210" fill="#9ba8b8" font-size="13">Español</text>
+    <text x="20" y="144" fill="#e8eef5">View size</text>
+    <text x="20" y="190" fill="#e8eef5">Theme</text>
+    <text x="20" y="236" fill="#e8eef5">Color mode</text>
+  </g>
+  <text x="30" y="316" fill="#6e7d8f" font-size="12">行标签固定双语；选项用母语名称；内置语言在前，消费端新增语言按注册顺序在后；无国旗图标。</text>
+  <text x="30" y="334" fill="#6e7d8f" font-size="12">内置仅 zh-CN / en-US；playground 演示注册 fr-FR（3 种走 Segmented）；图中 Select 为 ≥ 4 种形态，Español 仅示意更多消费端语言</text>
+</svg>

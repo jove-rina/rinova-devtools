@@ -1,5 +1,6 @@
 import type { DevtoolsAvatar } from '../types'
 import type { MascotBubble, MascotMood, MascotReaction } from './mascot'
+import { tr } from '../i18n/active'
 
 type Cell = [number, number]
 type MouthCell = Cell | [number, number, string]
@@ -66,7 +67,9 @@ export interface AvatarArt {
 /** 王子：棕色刺头、浓眉、红衣白领、蓝裤，左手持剑——挥剑、举剑致意、横剑格挡，剑身不时闪光 */
 const PRINCE: AvatarArt = {
   id: 'prince',
-  label: '王子',
+  get label() {
+    return tr('avatar.prince')
+  },
   palette: {
     O: '#1d1a26',
     H: '#8a4b2d',
@@ -120,7 +123,9 @@ const PRINCE: AvatarArt = {
 /** 公主：小皇冠、金色长卷发带高光、闪亮大眼与睫毛、粉色蓬蓬裙——比心、转圈、唱歌、心碎、眨单眼 */
 const PRINCESS: AvatarArt = {
   id: 'princess',
-  label: '公主',
+  get label() {
+    return tr('avatar.princess')
+  },
   palette: {
     O: '#7a4a1e',
     G: '#f5c542',
@@ -172,7 +177,9 @@ const PRINCESS: AvatarArt = {
 /** 肥猫：橘色虎斑、圆眼、「ω」嘴、尾巴一直摇——招财猫招手、肚皮弹、炸毛、甩尾巴 */
 const CAT: AvatarArt = {
   id: 'cat',
-  label: '肥猫',
+  get label() {
+    return tr('avatar.fatCat')
+  },
   palette: {
     O: '#1b1b1f',
     A: '#f08a2c',

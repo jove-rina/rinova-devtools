@@ -269,6 +269,28 @@ describe('Vue 布尔 Props 简写', () => {
     expect(table.querySelector('tbody input[type="checkbox"]')).toBeTruthy()
   })
 
+  it('RdtTable 透传 onRowFocus 与 rowAriaLabel（M4 行键盘导航新 props）', async () => {
+    const onRowFocus = vi.fn()
+    const container = await mountTemplate(
+      '<RdtTable ariaLabel="表格" :columns="columns" :rows="rows" rowKey="id" :onRowClick="onRowClick" :onRowFocus="onRowFocus" :rowAriaLabel="rowAriaLabel" />',
+      () => ({
+        columns: [{ key: 'v', title: 'V' }],
+        rows: [{ id: 'a', v: 'a' }, { id: 'b', v: 'b' }],
+        onRowClick: () => {},
+        onRowFocus,
+        rowAriaLabel: (row: { id: string }) => `行 ${row.id}`
+      })
+    )
+    const rows = [...container.querySelectorAll<HTMLElement>('tbody tr[data-row-key]')]
+    expect(rows).toHaveLength(2)
+    expect(rows[0].getAttribute('aria-label')).toBe('行 a')
+    expect(rows[1].getAttribute('aria-label')).toBe('行 b')
+    rows[0].focus()
+    rows[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    expect(document.activeElement).toBe(rows[1])
+    expect(onRowFocus).toHaveBeenCalledWith('b', expect.objectContaining({ id: 'b' }))
+  })
+
   it('将 <RdtJsonView collapsed /> 简写识别为折叠', async () => {
     const container = await mountTemplate(
       '<RdtJsonView collapsed :value="value" /><RdtJsonView :value="value" />',
@@ -429,4 +451,22 @@ it('点击 Field 标签可切换内部的 Switch，且 id 不会落在包裹节�
   await nextTick()
   expect(toggle.getAttribute('aria-checked')).toBe('true')
   expect(on.value).toBe(true)
+})
+
+it('Vue useDevtools 暴露当前语言、切换与翻译（里程碑 4 需求 4）', async () => {
+  let api: UseDevtoolsReturn | null = null
+  const Root = defineComponent({
+    setup() {
+      api = useDevtools()
+      return () => h('span', { id: 'loc' }, api!.locale.value)
+    }
+  })
+  const plugin = track(createVueDevtools())
+  mountApp(Root, plugin)
+  expect(api!.locale.value).toBe('zh-CN')
+  api!.setLocale('en-US')
+  await nextTick()
+  expect(api!.locale.value).toBe('en-US')
+  expect(document.getElementById('loc')?.textContent).toBe('en-US')
+  expect(api!.t('common.cancel')).toBe('Cancel')
 })

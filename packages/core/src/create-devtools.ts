@@ -14,6 +14,8 @@ import type {
   ToastTone,
   ValueMap
 } from './types'
+import { DEFAULT_FALLBACK_LOCALE, DEFAULT_LOCALE, I18nRegistry, isLocaleCode } from './i18n'
+import { notifyLocaleChange, setActiveI18n } from './i18n/active'
 import { ConsoleCapture } from './core/console-capture'
 import { ConfigStore } from './core/config-store'
 import { Emitter } from './core/emitter'
@@ -44,6 +46,8 @@ interface PersistedUi {
   avatar?: DevtoolsAvatar
   splitNetwork?: number | null
   splitStorage?: number | null
+  /** 用户在设置里选的语言代码 */
+  locale?: string
 }
 
 function isSplit(value: unknown): value is number {
@@ -117,8 +121,15 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     themeMode: isThemeMode(options.themeMode) ? options.themeMode : optionTheme.themeMode,
     size: isPanelSize(options.size) ? options.size : 'lg',
     avatar: isAvatar(options.avatar) ? options.avatar : DEFAULT_AVATAR,
-    storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX
+    storagePrefix: options.storagePrefix ?? DEFAULT_PREFIX,
+    locale: isLocaleCode(options.locale) ? options.locale : DEFAULT_LOCALE,
+    fallbackLocale: isLocaleCode(options.fallbackLocale) ? options.fallbackLocale : DEFAULT_FALLBACK_LOCALE
   }
+
+  // 语言注册表（架构设计 I18N 第 3、4 节）：启动选项先于运行时注册，后注册者生效
+  const i18n = new I18nRegistry(resolved.fallbackLocale)
+  for (const def of options.locales ?? []) i18n.registerLocale(def)
+  for (const code of Object.keys(options.messages ?? {})) i18n.registerMessages(code, options.messages![code])
 
   const storage = new SafeStorage(resolved.storagePrefix)
   const bus = new Emitter()
@@ -190,7 +201,20 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     launcher: isPosition(persistedUi.launcher) ? persistedUi.launcher : null,
     avatar: isAvatar(persistedUi.avatar) ? persistedUi.avatar : resolved.avatar,
     splitNetwork: isSplit(persistedUi.splitNetwork) ? persistedUi.splitNetwork : null,
-    splitStorage: isSplit(persistedUi.splitStorage) ? persistedUi.splitStorage : null
+    splitStorage: isSplit(persistedUi.splitStorage) ? persistedUi.splitStorage : null,
+    // 已保存但尚未注册的语言照样保留（同 pendingPersistedTheme）：显示先回落，注册后生效，不覆盖记忆
+    locale: isLocaleCode(persistedUi.locale) ? persistedUi.locale : null
+  }
+
+  /** 当前显示语言：本地记忆（已注册）> options.locale（已注册）> 回退语言 */
+  const currentLocale = (): string => {
+    const chosen = ui.locale
+    if (chosen && i18n.has(chosen)) return chosen
+    return i18n.has(resolved.locale) ? resolved.locale : resolved.fallbackLocale
+  }
+  const emitLocale = () => {
+    notifyLocaleChange()
+    bus.emit('ui:locale', { locale: currentLocale() })
   }
 
   const saveUi = (patch: Partial<ShellUiState>): void => {
@@ -217,6 +241,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     bus,
     actions,
     themes,
+    i18n,
     app: {
       name: appName,
       version: resolved.version,
@@ -230,6 +255,14 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
       getTheme: () => ui.theme,
       getThemes: () => [...themes.values()],
       getThemeMode: () => ui.themeMode,
+      getLocale: () => currentLocale(),
+      getLocales: () => i18n.list(),
+      setLocale: (code) => {
+        if (!isLocaleCode(code) || !i18n.has(code)) return
+        const prev = currentLocale()
+        if (ui.locale !== code) saveUi({ locale: code })
+        if (prev !== currentLocale()) emitLocale()
+      },
       getSize: () => ui.size,
       getMaximized: () => ui.maximized,
       getAutoTuck: () => ui.autoTuck,
@@ -321,6 +354,7 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         ui.avatar = resolved.avatar
         ui.splitNetwork = null
         ui.splitStorage = null
+        ui.locale = null
         saveUi({})
         bus.emit('ui:theme', { theme: ui.theme })
         bus.emit('ui:theme-mode', { themeMode: ui.themeMode })
@@ -330,19 +364,21 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
         bus.emit('ui:autotuck', { autoTuck: defaultAutoTuck })
         bus.emit('ui:avatar', { avatar: ui.avatar })
         bus.emit('ui:pos', { pos: null })
+        emitLocale()
         bus.emit('ui:reset', undefined)
       },
       activePlugin: () => ui.activePlugin,
       activate: (pluginId) => shell?.open(pluginId)
     },
     getInstance: () => instance,
+    t: (key, params) => i18n.translate(key, currentLocale(), params),
     toast: (text, tone) => {
       if (shell) shell.addToast(text, tone)
       else console.info(`[rinova-devtools] ${text}`)
     },
     copy: async (text) => {
       const ok = await copyText(text)
-      if (shell) shell.addToast(ok ? '已复制到剪贴板' : '复制失败，请手动选择', ok ? 'success' : 'error')
+      if (shell) shell.addToast(runtime.t(ok ? 'common.copiedToClipboard' : 'common.copyFailedManual'), ok ? 'success' : 'error')
       return ok
     },
     open: (pluginId) => instance.open(pluginId),
@@ -533,6 +569,29 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
     listThemes() {
       return [...themes.values()]
     },
+    setLocale(code: string) {
+      runtime.ui.setLocale(code)
+    },
+    getLocale() {
+      return currentLocale()
+    },
+    listLocales() {
+      return i18n.list()
+    },
+    registerLocale(locale, messages) {
+      const prev = currentLocale()
+      if (!i18n.registerLocale(locale, messages)) return
+      bus.emit('ui:locales', i18n.list())
+      // 挂起的本地记忆在此注册后生效；当前语言的文案或显示名变化同样刷新
+      if (prev !== currentLocale() || locale.code === currentLocale()) emitLocale()
+    },
+    registerMessages(code, messages) {
+      i18n.registerMessages(code, messages)
+      if (code === currentLocale() || code === resolved.fallbackLocale) emitLocale()
+    },
+    t(key, params) {
+      return runtime.t(key, params)
+    },
     getValues() {
       return config.get()
     },
@@ -569,6 +628,9 @@ export function createDevtools(options: DevtoolsOptions = {}): DevtoolsInstance 
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', onPageHide)
   }
+
+  // 内置组件在实例外也可使用，从这里取当前语言的文案
+  setActiveI18n((key, params) => runtime.t(key, params), currentLocale)
 
   return instance
 }

@@ -40,7 +40,8 @@ export function pickMaximizeAnchor(
  * - 锚点越界先夹回安全区（唯一允许移动锚点的情况）；
  * - 只增不减：每个方向取 max(收窄后的放大前尺寸, 可长到的尺寸)；
  * - 可用区域小于最小尺寸时取最小尺寸，锚定角所在一侧贴安全边距，超出部分落在对边之外；
- * - 长大区域与悬浮球相交时，该方向止于悬浮球外 SAFE_GAP。
+ * - 长大区域与悬浮球相交时，该方向止于悬浮球外 SAFE_GAP；
+ * - 仍压住悬浮球时让出球所贴视口边的窄条（球在角上让上下），不够最小尺寸改让另一轴，两轴都不够才允许盖住。
  */
 export function maximizedRect(
   base: PanelRect,
@@ -58,20 +59,50 @@ export function maximizedRect(
   const clampAxis = (value: number, size: number, low: boolean, tiny: boolean) =>
     tiny ? (low ? g : size - g) : Math.min(Math.max(value, g), size - g)
   const ax = clampAxis(left ? base.x : base.x + base.width, viewport.width, left, availW < MIN_PANEL_WIDTH)
-  const ay = clampAxis(top ? base.y : base.y + base.height, viewport.height, top, availH < MIN_PANEL_HEIGHT)
+  let ay = clampAxis(top ? base.y : base.y + base.height, viewport.height, top, availH < MIN_PANEL_HEIGHT)
   let width = Math.max(baseW, left ? viewport.width - g - ax : ax - g)
   let height = Math.max(baseH, top ? viewport.height - g - ay : ay - g)
   const rect = (): PanelRect => ({ x: left ? ax : ax - width, y: top ? ay : ay - height, width, height })
   if (launcher) {
     const hit = (r: PanelRect) => r.x < launcher.x + launcher.width && launcher.x < r.x + r.width &&
       r.y < launcher.y + launcher.height && launcher.y < r.y + r.height
-    if (hit(rect())) {
+    // 球在角上才沿用按方向收缩的旧规则；贴边（不在角上）直接走下面的让边规则
+    const reach = Math.max(launcher.width, launcher.height)
+    const atCorner = Math.min(launcher.x, viewport.width - launcher.x - launcher.width) <= reach &&
+      Math.min(launcher.y, viewport.height - launcher.y - launcher.height) <= reach
+    if (atCorner && hit(rect())) {
       if (left && launcher.x >= ax + baseW) width = Math.max(baseW, launcher.x - g - ax)
       else if (!left && launcher.x + launcher.width <= ax - baseW) width = Math.max(baseW, ax - launcher.x - launcher.width - g)
     }
-    if (hit(rect())) {
+    if (atCorner && hit(rect())) {
       if (top && launcher.y >= ay + baseH) height = Math.max(baseH, launcher.y - g - ay)
       else if (!top && launcher.y + launcher.height <= ay - baseH) height = Math.max(baseH, ay - launcher.y - launcher.height - g)
+    }
+    // 仍压住悬浮球（里程碑 4 阶段 B，设计规范「视口断点与默认几何」）：让出球所贴那条视口边的窄条，
+    // 该边止于球外 SAFE_GAP，其余三边照常铺满；球在角上按同角规则让上下；让出后小于最小尺寸改让另一轴，两轴都不够才允许盖住
+    if (hit(rect())) {
+      const r = rect()
+      const toLeft = launcher.x
+      const toRight = viewport.width - launcher.x - launcher.width
+      const toTop = launcher.y
+      const toBottom = viewport.height - launcher.y - launcher.height
+      const near = Math.max(launcher.width, launcher.height)
+      const minH = Math.min(toLeft, toRight)
+      const minV = Math.min(toTop, toBottom)
+      const corner = minH <= near && minV <= near
+      const yieldX = (): PanelRect | null => {
+        const x0 = toLeft <= toRight ? Math.max(r.x, launcher.x + launcher.width + g) : r.x
+        const x1 = toLeft <= toRight ? r.x + r.width : Math.min(r.x + r.width, launcher.x - g)
+        return x1 - x0 >= MIN_PANEL_WIDTH ? { x: x0, y: r.y, width: x1 - x0, height: r.height } : null
+      }
+      const yieldY = (): PanelRect | null => {
+        const y0 = toTop <= toBottom ? Math.max(r.y, launcher.y + launcher.height + g) : r.y
+        const y1 = toTop <= toBottom ? r.y + r.height : Math.min(r.y + r.height, launcher.y - g)
+        return y1 - y0 >= MIN_PANEL_HEIGHT ? { x: r.x, y: y0, width: r.width, height: y1 - y0 } : null
+      }
+      const horizontalFirst = !corner && minH < minV
+      const yielded = horizontalFirst ? (yieldX() ?? yieldY()) : (yieldY() ?? yieldX())
+      if (yielded) return yielded
     }
   }
   return rect()

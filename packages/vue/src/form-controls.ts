@@ -240,7 +240,7 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
   'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
-  'columnSettings', 'virtual', 'rowClass', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onColumnVisibilityChange', 'onColumnWidthChange'
+  'columnSettings', 'virtual', 'rowClass', 'rowAriaLabel', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onRowFocus', 'onColumnVisibilityChange', 'onColumnWidthChange'
 ], {
   booleans: ['selectable', 'dense', 'columnSettings'],
   // `<RdtTable virtual>` 简写为 true，也可传 { rowHeight, overscan }
