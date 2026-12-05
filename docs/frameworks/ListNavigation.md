@@ -1,8 +1,8 @@
 # ListNavigation
 
-范围：跨内置面板的列表行为框架  
-内核：内部 `tableNav` / `createListNav()` / `createQuickSearch()`  
-适配器：无 `Rdt*` 适配器
+- 范围：跨内置面板的列表行为框架
+- 内核：内部 `tableNav` / `createListNav()` / `createQuickSearch()`
+- 适配器：无 `Rdt*` 适配器
 
 本文是网络、日志、存储、快捷操作四个内置列表的键盘导航、当前行 / 焦点行视觉和快速搜索框架说明。行为与键位以里程碑 4 [PRD](../milestones/4-国际化与面板体验/PRD.md) §4.4 为准；视觉现行基线见 [设计规范](../设计规范.md) §2.12「命令面板与列表焦点」，组件级表格规则见 [components/Table.md](../components/Table.md)。
 
