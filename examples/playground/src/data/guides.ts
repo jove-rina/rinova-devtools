@@ -13,6 +13,8 @@ export interface GuideArticle {
   order: string
   title: string
   shortTitle: string
+  tabLabel: string
+  tabLabelEn: string
   summary: string
   verifyNote: string
   verifyAction?: { label: string; pluginId?: string }
@@ -25,6 +27,8 @@ export const GUIDES: readonly GuideArticle[] = [
     order: '01',
     title: '快速起步：3 分钟完成页面内调试接入',
     shortTitle: '快速起步（安装与挂载）',
+    tabLabel: '01 快速起步',
+    tabLabelEn: '01 Start',
     summary: '面向首次接入的消费端开发者：按宿主技术栈安装对应包，3 行代码挂载悬浮球与六大内置面板。',
     verifyNote: '当前 Playground 页面即通过相同参数挂载，点击右上角「体验面板」或左下角像素角色即可实时体验。',
     verifyAction: { label: '立即打开现场 DevTools 面板', pluginId: 'network' },
@@ -126,6 +130,8 @@ function DebugTrigger() {
     order: '02',
     title: '业务配置与持久化：Schema 驱动与记忆优先级',
     shortTitle: '业务配置与持久化',
+    tabLabel: '02 业务配置',
+    tabLabelEn: '02 Config',
     summary: '用简洁 Schema 声明环境、开关、超时与敏感字段；用户改动自动持久化，优先于代码默认值。',
     verifyNote: '打开现场 DevTools「配置」面板修改「联调网关」或「Mock 开关」，刷新页面后仍保持你的改动。',
     verifyAction: { label: '打开现场「配置」面板', pluginId: 'config' },
@@ -233,6 +239,8 @@ export function useGateway() {
     order: '03',
     title: '快捷操作与二次确认：团队高频动作统一入口',
     shortTitle: '快捷操作与二次确认',
+    tabLabel: '03 快捷操作',
+    tabLabelEn: '03 Actions',
     summary: '把切号、清缓存、触发诊断接口等高频操作收敛到「快捷操作」面板与 ⌘K 命令面板，危险动作支持 2.6 秒二次确认。',
     verifyNote: '打开现场 DevTools「快捷操作」面板，点击「恢复默认联调配置」可体验不跳变的两段式危险确认交互。',
     verifyAction: { label: '打开现场「快捷操作」面板', pluginId: 'actions' },
@@ -301,6 +309,8 @@ export function useClearAction() {
     order: '04',
     title: '自定义业务插件扩展：与内置面板平级',
     shortTitle: '自定义业务插件扩展',
+    tabLabel: '04 业务插件',
+    tabLabelEn: '04 Plugins',
     summary: '通过 `definePlugin({ id, title, render(container, ctx) })` 扩展自有业务调试页，可使用官方组件或挂载 Vue/React 子应用。',
     verifyNote: '现场 DevTools 侧栏中已注册一个真实自定义插件「订单诊断」，可直接点击查看效果。',
     verifyAction: { label: '打开自定义插件「订单诊断」', pluginId: 'order-inspector' },
@@ -367,6 +377,8 @@ export const orderPlugin = definePlugin({
     order: '05',
     title: '外观定制与多语言扩展：五主题与单键覆盖',
     shortTitle: '主题、深浅与多语言',
+    tabLabel: '05 主题语言',
+    tabLabelEn: '05 Theme',
     summary: '支持 `default / emerald / violet / amber / slate` 五套主题与 `dark / light / auto` 正交组合，支持单键覆盖内置文案或注册全新语言。',
     verifyNote: '你可以直接用页面右上角全局控制栏切换 5 套主题、深浅模式和语言，观察整站与面板同步变化。',
     verifyAction: { label: '打开现场「设置」面板', pluginId: 'settings' },
@@ -416,6 +428,8 @@ export const orderPlugin = definePlugin({
     order: '06',
     title: '生产环境隔离与严格 CSP 合规接入',
     shortTitle: '生产隔离与严格 CSP',
+    tabLabel: '06 生产隔离',
+    tabLabelEn: '06 CSP',
     summary: '确保调试面板代码不会进入生产产物，同时满足金融/政务系统对 `style-src` nonce 的安全评审要求。',
     verifyNote: '配合条件动态导入与 styleNonce 注入，可在构建产物中实现调试代码零残留并满足严格 CSP 安全策略。',
     steps: [

@@ -1,4 +1,4 @@
-import { ensureOrderInspectorPlugin, getDevtools, openPanel } from '../devtools-host'
+import { getDevtools } from '../devtools-host'
 import { el } from '../utils/ui-helpers'
 
 export interface RecipeTrigger {
@@ -15,6 +15,7 @@ export interface RecipeItem {
   title: string
   desc: string
   panelLabel: string
+  openPanelLabel: string
   targetPlugin: string
   observeNote: string
   codeToggleLabel: string
@@ -30,6 +31,7 @@ export const RECIPES: readonly RecipeItem[] = [
     title: '多环境联调与配置中心',
     desc: '一键切换联调网关、Mock 开关或写入仅内存保留的临时调试 Token，右侧实时同步状态。',
     panelLabel: 'Order Console · 配置',
+    openPanelLabel: '打开 DevTools「配置」面板 →',
     targetPlugin: 'config',
     observeNote: '观察要点：配置变更自动写入本地存储（debugToken 除外），刷新页面后依然生效。',
     codeToggleLabel: '查看该场景接入代码（Schema 配置与监听）',
@@ -98,6 +100,7 @@ dt.on('config:change', () => {
     title: '模拟订单结算接口',
     desc: '点击触发不同响应状态，在右侧面板查看请求详情、脱敏头与一键重放。',
     panelLabel: 'Order Console · 网络',
+    openPanelLabel: '打开 DevTools「网络」面板 →',
     targetPlugin: 'network',
     observeNote: '观察要点：异常行左侧显示 2px 红色竖条，详情区支持直接点击「重放」或「复制 cURL」。',
     codeToggleLabel: '查看该场景接入代码（网络拦截与脱敏配置）',
@@ -168,6 +171,7 @@ await fetch('/api/orders/checkout', {
     title: '日志追踪与存储联动',
     desc: '触发多级别控制台日志与本地存储写入，联动日志与存储面板即时排查与编辑。',
     panelLabel: 'Order Console · 日志与存储',
+    openPanelLabel: '打开 DevTools「日志 / 存储」面板 →',
     targetPlugin: 'console',
     observeNote: '观察要点：错误日志会同步更新左下角悬浮球角标计数；Storage 键值可在面板内直接编辑。',
     codeToggleLabel: '查看该场景接入代码（日志捕获与存储联动）',
@@ -208,15 +212,6 @@ localStorage.setItem('demo:order-draft', JSON.stringify({ id: 'ORD-01', amount: 
             dt.toast('已写入演示 Storage 键值', 'success')
             onAfter()
           }
-        },
-        {
-          label: '打开完整存储面板编辑',
-          badge: 'Storage Panel',
-          tone: 'warn',
-          run: () => {
-            openPanel('storage')
-            onAfter()
-          }
         }
       ]
     }
@@ -228,6 +223,7 @@ localStorage.setItem('demo:order-draft', JSON.stringify({ id: 'ORD-01', amount: 
     title: '自定义业务插件扩展',
     desc: '通过 definePlugin 注册与内置面板平级的「订单诊断」插件，并与配置中心双向通信。',
     panelLabel: 'Order Console · 自定义插件',
+    openPanelLabel: '打开 DevTools「订单诊断」面板 →',
     targetPlugin: 'order-inspector',
     observeNote: '观察要点：自定义插件直接复用官方组件体系与当前主题 Token，销毁时自动释放句柄。',
     codeToggleLabel: '查看该场景接入代码（definePlugin 业务插件）',
@@ -246,22 +242,22 @@ localStorage.setItem('demo:order-draft', JSON.stringify({ id: 'ORD-01', amount: 
       const dt = getDevtools()
       return [
         {
-          label: '打开「订单诊断」自定义插件',
-          badge: 'order-inspector',
-          tone: 'accent',
+          label: '同步切换环境为 PROD-MIRROR',
+          badge: 'gateway = prod-mirror',
+          tone: 'warn',
           run: () => {
-            ensureOrderInspectorPlugin()
-            openPanel('order-inspector')
+            dt.setValue('gateway', 'prod-mirror')
+            dt.toast('已切换联调网关为 PROD-MIRROR', 'info')
             onAfter()
           }
         },
         {
-          label: '同步切换环境为 PROD-MIRROR',
-          badge: 'sync config',
-          tone: 'warn',
-          run: () => {
-            dt.setValue('gateway', 'prod-mirror')
-            openPanel('order-inspector')
+          label: '触发订单校验请求（同步网络与插件）',
+          badge: 'GET /api/orders',
+          tone: 'accent',
+          run: async () => {
+            await fetch('/api/orders')
+            dt.toast('订单校验请求已发送', 'success')
             onAfter()
           }
         }

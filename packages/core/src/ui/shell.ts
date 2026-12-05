@@ -18,7 +18,7 @@ import { copyText } from '../core/storage'
 import { runDevtoolsAction } from '../core/action-runner'
 import { mount, type ComponentHandle } from './component'
 import { clear, h, icon } from './dom'
-import { createMascot, mascotOf, type Mascot, type MascotMood, type MascotReaction } from './mascot'
+import { createMascot, mascotOf, type MascotInstance, type MascotMood, type MascotReaction } from './mascot'
 import { PANEL_MOVE_EVENT } from './layout-watch'
 import { Tooltip, type TooltipProps } from './overlays'
 import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
@@ -186,8 +186,8 @@ export class Shell {
   private launcherBadge: HTMLElement
   private launcherPill: HTMLElement
   private launcherHot = false
-  private mascot: Mascot
-  private titleMascot?: Mascot
+  private mascot: MascotInstance
+  private titleMascot?: MascotInstance
   private dozing = false
   private dozeTimer: ReturnType<typeof setTimeout> | null = null
   private lastLogTotal = 0

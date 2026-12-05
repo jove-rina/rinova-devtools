@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMascot, mascotOf, type MascotMood } from '../src/ui/mascot'
+import { createMascot, Mascot, mascotOf, type MascotMood } from '../src/ui/mascot'
 import { AVATAR_ART } from '../src/ui/mascot-avatars'
 import { mount } from '../src/ui/component'
 import { TitleBar } from '../src/ui/shell-chrome'
@@ -479,5 +479,42 @@ describe('Faye 发色与入场', () => {
     const prince = createMascot({ avatar: 'prince' })
     prince.enter()
     expect(prince.el.hasAttribute('data-react')).toBe(false)
+  })
+})
+
+describe('Mascot 独立内置组件', () => {
+  it('支持 mount(Mascot, ...) 挂载、切换形象与情绪、地影开关与交互点击', () => {
+    const clicked: number[] = []
+    const handle = mount(Mascot, {
+      avatar: 'faye',
+      mood: 'idle',
+      size: 64,
+      shadow: true,
+      active: true,
+      interactive: true,
+      onClick: () => clicked.push(1)
+    })
+    document.body.append(handle.el)
+
+    expect(handle.el.classList.contains('rdt-mascot-host')).toBe(true)
+    expect(handle.el.style.getPropertyValue('--rdt-mascot-size')).toBe('64px')
+    expect(handle.el.dataset.active).toBe('true')
+    expect(handle.el.getAttribute('role')).toBe('button')
+    expect(handle.el.querySelector('.rdt-mascot-host__ground')?.hasAttribute('hidden')).toBe(false)
+
+    const inst = mascotOf(handle.el)
+    expect(inst?.avatar()).toBe('faye')
+    handle.el.click()
+    expect(clicked).toHaveLength(1)
+    expect(inst?.reaction()).toBe('cheer')
+
+    handle.setProps({ avatar: 'cat', mood: 'happy', shadow: false, active: false })
+    expect(inst?.avatar()).toBe('cat')
+    expect(inst?.mood()).toBe('happy')
+    expect(handle.el.querySelector('.rdt-mascot-host__ground')?.hasAttribute('hidden')).toBe(true)
+    expect(handle.el.dataset.active).toBeUndefined()
+
+    handle.dispose()
+    handle.el.remove()
   })
 })

@@ -4,7 +4,9 @@
 - 内核：内部 `tableNav` / `createListNav()`
 - 适配器：无 `Rdt*` 适配器
 
-本文是网络、日志、存储、快捷操作四个内置列表的键盘导航与当前行 / 焦点行视觉的框架说明。行为与键位以 [PRD](../PRD.md) §3.8 为准；视觉现行基线见 [设计规范](../设计规范.md) §2.12「命令面板与列表焦点」，组件级表格规则见 [components/Table.md](../components/Table.md)。
+本文是网络、日志、存储、快捷操作四个内置列表的键盘导航与焦点行视觉说明。行为与键位以 [PRD](../PRD.md)「体验与交互规范」3.8 为准。色值和焦点环 Token 以 [设计规范](../设计规范.md) 为准。表格组件见 [Table](../components/Table.md)。
+
+示意图：[list-focus.svg](../design/list-focus.svg)。
 
 ## 1. 用途
 

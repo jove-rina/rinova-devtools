@@ -1,273 +1,183 @@
 import { getComponentDemo, type DisposerList } from '../components-demos'
 import { COMPONENTS_CATALOG, COMPONENT_GROUPS, findComponentMeta } from '../data/components-catalog'
 import { getState, navigate, uiText, type FrameworkTab } from '../state'
-import { attachSlidingIndicator, el, renderFrameworkCodeCard } from '../utils/ui-helpers'
+import { createCodePane } from '../utils/code-pane'
+import { el } from '../utils/ui-helpers'
 
-let savedCompSidebarScroll = 0
-let savedCompFilter = ''
-
-export function renderComponentDocPage(disposers: DisposerList): HTMLElement {
+export function renderComponentDocPage(
+  disposers: DisposerList,
+  componentSettle = false
+): HTMLElement {
   const s = getState()
+  const isEn = s.locale === 'en-US'
   const meta = findComponentMeta(s.route.slug)
+  const grp = COMPONENT_GROUPS.find((g) => g.id === meta.group)
   const idx = COMPONENTS_CATALOG.findIndex((c) => c.id === meta.id)
+  const demo = getComponentDemo(meta.id)
 
-  // Left 210px Borderless Sidebar (filter + 4 groups)
-  let filterText = savedCompFilter
-  const listContainer = el('div')
-  const filterInput = el('input', {
-    type: 'search',
-    className: 'pg-sidebar__search',
-    placeholder: uiText('filterComponents'),
-    'aria-label': uiText('filterComponents')
+  /* --- Right Stage: Live Workbench + Inline Controls + Unified Code Pane --- */
+  const stageMount = el('div', { className: 'live-canvas__mount' })
+  const stage = el('div', { className: 'live-canvas' }, [stageMount])
+  const controlsLeft = el('div', { className: 'stage-ctrl-left' })
+  const eventBadge = el('span', {
+    className: 'stage-bar__badge',
+    text: isEn ? 'SIZE: SYNCED' : 'STATE: READY'
   })
-  filterInput.value = filterText
 
-  const renderSidebarList = () => {
-    listContainer.innerHTML = ''
-    const q = filterText.trim().toLowerCase()
-    let shown = 0
-    for (const grp of COMPONENT_GROUPS) {
-      const items = COMPONENTS_CATALOG.filter(
-        (c) =>
-          c.group === grp.id &&
-          (!q || `${c.name} ${c.zhName} ${c.adapterName} ${c.id}`.toLowerCase().includes(q))
-      )
-      if (!items.length) continue
-      shown += items.length
-      listContainer.appendChild(
-        el('div', {
-          className: 'pg-sidebar__group-title',
-          text: `${s.locale === 'en-US' ? grp.labelEn : grp.labelZh} (${items.length})`
-        })
-      )
-      for (const c of items) {
-        listContainer.appendChild(
-          el('button', {
-            type: 'button',
-            className: 'pg-sidebar__item',
-            'aria-current': c.id === meta.id ? 'page' : 'false',
-            text: c.name,
-            title: `${c.name} · ${c.zhName}`,
-            onClick: () => navigate({ section: 'components', slug: c.id })
-          })
-        )
+  const codePane = createCodePane({
+    code: {
+      native: `mount(${meta.name}, { ... })`,
+      vue: `<${meta.adapterName} />`,
+      react: `<${meta.adapterName} />`
+    },
+    filenames: {
+      native: `${meta.name}Demo.ts`,
+      vue: `${meta.name}Demo.vue`,
+      react: `${meta.name}Demo.tsx`
+    }
+  })
+
+  let demoDisposers: DisposerList = []
+  let hasMountedOnce = false
+
+  const disposeLiveDemo = () => {
+    for (const fn of demoDisposers) {
+      try {
+        fn()
+      } catch {
+        // ignore cleanup errors
       }
     }
-    if (!shown) {
-      listContainer.appendChild(
-        el('div', {
-          style: 'padding:18px 8px;text-align:center;color:var(--rdt-text-tertiary);font-size:12px;',
-          text: uiText('noResults')
+    demoDisposers = []
+  }
+
+  const mountLiveDemo = (flashOnCode = false) => {
+    disposeLiveDemo()
+    stageMount.innerHTML = ''
+    controlsLeft.replaceChildren(
+      el('span', { className: 'ctrl-label', text: uiText('ctrlLabel') })
+    )
+    eventBadge.textContent = isEn ? 'STATE: READY' : 'STATE: READY'
+
+    let firstEmit = true
+    demo.mountLive({
+      stage: stageMount,
+      inspector: controlsLeft,
+      eventBadge,
+      onCodeUpdate: (next: Record<FrameworkTab, string>) => {
+        const shouldFlash = !firstEmit || flashOnCode
+        firstEmit = false
+        codePane.update({
+          code: next,
+          flashChanged: shouldFlash
         })
-      )
-    }
-  }
-
-  filterInput.addEventListener('input', () => {
-    filterText = filterInput.value
-    savedCompFilter = filterText
-    renderSidebarList()
-  })
-  renderSidebarList()
-
-  const sidebar = el('aside', { className: 'pg-sidebar', 'aria-label': '内置组件目录' }, [
-    filterInput,
-    listContainer
-  ])
-  sidebar.addEventListener('scroll', () => {
-    savedCompSidebarScroll = sidebar.scrollTop
-  })
-  requestAnimationFrame(() => {
-    if (savedCompSidebarScroll > 0) {
-      sidebar.scrollTop = savedCompSidebarScroll
-    }
-  })
-
-  // 1. Component Header (no heavy callout box; boundary inline)
-  const leadText = meta.boundaryNote ? `${meta.summary} ${meta.boundaryNote}` : meta.summary
-  const headerSection = el('section', {}, [
-    el('div', { className: 'pg-comp-title-row' }, [
-      el('h1', { className: 'pg-page-title', text: `${meta.name}` }),
-      el('span', { className: 'pg-comp-badge', text: meta.adapterName }),
-      el('span', { style: 'font-size:12.5px;color:var(--rdt-text-tertiary);', text: meta.zhName })
-    ]),
-    el('p', { className: 'pg-page-sub', text: leadText })
-  ])
-
-  // 2. Unified「预览 | 代码」Stage + Single-Line Bottom Inline State Bar
-  const demo = getComponentDemo(meta.id)
-  const stage = el('div', { className: 'pg-stage' })
-  const controlsHost = el('div', { className: 'pg-lab-controls' }, [
-    el('span', { className: 'pg-lab-controls__label', text: '状态控制' })
-  ])
-  const eventBadge = el('span', { className: 'pg-lab-event', text: '尺寸随全局 SM / MD / LG 联动' })
-
-  let codeMap: Record<FrameworkTab, string> = {
-    native: `mount(${meta.name}, { ... })`,
-    vue: `<${meta.adapterName} />`,
-    react: `<${meta.adapterName} />`
-  }
-
-  const previewView = el('div', {}, [
-    stage,
-    el('div', { className: 'pg-lab-bar' }, [controlsHost, eventBadge])
-  ])
-  const codeView = el('div', { hidden: true })
-
-  const renderCodeView = () => {
-    codeView.innerHTML = ''
-    const card = renderFrameworkCodeCard({
-      code: codeMap
+      },
+      disposers: demoDisposers
     })
-    card.style.border = '0'
-    card.style.borderRadius = '0'
-    codeView.appendChild(card)
+    hasMountedOnce = true
   }
 
-  demo.mountLive({
+  mountLiveDemo(false)
+  disposers.push(() => {
+    disposeLiveDemo()
+    codePane.dispose()
+  })
+
+  const resetBtn = el('button', {
+    type: 'button',
+    className: 'ctrl-reset',
+    text: uiText('ctrlReset'),
+    onClick: () => {
+      if (!hasMountedOnce) return
+      mountLiveDemo(true)
+    }
+  })
+
+  const stageControls = el('div', { className: 'stage-controls' }, [controlsLeft, resetBtn])
+
+  const stageCol = el('div', { className: 'stage-col' }, [
+    el('div', { className: 'stage-bar' }, [
+      el('span', { text: 'LIVE WORKBENCH' }),
+      eventBadge
+    ]),
     stage,
-    inspector: controlsHost,
-    eventBadge,
-    onCodeUpdate: (next) => {
-      codeMap = next
-      if (!codeView.hidden) renderCodeView()
-    },
-    disposers
-  })
-
-  let labMode: 'preview' | 'code' = 'preview'
-  const labTabList = el('div', { className: 'pg-lab-tabs', role: 'tablist' })
-  const tabPreview = el('button', {
-    type: 'button',
-    className: 'pg-lab-tab',
-    'aria-selected': 'true',
-    text: '预览',
-    onClick: () => {
-      if (labMode === 'preview') return
-      labMode = 'preview'
-      tabPreview.setAttribute('aria-selected', 'true')
-      tabCode.setAttribute('aria-selected', 'false')
-      previewView.hidden = false
-      codeView.hidden = true
-      previewView.classList.remove('pg-code-fade')
-      void previewView.offsetWidth
-      previewView.classList.add('pg-code-fade')
-      labSlider.update(false)
-    }
-  })
-  const tabCode = el('button', {
-    type: 'button',
-    className: 'pg-lab-tab',
-    'aria-selected': 'false',
-    text: '代码',
-    onClick: () => {
-      if (labMode === 'code') return
-      labMode = 'code'
-      tabPreview.setAttribute('aria-selected', 'false')
-      tabCode.setAttribute('aria-selected', 'true')
-      previewView.hidden = true
-      codeView.hidden = false
-      renderCodeView()
-      codeView.classList.remove('pg-code-fade')
-      void codeView.offsetWidth
-      codeView.classList.add('pg-code-fade')
-      labSlider.update(false)
-    }
-  })
-  labTabList.append(tabPreview, tabCode)
-  const labSlider = attachSlidingIndicator(labTabList, "[aria-selected='true']")
-
-  const labSection = el('section', {}, [
-    el('div', { className: 'pg-lab-head' }, [labTabList]),
-    el('div', { className: 'pg-lab-box' }, [previewView, codeView])
+    stageControls,
+    codePane.el
   ])
 
-  // 3. Key State Examples (2-column lightweight cards)
-  const statesSection = el('section', {}, [
-    el('h2', { className: 'pg-section-heading', text: '关键状态示例' }),
-    el('p', {
-      className: 'pg-section-sub',
-      text: demo.scenarios.map((x) => x.title).join(' · ')
-    }),
+  /* --- Left Doc: Eyebrow + Heading + API + Boundary + Scenarios + Pager --- */
+  const grpLabel = (isEn ? grp?.labelEn : grp?.labelZh) ?? ''
+  const eyebrow = el('div', { className: 'eyebrow' }, [
+    el('span', { text: `03 / ${grpLabel}` }),
+    el('span', { className: 'comp-adapter-tag', text: meta.adapterName })
+  ])
+
+  const headingText = isEn ? meta.name : `${meta.name} ${meta.zhName}`
+
+  const apiBlock = el('div', { className: 'spec-block' }, [
+    el('div', { className: 'spec-h2', text: uiText('apiTitle') }),
     el(
       'div',
-      { className: 'pg-state-grid' },
-      demo.scenarios.map((sc) => {
-        const scStage = el('div', { className: 'pg-state-card__stage' })
-        sc.render(scStage, disposers)
-        return el('div', { className: 'pg-state-card' }, [
-          scStage,
-          el('div', { className: 'pg-state-card__meta', text: `${sc.title} — ${sc.desc}` })
+      { className: 'prop-list' },
+      meta.api.map((row) =>
+        el('div', { className: 'prop-row' }, [
+          el('div', { className: 'prop-name', text: row.prop }),
+          el('div', {}, [
+            el('div', {
+              className: 'prop-type',
+              text: `${row.type}${row.defaultVal !== '—' ? ` · default: ${row.defaultVal}` : ''}`
+            }),
+            el('div', { className: 'prop-desc', text: row.desc })
+          ])
         ])
-      })
+      )
     )
   ])
 
-  // 4. Minimal Borderless 3-Column API Table + Keyboard Shortcuts + Prev/Next
-  const apiSection = el('section', {}, [
-    el('h2', { className: 'pg-section-heading', text: 'API 参数' }),
-    el('div', { className: 'pg-api-scroll', style: 'margin-top:10px;' }, [
-      el('table', { className: 'pg-api-minimal' }, [
-        el('thead', {}, [
-          el('tr', {}, [
-            el('th', { text: '属性' }),
-            el('th', { text: '类型 / 默认值' }),
-            el('th', { text: '说明' })
-          ])
-        ]),
-        el(
-          'tbody',
-          {},
-          meta.api.map((row) =>
-            el('tr', {}, [
-              el('td', { text: row.prop }),
-              el('td', { text: `${row.type}${row.defaultVal !== '—' ? ` = ${row.defaultVal}` : ''}` }),
-              el('td', { text: row.desc })
-            ])
-          )
-        )
-      ])
-    ]),
-    el('div', { style: 'margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;' }, [
-      el('span', { style: 'font-size:11.5px;color:var(--rdt-text-tertiary);', text: '键盘交互：' }),
-      ...meta.a11yKeys.map((k) =>
-        el('span', {
-          style: 'font-family:var(--rdt-font-mono);font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--rdt-surface);border:1px solid var(--rdt-border-subtle);color:var(--rdt-text-secondary);',
-          text: k
-        })
-      )
+  const boundaryBlock = el('div', { className: 'spec-block' }, [
+    el('div', { className: 'spec-h2', text: uiText('boundaryTitle') }),
+    meta.boundaryNote
+      ? el('p', { className: 'prop-desc', style: 'margin:0;', text: meta.boundaryNote })
+      : el('p', { className: 'prop-desc', style: 'margin:0;', text: meta.summary }),
+    el('div', { className: 'a11y-row' }, [
+      el('span', {
+        style: 'font-family:var(--font-mono);font-size:11px;color:var(--text-dim);',
+        text: isEn ? 'Keys:' : '键盘交互：'
+      }),
+      ...meta.a11yKeys.map((k) => el('span', { className: 'a11y-chip', text: k }))
     ])
   ])
 
   const prevComp = idx > 0 ? COMPONENTS_CATALOG[idx - 1] : null
   const nextComp = idx < COMPONENTS_CATALOG.length - 1 ? COMPONENTS_CATALOG[idx + 1] : null
-  const pager = el('div', { className: 'pg-pager-clean' }, [
+  const pager = el('div', { className: 'doc-pager' }, [
     prevComp
       ? el('button', {
           type: 'button',
-          className: 'pg-pager-clean__btn',
-          text: `← 上一组件：${prevComp.name}`,
+          className: 'doc-pager__btn',
+          text: `← ${prevComp.name}`,
           onClick: () => navigate({ section: 'components', slug: prevComp.id })
         })
       : el('span'),
     nextComp
       ? el('button', {
           type: 'button',
-          className: 'pg-pager-clean__btn',
-          style: 'color:var(--rdt-text);',
-          text: `下一组件：${nextComp.name} →`,
+          className: 'doc-pager__btn',
+          style: 'color:var(--text);',
+          text: `${nextComp.name} →`,
           onClick: () => navigate({ section: 'components', slug: nextComp.id })
         })
       : el('span')
   ])
 
-  const main = el('main', { className: 'pg-main', style: 'max-width:780px;' }, [
-    headerSection,
-    labSection,
-    statesSection,
-    apiSection,
+  const docCol = el('div', { className: componentSettle ? 'doc-col doc-settle' : 'doc-col' }, [
+    eyebrow,
+    el('h1', { className: 'doc-h1', text: headingText }),
+    el('p', { className: 'doc-p', text: meta.summary }),
+    apiBlock,
+    boundaryBlock,
     pager
   ])
 
-  return el('div', { className: 'pg-shell-two-col' }, [sidebar, main])
+  return el('div', { className: 'split-doc' }, [docCol, stageCol])
 }

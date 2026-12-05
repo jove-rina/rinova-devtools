@@ -1,24 +1,22 @@
 import { toCurl, type NetworkEntry } from '@rinova/devtools'
-import { getDevtools, getDevtoolsStats, openPanel, subscribeDevtoolsStats } from '../devtools-host'
+import { ensureOrderInspectorPlugin, getDevtools, getDevtoolsStats, openPanel, subscribeDevtoolsStats } from '../devtools-host'
 import { RECIPES } from '../data/recipes'
-import { getState, navigate } from '../state'
-import { attachSlidingIndicator, copyToClipboard, el, renderCodeBlock, triggerCopyFeedback } from '../utils/ui-helpers'
+import { getState, navigate, uiText } from '../state'
+import { copyToClipboard, el } from '../utils/ui-helpers'
 
 const TONE_DOT: Record<'ok' | 'err' | 'warn' | 'accent', string> = {
-  ok: 'var(--rdt-ok)',
-  err: 'var(--rdt-error)',
-  warn: 'var(--rdt-warn)',
-  accent: 'var(--rdt-accent)'
+  ok: 'var(--ok)',
+  err: 'var(--err)',
+  warn: 'var(--warn)',
+  accent: 'var(--accent)'
 }
 
 const TONE_BADGE: Record<'ok' | 'err' | 'warn' | 'accent', string> = {
-  ok: 'var(--rdt-ok)',
-  err: 'var(--rdt-error)',
-  warn: 'var(--rdt-warn)',
-  accent: 'var(--rdt-accent-text)'
+  ok: 'var(--ok)',
+  err: 'var(--err)',
+  warn: 'var(--warn)',
+  accent: 'var(--accent-text)'
 }
-
-let prevRecipeTabRect: { left: number; width: number } | null = null
 
 export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   const s = getState()
@@ -26,58 +24,31 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   const recipe = RECIPES[idx]
   const dt = getDevtools()
 
-  const head = el('div', { className: 'pg-recipes-head' }, [
-    el('h1', { className: 'pg-page-title', style: 'font-size:22px;', text: '实战案例' }),
-    el('span', { style: 'font-size:12px;color:var(--rdt-text-tertiary);', text: '左侧操作实时联动右侧 DevTools 面板' })
-  ])
-
-  const tabs = el(
-    'div',
-    { className: 'pg-recipes-tabs', role: 'tablist' },
-    RECIPES.map((r) =>
-      el('button', {
-        type: 'button',
-        className: 'pg-recipes-tab',
-        'aria-current': r.slug === recipe.slug ? 'page' : 'false',
-        text: r.tabLabel,
-        onClick: () => {
-          const curActive = tabs.querySelector<HTMLElement>("[aria-current='page']")
-          prevRecipeTabRect = curActive
-            ? { left: curActive.offsetLeft, width: curActive.offsetWidth }
-            : null
-          navigate({ section: 'recipes', slug: r.slug })
-        }
-      })
-    )
-  )
-  const initialFrom = prevRecipeTabRect
-  prevRecipeTabRect = null
-  attachSlidingIndicator(tabs, "[aria-current='page']", -1, initialFrom)
-
   let filterText = ''
   let selectedId: string | null = null
   let initializedEntries = false
   const seenIds = new Set<string>()
-  const rowsHost = el('div', { className: 'pg-docked-panel__rows' })
-  const detailHost = el('div', { className: 'pg-docked-detail' })
+  const feedEl = el('div', { className: 'net-feed' })
+  const detailEl = el('div', { className: 'net-detail' })
 
   const renderDetail = (entry: NetworkEntry | null) => {
-    detailHost.innerHTML = ''
+    detailEl.innerHTML = ''
     if (!entry) {
       const stats = getDevtoolsStats()
-      detailHost.appendChild(
-        el('div', { style: 'font-size:12px;color:var(--rdt-text-secondary);line-height:1.8;' }, [
-          el('div', { style: 'font-weight:600;color:var(--rdt-text);margin-bottom:4px;', text: '当前现场实时状态' }),
-          el('div', { className: 'pg-mono', text: `gateway = "${stats.gateway}" · mockEnabled = ${String(stats.mockEnabled)}` }),
-          el('div', { className: 'pg-mono', text: `requests = ${stats.requests} · errors = ${stats.errors} · logs = ${stats.logs}` }),
-          el('div', { style: 'margin-top:8px;' }, [
-            el('button', {
-              type: 'button',
-              className: 'pg-inline-pill',
-              text: `打开完整「${recipe.targetPlugin}」面板`,
-              onClick: () => openPanel(recipe.targetPlugin)
-            })
-          ])
+      detailEl.appendChild(
+        el('div', { style: 'color:var(--text-muted);line-height:1.8;' }, [
+          el('div', {
+            style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;',
+            text: 'LIVE DEVTOOLS TELEMETRY'
+          }),
+          el('div', {
+            style: 'font-family:var(--font-mono);font-size:11.5px;',
+            text: `gateway = "${stats.gateway}" · mockEnabled = ${String(stats.mockEnabled)}`
+          }),
+          el('div', {
+            style: 'font-family:var(--font-mono);font-size:11.5px;',
+            text: `requests = ${stats.requests} · errors = ${stats.errors} · logs = ${stats.logs}`
+          })
         ])
       )
       return
@@ -85,19 +56,24 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
 
     const curlBtn = el('button', {
       type: 'button',
-      className: 'pg-inline-pill',
+      className: 'prop-pill',
       text: 'cURL',
       onClick: async () => {
         if (await copyToClipboard(toCurl(entry))) {
-          triggerCopyFeedback(curlBtn, 'cURL')
+          curlBtn.textContent = '✓ COPIED'
+          curlBtn.classList.add('active')
+          window.setTimeout(() => {
+            curlBtn.textContent = 'cURL'
+            curlBtn.classList.remove('active')
+          }, 1300)
         }
       }
     })
 
     const replayBtn = el('button', {
       type: 'button',
-      className: 'pg-inline-pill',
-      text: '重放',
+      className: 'prop-pill',
+      text: 'Replay',
       onClick: async () => {
         await dt.network.replay(entry.id)
         dt.toast(`已重放 ${entry.method} ${entry.url}`, 'info')
@@ -106,30 +82,24 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
     })
 
     const authHeader = entry.requestHeaders?.authorization || entry.requestHeaders?.Authorization
-    detailHost.appendChild(
-      el('div', { className: 'pg-docked-detail__head' }, [
-        el('span', { text: `请求详情 · ${entry.method} ${entry.url}` }),
+    detailEl.appendChild(
+      el('div', { className: 'net-detail__head' }, [
+        el('span', { text: `${entry.method} ${entry.url}` }),
         el('div', { style: 'display:flex;gap:6px;' }, [replayBtn, curlBtn])
       ])
     )
     if (authHeader) {
-      detailHost.appendChild(
+      detailEl.appendChild(
         el('div', {
-          className: 'pg-mono',
-          style: 'font-size:11px;color:var(--rdt-text-tertiary);margin-bottom:6px;',
-          text: 'Authorization: Bearer ***（已脱敏展示）'
+          style: 'font-family:var(--font-mono);font-size:11px;color:var(--accent-text);margin-bottom:6px;',
+          text: 'Authorization: Bearer *** (Masked)'
         })
       )
     }
     const bodyText = entry.responseBody
-      ? entry.responseBody.slice(0, 220)
+      ? entry.responseBody.slice(0, 260)
       : `{ "status": ${entry.status}, "duration": "${Math.round(entry.duration)}ms" }`
-    detailHost.appendChild(
-      el('pre', {
-        style: 'margin:0;font-family:var(--rdt-font-mono);font-size:11px;color:var(--rdt-text-secondary);white-space:pre-wrap;word-break:break-all;',
-        text: bodyText
-      })
-    )
+    detailEl.appendChild(el('pre', { text: bodyText }))
   }
 
   const renderDock = () => {
@@ -147,14 +117,14 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
     const filtered = (q
       ? entries.filter((e) => `${e.method} ${e.url} ${e.status}`.toLowerCase().includes(q))
       : entries
-    ).slice(0, 5)
+    ).slice(0, 20)
 
-    rowsHost.innerHTML = ''
+    feedEl.innerHTML = ''
     if (!filtered.length) {
-      rowsHost.appendChild(
+      feedEl.appendChild(
         el('div', {
-          style: 'padding:22px 14px;font-size:12px;color:var(--rdt-text-tertiary);text-align:center;',
-          text: '暂无捕获请求 — 点击左侧任意触发按钮即可在此实时查看'
+          style: 'padding:28px 18px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);text-align:center;',
+          text: 'NO REQUESTS YET — TRIGGER AN ACTION ON THE LEFT'
         })
       )
       renderDetail(null)
@@ -169,36 +139,37 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       const isErr = item.status >= 400
       const isAct = item.id === selectedId
       const isNew = newlyArrived.has(item.id)
-      const row = el(
-        'button',
-        {
-          type: 'button',
-          className: `pg-docked-row ${isErr ? 'pg-docked-row--err' : ''} ${isAct ? 'pg-docked-row--active' : ''} ${isNew ? 'pg-docked-row--new' : ''}`,
-          onClick: () => {
-            selectedId = item.id
-            renderDock()
-          }
-        },
-        [
-          el('span', {
-            style: `font-weight:600;color:${isErr ? 'var(--rdt-error)' : item.duration > 600 ? 'var(--rdt-warn)' : 'var(--rdt-ok)'};`,
-            text: item.method
-          }),
-          el('span', {
-            style: 'color:var(--rdt-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
-            text: item.url
-          }),
-          el('span', {
-            style: `color:${item.duration > 600 ? 'var(--rdt-warn)' : 'var(--rdt-text-tertiary)'};text-align:right;`,
-            text: `${Math.round(item.duration)}ms`
-          }),
-          el('span', {
-            style: `color:${isErr ? 'var(--rdt-error)' : 'var(--rdt-ok)'};text-align:right;font-weight:600;`,
-            text: String(item.status || '...')
-          })
-        ]
+      feedEl.appendChild(
+        el(
+          'button',
+          {
+            type: 'button',
+            className: `net-row${isErr ? ' err' : ''}${isAct ? ' active' : ''}${isNew ? ' new-in' : ''}`,
+            onClick: () => {
+              selectedId = item.id
+              renderDock()
+            }
+          },
+          [
+            el('span', {
+              style: `font-weight:700;color:${isErr ? 'var(--err)' : item.duration > 600 ? 'var(--warn)' : 'var(--ok)'};`,
+              text: item.method
+            }),
+            el('span', {
+              style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
+              text: item.url
+            }),
+            el('span', {
+              style: `color:${item.duration > 600 ? 'var(--warn)' : 'var(--text-dim)'};text-align:right;`,
+              text: `${Math.round(item.duration)}ms`
+            }),
+            el('span', {
+              style: `color:${isErr ? 'var(--err)' : 'var(--ok)'};text-align:right;font-weight:700;`,
+              text: String(item.status || '...')
+            })
+          ]
+        )
       )
-      rowsHost.appendChild(row)
     }
 
     const picked = filtered.find((e) => e.id === selectedId) ?? filtered[0]
@@ -207,32 +178,134 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
 
   const filterInput = el('input', {
     type: 'text',
-    className: 'pg-docked-panel__filter',
-    placeholder: '过滤 URL / 状态码...',
-    'aria-label': '过滤捕获请求'
+    className: 'net-filter',
+    placeholder: 'Filter URL / status...',
+    'aria-label': 'Filter captured requests'
   })
   filterInput.addEventListener('input', () => {
     filterText = filterInput.value
     renderDock()
   })
 
-  const rightPanel = el('section', { className: 'pg-docked-panel', 'aria-label': 'DevTools 实时面板联动' }, [
-    el('div', { className: 'pg-docked-panel__title' }, [
-      el('span', { text: recipe.panelLabel }),
+  const offStats = subscribeDevtoolsStats(() => renderDock())
+  disposers.push(offStats)
+  renderDock()
+
+  /* --- Left Doc Column --- */
+  const recipeTabs = el(
+    'div',
+    { className: 'recipe-tabs' },
+    RECIPES.map((r) =>
       el('button', {
         type: 'button',
-        className: 'pg-copy-link',
-        style: 'color:var(--rdt-ok);font-weight:600;',
-        text: '● 实时联动（展开面板）',
+        className: r.slug === recipe.slug ? 'recipe-tab active' : 'recipe-tab',
+        text: r.tabLabel,
+        onClick: () => navigate({ section: 'recipes', slug: r.slug })
+      })
+    )
+  )
+
+  const triggers = recipe.getTriggers(() => renderDock())
+  const triggerList = el(
+    'div',
+    { className: 'trigger-list' },
+    triggers.map((tr) =>
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'trigger-row',
+          onClick: () => void tr.run()
+        },
+        [
+          el('span', { className: 'trigger-row__left' }, [
+            el('span', { className: 'trigger-row__dot', style: `background:${TONE_DOT[tr.tone]};` }),
+            el('span', { text: tr.label })
+          ]),
+          el('span', {
+            className: 'trigger-row__badge',
+            style: `color:${TONE_BADGE[tr.tone]};`,
+            text: tr.badge
+          })
+        ]
+      )
+    )
+  )
+
+  let codeOpen = false
+  const accordion = el('div', { className: 'recipe-accordion' }, [
+    el('div', { className: 'recipe-accordion__inner' }, [
+      el('pre', { text: recipe.code })
+    ])
+  ])
+
+  const collapseArrow = el('span', { text: '▸' })
+  const collapseBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'recipe-collapse',
+      'aria-expanded': 'false',
+      onClick: () => {
+        codeOpen = !codeOpen
+        collapseBtn.setAttribute('aria-expanded', String(codeOpen))
+        collapseArrow.textContent = codeOpen ? '▾' : '▸'
+        accordion.classList.toggle('is-open', codeOpen)
+      }
+    },
+    [collapseArrow, el('span', { text: recipe.codeToggleLabel })]
+  )
+
+  const openPanelCta = el('div', { className: 'recipe-panel-cta' }, [
+    el('button', {
+      type: 'button',
+      className: 'recipe-panel-btn',
+      text: recipe.openPanelLabel,
+      onClick: () => {
+        if (recipe.targetPlugin === 'order-inspector') ensureOrderInspectorPlugin()
+        openPanel(recipe.targetPlugin)
+      }
+    })
+  ])
+
+  const docCol = el('div', { className: 'doc-col' }, [
+    el('div', { className: 'eyebrow', text: `04 / SHOWCASE · ${recipe.tabNum}` }),
+    recipeTabs,
+    el('h1', { className: 'doc-h1', text: recipe.title }),
+    el('p', { className: 'doc-p', text: recipe.desc }),
+    openPanelCta,
+    triggerList,
+    collapseBtn,
+    accordion,
+    el('p', {
+      className: 'prop-desc',
+      style: 'margin-top:16px;',
+      text: recipe.observeNote
+    }),
+    el('div', { className: 'spec-block' }, [
+      el('div', { className: 'spec-h2', text: uiText('scTitle') }),
+      el('p', { className: 'prop-desc', style: 'margin:0;', text: uiText('scSub') })
+    ])
+  ])
+
+  /* --- Right Stage Column --- */
+  const stageCol = el('div', { className: 'stage-col' }, [
+    el('div', { className: 'stage-bar' }, [
+      el('span', { text: `LIVE DEVTOOLS · ${recipe.panelLabel.toUpperCase()}` }),
+      el('button', {
+        type: 'button',
+        className: 'sync-link',
+        text: '● SYNC',
+        title: `打开完整「${recipe.targetPlugin}」面板`,
         onClick: () => openPanel(recipe.targetPlugin)
       })
     ]),
-    el('div', { className: 'pg-docked-panel__toolbar' }, [
+    el('div', { className: 'net-toolbar' }, [
       filterInput,
       el('button', {
         type: 'button',
-        className: 'pg-inline-pill',
-        text: '清空',
+        className: 'prop-pill',
+        text: 'Clear',
         onClick: () => {
           dt.network.clear()
           seenIds.clear()
@@ -241,71 +314,9 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
         }
       })
     ]),
-    rowsHost,
-    detailHost
+    feedEl,
+    detailEl
   ])
 
-  const offStats = subscribeDevtoolsStats(() => renderDock())
-  disposers.push(offStats)
-  renderDock()
-
-  const triggers = recipe.getTriggers(() => renderDock())
-  const triggerList = el(
-    'div',
-    { className: 'pg-trigger-list' },
-    triggers.map((tr) =>
-      el(
-        'button',
-        {
-          type: 'button',
-          className: `pg-trigger-row ${tr.tone === 'err' ? 'pg-trigger-row--err' : tr.tone === 'warn' ? 'pg-trigger-row--warn' : ''}`,
-          onClick: () => void tr.run()
-        },
-        [
-          el('span', { className: 'pg-trigger-row__left' }, [
-            el('span', { className: 'pg-trigger-row__dot', style: `background:${TONE_DOT[tr.tone]};` }),
-            el('span', { text: tr.label })
-          ]),
-          el('span', { className: 'pg-trigger-row__badge', style: `color:${TONE_BADGE[tr.tone]};`, text: tr.badge })
-        ]
-      )
-    )
-  )
-
-  let codeOpen = false
-  const accordion = el('div', { className: 'pg-accordion' }, [
-    el('div', { className: 'pg-accordion__inner' }, [
-      el('div', { style: 'padding-top:10px;' }, [renderCodeBlock({ code: recipe.code })])
-    ])
-  ])
-
-  const collapseBtn = el(
-    'button',
-    {
-      type: 'button',
-      className: 'pg-collapse-btn',
-      'aria-expanded': 'false',
-      onClick: () => {
-        codeOpen = !codeOpen
-        collapseBtn.setAttribute('aria-expanded', String(codeOpen))
-        accordion.classList.toggle('is-open', codeOpen)
-      }
-    },
-    [el('span', { className: 'pg-collapse-arrow', text: '▸' }), el('span', { text: recipe.codeToggleLabel })]
-  )
-
-  const leftCol = el('div', {}, [
-    el('h2', { style: 'margin:0;font-size:15px;font-weight:600;', text: recipe.title }),
-    el('p', { style: 'margin:6px 0 0;font-size:12.5px;color:var(--rdt-text-secondary);', text: recipe.desc }),
-    triggerList,
-    collapseBtn,
-    accordion,
-    el('p', { style: 'margin:18px 0 0;font-size:11.5px;color:var(--rdt-text-tertiary);', text: recipe.observeNote })
-  ])
-
-  return el('main', { className: 'pg-shell-single' }, [
-    head,
-    tabs,
-    el('div', { className: 'pg-recipes-split' }, [leftCol, rightPanel])
-  ])
+  return el('div', { className: 'split-doc' }, [docCol, stageCol])
 }

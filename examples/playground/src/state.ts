@@ -1,4 +1,4 @@
-import type { DevtoolsBuiltinThemeId, PanelSize } from '@rinova/devtools'
+import type { DevtoolsAvatar, DevtoolsBuiltinThemeId, PanelSize } from '@rinova/devtools'
 
 export type ThemeId = DevtoolsBuiltinThemeId
 export type ThemeMode = 'dark' | 'light'
@@ -17,31 +17,40 @@ export interface PlaygroundState {
   size: PanelSize
   locale: LocaleCode
   framework: FrameworkTab
+  avatar: DevtoolsAvatar
   route: PlaygroundRoute
 }
 
 export const THEME_OPTIONS: ReadonlyArray<{ id: ThemeId; labelZh: string; labelEn: string; color: string }> = [
-  { id: 'default', labelZh: '科技蓝', labelEn: 'Default', color: '#3b82f6' },
-  { id: 'emerald', labelZh: '翠绿', labelEn: 'Emerald', color: '#10b981' },
-  { id: 'violet', labelZh: '紫罗兰', labelEn: 'Violet', color: '#8b5cf6' },
-  { id: 'amber', labelZh: '琥珀', labelEn: 'Amber', color: '#f59e0b' },
-  { id: 'slate', labelZh: '岩灰', labelEn: 'Slate', color: '#94a3b8' }
+  { id: 'default', labelZh: '科技蓝', labelEn: 'Default', color: '#3B82F6' },
+  { id: 'emerald', labelZh: '翠绿', labelEn: 'Emerald', color: '#10B981' },
+  { id: 'violet', labelZh: '紫罗兰', labelEn: 'Violet', color: '#8B5CF6' },
+  { id: 'amber', labelZh: '琥珀', labelEn: 'Amber', color: '#F59E0B' },
+  { id: 'slate', labelZh: '岩灰', labelEn: 'Slate', color: '#94A3B8' }
 ]
 
 const STORAGE_KEY = 'rinova-playground-prefs-v1'
+const VALID_THEMES = new Set(['default', 'emerald', 'violet', 'amber', 'slate'])
+const VALID_AVATARS = new Set(['faye', 'prince', 'princess', 'cat'])
 
-function loadStored(): Partial<Pick<PlaygroundState, 'theme' | 'mode' | 'size' | 'locale' | 'framework'>> {
+function loadStored(): Partial<Pick<PlaygroundState, 'theme' | 'mode' | 'size' | 'locale' | 'framework' | 'avatar'>> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return {}
     const parsed = JSON.parse(raw) as Record<string, unknown>
-    const validThemes = new Set(['default', 'emerald', 'violet', 'amber', 'slate'])
     return {
-      theme: typeof parsed.theme === 'string' && validThemes.has(parsed.theme) ? (parsed.theme as ThemeId) : undefined,
+      theme: typeof parsed.theme === 'string' && VALID_THEMES.has(parsed.theme) ? (parsed.theme as ThemeId) : undefined,
       mode: parsed.mode === 'light' || parsed.mode === 'dark' ? parsed.mode : undefined,
       size: parsed.size === 'sm' || parsed.size === 'md' || parsed.size === 'lg' ? parsed.size : undefined,
       locale: parsed.locale === 'en-US' || parsed.locale === 'zh-CN' ? parsed.locale : undefined,
-      framework: parsed.framework === 'native' || parsed.framework === 'vue' || parsed.framework === 'react' ? parsed.framework : undefined
+      framework:
+        parsed.framework === 'native' || parsed.framework === 'vue' || parsed.framework === 'react'
+          ? parsed.framework
+          : undefined,
+      avatar:
+        typeof parsed.avatar === 'string' && VALID_AVATARS.has(parsed.avatar)
+          ? (parsed.avatar as DevtoolsAvatar)
+          : undefined
     }
   } catch {
     return {}
@@ -57,7 +66,8 @@ function saveStored(s: PlaygroundState): void {
         mode: s.mode,
         size: s.size,
         locale: s.locale,
-        framework: s.framework
+        framework: s.framework,
+        avatar: s.avatar
       })
     )
   } catch {
@@ -72,8 +82,8 @@ export function parsePath(pathname: string): PlaygroundRoute {
   const head = parts[0]
   const slug = parts[1] ?? ''
   if (head === 'guide') return { section: 'guide', slug: slug || 'quickstart' }
-  if (head === 'recipes') return { section: 'recipes', slug: slug || 'env-config' }
-  if (head === 'components') return { section: 'components', slug: slug || 'button' }
+  if (head === 'recipes' || head === 'showcase') return { section: 'recipes', slug: slug || 'network-diagnostics' }
+  if (head === 'components') return { section: 'components', slug: slug || 'toggle' }
   return { section: 'overview', slug: '' }
 }
 
@@ -89,7 +99,8 @@ const state: PlaygroundState = {
   mode: stored.mode ?? 'dark',
   size: stored.size ?? 'md',
   locale: stored.locale ?? 'zh-CN',
-  framework: stored.framework ?? 'native',
+  framework: stored.framework ?? 'vue',
+  avatar: stored.avatar ?? 'faye',
   route: parsePath(typeof location !== 'undefined' ? location.pathname : '/')
 }
 
@@ -106,19 +117,23 @@ export function subscribeState(fn: StateListener): () => void {
 }
 
 export function applyRootAttributes(s: PlaygroundState = state): void {
-  const targets: Array<HTMLElement | null> = [
-    document.documentElement,
-    document.getElementById('app')
-  ]
+  // 1. Plan E Swiss Grid tokens on <html>: data-mode & data-theme
+  const htmlEl = document.documentElement
+  htmlEl.setAttribute('data-mode', s.mode)
+  htmlEl.setAttribute('data-theme', s.theme)
+  htmlEl.lang = s.locale
+
+  // 2. @rinova/devtools-styles tokens ONLY on .rdt-root hosts (#app, overlays, devtools shadow root)
+  const rdtTargets: Array<HTMLElement | null> = [document.getElementById('app')]
   const overlayHost = document.getElementById('rdt-page-overlays')
   const overlayRoot = overlayHost?.shadowRoot?.querySelector('.rdt-root')
-  if (overlayRoot instanceof HTMLElement) targets.push(overlayRoot)
+  if (overlayRoot instanceof HTMLElement) rdtTargets.push(overlayRoot)
 
   const devtoolsHost = document.querySelector('[data-rdt-host]')
   const devtoolsRoot = devtoolsHost?.shadowRoot?.querySelector('.rdt-root')
-  if (devtoolsRoot instanceof HTMLElement) targets.push(devtoolsRoot)
+  if (devtoolsRoot instanceof HTMLElement) rdtTargets.push(devtoolsRoot)
 
-  for (const el of targets) {
+  for (const el of rdtTargets) {
     if (!el) continue
     if (s.theme === 'default') {
       el.setAttribute('data-theme', s.mode)
@@ -129,19 +144,6 @@ export function applyRootAttributes(s: PlaygroundState = state): void {
     }
     el.setAttribute('data-size', s.size)
   }
-  document.documentElement.lang = s.locale
-
-  const appEl = document.getElementById('app')
-  if (appEl) {
-    const cs = getComputedStyle(appEl)
-    const bg = cs.getPropertyValue('--rdt-bg').trim()
-    const text = cs.getPropertyValue('--rdt-text').trim()
-    if (bg) {
-      document.documentElement.style.background = bg
-      document.body.style.background = bg
-    }
-    if (text) document.body.style.color = text
-  }
 }
 
 function notify(changed: Partial<Record<keyof PlaygroundState, boolean>>): void {
@@ -150,7 +152,9 @@ function notify(changed: Partial<Record<keyof PlaygroundState, boolean>>): void 
   for (const fn of [...listeners]) fn(state, changed)
 }
 
-export function updatePreferences(patch: Partial<Pick<PlaygroundState, 'theme' | 'mode' | 'size' | 'locale' | 'framework'>>): void {
+export function updatePreferences(
+  patch: Partial<Pick<PlaygroundState, 'theme' | 'mode' | 'size' | 'locale' | 'framework' | 'avatar'>>
+): void {
   const changed: Partial<Record<keyof PlaygroundState, boolean>> = {}
   let dirty = false
   if (patch.theme && patch.theme !== state.theme) {
@@ -178,6 +182,11 @@ export function updatePreferences(patch: Partial<Pick<PlaygroundState, 'theme' |
     changed.framework = true
     dirty = true
   }
+  if (patch.avatar && patch.avatar !== state.avatar) {
+    state.avatar = patch.avatar
+    changed.avatar = true
+    dirty = true
+  }
   if (dirty) notify(changed)
 }
 
@@ -190,7 +199,6 @@ export function navigate(route: PlaygroundRoute): void {
   }
   if (changed) {
     notify({ route: true })
-    window.scrollTo({ top: 0 })
   }
 }
 
@@ -200,7 +208,6 @@ export function initRouter(): () => void {
     if (next.section === state.route.section && next.slug === state.route.slug) return
     state.route = next
     notify({ route: true })
-    window.scrollTo({ top: 0 })
   }
   window.addEventListener('popstate', onPopState)
   applyRootAttributes(state)
@@ -211,50 +218,88 @@ const DICT = {
   'zh-CN': {
     navOverview: '总览',
     navGuide: '接入指南',
-    navRecipes: '实战案例',
     navComponents: '内置组件',
-    searchPlaceholder: '搜索文档/组件',
+    navRecipes: '实战案例',
     openPanel: '体验面板',
-    appearance: '外观',
-    tocTitle: '本页大纲',
-    copy: '复制',
-    copied: '已复制',
-    expandCode: '展开代码',
-    collapseCode: '收起代码',
-    prevDoc: '上一篇',
-    nextDoc: '下一篇',
-    filterComponents: '筛选 34 个组件…',
-    noResults: '没有匹配的文档或组件',
-    searchTitle: '搜索接入指南、实战案例或 34 个内置组件…',
-    searchHint: '↑↓ 选择 · Enter 跳转 · Esc 关闭（与面板内 ⌘K 焦点域隔离）',
-    langShort: '中',
-    fwNative: '原生 DOM',
-    fwVue: 'Vue 3 适配器',
-    fwReact: 'React 18+ 适配器'
+    grpForm: '表单',
+    grpData: '数据',
+    grpLayout: '布局',
+    grpOverlay: '浮层',
+    all34: 'INDEX',
+    matrixPlaceholder: '过滤全部内置组件...',
+    escHint: '按 ESC 收起 · 点击任意组件直达',
+    heroTitle: '面向业务的精密\n应用内调试控制台',
+    heroSub: '零第三方 UI 依赖、Shadow DOM 强隔离、小于 35KB gzip。一行代码接入 Native、Vue 3 与 React 18+，内置 4 位专属像素角色探针与 35 个原生组件。',
+    ctaStart: '3 分钟快速接入 →',
+    ctaComp: '浏览 35 个组件',
+    ctaPulse: '触发遥测脉冲 ✦',
+    squadTitle: '选择你的像素角色探针（点击互动并同步右侧代码）',
+    coreSpecs: '核心规格',
+    specIso: 'Shadow DOM 零样式污染 · 严格 CSP 合规',
+    specComp: '35 个内置组件 · 5 套内置主题 × 深浅正交',
+    apiTitle: '01 · API 属性定义',
+    boundaryTitle: '02 · 选用边界准则',
+    statesTitle: '03 · 关键状态示例',
+    ctrlLabel: '状态控制',
+    ctrlReset: '↺ reset',
+    codeWrap: 'WRAP',
+    codeExpand: 'EXPAND',
+    codeCompact: 'COMPACT',
+    codeCopy: 'COPY',
+    codeCopied: '✓ COPIED',
+    guideEyebrow: '02 / INTEGRATION GUIDE',
+    guideTitle: '接入指南与实战集成',
+    guideSub: '左侧选择章节或点击任意步骤，右侧统一代码预览同步高亮对应行，支持 Native / Vue 3 / React 18+ 一键切换。',
+    verifyTitle: '现场验证',
+    scTitle: '实战案例与实时联动',
+    scSub: '左侧触发真实业务操作，右侧停靠式 DevTools 面板同步更新捕获行、状态指标与详情。',
+    searchPlaceholder: '输入组件名（如 Toggle / Table）、指南或动作...',
+    searchEmpty: '没有匹配的组件、指南或动作',
+    searchHint: '↑↓ 选择 · Enter 跳转 · Esc 关闭（焦点在 DevTools 面板内时 ⌘K 唤起面板命令板）',
+    noResults: '没有匹配的组件'
   },
   'en-US': {
     navOverview: 'Overview',
     navGuide: 'Guide',
-    navRecipes: 'Recipes',
     navComponents: 'Components',
-    searchPlaceholder: 'Search docs',
-    openPanel: 'Open Panel',
-    appearance: 'Appearance',
-    tocTitle: 'On this page',
-    copy: 'Copy',
-    copied: 'Copied',
-    expandCode: 'Show Code',
-    collapseCode: 'Hide Code',
-    prevDoc: 'Previous',
-    nextDoc: 'Next',
-    filterComponents: 'Filter 34 components…',
-    noResults: 'No matching docs or components',
-    searchTitle: 'Search guides, recipes, or 34 built-in components…',
+    navRecipes: 'Showcase',
+    openPanel: 'Live Panel',
+    grpForm: 'Form',
+    grpData: 'Data',
+    grpLayout: 'Layout',
+    grpOverlay: 'Overlay',
+    all34: 'INDEX',
+    matrixPlaceholder: 'Filter all components...',
+    escHint: 'Press ESC to close · Click any component',
+    heroTitle: 'Precision In-App\nBusiness DevTools',
+    heroSub: 'Zero UI dependencies, Shadow DOM isolated, < 35KB gzip. One-line setup for Native, Vue 3 & React 18+ with 4 pixel mascots and 35 primitives.',
+    ctaStart: '3-Min Quick Start →',
+    ctaComp: 'Browse 35 Components',
+    ctaPulse: 'Telemetry Pulse ✦',
+    squadTitle: 'Pick Your Pixel Mascot Probe (Click to Sync Code)',
+    coreSpecs: 'Core Specs',
+    specIso: 'Shadow DOM isolation · Strict CSP compliant',
+    specComp: '35 built-in components · 5 themes × Dark/Light',
+    apiTitle: '01 · API Props',
+    boundaryTitle: '02 · Usage Boundaries',
+    statesTitle: '03 · Key State Scenarios',
+    ctrlLabel: 'PROPS',
+    ctrlReset: '↺ reset',
+    codeWrap: 'WRAP',
+    codeExpand: 'EXPAND',
+    codeCompact: 'COMPACT',
+    codeCopy: 'COPY',
+    codeCopied: '✓ COPIED',
+    guideEyebrow: '02 / INTEGRATION GUIDE',
+    guideTitle: 'Integration Guide',
+    guideSub: 'Select any chapter or step on the left to sync and highlight lines in the unified preview pane.',
+    verifyTitle: 'Live Verification',
+    scTitle: 'Live Showcase Recipes',
+    scSub: 'Trigger real business actions on the left and inspect live DevTools updates on the right.',
+    searchPlaceholder: 'Search components (Toggle / Table), guides, or actions...',
+    searchEmpty: 'No matching components, guides, or actions',
     searchHint: '↑↓ Select · Enter Open · Esc Close (isolated from DevTools ⌘K)',
-    langShort: 'EN',
-    fwNative: 'Vanilla DOM',
-    fwVue: 'Vue 3',
-    fwReact: 'React 18+'
+    noResults: 'No matching components'
   }
 } as const
 

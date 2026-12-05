@@ -1384,6 +1384,52 @@
   }
 }
 
+/* 独立 Mascot 组件宿主容器：零硬编码，复用 --rdt-launcher-ground* 地影令牌 */
+.rdt-mascot-host {
+  --rdt-mascot-size: 48px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--rdt-mascot-size);
+  flex: none;
+  user-select: none;
+  border-radius: var(--rdt-radius-sm);
+}
+
+.rdt-mascot-host > .rdt-mascot {
+  width: var(--rdt-mascot-size);
+  height: var(--rdt-mascot-size);
+}
+
+.rdt-mascot-host[data-interactive='true'] {
+  cursor: pointer;
+}
+
+.rdt-mascot-host[data-interactive='true']:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-mascot-host__ground {
+  width: calc(var(--rdt-mascot-size) * 0.72);
+  height: max(5px, calc(var(--rdt-mascot-size) * 0.14));
+  margin-top: calc(var(--rdt-mascot-size) * -0.06);
+  border-radius: 50%;
+  background: var(--rdt-launcher-ground);
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    background var(--rdt-duration-normal) var(--rdt-ease-standard),
+    transform var(--rdt-duration-normal) var(--rdt-ease-standard);
+}
+
+.rdt-mascot-host[data-active='true'] .rdt-mascot-host__ground {
+  background: var(--rdt-launcher-ground-open);
+  transform: scaleX(1.14);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rdt-mascot,
   .rdt-mascot * {

@@ -15,6 +15,8 @@ import {
   Input,
   JsonView,
   KeyValue,
+  Mascot,
+  mascotOf,
   mount,
   MultiSelect,
   Popover,
@@ -37,7 +39,9 @@ import {
   Toolbar,
   Tooltip,
   WindowControls,
-  type ComponentHandle
+  type ComponentHandle,
+  type DevtoolsAvatar,
+  type MascotMood
 } from '@rinova/devtools'
 import type { FrameworkTab } from './state'
 import { el } from './utils/ui-helpers'
@@ -97,25 +101,35 @@ function addBoolControl(
   inspector.appendChild(btn)
 }
 
-function addSelectControl<T extends string>(
+function addChoiceControl<T extends string>(
   inspector: HTMLElement,
   label: string,
   options: readonly T[],
   initial: T,
-  onChange: (val: T) => void
+  onChange: (val: T) => void,
+  formatOption?: (val: T) => string
 ): void {
-  const clean = shortControlLabel(label)
-  const select = el(
-    'select',
-    { className: 'pg-inline-select', 'aria-label': label, title: label },
-    options.map((opt) => {
-      const o = el('option', { value: opt, text: `${clean}: ${opt}` })
-      if (opt === initial) o.selected = true
-      return o
+  let current = initial
+  const group = el('div', { className: 'prop-choice-group', role: 'group', 'aria-label': label })
+  const btns: HTMLButtonElement[] = []
+  for (const opt of options) {
+    const btn = el('button', {
+      type: 'button',
+      className: 'prop-pill',
+      'aria-pressed': String(opt === current),
+      title: `${label}: ${opt}`,
+      text: formatOption ? formatOption(opt) : opt,
+      onClick: () => {
+        if (current === opt) return
+        current = opt
+        btns.forEach((b, idx) => b.setAttribute('aria-pressed', String(options[idx] === current)))
+        onChange(opt)
+      }
     })
-  )
-  select.addEventListener('change', () => onChange(select.value as T))
-  inspector.appendChild(select)
+    btns.push(btn)
+    group.appendChild(btn)
+  }
+  inspector.appendChild(group)
 }
 
 function addHintControl(inspector: HTMLElement, text: string): void {
@@ -151,7 +165,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
       return {
         mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
           let tone: 'default' | 'primary' | 'danger' | 'ghost' = 'primary'
-          let size: 'sm' | 'md' = 'md'
           let disabled = false
           let loading = false
           let confirm = false
@@ -166,7 +179,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               {
                 label: '提交变更',
                 tone,
-                size,
                 confirm,
                 onClick: () => {
                   clicks += 1
@@ -178,23 +190,19 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           // Neighbour button to showcase zero layout shift on confirm
-          trackHandle(mount(Button, { label: '取消', tone: 'default', size }, wrap), disposers)
+          trackHandle(mount(Button, { label: '取消', tone: 'default' }, wrap), disposers)
 
           const sync = () => {
             const label = confirm ? '删除环境' : '提交变更'
-            btn.setProps({ label, tone, size, disabled, loading, confirm })
+            btn.setProps({ label, tone, disabled, loading, confirm })
             onCodeUpdate({
-              native: `mount(Button, { label: '${label}', tone: '${tone}', size: '${size}'${confirm ? ", confirm: '确认删除？'" : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
-              vue: `<RdtButton label="${label}" tone="${tone}" size="${size}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
-              react: `<RdtButton label="${label}" tone="${tone}" size="${size}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`
+              native: `mount(Button, { label: '${label}', tone: '${tone}'${confirm ? ", confirm: '确认删除？'" : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
+              vue: `<RdtButton label="${label}" tone="${tone}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
+              react: `<RdtButton label="${label}" tone="${tone}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`
             })
           }
-          addSelectControl(inspector, 'tone', ['default', 'primary', 'danger', 'ghost'], tone, (v) => {
+          addChoiceControl(inspector, 'tone', ['default', 'primary', 'danger', 'ghost'], tone, (v) => {
             tone = v
-            sync()
-          })
-          addSelectControl(inspector, 'size', ['sm', 'md'], size, (v) => {
-            size = v
             sync()
           })
           addBoolControl(inspector, 'confirm (二次确认防跳变)', confirm, (v) => {
@@ -241,7 +249,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
         mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
           let value = true
           let iconOnly = false
-          let size: 'sm' | 'md' = 'md'
           let readonly = false
           let loading = false
           let disabled = false
@@ -253,7 +260,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 label: '录制网络',
                 icon: 'activity',
                 value,
-                size,
                 onChange: (next) => {
                   value = next
                   eventBadge.textContent = `onChange -> ${String(next)}`
@@ -271,27 +277,18 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               ariaLabel: iconOnly ? '录制网络' : undefined,
               icon: 'activity',
               value,
-              size,
               readonly,
               loading,
               disabled
             })
             onCodeUpdate({
-              native: `mount(Toggle, { ${iconOnly ? "ariaLabel: '录制网络'" : "label: '录制网络'"}, icon: 'activity', value: ${value}, size: '${size}'${readonly ? ', readonly: true' : ''}${loading ? ', loading: true' : ''} })`,
-              vue: `<RdtToggle ${iconOnly ? 'aria-label="录制网络"' : 'label="录制网络"'} icon="activity" v-model="recording" size="${size}"${readonly ? ' readonly' : ''} />`,
-              react: `<RdtToggle ${iconOnly ? 'ariaLabel="录制网络"' : 'label="录制网络"'} icon="activity" value={${value}} size="${size}" onChange={setRecording}${readonly ? ' readonly' : ''} />`
+              native: `mount(Toggle, { ${iconOnly ? "ariaLabel: '录制网络'" : "label: '录制网络'"}, icon: 'activity', value: ${value}${readonly ? ', readonly: true' : ''}${loading ? ', loading: true' : ''}${disabled ? ', disabled: true' : ''} })`,
+              vue: `<RdtToggle ${iconOnly ? 'aria-label="录制网络"' : 'label="录制网络"'} icon="activity" v-model="recording"${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`,
+              react: `<RdtToggle ${iconOnly ? 'ariaLabel="录制网络"' : 'label="录制网络"'} icon="activity" value={${value}} onChange={setRecording}${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`
             })
           }
-          addBoolControl(inspector, 'value (锁存开态)', value, (v) => {
-            value = v
-            sync()
-          })
           addBoolControl(inspector, '仅图标 LED 灯槽', iconOnly, (v) => {
             iconOnly = v
-            sync()
-          })
-          addSelectControl(inspector, 'size', ['sm', 'md'], size, (v) => {
-            size = v
             sync()
           })
           addBoolControl(inspector, 'readonly (只读虚线框)', readonly, (v) => {
@@ -382,7 +379,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtInput value={query} type="${type}" clearable={${clearable}} onInput={setQuery}${readonly ? ' readonly' : ''} />`
             })
           }
-          addSelectControl(inspector, 'type', ['search', 'text', 'password'], type, (v) => {
+          addChoiceControl(inspector, 'type', ['search', 'text', 'password'], type, (v) => {
             type = v
             sync()
           })
@@ -514,7 +511,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtTag text="${txt}" tone="${tone}" />`
             })
           }
-          addSelectControl(inspector, 'tone', ['neutral', 'ok', 'warn', 'error', 'info'], tone, (v) => {
+          addChoiceControl(inspector, 'tone', ['neutral', 'ok', 'warn', 'error', 'info'], tone, (v) => {
             tone = v
             sync()
           })
@@ -575,10 +572,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtSegmented items={items} value="${val}" onChange={setFilter}${readonly ? ' readonly' : ''} />`
             })
           }
-          addSelectControl(inspector, 'value', ['all', 'fail', 'slow'], val, (v) => {
-            val = v
-            sync()
-          })
           addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
@@ -651,10 +644,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtSwitch ariaLabel="启用 Mock 响应" value={${val}} onChange={setMock}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'value', val, (v) => {
-            val = v
-            sync()
-          })
           addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
@@ -711,10 +700,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtCheckbox label="自动脱敏请求头" checked={${checked}} indeterminate={${indeterminate}} onChange={setRedact}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'checked', checked, (v) => {
-            checked = v
-            sync()
-          })
           addBoolControl(inspector, 'indeterminate (半选)', indeterminate, (v) => {
             indeterminate = v
             sync()
@@ -767,10 +752,6 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtRadio name="dock" label="右侧停靠" checked={dock === 'right'}${readonly ? ' readonly' : ''} />`
             })
           }
-          addSelectControl(inspector, 'selected', ['right', 'bottom'], selected, (v) => {
-            selected = v
-            sync()
-          })
           addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
@@ -831,7 +812,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtCheckboxGroup label="网络采集协议" orientation="${orientation}" options={options} value={protocols} onChange={setProtocols} />`
             })
           }
-          addSelectControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
+          addChoiceControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
             orientation = v
             sync()
           })
@@ -906,7 +887,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtRadioGroup label="悬浮球像素形象" orientation="${orientation}" options={options} value={avatar} onChange={setAvatar} />`
             })
           }
-          addSelectControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
+          addChoiceControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
             orientation = v
             sync()
           })
@@ -1184,7 +1165,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtField label="网关地址" layout="${layout}"${hasError ? ' error="地址无效"' : ' hint="支持本地或灰度域名"'}>\n  <RdtInput value={url} onInput={setUrl} />\n</RdtField>`
             })
           }
-          addSelectControl(inspector, 'layout', ['vertical', 'horizontal'], layout, (v) => {
+          addChoiceControl(inspector, 'layout', ['vertical', 'horizontal'], layout, (v) => {
             layout = v
             sync()
           })
@@ -1323,10 +1304,10 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             large = v
             sync()
           })
-          addSelectControl(inspector, 'depth', ['0', '1', '2'], String(depth), (v) => {
+          addChoiceControl(inspector, 'depth', ['0', '1', '2'], String(depth), (v) => {
             depth = Number(v)
             sync()
-          })
+          }, (v) => `depth:${v}`)
           sync()
         },
         scenarios: [
@@ -1381,10 +1362,10 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtKeyValue items={items} columns={${columns}}${compact ? ' compact' : ''} />`
             })
           }
-          addSelectControl(inspector, 'columns', ['1', '2'], String(columns), (v) => {
+          addChoiceControl(inspector, 'columns', ['1', '2'], String(columns), (v) => {
             columns = Number(v)
             sync()
-          })
+          }, (v) => `${v}列`)
           addBoolControl(inspector, 'compact', compact, (v) => {
             compact = v
             sync()
@@ -1506,7 +1487,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtTabs items={items} placement="${placement}" defaultActiveKey="headers" />`
             })
           }
-          addSelectControl(inspector, 'placement', ['top', 'left'], placement, (v) => {
+          addChoiceControl(inspector, 'placement', ['top', 'left'], placement, (v) => {
             placement = v
             sync()
           })
@@ -1582,6 +1563,64 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             }
           }
         ]
+      }
+
+    case 'mascot':
+      return {
+        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+          let avatar: DevtoolsAvatar = 'faye'
+          let mood: MascotMood = 'idle'
+          let shadow = true
+          let active = true
+          const host = el('div', { style: 'display:flex;align-items:center;justify-content:center;padding:8px;' })
+          stage.appendChild(host)
+          const mascot = trackHandle(
+            mount(
+              Mascot,
+              {
+                avatar,
+                mood,
+                size: 72,
+                shadow,
+                active,
+                interactive: true,
+                onClick: () => {
+                  eventBadge.textContent = `onClick -> ${avatar} (${mood})`
+                }
+              },
+              host
+            ),
+            disposers
+          )
+          const sync = () => {
+            mascot.patchProps({ avatar, mood, shadow, active })
+            onCodeUpdate({
+              native: `mount(Mascot, { avatar: '${avatar}', mood: '${mood}', shadow: ${shadow}, active: ${active}, interactive: true })`,
+              vue: `<RdtMascot avatar="${avatar}" mood="${mood}"${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`,
+              react: `<RdtMascot avatar="${avatar}" mood="${mood}"${shadow ? ' shadow' : ''}${active ? ' active' : ''} interactive />`
+            })
+          }
+          addChoiceControl(inspector, 'avatar', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
+            avatar = v
+            if (v === 'faye') mascotOf(mascot.el)?.enter()
+            else mascotOf(mascot.el)?.react('wave')
+            sync()
+          })
+          addChoiceControl(inspector, 'mood', ['idle', 'happy', 'surprised', 'alert', 'sleep'], mood, (v) => {
+            mood = v
+            sync()
+          })
+          addBoolControl(inspector, 'shadow', shadow, (v) => {
+            shadow = v
+            sync()
+          })
+          addBoolControl(inspector, 'active', active, (v) => {
+            active = v
+            sync()
+          })
+          sync()
+        },
+        scenarios: []
       }
 
     // ---------- 布局 (9) ----------
@@ -1665,7 +1704,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtTitleBar appName="Rinova Store" envLabel="DEV" pageTitle="网络 · Network" avatar="${avatar}" />`
             })
           }
-          addSelectControl(inspector, 'avatar (像素品牌标)', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
+          addChoiceControl(inspector, 'avatar', ['faye', 'prince', 'princess', 'cat'], avatar, (v) => {
             avatar = v
             sync()
           })
@@ -1843,26 +1882,19 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     case 'scroll-area':
       return {
         mountLive({ stage, inspector, onCodeUpdate, disposers }) {
-          let maxHeight = 140
+          const maxHeight = 140
           const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;background:var(--rdt-surface);padding:6px;' })
           stage.appendChild(wrap)
           const rows = Array.from({ length: 14 }, (_, i) =>
             h('div', { style: 'padding:6px 10px;border-bottom:1px solid var(--rdt-border-subtle);font-size:12px;', text: `日志行 #${i + 1} · GET /api/orders -> 200 OK` })
           )
-          const sa = trackHandle(mount(ScrollArea, { content: rows, maxHeight, ariaLabel: '示例滚动区' }, wrap), disposers)
-          const sync = () => {
-            sa.setProps({ content: rows, maxHeight, ariaLabel: '示例滚动区' })
-            onCodeUpdate({
-              native: `mount(ScrollArea, { maxHeight: ${maxHeight}, content: rows })`,
-              vue: `<RdtScrollArea :max-height="${maxHeight}">...</RdtScrollArea>`,
-              react: `<RdtScrollArea maxHeight={${maxHeight}}>...</RdtScrollArea>`
-            })
-          }
-          addSelectControl(inspector, 'maxHeight', ['100', '140', '200'], String(maxHeight), (v) => {
-            maxHeight = Number(v)
-            sync()
+          trackHandle(mount(ScrollArea, { content: rows, maxHeight, ariaLabel: '示例滚动区' }, wrap), disposers)
+          onCodeUpdate({
+            native: `mount(ScrollArea, { maxHeight: 140, content: rows })`,
+            vue: `<RdtScrollArea :max-height="140">...</RdtScrollArea>`,
+            react: `<RdtScrollArea maxHeight={140}>...</RdtScrollArea>`
           })
-          sync()
+          addHintControl(inspector, '6px 主题化细滑块（透明轨道 + 悬停提亮）')
         },
         scenarios: [
           {
@@ -1921,7 +1953,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtSplitter direction="${direction}" height={240} defaultSize={220} first={list} second={detail} />`
             })
           }
-          addSelectControl(inspector, 'direction', ['horizontal', 'vertical'], direction, (v) => {
+          addChoiceControl(inspector, 'direction', ['horizontal', 'vertical'], direction, (v) => {
             direction = v
             sync()
           })
@@ -1963,10 +1995,10 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtGrid columns={${columns}} gap="sm">\n  <RdtGridItem colSpan="full">...</RdtGridItem>\n</RdtGrid>`
             })
           }
-          addSelectControl(inspector, 'columns', ['1', '2', '3'], String(columns), (v) => {
+          addChoiceControl(inspector, 'columns', ['1', '2', '3'], String(columns), (v) => {
             columns = Number(v)
             sync()
-          })
+          }, (v) => `${v}列`)
           sync()
         },
         scenarios: [
@@ -2003,7 +2035,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`
             })
           }
-          addSelectControl(inspector, 'placement', ['top', 'bottom', 'left', 'right'], placement, (v) => {
+          addChoiceControl(inspector, 'placement', ['top', 'bottom', 'left', 'right'], placement, (v) => {
             placement = v
             sync()
           })
@@ -2054,7 +2086,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtPopover placement="${placement}" trigger={<RdtButton label="展开" />} content={<div>气泡内容</div>} />`
             })
           }
-          addSelectControl(inspector, 'placement', ['bottom', 'top', 'right'], placement, (v) => {
+          addChoiceControl(inspector, 'placement', ['bottom', 'top', 'right'], placement, (v) => {
             placement = v
             sync()
           })
@@ -2174,11 +2206,11 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtDialog title="确认操作" confirmTone="${confirmTone}" modal="${modal}" open={open} onOpenChange={setOpen}>...</RdtDialog>`
             })
           }
-          addSelectControl(inspector, 'confirmTone', ['primary', 'danger'], confirmTone, (v) => {
+          addChoiceControl(inspector, 'confirmTone', ['primary', 'danger'], confirmTone, (v) => {
             confirmTone = v
             sync()
           })
-          addSelectControl(inspector, 'modal', ['page', 'panel'], modal, (v) => {
+          addChoiceControl(inspector, 'modal', ['page', 'panel'], modal, (v) => {
             modal = v
             sync()
           })

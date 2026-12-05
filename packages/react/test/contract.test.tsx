@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
-  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
+  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMascot, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
   RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
   RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
@@ -65,6 +65,7 @@ it('covers official React wrappers with props, slots and events', () => {
       {/* @ts-expect-error 缩小已移除（交互设计 6.2），传入 collapsed 应报类型错误 */}
       <RdtWindowControls collapsed={false} />
       <RdtSideNav ariaLabel="导航" />
+      <RdtMascot avatar="faye" size={48} shadow />
       <RdtEmpty text="暂无" compact />
       <RdtDialog label="打开" title="标题">正文</RdtDialog>
       <RdtDatePicker ariaLabel="日期" />
@@ -92,6 +93,7 @@ it('covers official React wrappers with props, slots and events', () => {
   expect(node.querySelector('.rdt-title-bar')).not.toBeNull()
   expect(node.querySelector('.rdt-window-controls')).not.toBeNull()
   expect(node.querySelector('.rdt-rail')).not.toBeNull()
+  expect(node.querySelector('.rdt-mascot-host')).not.toBeNull()
   expect(node.querySelector('.rdt-empty--compact')?.textContent).toContain('暂无')
   expect(node.querySelector('.rdt-dialog-trigger')).not.toBeNull()
   expect(node.querySelector('.rdt-code-editor')?.classList.contains('is-bare')).toBe(true)

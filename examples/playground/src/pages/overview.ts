@@ -1,131 +1,260 @@
-import { getState, navigate } from '../state'
-import { copyToClipboard, el, renderFrameworkCodeCard, triggerCopyFeedback } from '../utils/ui-helpers'
+import {
+  Mascot,
+  mascotOf,
+  mount,
+  type ComponentHandle,
+  type DevtoolsAvatar,
+  type MascotProps
+} from '@rinova/devtools'
+import { getState, navigate, subscribeState, uiText, updatePreferences, type FrameworkTab } from '../state'
+import { createCodePane } from '../utils/code-pane'
+import { MASCOT_IDS, MASCOT_META } from '../utils/mascots'
+import { el } from '../utils/ui-helpers'
 
-export function renderOverviewPage(_disposers?: Array<() => void>, heroStagger = false): HTMLElement {
-  const s = getState()
-  const installCmd = 'pnpm add @rinova/devtools'
-  const copyBtn = el('button', {
-    type: 'button',
-    className: 'pg-install-box__copy',
-    text: '复制',
-    onClick: async () => {
-      if (await copyToClipboard(installCmd)) {
-        triggerCopyFeedback(copyBtn, '复制')
-      }
-    }
-  })
+function buildOverviewCodes(avatar: DevtoolsAvatar, theme: string, mode: string): {
+  code: Record<FrameworkTab, string>
+  highlightLines: Partial<Record<FrameworkTab, number[]>>
+} {
+  return {
+    code: {
+      native: `import { createDevtools } from '@rinova/devtools'
 
-  const badge = el('span', { className: `pg-pill-badge${heroStagger ? ' pg-stagger-1' : ''}` }, [
-    el('span', { className: 'pg-pill-dot' }),
-    el('span', { text: '框架无关 · 零 UI 依赖' })
-  ])
-
-  const titleGroup = el('div', { className: heroStagger ? 'pg-stagger-2' : '' }, [
-    el('h1', { className: 'pg-hero-center__title', text: '面向业务的应用内调试台' }),
-    el('p', {
-      className: 'pg-hero-center__sub',
-      text: '一行代码接入 Native、Vue 3 与 React 18+，内置 6 大面板与 34 个原生组件'
-    })
-  ])
-
-  const actions = el('div', { className: `pg-hero-center__actions${heroStagger ? ' pg-stagger-3' : ''}` }, [
-    el('button', {
-      type: 'button',
-      className: 'pg-btn-primary',
-      text: '快速开始 →',
-      onClick: () => navigate({ section: 'guide', slug: 'quickstart' })
-    }),
-    el('div', { className: 'pg-install-box' }, [
-      el('span', {}, [
-        el('span', { className: 'pg-install-box__dollar', text: '$' }),
-        el('span', { text: installCmd })
-      ]),
-      copyBtn
-    ])
-  ])
-
-  const hero = el('section', { className: 'pg-hero-center' }, [badge, titleGroup, actions])
-
-  const codeCard = el('section', { className: `pg-overview-code${heroStagger ? ' pg-stagger-4' : ''}` }, [
-    renderFrameworkCodeCard({
-      rightMeta: 'Shadow DOM 隔离 · < 35KB gzip',
-      showCopy: false,
-      code: {
-        native: `import { createDevtools } from '@rinova/devtools'
 createDevtools({
-  appName: 'Order Console', theme: '${s.theme}', themeMode: '${s.mode}'
+  appName: 'Order Console',
+  avatar: '${avatar}', // faye | prince | princess | cat
+  theme: '${theme}',
+  themeMode: '${mode}'
 }).mount()`,
-        vue: `import { createRinovaDevtools } from '@rinova/devtools-vue'
-app.use(createRinovaDevtools({
-  appName: 'Order Console', theme: '${s.theme}', themeMode: '${s.mode}'
-}))`,
-        react: `import { DevtoolsProvider } from '@rinova/devtools-react'
-<DevtoolsProvider appName="Order Console" theme="${s.theme}" themeMode="${s.mode}">
-  <App />
-</DevtoolsProvider>`
-      }
-    })
-  ])
+      vue: `<script setup lang="ts">
+import { RinovaDevTools } from '@rinova/devtools-vue'
+</script>
 
-  const entries: Array<{
-    tag: string
-    color: string
-    title: string
-    desc: string
-    linkLabel: string
-    route: { section: 'guide' | 'recipes' | 'components'; slug: string }
-  }> = [
-    {
-      tag: '01 / 接入指南',
-      color: 'var(--rdt-accent-text)',
-      title: '三端快速接入',
-      desc: '安装、配置持久化、快捷动作与 CSP 隔离',
-      linkLabel: '进入指南',
-      route: { section: 'guide', slug: 'quickstart' }
+<template>
+  <RinovaDevTools title="Order Console" avatar="${avatar}" theme="${theme}" />
+</template>`,
+      react: `import { RinovaDevTools } from '@rinova/devtools-react'
+
+export function App() {
+  return (
+    <RinovaDevTools title="Order Console" avatar="${avatar}" theme="${theme}" />
+  )
+}`
     },
-    {
-      tag: '02 / 实战案例',
-      color: 'var(--rdt-ok)',
-      title: '4 大业务场景',
-      desc: '多环境联调、接口诊断、日志存储与插件',
-      linkLabel: '体验案例',
-      route: { section: 'recipes', slug: 'env-config' }
-    },
-    {
-      tag: '03 / 内置组件',
-      color: 'var(--rdt-syn-boolean)',
-      title: '34 个独立文档',
-      desc: '表单 15 · 数据 6 · 布局 9 · 浮层 4',
-      linkLabel: '浏览组件',
-      route: { section: 'components', slug: 'button' }
+    highlightLines: {
+      native: [5],
+      vue: [6],
+      react: [5]
     }
-  ]
+  }
+}
 
-  const entryGrid = el(
-    'section',
-    { className: `pg-entry-grid${heroStagger ? ' pg-stagger-4' : ''}` },
-    entries.map((item) =>
-      el(
+export function renderOverviewPage(disposers: Array<() => void>, heroStagger = false): HTMLElement {
+  const s = getState()
+  const isEn = s.locale === 'en-US'
+
+  const heroTitle = el('h1', { className: 'doc-h1 stagger s2', text: uiText('heroTitle') })
+  const heroSub = el('p', { className: 'doc-p stagger s2', text: uiText('heroSub') })
+
+  const heroBadge = el('span', { id: 'heroAvatarBadge', className: 'stage-bar__badge' })
+  const radarWrap = el('div', { className: 'radar-wrap' })
+  const radarRing = el('div', { className: 'radar-ring' })
+  const heroMountHost = el('div', { className: 'hero-mascot-slot' })
+  radarWrap.append(radarRing, heroMountHost)
+  const heroCaption = el('div', { className: 'hero-caption' })
+
+  const triggerTelemetry = () => {
+    radarWrap.classList.remove('pulsing')
+    void radarWrap.offsetWidth
+    radarWrap.classList.add('pulsing')
+    mascotOf(heroMascot.el)?.react(MASCOT_META[getState().avatar].reaction)
+  }
+
+  const heroMascot = mount(
+    Mascot,
+    {
+      avatar: s.avatar,
+      mood: 'idle',
+      size: 84,
+      shadow: true,
+      active: true,
+      interactive: true,
+      ariaLabel: MASCOT_META[s.avatar].name,
+      onClick: () => {
+        radarWrap.classList.remove('pulsing')
+        void radarWrap.offsetWidth
+        radarWrap.classList.add('pulsing')
+      }
+    },
+    heroMountHost
+  )
+  disposers.push(() => heroMascot.dispose())
+
+  const initialCodes = buildOverviewCodes(s.avatar, s.theme, s.mode)
+  const codePane = createCodePane({
+    code: initialCodes.code,
+    highlightLines: initialCodes.highlightLines
+  })
+  disposers.push(() => codePane.dispose())
+
+  const paintHeroCaption = (avatar: DevtoolsAvatar, reactOnSwap: boolean) => {
+    const m = MASCOT_META[avatar]
+    heroMascot.patchProps({ avatar, ariaLabel: m.name })
+    if (reactOnSwap) {
+      const inst = mascotOf(heroMascot.el)
+      if (avatar === 'faye') inst?.enter()
+      else inst?.react(m.reaction)
+    }
+    heroBadge.textContent = `AVATAR: ${m.name.toUpperCase()} · ONLINE`
+    const roleLabel = isEn ? m.roleEn : m.roleZh
+    heroCaption.replaceChildren(
+      el('strong', { style: 'color:var(--text);', text: m.name }),
+      el('span', { text: `· ${roleLabel}` })
+    )
+  }
+
+  const cardMap = new Map<DevtoolsAvatar, HTMLButtonElement>()
+  const cardHandles = new Map<DevtoolsAvatar, ComponentHandle<MascotProps, { click: MouseEvent }, HTMLElement>>()
+
+  const squadGrid = el(
+    'div',
+    { className: 'mascot-squad' },
+    MASCOT_IDS.map((id) => {
+      const m = MASCOT_META[id]
+      const avatarBox = el('div', { className: 'm-avatar-wrap' })
+      const handle = mount(
+        Mascot,
+        {
+          avatar: id,
+          mood: 'idle',
+          size: 48,
+          shadow: true,
+          active: id === s.avatar
+        },
+        avatarBox
+      )
+      disposers.push(() => handle.dispose())
+      cardHandles.set(id, handle)
+
+      const card = el(
         'button',
         {
           type: 'button',
-          className: 'pg-entry-col',
-          onClick: () => navigate(item.route)
+          className: id === s.avatar ? 'mascot-card active' : 'mascot-card',
+          onClick: () => {
+            const changedAvatar = getState().avatar !== id
+            if (changedAvatar) {
+              updatePreferences({ avatar: id })
+            }
+            cardMap.forEach((c, cid) => {
+              c.classList.toggle('active', cid === id)
+              cardHandles.get(cid)?.patchProps({ active: cid === id })
+            })
+            mascotOf(handle.el)?.react(m.reaction)
+            paintHeroCaption(id, true)
+            radarWrap.classList.remove('pulsing')
+            void radarWrap.offsetWidth
+            radarWrap.classList.add('pulsing')
+            if (!changedAvatar) {
+              const cur = getState()
+              const nextCodes = buildOverviewCodes(id, cur.theme, cur.mode)
+              codePane.update({
+                code: nextCodes.code,
+                highlightLines: nextCodes.highlightLines,
+                flashLines: nextCodes.highlightLines
+              })
+            }
+          }
         },
         [
-          el('span', { className: 'pg-entry-col__tag', style: `color:${item.color};`, text: item.tag }),
-          el('span', { className: 'pg-entry-col__title', text: item.title }),
-          el('span', { className: 'pg-entry-col__desc', text: item.desc }),
-          el('span', { className: 'pg-entry-col__link' }, [
-            el('span', { text: item.linkLabel }),
-            el('span', { className: 'pg-entry-arrow', text: '→' })
-          ])
+          avatarBox,
+          el('div', { className: 'm-name', text: m.name }),
+          el('div', { className: 'm-role', text: isEn ? m.roleEn : m.roleZh })
         ]
       )
-    )
+      cardMap.set(id, card)
+      return card
+    })
   )
 
-  return el('main', { className: 'pg-shell-single' }, [
-    el('div', { className: 'pg-overview' }, [hero, codeCard, entryGrid])
+  paintHeroCaption(s.avatar, false)
+
+  const offSub = subscribeState((next, changed) => {
+    if (changed.avatar || changed.theme || changed.mode) {
+      const nextCodes = buildOverviewCodes(next.avatar, next.theme, next.mode)
+      codePane.update({
+        code: nextCodes.code,
+        highlightLines: nextCodes.highlightLines,
+        flashLines: changed.avatar ? nextCodes.highlightLines : undefined
+      })
+      if (changed.avatar) {
+        cardMap.forEach((c, cid) => {
+          c.classList.toggle('active', cid === next.avatar)
+          cardHandles.get(cid)?.patchProps({ active: cid === next.avatar })
+        })
+        paintHeroCaption(next.avatar, true)
+      }
+    }
+  })
+  disposers.push(offSub)
+
+  const docCol = el('div', { className: 'doc-col' }, [
+    el('div', { className: 'eyebrow stagger s1', text: '01 / OVERVIEW · @rinova/devtools M5' }),
+    heroTitle,
+    heroSub,
+    el('div', { className: 'ov-actions stagger s3' }, [
+      el('button', {
+        type: 'button',
+        className: 'ov-btn ov-btn-pri',
+        text: uiText('ctaStart'),
+        onClick: () => navigate({ section: 'guide', slug: 'quickstart' })
+      }),
+      el('button', {
+        type: 'button',
+        className: 'ov-btn',
+        text: uiText('ctaComp'),
+        onClick: () => navigate({ section: 'components', slug: 'toggle' })
+      }),
+      el('button', {
+        type: 'button',
+        className: 'ov-btn',
+        text: uiText('ctaPulse'),
+        onClick: () => triggerTelemetry()
+      })
+    ]),
+    el('div', { className: 'spec-block stagger s4', style: 'margin-top:8px;' }, [
+      el('div', { className: 'spec-h2', text: uiText('squadTitle') }),
+      squadGrid
+    ]),
+    el('div', { className: 'spec-block stagger s4' }, [
+      el('div', { className: 'spec-h2', text: uiText('coreSpecs') }),
+      el('div', { className: 'prop-list' }, [
+        el('div', { className: 'prop-row' }, [
+          el('div', { className: 'prop-name', text: 'Adapters' }),
+          el('div', { className: 'prop-desc', text: 'Native DOM · Vue 3 · React 18+' })
+        ]),
+        el('div', { className: 'prop-row' }, [
+          el('div', { className: 'prop-name', text: 'Isolation' }),
+          el('div', { className: 'prop-desc', text: uiText('specIso') })
+        ]),
+        el('div', { className: 'prop-row' }, [
+          el('div', { className: 'prop-name', text: 'Components' }),
+          el('div', { className: 'prop-desc', text: uiText('specComp') })
+        ])
+      ])
+    ])
   ])
+
+  const stageCol = el('div', { className: 'stage-col' }, [
+    el('div', { className: 'stage-bar' }, [
+      el('span', { text: 'LIVE MASCOT TELEMETRY' }),
+      heroBadge
+    ]),
+    el('div', { className: 'hero-mascot-stage' }, [
+      radarWrap,
+      heroCaption
+    ]),
+    codePane.el
+  ])
+
+  return el('div', { className: heroStagger ? 'split-doc stagger-on' : 'split-doc' }, [docCol, stageCol])
 }

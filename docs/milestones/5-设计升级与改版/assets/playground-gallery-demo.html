@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default" data-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · Playground 方案 D（悬浮岛 + 实时组件画廊）</title>
+  <style>
+    /* ================= M5 v2 Spatial Gallery Tokens ================= */
+    :root {
+      --dur-instant: 80ms;
+      --dur-fast: 140ms;
+      --dur-normal: 200ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --ui-scale: 1;
+    }
+
+    html[data-size="sm"] { --ui-scale: 0.92; }
+    html[data-size="md"] { --ui-scale: 1; }
+    html[data-size="lg"] { --ui-scale: 1.08; }
+
+    html[data-mode="dark"] {
+      --bg: #0B0D12;
+      --surface: #131720;
+      --surface-hover: #181D29;
+      --surface-glass: rgba(20, 24, 32, 0.78);
+      --inset: #090B0F;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --highlight-top: rgba(255, 255, 255, 0.10);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --dot: rgba(255, 255, 255, 0.07);
+      --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    html[data-mode="light"] {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --surface-hover: #F8FAFC;
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --inset: #F1F3F7;
+      --border: #E3E7EF;
+      --border-strong: #CBD5E1;
+      --highlight-top: rgba(255, 255, 255, 0.95);
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #7C8696;
+      --dot: rgba(15, 23, 42, 0.07);
+      --shadow-dock: 0 14px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] { --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.14); --accent-border: rgba(59,130,246,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #2563EB; --accent-soft: #EFF6FF; }
+    html[data-theme="emerald"] { --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.14); --accent-border: rgba(16,185,129,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #059669; --accent-soft: #ECFDF5; }
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.14); --accent-border: rgba(139,92,246,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #7C3AED; --accent-soft: #F5F3FF; }
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.14); --accent-border: rgba(245,158,11,0.44); --accent-fg: #0E1117; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: #FFFBEB; }
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.15); --accent-border: rgba(148,163,184,0.42); --accent-fg: #0E1117; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: #F1F5F9; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 110px;
+      transition: background-color 200ms var(--ease-std), color 200ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= FLOATING TOP NAV ISLAND (No Heavy Full-Width Bar!) ================= */
+    .top-island-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+    .top-island {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 46px;
+      padding: 0 8px 0 14px;
+      border-radius: 99px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--highlight-top), var(--shadow-dock);
+    }
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: none; border: none; color: var(--text);
+      font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+      padding-right: 10px; border-right: 1px solid var(--border); margin-right: 4px;
+    }
+    .brand-sq {
+      width: 18px; height: 18px; border-radius: 5px; background: var(--accent);
+      display: grid; place-items: center;
+    }
+    .island-nav {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 99px;
+      cursor: pointer; font-family: inherit;
+      transition: all var(--dur-fast) var(--ease-std);
+    }
+    .island-nav:hover { color: var(--text); }
+    .island-nav.active {
+      background: var(--accent-soft); color: var(--accent-text); font-weight: 600;
+    }
+    .island-cmd {
+      margin-left: 6px;
+      height: 30px; padding: 0 12px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--inset);
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11px;
+      cursor: pointer; transition: border-color var(--dur-fast), color var(--dur-fast);
+    }
+    .island-cmd:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* ================= MAIN CONTAINER ================= */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 0;
+    }
+    .view { display: none; animation: fadeUp 200ms var(--ease-enter); }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ================= VIEW: VISUAL GALLERY (34 Live Cards, No Sidebar Clutter!) ================= */
+    .gal-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 20px; margin-bottom: 28px;
+    }
+    .gal-title { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; }
+    .gal-sub { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-pill {
+      padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; transition: all var(--dur-fast);
+    }
+    .f-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .f-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+    /* Live Component Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .comp-card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: inset 0 1px 0 var(--highlight-top);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--dur-normal) var(--ease-spring), border-color var(--dur-fast);
+    }
+    .comp-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .card-stage {
+      height: 156px;
+      background: var(--inset);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-stage-inner {
+      transform: scale(var(--ui-scale));
+      transition: transform var(--dur-normal) var(--ease-spring);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-meta {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .card-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .card-zh { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card-open {
+      font-size: 11.5px; color: var(--accent-text); font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Live Mini Primitives inside Cards */
+    .rdt-btn {
+      height: 32px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; transition: all var(--dur-fast);
+    }
+    .rdt-btn-primary {
+      background: var(--accent); color: var(--accent-fg); border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); font-weight: 600;
+    }
+    .rdt-btn:active { transform: scale(0.96); }
+
+    .rdt-toggle {
+      height: 34px; padding: 0 12px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--highlight-top), 0 2px 0 var(--border-strong);
+      color: var(--text-muted); display: inline-flex; align-items: center; gap: 10px;
+      font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all var(--dur-normal) var(--ease-spring);
+    }
+    .rdt-toggle.on {
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text);
+      font-weight: 600; transform: translateY(1px); box-shadow: none;
+    }
+    .m-track { width: 24px; height: 13px; border-radius: 99px; background: var(--inset); border: 1px solid var(--border); position: relative; transition: all var(--dur-normal); }
+    .m-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); position: absolute; top: 1px; left: 1.5px; transition: transform var(--dur-normal) var(--ease-spring); }
+    .rdt-toggle.on .m-track { background: var(--accent); border-color: var(--accent); }
+    .rdt-toggle.on .m-thumb { background: #FFF; transform: translateX(10px); }
+
+    .rdt-switch {
+      width: 38px; height: 22px; border-radius: 99px; background: var(--surface);
+      border: 1px solid var(--border-strong); position: relative; cursor: pointer; transition: all var(--dur-normal);
+    }
+    .rdt-switch::after {
+      content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--text-dim);
+      position: absolute; top: 2px; left: 2px; transition: transform var(--dur-normal) var(--ease-spring);
+    }
+    .rdt-switch.on { background: var(--accent); border-color: var(--accent); }
+    .rdt-switch.on::after { background: #FFF; transform: translateX(16px); }
+
+    .rdt-input {
+      height: 32px; width: 180px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font-size: 12.5px; outline: none; font-family: inherit;
+    }
+    .rdt-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .rdt-seg {
+      display: inline-flex; padding: 2px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .rdt-seg button {
+      border: none; background: transparent; color: var(--text-muted); font-size: 12px;
+      padding: 4px 10px; border-radius: 5px; cursor: pointer; font-family: inherit;
+    }
+    .rdt-seg button.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    .rdt-tag {
+      padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 500;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-text);
+    }
+
+    /* ================= SLIDE-OVER COMPONENT DETAIL DRAWER ================= */
+    .drawer-bd {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity var(--dur-normal);
+    }
+    .drawer-bd.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 12px; right: 12px; bottom: 12px; width: 640px; max-width: calc(100vw - 24px);
+      z-index: 90; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--highlight-top), var(--shadow-dock);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(104%); transition: transform 240ms var(--ease-enter);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 18px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .close-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--inset); color: var(--text-muted); cursor: pointer; font-size: 15px;
+    }
+    .close-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* ================= FLOATING BOTTOM CONTROL DOCK ================= */
+    .bottom-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      height: 44px;
+      padding: 0 10px 0 16px;
+      border-radius: 99px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--highlight-top), var(--shadow-dock);
+    }
+    .dock-sep { width: 1px; height: 18px; background: var(--border); }
+    .dots { display: flex; gap: 7px; align-items: center; }
+    .dot {
+      width: 13px; height: 13px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+    .dot:hover { transform: scale(1.22); }
+    .dot.active { border-color: var(--text); }
+    .dock-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11.5px; padding: 4px 8px; border-radius: 99px; cursor: pointer;
+      transition: all var(--dur-fast);
+    }
+    .dock-btn:hover { color: var(--text); }
+    .dock-btn.active { background: var(--inset); color: var(--text); font-weight: 600; }
+    .dock-cta {
+      height: 30px; padding: 0 14px; border-radius: 99px;
+      background: var(--accent); color: var(--accent-fg); border: none;
+      font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+
+    /* Editorial Overview & Showcase */
+    .hero-ed { text-align: center; max-width: 720px; margin: 36px auto 48px; }
+    .hero-ed h1 { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px; }
+    .hero-ed p { font-size: 16px; color: var(--text-muted); margin-bottom: 26px; }
+    .code-pre {
+      padding: 16px 18px; border-radius: 10px; background: var(--inset); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); line-height: 1.7; text-align: left;
+    }
+
+    @media (max-width: 900px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .gallery-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING TOP NAV ISLAND -->
+  <div class="top-island-wrap">
+    <nav class="top-island">
+      <button class="brand-chip" onclick="go('overview')">
+        <span class="brand-sq">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <rect width="10" height="6" rx="1.2" fill="#EDF2F7"/>
+            <rect x="2" y="2" width="2" height="2" fill="#0E1117"/>
+            <rect x="6" y="2" width="2" height="2" fill="#0E1117"/>
+          </svg>
+        </span>
+        @rinova/devtools
+      </button>
+      <button class="island-nav" data-v="overview" onclick="go('overview')">总览</button>
+      <button class="island-nav" data-v="guide" onclick="go('guide')">接入</button>
+      <button class="island-nav" data-v="showcase" onclick="go('showcase')">实战</button>
+      <button class="island-nav active" data-v="gallery" onclick="go('gallery')">组件 34</button>
+      <button class="island-cmd" onclick="openDrawer('Toggle', '锁存开关')">⌘K</button>
+    </nav>
+  </div>
+
+  <main class="container">
+    <!-- ==================== 1. VISUAL LIVE GALLERY (Signature of Plan D!) ==================== -->
+    <section class="view active" id="view-gallery">
+      <div class="gal-head">
+        <div>
+          <h1 class="gal-title">34 个内置组件画廊</h1>
+          <p class="gal-sub">每张卡片都是可现场操作的真实组件——点击底部悬浮坞切换 5 套主题，全墙瞬间同步换肤。</p>
+        </div>
+        <div class="filter-pills">
+          <button class="f-pill active" onclick="filterCards('all', this)">全部 34</button>
+          <button class="f-pill" onclick="filterCards('form', this)">表单 15</button>
+          <button class="f-pill" onclick="filterCards('data', this)">数据 6</button>
+          <button class="f-pill" onclick="filterCards('layout', this)">布局 9</button>
+          <button class="f-pill" onclick="filterCards('overlay', this)">浮层 4</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="galGrid">
+        <!-- Card 1: Toggle -->
+        <div class="comp-card" data-cat="form">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <button class="rdt-toggle on" onclick="this.classList.toggle('on')">
+                <span>录制请求</span><span class="m-track"><span class="m-thumb"></span></span>
+              </button>
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Toggle', '锁存开关')">
+            <div class="card-name">Toggle <span class="card-zh">锁存开关</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Button -->
+        <div class="comp-card" data-cat="form">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <button class="rdt-btn rdt-btn-primary">保存配置</button>
+              <button class="rdt-btn" onclick="this.textContent = this.textContent==='清空' ? '确认清空？' : '清空'">清空</button>
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Button', '按钮')">
+            <div class="card-name">Button <span class="card-zh">按钮</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Switch -->
+        <div class="comp-card" data-cat="form">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <button class="rdt-switch on" onclick="this.classList.toggle('on')"></button>
+              <span style="font-size:12.5px; color:var(--text-muted);">保留日志</span>
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Switch', '开关')">
+            <div class="card-name">Switch <span class="card-zh">开关</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Input -->
+        <div class="comp-card" data-cat="form">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <input class="rdt-input" value="/api/checkout" placeholder="过滤 URL..." />
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Input', '输入框')">
+            <div class="card-name">Input <span class="card-zh">输入框</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Segmented -->
+        <div class="comp-card" data-cat="form">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <div class="rdt-seg">
+                <button class="on" onclick="segClick(this)">全部</button>
+                <button onclick="segClick(this)">XHR</button>
+                <button onclick="segClick(this)">异常</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Segmented', '分段器')">
+            <div class="card-name">Segmented <span class="card-zh">分段器</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+
+        <!-- Card 6: Tag & Table -->
+        <div class="comp-card" data-cat="data">
+          <div class="card-stage">
+            <div class="card-stage-inner">
+              <span class="rdt-tag">200 OK</span>
+              <span class="rdt-tag" style="color:#10B981; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.12);">48ms</span>
+              <span class="rdt-tag" style="color:#EF4444; border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.12);">500 ERR</span>
+            </div>
+          </div>
+          <div class="card-meta" onclick="openDrawer('Table', '数据表')">
+            <div class="card-name">Table / Tag <span class="card-zh">数据展示</span></div>
+            <span class="card-open">文档 &amp; 代码 →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. OVERVIEW ==================== -->
+    <section class="view" id="view-overview">
+      <div class="hero-ed">
+        <h1>面向业务的应用内调试台</h1>
+        <p>悬浮岛式空间体验，彻底去掉厚重侧栏与冗余框架。一行接入 Native、Vue 3 与 React 18+。</p>
+        <div style="display:flex; justify-content:center; gap:12px; margin-bottom:32px;">
+          <button class="rdt-btn rdt-btn-primary" style="height:38px; padding:0 20px;" onclick="go('gallery')">探索 34 个实时组件 →</button>
+          <button class="rdt-btn" style="height:38px; padding:0 18px;" onclick="go('guide')">3 分钟接入指南</button>
+        </div>
+        <pre class="code-pre">pnpm add @rinova/devtools
+
+import { createDevTools } from '@rinova/devtools'
+createDevTools({ title: 'Order Console', theme: 'default' })</pre>
+      </div>
+    </section>
+
+    <!-- ==================== 3. GUIDE ==================== -->
+    <section class="view" id="view-guide">
+      <div style="max-width:740px; margin:0 auto;">
+        <h1 class="gal-title" style="margin-bottom:8px;">3 分钟快速接入</h1>
+        <p class="gal-sub" style="margin-bottom:24px;">无侧栏沉浸阅读模式，支持 Native / Vue 3 / React 18+。</p>
+        <pre class="code-pre" style="margin-bottom:18px;"># 安装适配器
+pnpm add @rinova/devtools-vue</pre>
+        <pre class="code-pre">&lt;script setup lang="ts"&gt;
+import { RinovaDevTools } from '@rinova/devtools-vue'
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;RinovaDevTools title="Order Console" /&gt;
+&lt;/template&gt;</pre>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SHOWCASE ==================== -->
+    <section class="view" id="view-showcase">
+      <div style="max-width:860px; margin:0 auto;">
+        <h1 class="gal-title" style="margin-bottom:8px;">实战案例 · 接口诊断</h1>
+        <p class="gal-sub" style="margin-bottom:24px;">点击下方模拟请求，实时触发异常高亮与重放能力。</p>
+        <div style="display:flex; gap:10px; margin-bottom:18px;">
+          <button class="rdt-btn rdt-btn-primary" onclick="alert('已向 DevTools 网络面板发送 200 OK 请求')">发送 200 订单</button>
+          <button class="rdt-btn" style="color:#EF4444; border-color:rgba(239,68,68,0.4);" onclick="alert('已触发 500 结算异常，面板左侧高亮红条')">触发 500 异常</button>
+        </div>
+        <pre class="code-pre">POST /api/checkout/submit   500 ERR   142ms  (Authorization: Bearer ***)
+GET  /api/orders/1024       200 OK    46ms</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER COMPONENT DETAIL DRAWER (Opens when clicking any Gallery Card!) -->
+  <div class="drawer-bd" id="drawerBd" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:18px; font-weight:700;" id="drawerTitle">Toggle · 锁存开关</div>
+        <div style="font-size:12px; color:var(--text-dim);">独立组件文档抽屉 · Native / Vue 3 / React 18+</div>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div style="padding:32px; border-radius:12px; background:var(--inset); border:1px solid var(--border); display:flex; justify-content:center; margin-bottom:20px;">
+        <button class="rdt-toggle on" onclick="this.classList.toggle('on')">
+          <span>录制请求</span><span class="m-track"><span class="m-thumb"></span></span>
+        </button>
+      </div>
+      <div style="font-size:13px; font-weight:600; margin-bottom:8px;">三端示例代码</div>
+      <pre class="code-pre" style="margin-bottom:20px;">&lt;RdtToggle v-model:pressed="recording"&gt;录制请求&lt;/RdtToggle&gt;</pre>
+      <div style="font-size:13px; font-weight:600; margin-bottom:8px;">核心属性</div>
+      <div style="font-size:12.5px; color:var(--text-muted); line-height:1.9;">
+        • <code>pressed</code> (boolean): 受控开启态，同步暴露 <code>aria-pressed</code><br/>
+        • <code>readonly</code> (boolean): S1 统一只读虚线外框，可聚焦不可切换<br/>
+        • <code>loading</code> (boolean): 异步切换中锁定滑块位置不抖动
+      </div>
+    </div>
+  </aside>
+
+  <!-- FLOATING BOTTOM CONTROL DOCK (Real-time Theme / Mode / Size!) -->
+  <div class="bottom-dock">
+    <div class="dots">
+      <button class="dot active" style="background:#3B82F6" onclick="setTheme('default', this)" title="default"></button>
+      <button class="dot" style="background:#10B981" onclick="setTheme('emerald', this)" title="emerald"></button>
+      <button class="dot" style="background:#8B5CF6" onclick="setTheme('violet', this)" title="violet"></button>
+      <button class="dot" style="background:#F59E0B" onclick="setTheme('amber', this)" title="amber"></button>
+      <button class="dot" style="background:#94A3B8" onclick="setTheme('slate', this)" title="slate"></button>
+    </div>
+    <div class="dock-sep"></div>
+    <button class="dock-btn active" id="modeBtn" onclick="toggleMode()">Dark</button>
+    <div class="dock-sep"></div>
+    <div style="display:flex; gap:2px;">
+      <button class="dock-btn" onclick="setSize('sm', this)">SM</button>
+      <button class="dock-btn active" onclick="setSize('md', this)">MD</button>
+      <button class="dock-btn" onclick="setSize('lg', this)">LG</button>
+    </div>
+    <button class="dock-cta" onclick="go('showcase')">体验面板</button>
+  </div>
+
+  <script>
+    function go(view) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.querySelectorAll('.island-nav').forEach(b => b.classList.toggle('active', b.dataset.v === view));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function filterCards(cat, btn) {
+      btn.parentElement.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#galGrid .comp-card').forEach(c => {
+        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+    function segClick(btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    }
+    function openDrawer(name, zh) {
+      document.getElementById('drawerTitle').textContent = `${name} · ${zh}`;
+      document.getElementById('drawerBd').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBd').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+    }
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next === 'dark' ? 'Dark' : 'Light';
+    }
+    function setSize(sz, btn) {
+      document.documentElement.setAttribute('data-size', sz);
+      btn.parentElement.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+  </script>
+</body>
+</html>

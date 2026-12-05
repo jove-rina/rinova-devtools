@@ -2,7 +2,7 @@ import { createElement, Fragment, useEffect, useRef, useState, type CSSPropertie
 import { createPortal } from 'react-dom'
 import {
   Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, Mascot, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
   type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
   type TableProps, type TableRowKey, type TableSort, type SectionProps, type TabsProps, type ToolbarProps, type TooltipProps
@@ -221,3 +221,4 @@ export const RdtCodeEditor = wrap(CodeEditor)
 export const RdtTitleBar = wrap(TitleBar)
 export const RdtWindowControls = wrap(WindowControls)
 export const RdtSideNav = wrap(SideNav)
+export const RdtMascot = wrap(Mascot)

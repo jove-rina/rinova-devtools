@@ -7,22 +7,18 @@ import { renderGuidePage } from './pages/guide'
 import { renderOverviewPage } from './pages/overview'
 import { renderRecipePage } from './pages/recipe'
 import {
-  closeAppearancePopover,
-  closeMobileDrawer,
+  closeMatrixDrawer,
   closeSearchModal,
-  initGlobalSearchShortcut,
-  renderNavbar,
-  restoreMobileDrawerIfOpen,
-  syncNavbarInPlace
+  createSwissShell,
+  initGlobalSearchShortcut
 } from './pages/shell'
 import { applyRootAttributes, getState, initRouter, subscribeState, type PlaygroundSection } from './state'
+import { el } from './utils/ui-helpers'
 
 const appRoot = document.getElementById('app')
 if (!appRoot) throw new Error('#app mount element missing')
 
 let activeDisposers: Array<() => void> = []
-let navbarEl: HTMLElement | null = null
-let bodySlotEl: HTMLElement | null = null
 let lastRenderedSection: PlaygroundSection | null = null
 
 function disposeActiveView(): void {
@@ -36,62 +32,65 @@ function disposeActiveView(): void {
   activeDisposers = []
 }
 
-function renderBody(animateEnter: boolean, heroStagger: boolean): void {
-  disposeActiveView()
-  const s = getState()
-  applyRootAttributes(s)
-
-  let body: HTMLElement
-  if (s.route.section === 'guide') {
-    body = renderGuidePage()
-  } else if (s.route.section === 'recipes') {
-    body = renderRecipePage(activeDisposers)
-  } else if (s.route.section === 'components') {
-    body = renderComponentDocPage(activeDisposers)
-  } else {
-    body = renderOverviewPage(activeDisposers, heroStagger)
-  }
-
-  if (animateEnter) {
-    body.classList.add('pg-page-enter')
-  }
-
-  if (!navbarEl) {
-    navbarEl = renderNavbar()
-    bodySlotEl = body
-    appRoot!.replaceChildren(navbarEl, bodySlotEl)
-  } else if (bodySlotEl) {
-    bodySlotEl.replaceWith(body)
-    bodySlotEl = body
-  }
-
-  lastRenderedSection = s.route.section
-}
-
 initDevtoolsHost()
 initRouter()
 initGlobalSearchShortcut()
 
+const shell = createSwissShell()
+const viewsHost = el('main', { className: 'views-host' })
+appRoot.replaceChildren(shell.topbar, shell.compRuler, viewsHost)
+
+function renderView(animateSectionEnter: boolean, heroStagger: boolean, componentSettle: boolean): void {
+  disposeActiveView()
+  const s = getState()
+  applyRootAttributes(s)
+
+  let viewEl: HTMLElement
+  if (s.route.section === 'guide') {
+    viewEl = renderGuidePage(activeDisposers)
+  } else if (s.route.section === 'recipes') {
+    viewEl = renderRecipePage(activeDisposers)
+  } else if (s.route.section === 'components') {
+    viewEl = renderComponentDocPage(activeDisposers, componentSettle)
+  } else {
+    viewEl = renderOverviewPage(activeDisposers, heroStagger)
+  }
+
+  if (animateSectionEnter) {
+    viewEl.classList.add('view-root')
+  }
+
+  viewsHost.replaceChildren(viewEl)
+  lastRenderedSection = s.route.section
+}
+
 subscribeState((next, changed) => {
   applyRootAttributes(next)
-  syncNavbarInPlace()
 
   if (changed.route) {
-    closeSearchModal(true)
-    closeMobileDrawer()
-    closeAppearancePopover()
+    closeSearchModal()
+    closeMatrixDrawer()
     const sectionChanged = lastRenderedSection !== next.route.section
-    renderBody(sectionChanged, next.route.section === 'overview' && sectionChanged)
+    const compChanged = !sectionChanged && next.route.section === 'components'
+    shell.sync(sectionChanged)
+    renderView(
+      sectionChanged,
+      next.route.section === 'overview' && sectionChanged,
+      compChanged
+    )
     return
   }
 
   if (changed.locale) {
-    renderBody(false, false)
-    restoreMobileDrawerIfOpen()
+    shell.sync(true)
+    renderView(false, false, false)
     return
   }
 
-  restoreMobileDrawerIfOpen()
+  if (changed.theme || changed.mode) {
+    shell.sync(true)
+  }
 })
 
-renderBody(false, true)
+shell.sync(true)
+renderView(false, true, false)

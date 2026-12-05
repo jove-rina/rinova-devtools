@@ -49,16 +49,14 @@
 | **布局（9）** | [Toolbar](./assets/components/Toolbar.svg) · [StatusBar](./assets/components/StatusBar.svg) · [TitleBar](./assets/components/TitleBar.svg) · [WindowControls](./assets/components/WindowControls.svg) · [SideNav](./assets/components/SideNav.svg) · [Section](./assets/components/Section.svg) · [ScrollArea](./assets/components/ScrollArea.svg) · [Splitter](./assets/components/Splitter.svg) · [Grid](./assets/components/Grid.svg) |
 | **浮层（4）** | [Tooltip](./assets/components/Tooltip.svg) · [Popover](./assets/components/Popover.svg) · [ContextMenu](./assets/components/ContextMenu.svg) · [Dialog](./assets/components/Dialog.svg) |
 
-### 四、全新 Playground 设计稿（5 份 SVG + 动效规范，需求 8 · 方案 B 极简版定稿）
+### 四、全新 Playground 设计稿与规范（需求 8 · 方案 E 瑞士建筑网格版终版定稿）
 
 | 编号 | 设计主题 | 说明 | 设计稿 / 文档 |
 | --- | --- | --- | --- |
-| **01** | 产品总览页 | 52px 轻顶栏（3 组控件）、居中 Hero、单块三端代码卡、无框细线入口、「外观」气泡与 Light 对照 | [01-overview.svg](./assets/playground-plan-b/01-overview.svg) |
-| **02** | 接入指南页 | 两栏去 TOC、无框 6 篇目录、代码块内嵌三端 Tab、关键行高亮与现场验证 | [02-integration-guide.svg](./assets/playground-plan-b/02-integration-guide.svg) |
-| **03** | 业务实战案例页 | 4 大案例轻切换、左侧极简业务触发按钮与折叠代码、右侧停靠真实 DevTools 面板联动 | [03-showcase-recipes.svg](./assets/playground-plan-b/03-showcase-recipes.svg) |
-| **04** | 单组件独立文档页 | 34 组件四分组目录、居中单栏、「预览 / 代码」一体化实验台、单行核心开关与极简 API 表 | [04-component-doc.svg](./assets/playground-plan-b/04-component-doc.svg) |
-| **05** | 全局检索与响应式 | `⌘K` 全站检索浮层（双焦点域隔离）及 1024px / 390px 断点极简适配 | [05-search-and-responsive.svg](./assets/playground-plan-b/05-search-and-responsive.svg) |
-| **动效** | 交互体验与动效规范 | 克制动效 Token、逐模块微交互参数、减弱动效降级与静态验收 Demo | [Playground交互体验与动效规范.md](./Playground交互体验与动效规范.md) · [motion-demo.html](./assets/playground-plan-b/motion-demo.html) |
+| **终版规范** | **方案 E（瑞士建筑网格版）设计规范** | **定稿规范**：50/50 零外层滚动分栏、44px+36px 双层瑞士顶栏、5 主题×深浅自适应选中态、全站统一 `.code-pane`、中英双语、4 像素角色总览舞台与无闪烁微动效 | [Playground方案E设计规范.md](./Playground方案E设计规范.md) |
+| **交互原型** | **方案 E 交互验收原型** | 可直接在浏览器验收全部 5 套主题 × 深浅模式、中英文、34 组件矩阵与三端代码联动的静态 Demo | [playground-swiss-demo.html](./assets/playground-swiss-demo.html) |
+| **动效基线** | 交互体验与动效规范 | 克制动效 Token、逐模块微交互参数与减弱动效降级规范 | [Playground交互体验与动效规范.md](./Playground交互体验与动效规范.md) |
+| **前期留档** | 方案 B（极简版）5 份 SVG 参考稿 | 早期极简单栏版参考视觉稿（总览 / 指南 / 案例 / 组件 / 检索响应式） | [01](./assets/playground-plan-b/01-overview.svg) · [02](./assets/playground-plan-b/02-integration-guide.svg) · [03](./assets/playground-plan-b/03-showcase-recipes.svg) · [04](./assets/playground-plan-b/04-component-doc.svg) · [05](./assets/playground-plan-b/05-search-and-responsive.svg) |
 
 ## 阶段推进与分工
 

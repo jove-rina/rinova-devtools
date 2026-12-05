@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
-  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
+  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMascot, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
   RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
   RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
@@ -58,6 +58,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
     h(RdtTitleBar, { appName: 'App', envLabel: '本地' }),
     h(RdtWindowControls, { maximized: false }),
     h(RdtSideNav, { ariaLabel: '导航' }),
+    h(RdtMascot, { avatar: 'faye', size: 48, shadow: true }),
     h(RdtEmpty, { text: '暂无', compact: true }),
     h(RdtDialog, { label: '打开', title: '标题', content: '正文' }),
     h(RdtDatePicker, { ariaLabel: '日期' }),
@@ -85,6 +86,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
   expect(container.querySelector('.rdt-title-bar')).not.toBeNull()
   expect(container.querySelector('.rdt-window-controls')).not.toBeNull()
   expect(container.querySelector('.rdt-rail')).not.toBeNull()
+  expect(container.querySelector('.rdt-mascot-host')).not.toBeNull()
   expect(container.querySelector('.rdt-empty--compact')?.textContent).toContain('暂无')
   expect(container.querySelector('.rdt-dialog-trigger')).not.toBeNull()
   expect(container.querySelector('.rdt-code-editor')?.classList.contains('is-bare')).toBe(true)

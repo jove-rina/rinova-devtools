@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · Playground 融合方案 Demo（Kanso × M5）</title>
+  <style>
+    /* ================= M5 v2 × Kanso UI Design Tokens ================= */
+    :root {
+      --dur-instant: 80ms;
+      --dur-fast: 140ms;
+      --dur-normal: 180ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "DM Sans", "PingFang SC", "Segoe UI", sans-serif;
+      --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="light"] {
+      --bg: #FAFAFB;
+      --bg-translucent: rgba(255, 255, 255, 0.90);
+      --surface: #FFFFFF;
+      --surface-subtle: #F3F5F8;
+      --inset: #F1F3F7;
+      --border: #E4E7EC;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-tertiary: #7C8696;
+      --grid-line: rgba(15, 23, 42, 0.05);
+      --highlight-top: rgba(255, 255, 255, 0.9);
+      --shadow-elevated: 0 20px 48px rgba(15, 23, 42, 0.14);
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0E1117;
+      --bg-translucent: rgba(14, 17, 23, 0.88);
+      --surface: #141820;
+      --surface-subtle: #1B212C;
+      --inset: #090B0F;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #EDF2F7;
+      --text-muted: #94A3B8;
+      --text-tertiary: #64748B;
+      --grid-line: rgba(241, 245, 249, 0.055);
+      --highlight-top: rgba(255, 255, 255, 0.08);
+      --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] { --accent: #3B82F6; --accent-hover: #60A5FA; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.14); --accent-border: rgba(59,130,246,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #2563EB; --accent-soft: #EFF6FF; }
+
+    html[data-theme="emerald"] { --accent: #10B981; --accent-hover: #34D399; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.14); --accent-border: rgba(16,185,129,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #059669; --accent-soft: #ECFDF5; }
+
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-hover: #A78BFA; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.14); --accent-border: rgba(139,92,246,0.42); --accent-fg: #FFFFFF; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #7C3AED; --accent-soft: #F5F3FF; }
+
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-hover: #FBBF24; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.14); --accent-border: rgba(245,158,11,0.42); --accent-fg: #0E1117; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: #FFFBEB; }
+
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-hover: #CBD5E1; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.16); --accent-border: rgba(148,163,184,0.42); --accent-fg: #0E1117; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: #F1F5F9; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-family: var(--font-sans); scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= Strict 3-Zone Top Bar (56px, Kanso Style) ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-translucent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 22px; height: 22px; border-radius: 5px;
+      background: var(--accent);
+      display: grid; place-items: center;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+    .brand:hover .brand-mark { transform: scale(1.06); }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      height: 100%;
+    }
+    .top-nav-btn {
+      position: relative;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0 2px;
+      transition: color var(--dur-fast) var(--ease-std);
+    }
+    .top-nav-btn:hover { color: var(--text); }
+    .top-nav-btn.active { color: var(--accent-text); font-weight: 600; }
+    .top-nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+    }
+    .search-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+    .search-trigger kbd { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); }
+
+    .btn-devtools {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-std);
+    }
+    .btn-devtools:hover { background: var(--accent); color: var(--accent-fg); }
+
+    /* ================= 3-Column Documentation Workspace ================= */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+    }
+
+    /* Left Sidebar (256px) */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .sidebar-sticky {
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-search {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-input-wrap { position: relative; }
+    .sidebar-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px 0 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--inset);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      font-family: inherit;
+    }
+    .sidebar-input:focus { border-color: var(--accent); }
+    .sidebar-search-icon {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--text-tertiary); pointer-events: none;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+    }
+    .nav-group { margin-bottom: 22px; }
+    .nav-group-title {
+      padding: 0 10px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+    }
+    .nav-item:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+    .nav-zh { font-size: 11.5px; color: var(--text-tertiary); font-weight: 400; }
+
+    /* Sidebar Footer: Theme + Dark/Light (Kanso Pattern!) */
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .theme-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+    .theme-dots { display: flex; gap: 7px; }
+    .t-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+    .t-dot:hover { transform: scale(1.15); }
+    .t-dot.active { border-color: var(--text); }
+
+    .mode-btn {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+    }
+    .mode-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 36px 48px 64px;
+    }
+    .main-inner { max-width: 860px; margin: 0 auto; }
+
+    /* Right Sticky TOC (208px) */
+    .toc {
+      width: 208px;
+      flex-shrink: 0;
+      padding: 40px 24px 0 0;
+    }
+    .toc-sticky { position: sticky; top: 88px; }
+    .toc-title { font-size: 12px; font-weight: 600; color: var(--text-tertiary); margin-bottom: 12px; }
+    .toc-list {
+      list-style: none;
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .toc-link {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--dur-fast) var(--ease-std);
+    }
+    .toc-link:hover { color: var(--accent-text); }
+
+    /* ================= Views ================= */
+    .page-view { display: none; animation: fadeIn 180ms var(--ease-enter); }
+    .page-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Unboxed Header (Kanso Signature) */
+    .doc-header {
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-line {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-tertiary); margin-bottom: 12px;
+    }
+    .doc-title-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .doc-h1 { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+    .doc-zh { font-size: 19px; font-weight: 500; color: var(--text-tertiary); }
+    .doc-summary { font-size: 15px; color: var(--text-muted); max-width: 680px; margin-bottom: 18px; }
+
+    .import-strip {
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .btn-ghost-sm {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--dur-fast) var(--ease-std);
+    }
+    .btn-ghost-sm:hover { color: var(--text); }
+    .btn-ghost-sm.copied { color: #10B981; background: rgba(16,185,129,0.14); }
+
+    /* Section Headings */
+    .sec { margin-bottom: 44px; scroll-margin-top: 84px; }
+    .sec-h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .sec-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Kanso Playground Card (Grid/Light/Dark + Stage + Props + Code) */
+    .pg-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .pg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .seg-group {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--dur-fast) var(--ease-std);
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .pg-stage {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 36px;
+      transition: background-color 180ms var(--ease-std);
+    }
+    .pg-stage.mode-grid {
+      background-color: var(--bg);
+      background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .pg-stage.mode-light { background: #FFFFFF; color: #0F172A; }
+    .pg-stage.mode-dark { background: #0B0E14; color: #F1F5F9; }
+
+    .pg-controls {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: end;
+    }
+    .ctrl-label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-tertiary); margin-bottom: 6px; }
+    .ctrl-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+
+    /* M5 Toggle Component */
+    .rdt-toggle {
+      height: 36px; padding: 0 12px; border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--highlight-top), 0 2px 0 var(--border-strong);
+      color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all var(--dur-normal) var(--ease-spring);
+    }
+    .rdt-toggle:active:not(.is-disabled):not(.is-readonly) { transform: translateY(1px) scale(0.98); }
+    .rdt-toggle.is-pressed {
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text);
+      font-weight: 600; transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .rdt-toggle.is-readonly { border-style: dashed; border-color: var(--border-strong); box-shadow: none; cursor: default; }
+    .rdt-toggle.is-disabled { opacity: 0.55; cursor: not-allowed; }
+    .mini-track { width: 26px; height: 14px; border-radius: 99px; background: var(--inset); border: 1px solid var(--border); position: relative; transition: all var(--dur-normal) var(--ease-std); }
+    .mini-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--text-tertiary); position: absolute; top: 1.5px; left: 2px; transition: transform var(--dur-normal) var(--ease-spring), background-color var(--dur-fast); }
+    .rdt-toggle.is-pressed .mini-track { background: var(--accent); border-color: var(--accent); }
+    .rdt-toggle.is-pressed .mini-thumb { background: #FFF; transform: translateX(11px); }
+
+    .rdt-toggle-icon { width: 36px; height: 36px; padding: 0; justify-content: center; flex-direction: column; gap: 3px; }
+    .led-bar { width: 14px; height: 3px; border-radius: 99px; background: var(--inset); transition: all var(--dur-normal); }
+    .rdt-toggle-icon.is-pressed .led-bar { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    /* Code Block */
+    .code-block {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--inset);
+      overflow: hidden;
+    }
+    .code-block-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px; color: var(--text-tertiary);
+    }
+    .code-pre {
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      overflow-x: auto;
+    }
+
+    /* Do / Don't Grid (Kanso Style) */
+    .do-dont-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .guideline-card {
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .badge-do { font-size: 12px; font-weight: 600; color: #10B981; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .badge-dont { font-size: 12px; font-weight: 600; color: #EF4444; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+    /* API Table */
+    .api-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .api-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    .api-table th {
+      padding: 10px 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .api-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .api-table tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* Showcase Live Network Panel */
+    .showcase-split { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+    .trigger-btn {
+      width: 100%; height: 42px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; cursor: pointer; margin-bottom: 10px; font-family: inherit;
+      transition: all var(--dur-fast) var(--ease-std);
+    }
+    .trigger-btn:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .trigger-btn:active { transform: scale(0.985); }
+
+    .net-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12px; border-left: 2.5px solid transparent;
+    }
+    .net-row.is-err { border-left-color: #EF4444; background: rgba(239,68,68,0.08); }
+    .net-row.new-in { animation: slideRow 200ms var(--ease-enter); }
+    @keyframes slideRow { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ⌘K Modal */
+    .modal-bd {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(4px);
+      display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh;
+      opacity: 0; pointer-events: none; transition: opacity var(--dur-fast);
+    }
+    .modal-bd.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      width: 520px; max-width: calc(100vw - 32px);
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; box-shadow: var(--shadow-elevated); overflow: hidden;
+      transform: scale(0.97) translateY(-8px); transition: transform var(--dur-normal) var(--ease-spring);
+    }
+    .modal-bd.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-input { width: 100%; height: 48px; padding: 0 18px; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font-size: 14px; outline: none; font-family: inherit; }
+    .modal-item { padding: 10px 16px; display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+    .modal-item:hover { background: var(--accent-soft); color: var(--text); }
+
+    /* Pixel Mascot Launcher (DevTools Signature) */
+    .mascot {
+      position: fixed; right: 24px; bottom: 24px; z-index: 50; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .mascot-face {
+      width: 34px; height: 34px; border-radius: 7px; background: var(--accent);
+      display: grid; place-items: center;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+    .mascot-shadow { width: 28px; height: 6px; border-radius: 50%; background: rgba(59,130,246,0.35); margin-top: 4px; transition: all var(--dur-fast); }
+    .mascot:hover .mascot-face { transform: translateY(-4px) scale(1.06); }
+    .mascot:hover .mascot-shadow { transform: scale(0.85); opacity: 0.55; }
+
+    @media (max-width: 1180px) { .toc { display: none; } }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { padding: 24px 20px; }
+      .pg-controls, .do-dont-grid, .showcase-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Strict 3-Zone Topbar (Kanso UI Style) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="switchPage('overview')">
+        <span class="brand-mark">
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+            <rect width="12" height="7" rx="1.5" fill="#EDF2F7"/>
+            <rect x="2.5" y="2.5" width="2" height="2" fill="#0E1117"/>
+            <rect x="7.5" y="2.5" width="2" height="2" fill="#0E1117"/>
+          </svg>
+        </span>
+        @rinova/devtools
+      </button>
+
+      <nav class="top-nav">
+        <button class="top-nav-btn" data-tab="overview" onclick="switchPage('overview')">产品总览</button>
+        <button class="top-nav-btn" data-tab="guide" onclick="switchPage('guide')">接入指南</button>
+        <button class="top-nav-btn" data-tab="showcase" onclick="switchPage('showcase')">实战案例</button>
+        <button class="top-nav-btn active" data-tab="component" onclick="switchPage('component')">组件库 (34)</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="search-trigger" onclick="openCmd()">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/>
+          </svg>
+          <span>搜索组件</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button class="btn-devtools" onclick="switchPage('showcase')">体验面板</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Column Documentation Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar (256px) -->
+    <aside class="sidebar">
+      <div class="sidebar-sticky">
+        <div class="sidebar-search">
+          <div class="sidebar-input-wrap">
+            <svg class="sidebar-search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/>
+            </svg>
+            <input class="sidebar-input" placeholder="筛选 34 个组件..." oninput="filterSidebar(this.value)" />
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+          <div class="nav-group">
+            <div class="nav-group-title">概览与接入</div>
+            <button class="nav-item" onclick="switchPage('overview')"><span>产品总览</span><span class="nav-zh">Overview</span></button>
+            <button class="nav-item" onclick="switchPage('guide')"><span>快速上手</span><span class="nav-zh">Guide</span></button>
+            <button class="nav-item" onclick="switchPage('showcase')"><span>业务实战案例</span><span class="nav-zh">4 Recipes</span></button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">表单控件 (15)</div>
+            <button class="nav-item" onclick="switchPage('component')"><span>Button</span><span class="nav-zh">按钮</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>Input</span><span class="nav-zh">输入框</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>Switch</span><span class="nav-zh">开关</span></button>
+            <button class="nav-item active" onclick="switchPage('component')"><span>Toggle</span><span class="nav-zh">锁存开关</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>Select</span><span class="nav-zh">选择器</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>DatePicker</span><span class="nav-zh">日期选择</span></button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">数据展示 (6)</div>
+            <button class="nav-item" onclick="switchPage('component')"><span>Table</span><span class="nav-zh">数据表</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>JsonView</span><span class="nav-zh">JSON 树</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>CodeEditor</span><span class="nav-zh">代码查看</span></button>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">布局 (9) · 浮层 (4)</div>
+            <button class="nav-item" onclick="switchPage('component')"><span>Toolbar</span><span class="nav-zh">工具栏</span></button>
+            <button class="nav-item" onclick="switchPage('component')"><span>Dialog</span><span class="nav-zh">对话框</span></button>
+          </div>
+        </nav>
+
+        <!-- Sidebar Footer: 5 Themes + Dark/Light (Kanso Pattern!) -->
+        <div class="sidebar-footer">
+          <div class="theme-strip">
+            <span style="font-size:11.5px; color:var(--text-tertiary);">内置主题</span>
+            <div class="theme-dots">
+              <button class="t-dot active" style="background:#3B82F6" onclick="setTheme('default', this)" title="default"></button>
+              <button class="t-dot" style="background:#10B981" onclick="setTheme('emerald', this)" title="emerald"></button>
+              <button class="t-dot" style="background:#8B5CF6" onclick="setTheme('violet', this)" title="violet"></button>
+              <button class="t-dot" style="background:#F59E0B" onclick="setTheme('amber', this)" title="amber"></button>
+              <button class="t-dot" style="background:#94A3B8" onclick="setTheme('slate', this)" title="slate"></button>
+            </div>
+          </div>
+          <button class="mode-btn" onclick="toggleMode()">
+            <span id="modeLabel">切换浅色模式</span>
+            <span class="mono" id="modeBadge">Dark</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="main">
+      <div class="main-inner">
+
+        <!-- ==================== VIEW: COMPONENT DOC (Kanso 5-Part Structure) ==================== -->
+        <article class="page-view active" id="view-component">
+          <header class="doc-header">
+            <div class="meta-line">
+              <span>表单控件</span><span>·</span>
+              <span class="mono">WAI-ARIA AA</span><span>·</span>
+              <span>支持键盘导航</span><span>·</span>
+              <span>Native / Vue 3 / React 18+</span>
+            </div>
+            <div class="doc-title-row">
+              <h1 class="doc-h1">Toggle</h1>
+              <span class="doc-zh">锁存开关</span>
+            </div>
+            <p class="doc-summary">工具栏中的二态锁存开关（带微拨动轨或底部 LED 灯槽），用于明确区分一次性动作（Button）与设置项（Switch）。</p>
+            <div class="import-strip">
+              <code>import { RdtToggle } from '@rinova/devtools-vue';</code>
+              <button class="btn-ghost-sm" onclick="copyBtn(this)">复制引入</button>
+            </div>
+          </header>
+
+          <!-- 01. Live Interactive Preview -->
+          <section id="sec-preview" class="sec">
+            <h2 class="sec-h2">01. 实时交互预览</h2>
+            <p class="sec-desc">支持在网格、浅色与深色画布间切换预览，调整下方参数并实时生成三端代码。</p>
+
+            <div class="pg-card">
+              <div class="pg-toolbar">
+                <div class="seg-group">
+                  <button class="seg-btn active" onclick="setCanvas('grid', this)">网格</button>
+                  <button class="seg-btn" onclick="setCanvas('light', this)">浅色</button>
+                  <button class="seg-btn" onclick="setCanvas('dark', this)">深色</button>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-ghost-sm" onclick="copyBtn(this)">复制代码</button>
+                  <button class="btn-ghost-sm" id="toggleCodeBtn" onclick="toggleLiveCode()">隐藏源码</button>
+                </div>
+              </div>
+
+              <div class="pg-stage mode-grid" id="pgStage">
+                <button class="rdt-toggle is-pressed" id="t1" onclick="this.classList.contains('is-readonly')||this.classList.contains('is-disabled')||this.classList.toggle('is-pressed')">
+                  <span>录制请求</span>
+                  <span class="mini-track"><span class="mini-thumb"></span></span>
+                </button>
+                <button class="rdt-toggle" id="t2" onclick="this.classList.contains('is-readonly')||this.classList.contains('is-disabled')||this.classList.toggle('is-pressed')">
+                  <span>仅看异常</span>
+                  <span class="mini-track"><span class="mini-thumb"></span></span>
+                </button>
+                <button class="rdt-toggle rdt-toggle-icon is-pressed" id="t3" onclick="this.classList.contains('is-readonly')||this.classList.contains('is-disabled')||this.classList.toggle('is-pressed')" title="仅图标 LED 状态灯">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5"/></svg>
+                  <span class="led-bar"></span>
+                </button>
+              </div>
+
+              <div class="pg-controls">
+                <div>
+                  <span class="ctrl-label">框架视图</span>
+                  <div class="seg-group" style="width:100%;">
+                    <button class="seg-btn" style="flex:1" onclick="setFw('native', this)">Native</button>
+                    <button class="seg-btn active" style="flex:1" onclick="setFw('vue', this)">Vue 3</button>
+                    <button class="seg-btn" style="flex:1" onclick="setFw('react', this)">React</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="ctrl-label">状态开关</span>
+                  <label class="ctrl-check"><input type="checkbox" checked onchange="setToggleProp('pressed', this.checked)" /> pressed</label>
+                </div>
+                <div>
+                  <span class="ctrl-label">受控边界 (S1)</span>
+                  <label class="ctrl-check"><input type="checkbox" onchange="setToggleProp('readonly', this.checked)" /> readonly (虚线)</label>
+                </div>
+                <div>
+                  <span class="ctrl-label">禁用态</span>
+                  <label class="ctrl-check"><input type="checkbox" onchange="setToggleProp('disabled', this.checked)" /> disabled</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-block" id="liveCodeBlock">
+              <div class="code-block-head">
+                <span class="mono" id="codeFileName">toggle-playground.vue</span>
+                <span class="mono">TypeScript</span>
+              </div>
+              <pre class="code-pre" id="liveCodePre">&lt;RdtToggle v-model:pressed="recording"&gt;录制请求&lt;/RdtToggle&gt;</pre>
+            </div>
+          </section>
+
+          <!-- 02. Guidelines (Do / Don't) -->
+          <section id="sec-guidelines" class="sec">
+            <h2 class="sec-h2">02. 设计准则与无障碍交互</h2>
+            <p class="sec-desc">遵循明确的操作层级，避免在工具栏中与 Primary Button 产生视觉混淆。</p>
+            <div class="do-dont-grid">
+              <div class="guideline-card">
+                <div class="badge-do">✓ 推荐做法</div>
+                <div style="font-weight:600; margin-bottom:4px;">工具栏状态锁存使用 Toggle</div>
+                <p style="font-size:13px; color:var(--text-muted);">如「保持日志」「仅看异常」，借助微拨动轨或底部 LED 灯直观传达开/关物理状态。</p>
+              </div>
+              <div class="guideline-card">
+                <div class="badge-dont">✕ 避免用法</div>
+                <div style="font-weight:600; margin-bottom:4px;">不要用实心强调底替代开关</div>
+                <p style="font-size:13px; color:var(--text-muted);">整块实心强调底专属于一次性主动作 Button；设置行表单布尔项请使用 Switch。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03. API & Design Tokens -->
+          <section id="sec-api" class="sec">
+            <h2 class="sec-h2">03. API 属性与关联 Design Tokens</h2>
+            <div class="api-card">
+              <table class="api-table">
+                <thead>
+                  <tr><th>属性名</th><th>说明</th><th>类型</th><th>默认值</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono" style="color:var(--text); font-weight:600;">pressed</td><td>受控开启状态（同步暴露 aria-pressed）</td><td class="mono" style="color:var(--accent-text);">boolean</td><td class="mono">false</td></tr>
+                  <tr><td class="mono" style="color:var(--text); font-weight:600;">readonly</td><td>S1 统一只读虚线框，可聚焦阅读不可切换</td><td class="mono" style="color:var(--accent-text);">boolean</td><td class="mono">false</td></tr>
+                  <tr><td class="mono" style="color:var(--text); font-weight:600;">loading</td><td>异步切换等待指示，滑块保持原位不抖动</td><td class="mono" style="color:var(--accent-text);">boolean</td><td class="mono">false</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== VIEW: OVERVIEW ==================== -->
+        <article class="page-view" id="view-overview">
+          <header class="doc-header">
+            <div class="meta-line"><span>@rinova/devtools</span><span>·</span><span>框架无关</span><span>·</span><span>&lt; 35KB gzip</span></div>
+            <h1 class="doc-h1" style="margin-bottom:10px;">面向业务的应用内调试控制台</h1>
+            <p class="doc-summary">融合 M5 精致极客视觉语言与 Kanso 极简文档体验。一行代码接入 Native、Vue 3 与 React 18+，内置 6 大面板与 34 个原生组件。</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <button class="btn-devtools" style="height:38px; padding:0 18px; background:var(--accent); color:var(--accent-fg);" onclick="switchPage('guide')">3 分钟快速接入 →</button>
+              <div class="import-strip" style="margin:0;">
+                <code>pnpm add @rinova/devtools</code>
+                <button class="btn-ghost-sm" onclick="copyBtn(this)">复制</button>
+              </div>
+            </div>
+          </header>
+          <section class="sec">
+            <h2 class="sec-h2">核心能力入口</h2>
+            <div class="do-dont-grid" style="grid-template-columns:repeat(3,1fr);">
+              <div class="guideline-card" style="cursor:pointer;" onclick="switchPage('guide')">
+                <div class="mono" style="color:var(--accent-text); font-size:11px; margin-bottom:6px;">01 / GUIDE</div>
+                <div style="font-weight:600; margin-bottom:4px;">三端快速接入</div>
+                <p style="font-size:12.5px; color:var(--text-muted);">安装挂载、Schema 配置、自定义插件与 CSP。</p>
+              </div>
+              <div class="guideline-card" style="cursor:pointer;" onclick="switchPage('showcase')">
+                <div class="mono" style="color:#10B981; font-size:11px; margin-bottom:6px;">02 / SHOWCASE</div>
+                <div style="font-weight:600; margin-bottom:4px;">4 大实战案例</div>
+                <p style="font-size:12.5px; color:var(--text-muted);">多环境联调、接口诊断、日志存储与插件。</p>
+              </div>
+              <div class="guideline-card" style="cursor:pointer;" onclick="switchPage('component')">
+                <div class="mono" style="color:#8B5CF6; font-size:11px; margin-bottom:6px;">03 / COMPONENTS</div>
+                <div style="font-weight:600; margin-bottom:4px;">34 个独立文档</div>
+                <p style="font-size:12.5px; color:var(--text-muted);">表单 15 · 数据 6 · 布局 9 · 浮层 4。</p>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== VIEW: GUIDE ==================== -->
+        <article class="page-view" id="view-guide">
+          <header class="doc-header">
+            <div class="meta-line"><span>开发指南</span><span>·</span><span>Native / Vue 3 / React 18+</span></div>
+            <h1 class="doc-h1" style="margin-bottom:10px;">快速上手</h1>
+            <p class="doc-summary">在 3 分钟内完成 @rinova/devtools 安装、挂载与业务配置接入，支持严格 CSP 与 Shadow DOM 隔离。</p>
+          </header>
+          <section class="sec">
+            <h2 class="sec-h2">01. 安装对应框架包</h2>
+            <p class="sec-desc">根据宿主技术栈选择原生、Vue 3 或 React 18+ 适配器。</p>
+            <div class="code-block">
+              <div class="code-block-head"><span class="mono">bash</span><button class="btn-ghost-sm" onclick="copyBtn(this)">复制</button></div>
+              <pre class="code-pre">pnpm add @rinova/devtools-vue</pre>
+            </div>
+          </section>
+          <section class="sec">
+            <h2 class="sec-h2">02. 在根组件挂载</h2>
+            <div class="code-block">
+              <div class="code-block-head"><span class="mono">src/App.vue</span><button class="btn-ghost-sm" onclick="copyBtn(this)">复制</button></div>
+              <pre class="code-pre">import { RinovaDevTools } from '@rinova/devtools-vue';
+
+&lt;template&gt;
+  &lt;RinovaDevTools title="Order Console" theme="default" /&gt;
+&lt;/template&gt;</pre>
+            </div>
+          </section>
+        </article>
+
+        <!-- ==================== VIEW: SHOWCASE ==================== -->
+        <article class="page-view" id="view-showcase">
+          <header class="doc-header">
+            <div class="meta-line"><span>业务实战案例</span><span>·</span><span>实时联动工作台</span></div>
+            <h1 class="doc-h1" style="margin-bottom:10px;">接口排查与网络诊断</h1>
+            <p class="doc-summary">点击左侧模拟接口请求，右侧真实停靠的 DevTools 面板即时捕获、高亮异常并支持重放。</p>
+          </header>
+          <div class="showcase-split">
+            <div>
+              <button class="trigger-btn" onclick="pushNet('GET', '/api/orders/1024', 200, '42ms', false)">
+                <span>● 发送正常订单请求</span><span class="mono" style="color:#10B981;">200 OK</span>
+              </button>
+              <button class="trigger-btn" style="border-color:rgba(239,68,68,0.4);" onclick="pushNet('POST', '/api/checkout/submit', 500, '148ms', true)">
+                <span>● 触发结算库存异常</span><span class="mono" style="color:#EF4444;">500 ERR</span>
+              </button>
+              <button class="trigger-btn" style="border-color:rgba(245,158,11,0.4);" onclick="pushNet('GET', '/api/inventory/check', 200, '1820ms', false)">
+                <span>● 触发 1.8s 慢请求</span><span class="mono" style="color:#F59E0B;">1820ms</span>
+              </button>
+            </div>
+            <div class="api-card">
+              <div class="code-block-head">
+                <span style="font-weight:600; color:var(--text);">Order Console · 网络</span>
+                <span style="color:#10B981; font-size:11.5px;">● 实时联动</span>
+              </div>
+              <div id="netFeed">
+                <div class="net-row is-err"><span><strong>POST</strong> /api/checkout/submit</span><span style="color:#EF4444;">500 · 142ms</span></div>
+                <div class="net-row"><span><strong>GET</strong> /api/orders/1024</span><span style="color:#10B981;">200 · 48ms</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+    <!-- Right Sticky TOC (Kanso Style) -->
+    <aside class="toc" id="rightToc">
+      <div class="toc-sticky">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#sec-preview">01. 实时交互预览</a></li>
+          <li><a class="toc-link" href="#sec-guidelines">02. 设计准则与无障碍</a></li>
+          <li><a class="toc-link" href="#sec-api">03. API 属性与 Tokens</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Global ⌘K Modal -->
+  <div class="modal-bd" id="cmdModal" onclick="if(event.target===this) closeCmd()">
+    <div class="modal-box">
+      <input class="modal-input" id="cmdInput" placeholder="搜索 34 个组件、接入指南或快捷切换..." />
+      <div class="modal-item" onclick="closeCmd(); switchPage('component')"><span>Toggle · 锁存开关</span><span class="mono">表单控件</span></div>
+      <div class="modal-item" onclick="closeCmd(); switchPage('guide')"><span>快速上手 · 接入指南</span><span class="mono">Guide</span></div>
+      <div class="modal-item" onclick="closeCmd(); switchPage('showcase')"><span>接口排查与网络诊断</span><span class="mono">Showcase</span></div>
+      <div class="modal-item" onclick="closeCmd(); toggleMode()"><span>切换深浅模式（Dark / Light）</span><span class="mono">Action</span></div>
+    </div>
+  </div>
+
+  <!-- Pixel Mascot Launcher -->
+  <div class="mascot" title="点击打开 ⌘K 或唤起 DevTools 面板" onclick="switchPage('showcase')">
+    <div class="mascot-face">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
+        <rect x="2" y="2" width="14" height="8" rx="2" fill="#EDF2F7"/>
+        <rect x="5" y="4.5" width="2.5" height="2.5" fill="#0E1117"/>
+        <rect x="10.5" y="4.5" width="2.5" height="2.5" fill="#0E1117"/>
+      </svg>
+    </div>
+    <div class="mascot-shadow"></div>
+  </div>
+
+  <script>
+    function switchPage(page) {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + page).classList.add('active');
+      document.querySelectorAll('.top-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === page));
+      document.getElementById('rightToc').style.display = page === 'component' ? '' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTheme(theme, btn) {
+      document.documentElement.setAttribute('data-theme', theme);
+      btn.parentElement.querySelectorAll('.t-dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMode() {
+      const cur = document.documentElement.getAttribute('data-mode');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeLabel').textContent = next === 'dark' ? '切换浅色模式' : '切换深色模式';
+      document.getElementById('modeBadge').textContent = next === 'dark' ? 'Dark' : 'Light';
+    }
+
+    function setCanvas(mode, btn) {
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const stage = document.getElementById('pgStage');
+      stage.className = 'pg-stage mode-' + mode;
+    }
+
+    function toggleLiveCode() {
+      const box = document.getElementById('liveCodeBlock');
+      const btn = document.getElementById('toggleCodeBtn');
+      const hidden = box.style.display === 'none';
+      box.style.display = hidden ? 'block' : 'none';
+      btn.textContent = hidden ? '隐藏源码' : '查看源码';
+    }
+
+    const fwCodes = {
+      native: { file: 'toggle-playground.ts', code: `import { Toggle } from '@rinova/devtools';\n\nconst toggle = new Toggle({ label: '录制请求', pressed: true });` },
+      vue: { file: 'toggle-playground.vue', code: `<RdtToggle v-model:pressed="recording">录制请求</RdtToggle>` },
+      react: { file: 'toggle-playground.tsx', code: `<RdtToggle pressed={recording} onChange={setRecording}>录制请求</RdtToggle>` },
+    };
+    function setFw(fw, btn) {
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('codeFileName').textContent = fwCodes[fw].file;
+      document.getElementById('liveCodePre').textContent = fwCodes[fw].code;
+    }
+
+    function setToggleProp(prop, val) {
+      ['t1', 't2', 't3'].forEach(id => document.getElementById(id).classList.toggle('is-' + prop, val));
+    }
+
+    function copyBtn(btn) {
+      const orig = btn.textContent;
+      btn.classList.add('copied');
+      btn.textContent = '✓ 已复制';
+      setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 1400);
+    }
+
+    function filterSidebar(q) {
+      document.querySelectorAll('#sidebarNav .nav-item').forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(q.toLowerCase()) ? 'flex' : 'none';
+      });
+    }
+
+    function pushNet(method, url, status, ms, isErr) {
+      const feed = document.getElementById('netFeed');
+      const row = document.createElement('div');
+      row.className = 'net-row new-in' + (isErr ? ' is-err' : '');
+      const color = isErr ? '#EF4444' : (parseInt(ms) > 1000 ? '#F59E0B' : '#10B981');
+      row.innerHTML = `<span><strong>${method}</strong> ${url}</span><span style="color:${color};">${status} · ${ms}</span>`;
+      feed.prepend(row);
+      if (feed.children.length > 6) feed.lastElementChild.remove();
+    }
+
+    function openCmd() {
+      document.getElementById('cmdModal').classList.add('open');
+      setTimeout(() => document.getElementById('cmdInput').focus(), 40);
+    }
+    function closeCmd() { document.getElementById('cmdModal').classList.remove('open'); }
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('cmdModal').classList.contains('open') ? closeCmd() : openCmd();
+      } else if (e.key === 'Escape') { closeCmd(); }
+    });
+  </script>
+</body>
+</html>

@@ -21,7 +21,7 @@ export interface ComponentMeta {
 
 export const COMPONENT_GROUPS: ReadonlyArray<{ id: ComponentGroupId; labelZh: string; labelEn: string; count: number }> = [
   { id: 'form', labelZh: '表单控件', labelEn: 'Form Controls', count: 15 },
-  { id: 'data', labelZh: '数据展示', labelEn: 'Data Display', count: 6 },
+  { id: 'data', labelZh: '数据展示', labelEn: 'Data Display', count: 7 },
   { id: 'layout', labelZh: '布局', labelEn: 'Layout', count: 9 },
   { id: 'overlay', labelZh: '浮层', labelEn: 'Overlays', count: 4 }
 ]
@@ -365,6 +365,22 @@ export const COMPONENTS_CATALOG: readonly ComponentMeta[] = [
       { prop: 'icon', type: 'IconName', defaultVal: '—', desc: '单色矢量占位图标' },
       { prop: 'compact', type: 'boolean', defaultVal: 'false', desc: '紧凑尺寸（适合嵌入子面板或小卡片）' },
       { prop: 'action', type: 'Node', defaultVal: '—', desc: '底部可选恢复/刷新动作按钮' }
+    ]
+  },
+  {
+    id: 'mascot',
+    name: 'Mascot',
+    zhName: '像素角色',
+    adapterName: 'RdtMascot',
+    group: 'data',
+    summary: '悬浮球与品牌标同源的 16×16 原生像素角色组件，内置 4 位角色原画、5 态情绪表情、气泡反应与光学地影。',
+    a11yKeys: ['Enter', 'Space（interactive=true 时作为按钮激活）'],
+    api: [
+      { prop: 'avatar', type: "'faye' | 'prince' | 'princess' | 'cat'", defaultVal: "'faye'", desc: '内置像素角色原画标识' },
+      { prop: 'mood', type: "'idle' | 'happy' | 'surprised' | 'alert' | 'sleep'", defaultVal: "'idle'", desc: '持续情绪表情（控制眼形、嘴形与常驻气泡）' },
+      { prop: 'reaction', type: "MascotReaction | null", defaultVal: 'null', desc: '触发一次性叠层反应动作（cheer / wave / hop / shock 等）' },
+      { prop: 'shadow / active', type: 'boolean', defaultVal: 'false', desc: '显示脚下椭圆光学地影与激活高亮态' },
+      { prop: 'interactive / onClick', type: 'boolean / (e: MouseEvent) => void', defaultVal: 'false', desc: '开启键盘/点击交互并播放欢呼反应' }
     ]
   },
 

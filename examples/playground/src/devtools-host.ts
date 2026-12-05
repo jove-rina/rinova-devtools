@@ -211,6 +211,7 @@ export function initDevtoolsHost(): DevtoolsInstance {
     themeMode: initial.mode,
     size: initial.size,
     locale: initial.locale,
+    avatar: initial.avatar,
     defaultCorner: 'bottom-left',
     config,
     actions: [
