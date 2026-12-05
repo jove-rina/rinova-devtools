@@ -9,4 +9,4 @@
 ## 索引
 
 - [CommandPalette](./CommandPalette.md)：面板级命令面板浮层与状态栏入口。
-- [ListNavigation](./ListNavigation.md)：内置列表的键盘焦点、当前行与快速搜索框架。
+- [ListNavigation](./ListNavigation.md)：内置列表的键盘导航、焦点行与当前行框架。

@@ -6,7 +6,6 @@ import { CodeEditor } from '../ui/code-editor'
 import { Button, Input, type ButtonProps } from '../ui/form-controls'
 import { Field, Toolbar } from '../ui/layout'
 import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
-import { createQuickSearch } from '../ui/list-nav'
 import { createCellTooltip, createMasterDetail } from './master-detail'
 import { persistTableState } from './table-state'
 import { tr } from '../i18n/active'
@@ -296,28 +295,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const storeRoot = h('div', { class: 'rdt-net rdt-store' }, [tabsEl, toolbar.el, master.el])
       container.append(storeRoot)
-      searchInput()?.setAttribute('aria-keyshortcuts', '/')
-      const paintSearchHint = () => {
-        const input = searchInput()
-        if (!input) return
-        // 快捷键可发现性：Tooltip / 无障碍描述中露出 `/`（占位符仍只描述过滤本身）
-        const hint = tr('command.slashHint', { label: tr('storage.filterLabel') })
-        input.title = hint
-        input.setAttribute('aria-description', hint)
-      }
-      paintSearchHint()
       const nav = () => tableNav.get(table.el)
-      const quickSearch = createQuickSearch({
-        root: storeRoot,
-        input: searchInput,
-        canReturn: () => !master.isOpen() || master.isSplit(),
-        hasRows: () => (nav()?.keys().length ?? 0) > 0,
-        focusFirst: () => {
-          const first = nav()?.keys()[0]
-          return first === undefined ? false : Boolean(nav()?.focusKey(first))
-        },
-        focusCurrent: () => Boolean(nav()?.focusKey(null))
-      })
       master.bindEscape(storeRoot)
       listEl.tabIndex = -1
       const tips = createCellTooltip(storeRoot)
@@ -570,7 +548,6 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       // 语言切换：原地改写工具栏文案并重绘；正在编辑时只刷新外围，不丢输入
       ctx.on('ui:locale', () => {
         searchView.patchProps({ placeholder: tr('storage.filterPlaceholder'), ariaLabel: tr('storage.filterLabel') })
-        paintSearchHint()
         addButton.querySelector('.rdt-btn__label')?.replaceChildren(tr('storage.add'))
         refreshButton.title = tr('storage.refresh')
         clearButton.patchProps(clearProps())
@@ -582,7 +559,6 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         disposeEditor()
         for (const key of [...rowHandles.keys()]) disposeRow(key)
         tips.dispose()
-        quickSearch.dispose()
         master.dispose()
         table.dispose()
         searchView.dispose()

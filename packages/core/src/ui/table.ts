@@ -939,8 +939,8 @@ export function defineTable<Row extends object = object>() {
         if (!hit?.item || event.target !== hit.tr) return
         const index = orderedIndexOf(hit.item.key)
         if (index < 0) return
-        const target = event.key === 'ArrowDown' || event.key === 'j' ? Math.min(ordered.length - 1, index + 1)
-          : event.key === 'ArrowUp' || event.key === 'k' ? Math.max(0, index - 1)
+        const target = event.key === 'ArrowDown' ? Math.min(ordered.length - 1, index + 1)
+          : event.key === 'ArrowUp' ? Math.max(0, index - 1)
             : event.key === 'Home' ? 0
               : event.key === 'End' ? ordered.length - 1
                 : event.key === 'PageDown' ? Math.min(ordered.length - 1, index + rowPageStep())

@@ -5,7 +5,7 @@ import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
 import { Button, Input } from '../ui/form-controls'
 import { ScrollArea, Toolbar } from '../ui/layout'
-import { createListNav, createQuickSearch } from '../ui/list-nav'
+import { createListNav } from '../ui/list-nav'
 import { tr } from '../i18n/active'
 
 type LevelFilter = 'all' | LogLevel
@@ -82,7 +82,6 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       // 语言切换：原地改写工具栏文案并重绘列表，保留搜索词与级别筛选
       ctx.on('ui:locale', () => {
         searchView.patchProps({ placeholder: tr('console.search'), ariaLabel: tr('console.search') })
-        paintSearchHint()
         listView.el.setAttribute('aria-label', tr('console.list'))
         copyAllBtn.title = tr('console.copyFiltered')
         clearButton.patchProps({ title: tr('console.clear'), ariaLabel: tr('console.clear'), confirm: tr('common.clickAgainToClear') })
@@ -92,26 +91,6 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const root = h('div', { class: 'rdt-logs' }, [toolbar.el, listEl])
       container.append(root)
-      const searchInput = () => searchView.el.querySelector<HTMLInputElement>('input')
-      searchInput()?.setAttribute('aria-keyshortcuts', '/')
-      const paintSearchHint = () => {
-        const input = searchInput()
-        if (!input) return
-        const hint = tr('command.slashHint', { label: tr('console.search') })
-        input.title = hint
-        input.setAttribute('aria-description', hint)
-      }
-      paintSearchHint()
-      const quickSearch = createQuickSearch({
-        root,
-        input: searchInput,
-        hasRows: () => nav.keys().length > 0,
-        focusFirst: () => {
-          const first = nav.keys()[0]
-          return first === undefined ? false : nav.focusKey(first)
-        },
-        focusCurrent: () => nav.focusKey(null)
-      })
 
       const filtered = () => {
         return rt.logs.entries().filter((entry) => {
@@ -206,7 +185,6 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       renderAll()
       ctx.onDispose(rt.logs.subscribeChange(() => renderAll()))
       ctx.onDispose(() => {
-        quickSearch.dispose()
         nav.dispose()
         searchView.dispose()
         listView.dispose()

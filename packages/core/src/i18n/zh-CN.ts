@@ -138,8 +138,6 @@ export const zhCN = {
   'command.results': '{count} 条结果',
   'command.noResults': '没有结果',
   'command.confirmAgain': '再次回车或点击确认',
-  // 面板内搜索框的 `/` 快捷键可发现性：写进 Tooltip 与无障碍描述，不写进占位符（设计规范 §4.1 第 5 条 / §4.12 第 14 条）
-  'command.slashHint': '{label}（按 / 聚焦）',
 
   'console.title': '日志',
   'console.subtitle': 'console 与未捕获异常 · 双击复制',

@@ -1,21 +1,4 @@
-/** 面板内简单列表的 roving tabindex、方向键导航与快速搜索辅助。 */
-
-/** 这些控件自己消费单字符键、方向键与 Home/End/Enter；面板级快捷键不拦截。 */
-export const INPUTISH_SELECTOR = [
-  'input',
-  'textarea',
-  'select',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[role="textbox"]',
-  '[role="searchbox"]',
-  '[role="combobox"]',
-  '[role="spinbutton"]',
-  '[data-rdt-keycapture]'
-].join(', ')
-
-export function isInputish(target: EventTarget | null): boolean {
-  return target instanceof Element && Boolean(target.closest(INPUTISH_SELECTOR))
-}
+/** 面板内简单列表的 roving tabindex 与方向键导航辅助。 */
 
 const modified = (event: KeyboardEvent) => event.ctrlKey || event.metaKey || event.altKey
 
@@ -130,8 +113,8 @@ export function createListNav(options: SimpleListNavOptions): SimpleListNav {
     const index = items.indexOf(row)
     if (index < 0) return
     let next: number | undefined
-    if (event.key === 'ArrowDown' || event.key === 'j') next = Math.min(items.length - 1, index + 1)
-    else if (event.key === 'ArrowUp' || event.key === 'k') next = Math.max(0, index - 1)
+    if (event.key === 'ArrowDown') next = Math.min(items.length - 1, index + 1)
+    else if (event.key === 'ArrowUp') next = Math.max(0, index - 1)
     else if (event.key === 'Home') next = 0
     else if (event.key === 'End') next = items.length - 1
     else if (event.key === 'PageDown') next = Math.min(items.length - 1, index + pageStep())
@@ -192,67 +175,6 @@ export function createListNav(options: SimpleListNavOptions): SimpleListNav {
       disposed = true
       options.container.removeEventListener('keydown', onKeydown)
       options.container.removeEventListener('focusin', onFocusIn)
-    }
-  }
-}
-
-export interface QuickSearchOptions {
-  /** 插件面板根；监听 capture 阶段的 keydown，优先于详情 Escape 分层 */
-  root: HTMLElement
-  input: () => HTMLInputElement | null | undefined
-  /** 列表当前是否可见。窄屏详情替换列表时为 false，搜索框 Esc 放行给详情关闭。 */
-  canReturn?: () => boolean
-  /** 当前过滤是否有匹配行 */
-  hasRows?: () => boolean
-  /** 聚焦第一条匹配行；返回 false 表示没有可聚焦行 */
-  focusFirst: () => boolean
-  /** 回到之前所在行（无则第一行）；返回 false 表示没有可聚焦行 */
-  focusCurrent: () => boolean
-}
-
-export interface QuickSearchHandle {
-  dispose(): void
-}
-
-/**
- * D3 快速搜索：`/` 聚焦搜索框并全选；搜索框内 ↓ 进第一条匹配行，Esc 回原行且保留过滤。
- * 只在面板根内生效；输入控件、IME 组字与 Ctrl/Meta/Alt 组合一律放行。
- */
-export function createQuickSearch(options: QuickSearchOptions): QuickSearchHandle {
-  const canReturn = () => options.canReturn?.() ?? true
-  const onKeydown = (event: KeyboardEvent) => {
-    if (event.isComposing || modified(event)) return
-    const input = options.input()
-    if (!input || input.disabled || input.readOnly) return
-    const target = event.target
-    if (event.key === '/' && target !== input && !isInputish(target)) {
-      event.preventDefault()
-      event.stopPropagation()
-      input.focus()
-      input.select()
-      return
-    }
-    if (target !== input) return
-    if (event.key === 'Escape') {
-      // 窄屏替换形态下列表不可见：这次 Esc 属于详情关闭链路，不能消费
-      if (!canReturn()) return
-      event.preventDefault()
-      event.stopPropagation()
-      // 无匹配行时焦点留在搜索框；过滤条件保留
-      options.focusCurrent()
-      return
-    }
-    if (event.key === 'ArrowDown') {
-      if (!canReturn() || !(options.hasRows?.() ?? true)) return
-      if (!options.focusFirst()) return
-      event.preventDefault()
-      event.stopPropagation()
-    }
-  }
-  options.root.addEventListener('keydown', onKeydown, true)
-  return {
-    dispose() {
-      options.root.removeEventListener('keydown', onKeydown, true)
     }
   }
 }

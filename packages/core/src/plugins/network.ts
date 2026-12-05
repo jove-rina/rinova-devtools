@@ -10,7 +10,6 @@ import { Toolbar } from '../ui/layout'
 import { Tabs } from '../ui/tabs'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
 import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
-import { createQuickSearch } from '../ui/list-nav'
 import { createCellTooltip, createMasterDetail } from './master-detail'
 import { mountReplayEditor } from './replay-edit'
 import { persistTableState } from './table-state'
@@ -250,30 +249,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
       const netRoot = h('div', { class: 'rdt-net' }, [toolbar.el, master.el])
       container.append(netRoot)
-      const searchInput = () => searchView.el.querySelector<HTMLInputElement>('input')
-      searchInput()?.setAttribute('aria-keyshortcuts', '/')
-      const paintSearchHint = () => {
-        const input = searchInput()
-        if (!input) return
-        // 快捷键可发现性：Tooltip / 无障碍描述中露出 `/`（占位符仍只描述过滤本身）
-        const hint = tr('command.slashHint', { label: tr('network.filterLabel') })
-        input.title = hint
-        input.setAttribute('aria-description', hint)
-      }
-      paintSearchHint()
       const nav = () => tableNav.get(table.el)
-      const quickSearch = createQuickSearch({
-        root: netRoot,
-        input: searchInput,
-        // 窄屏替换形态下列表不可见：搜索框 Esc 放行给详情关闭链路
-        canReturn: () => !master.isOpen() || master.isSplit(),
-        hasRows: () => (nav()?.keys().length ?? 0) > 0,
-        focusFirst: () => {
-          const first = nav()?.keys()[0]
-          return first === undefined ? false : Boolean(nav()?.focusKey(first))
-        },
-        focusCurrent: () => Boolean(nav()?.focusKey(null))
-      })
       master.bindEscape(netRoot)
       // 没有任何行可聚焦时（全空）焦点落在列表区域
       listEl.tabIndex = -1
@@ -672,7 +648,6 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       // 语言切换：原地改写工具栏文案并重绘列表与详情，保留筛选、选中与采集状态
       ctx.on('ui:locale', () => {
         searchView.patchProps({ placeholder: tr('network.filterPlaceholder'), ariaLabel: tr('network.filterLabel') })
-        paintSearchHint()
         captureSwitch.patchProps({ ariaLabel: tr('network.captureLabel') })
         captureSwitch.el.title = tr('network.toggleCapture')
         clearButton.patchProps({ title: tr('network.clear'), ariaLabel: tr('network.clear'), confirm: tr('common.clickAgainToClear') })
@@ -692,7 +667,6 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.onDispose(() => {
         disposeDetail()
         tips.dispose()
-        quickSearch.dispose()
         master.dispose()
         table.dispose()
         searchView.dispose()

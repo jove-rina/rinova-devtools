@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineTable, mount } from '../src/index'
 import { tableNav, type TableColumn } from '../src/ui/table'
-import { click, mountDevtools, press, q, qa, shadow, tick, type } from './helpers'
+import { click, mountDevtools, press, q, qa, shadow, tick } from './helpers'
 
 const realFetch = window.fetch
 
@@ -52,7 +52,7 @@ describe('M4 D3：Table 行键盘导航', () => {
     ...extra
   })
 
-  it('roving tabindex 只占一站，↑↓/jk/Home/End 全键位移动且首尾不循环', () => {
+  it('roving tabindex 只占一站，↑↓/Home/End 全键位移动且首尾不循环', () => {
     const rows = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, v: id }))
     const table = mount(defineTable<Row>(), makeProps(rows), document.body)
     const rowEls = () => [...table.el.querySelectorAll<HTMLElement>('tbody tr[data-row-key]')]
@@ -62,9 +62,9 @@ describe('M4 D3：Table 行键盘导航', () => {
     press('ArrowDown', {}, rowEls()[0])
     expect(document.activeElement).toBe(rowEls()[1])
     expect(rowEls().map((row) => row.tabIndex)).toEqual([-1, 0, -1, -1, -1])
-    press('j', {}, document.activeElement!)
+    press('ArrowDown', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[2])
-    press('k', {}, document.activeElement!)
+    press('ArrowUp', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[1])
     press('ArrowUp', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[0])
@@ -76,6 +76,11 @@ describe('M4 D3：Table 行键盘导航', () => {
     press('ArrowDown', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[4])
     press('Home', {}, document.activeElement!)
+    expect(document.activeElement).toBe(rowEls()[0])
+
+    // j / k 字母键已移除，不再参与行导航
+    press('j', {}, document.activeElement!)
+    press('k', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[0])
     table.dispose()
   })
@@ -145,7 +150,6 @@ describe('M4 D3：Table 行键盘导航', () => {
     const input = rowEls()[0].querySelector('input')!
     input.focus()
     press('ArrowDown', {}, input)
-    press('j', {}, input)
     press('Enter', {}, input)
     expect(document.activeElement).toBe(input)
     expect(onRowClick).not.toHaveBeenCalled()
@@ -154,12 +158,12 @@ describe('M4 D3：Table 行键盘导航', () => {
 
     rowEls()[0].focus()
     for (const init of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { isComposing: true }]) {
-      press('j', init, document.activeElement!)
+      press('ArrowDown', init, document.activeElement!)
       expect(document.activeElement).toBe(rowEls()[0])
     }
     press('Enter', { isComposing: true }, document.activeElement!)
     expect(onRowClick).not.toHaveBeenCalled()
-    press('j', {}, document.activeElement!)
+    press('ArrowDown', {}, document.activeElement!)
     expect(document.activeElement).toBe(rowEls()[1])
     table.dispose()
   })
@@ -223,7 +227,7 @@ describe('M4 D3：网络与存储详情联动', () => {
     expect(netRows().some((row) => row.classList.contains('is-active'))).toBe(false)
   })
 
-  it('网络窄屏 Enter 打开详情后焦点进入返回；搜索框 Esc 在列表不可见时放行关闭详情', async () => {
+  it('网络窄屏 Enter 打开详情后焦点进入返回；搜索框 Esc 自然落进详情关闭链路', async () => {
     await mountNet('m4-net-narrow', ['/api/alpha'])
     setMasterWidth('.rdt-net', 583)
     const row = netRows()[0]
@@ -233,52 +237,12 @@ describe('M4 D3：网络与存储详情联动', () => {
     expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('detail')
     expect(shadow().activeElement).toBe(q('.rdt-net .rdt-detail-bar__back'))
 
-    press('/', {}, shadow().activeElement!)
+    // 搜索框内 Esc 不被面板拦截，沿详情关闭链路关详情、焦点还原到原行
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')
-    expect(shadow().activeElement).toBe(search)
-    // PRD #60：列表不可见时搜索框内 ↓ 不进入不可见列表，事件也不被快速搜索消费
-    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
-    search.dispatchEvent(down)
-    expect(shadow().activeElement).toBe(search)
-    expect(down.defaultPrevented).toBe(false)
+    search.focus()
     press('Escape', {}, search)
     expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('list')
     expect(activeRowKey()).toBe(key)
-  })
-
-  it('网络 quick-search：/ 聚焦并全选，↓ 进第一条匹配行，Esc 回原行且过滤保留', async () => {
-    await mountNet('m4-net-search', ['/api/alpha', '/api/beta'])
-    const row = netRows()[0]
-    row.focus()
-    press('/', {}, row)
-    const search = q<HTMLInputElement>('.rdt-net .rdt-input')
-    expect(shadow().activeElement).toBe(search)
-    type(search, 'api')
-    press('Escape', {}, search)
-    expect((shadow().activeElement as HTMLElement).dataset.rowKey).toBe(row.dataset.rowKey)
-    expect(search.value).toBe('api')
-
-    press('/', {}, shadow().activeElement!)
-    type(search, 'beta')
-    press('ArrowDown', {}, search)
-    expect((shadow().activeElement as HTMLElement).dataset.rowKey).toBe(netRows()[0].dataset.rowKey)
-    expect(netRows()[0].textContent).toContain('beta')
-
-    press('/', {}, shadow().activeElement!)
-    expect(shadow().activeElement).toBe(search)
-    expect(search.selectionStart).toBe(0)
-    expect(search.selectionEnd).toBe('beta'.length)
-    // 可发现性定稿文案（command.slashHint）：完整标签 + 「按 / 聚焦」，占位符不含快捷键提示
-    expect(search.title).toBe('过滤请求（按 / 聚焦）')
-    expect(search.getAttribute('aria-description')).toBe('过滤请求（按 / 聚焦）')
-    expect(search.getAttribute('aria-keyshortcuts')).toBe('/')
-    expect(search.placeholder).not.toContain('聚焦')
-    press('Escape', {}, search)
-    expect((shadow().activeElement as HTMLElement).dataset.rowKey).toBe(netRows()[0].dataset.rowKey)
-    expect(search.value).toBe('beta')
-    const slash = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
-    search.dispatchEvent(slash)
-    expect(slash.defaultPrevented).toBe(false)
   })
 
   it('存储分栏中方向键移动时编辑器详情跟随，Esc 回原行且清除当前行底色', () => {
@@ -354,31 +318,6 @@ describe('M4 D3：日志与快捷操作列表', () => {
     press('Enter', {}, shadow().activeElement!)
     expect(shadow().activeElement?.textContent).toContain('one')
     expect(qa('.rdt-detail-pane')).toHaveLength(0)
-  })
-
-  it('日志 quick-search：/、↓、Esc 往返；过滤为空时 ↓ 不响应且焦点留搜索框', async () => {
-    const devtools = mountDevtools({ storagePrefix: 'm4-console-search' })
-    console.log('alpha message')
-    console.warn('beta message')
-    devtools.open('console')
-    const row = q('.rdt-logrow')
-    row.focus()
-    press('/', {}, row)
-    const search = q<HTMLInputElement>('.rdt-logs .rdt-input')
-    expect(shadow().activeElement).toBe(search)
-    type(search, 'beta')
-    press('ArrowDown', {}, search)
-    expect((shadow().activeElement as HTMLElement).textContent).toContain('beta message')
-
-    press('/', {}, shadow().activeElement!)
-    press('Escape', {}, search)
-    expect((shadow().activeElement as HTMLElement).textContent).toContain('beta message')
-    expect(search.value).toBe('beta')
-
-    press('/', {}, shadow().activeElement!)
-    type(search, 'no-such-log')
-    press('ArrowDown', {}, search)
-    expect(shadow().activeElement).toBe(search)
   })
 
   it('快捷操作按注册顺序线性移动，Enter / Space 都执行且两段式确认不被导航绕过', async () => {

@@ -134,8 +134,6 @@ export const enUS: Record<BuiltinMessageKey, string> = {
   'command.results': 'Results: {count}',
   'command.noResults': 'No matching results',
   'command.confirmAgain': 'Press Enter or click again to confirm',
-  // Discoverability of the in-panel `/` quick-search shortcut: Tooltip / aria-description only, never the placeholder
-  'command.slashHint': '{label} (press / to focus)',
 
   'console.title': 'Logs',
   'console.subtitle': 'console and uncaught errors · Double-click to copy',
