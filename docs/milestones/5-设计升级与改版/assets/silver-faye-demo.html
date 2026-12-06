@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default" data-tint="faithful">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · 银发机甲形象高保真 HTML 演示（Q 版 vs 原神立绘风）</title>
+  <style>
+    :root {
+      --dur-fast: 140ms;
+      --dur-normal: 180ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --cyan-core: #38E8FF;
+      --gold-core: #FFD43B;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0A0C10;
+      --pane: #0E1117;
+      --surface: #131720;
+      --inset: #07090C;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --hatch: rgba(255, 255, 255, 0.036);
+      --ground: rgba(0, 0, 0, 0.5);
+    }
+
+    html[data-mode="light"] {
+      --bg: #FFFFFF;
+      --pane: #F8FAFC;
+      --surface: #F1F5F9;
+      --inset: #FAFBFC;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #94A3B8;
+      --hatch: rgba(15, 23, 42, 0.035);
+      --ground: rgba(15, 23, 42, 0.16);
+    }
+
+    /* 5 Built-in Themes */
+    html[data-theme="default"] { --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.12); --accent-border: rgba(59,130,246,0.42); --led: #38E8FF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #1D4ED8; --accent-soft: rgba(37,99,235,0.09); --accent-border: rgba(37,99,235,0.34); --led: #0EA5E9; }
+    html[data-theme="emerald"] { --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.12); --accent-border: rgba(16,185,129,0.42); --led: #34F5B5; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #047857; --accent-soft: rgba(5,150,105,0.09); --accent-border: rgba(5,150,105,0.34); --led: #10B981; }
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.13); --accent-border: rgba(139,92,246,0.44); --led: #C084FC; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #6D28D9; --accent-soft: rgba(124,58,237,0.09); --accent-border: rgba(124,58,237,0.34); --led: #8B5CF6; }
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.13); --accent-border: rgba(245,158,11,0.44); --led: #FCD34D; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: rgba(217,119,6,0.10); --accent-border: rgba(217,119,6,0.36); --led: #F59E0B; }
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.14); --accent-border: rgba(148,163,184,0.42); --led: #E2E8F0; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: rgba(71,85,105,0.09); --accent-border: rgba(71,85,105,0.34); --led: #64748B; }
+
+    /* Faithful mode preserves original cyan+gold; Theme mode links cyan to active theme */
+    html[data-tint="faithful"] { --active-cyan: #38E8FF; }
+    html[data-tint="theme"] { --active-cyan: var(--led); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; height: 44px; background: var(--bg);
+      border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; }
+    .tb-brand {
+      height: 100%; padding: 0 20px; border-right: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .brand-dot { width: 8px; height: 8px; background: var(--accent); }
+    .tb-sub { padding: 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .tb-right { display: flex; align-items: stretch; }
+    .tb-cell { padding: 0 14px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .swatch:hover { transform: scale(1.3); }
+    .swatch.active { outline: 1px solid var(--text); outline-offset: 2px; }
+    .tb-btn {
+      padding: 0 13px; border: none; border-left: 1px solid var(--line); background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--surface); color: var(--text); }
+    .tb-btn.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    /* Shared State Bar */
+    .state-bar {
+      min-height: 40px; padding: 6px 20px; background: var(--pane); border-bottom: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .state-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .state-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px; }
+    .st-pill {
+      height: 24px; padding: 0 10px; border-radius: 2px; background: var(--inset);
+      border: 1px solid var(--line-strong); color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all var(--dur-fast);
+    }
+    .st-pill:hover { color: var(--text); border-color: var(--text-dim); }
+    .st-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
+    .hint-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
+    /* 50/50 Split Comparison */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line);
+    }
+    .ver-col { display: flex; flex-direction: column; }
+    .ver-col:first-child { border-right: 1px solid var(--line); }
+
+    .col-head {
+      padding: 18px 28px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .col-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; letter-spacing: 0.05em; }
+    .col-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .col-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .badge-id {
+      flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; padding: 2px 8px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-text); font-weight: 700;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      height: 360px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+      background-color: var(--pane);
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .stage-corner { position: absolute; top: 12px; left: 16px; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+    .stage-mood { position: absolute; top: 12px; right: 16px; font-family: var(--font-mono); font-size: 10px; color: var(--accent-text); }
+
+    .char-wrap { position: relative; display: grid; place-items: center; }
+    .char-ground { width: 96px; height: 11px; border-radius: 50%; background: var(--ground); }
+
+    .bubble {
+      position: absolute; top: -6px; right: -8px; padding: 2px 8px; border-radius: 2px;
+      background: var(--bg); border: 1px solid var(--accent-border);
+      color: var(--accent-text); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      opacity: 0; transform: translateY(6px) scale(0.8); pointer-events: none;
+      transition: opacity 180ms var(--ease-std), transform 220ms var(--ease-pop);
+    }
+    .char-wrap.show-bubble .bubble { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* Animations */
+    .anim-q-idle .root-g { animation: qBreath 2.4s ease-in-out infinite; transform-origin: 100px 185px; }
+    .anim-q-wave .root-g { animation: qTilt 760ms var(--ease-spring) infinite; transform-origin: 100px 160px; }
+    .anim-q-wave .q-arm-r { animation: qArmWave 420ms ease-in-out infinite; transform-origin: 122px 112px; }
+    .anim-q-notice .root-g { animation: qBreath 2.4s ease-in-out infinite; transform-origin: 100px 185px; }
+    .anim-q-cheer .root-g { animation: qHop 520ms var(--ease-pop) infinite; transform-origin: 100px 185px; }
+    .anim-q-alert .root-g { animation: vShake 260ms linear infinite; }
+    .anim-q-sleep .root-g { animation: qNod 3.8s ease-in-out infinite; transform-origin: 100px 150px; opacity: 0.9; }
+
+    .anim-g-idle .root-g { animation: gFloat 3.6s ease-in-out infinite; transform-origin: 100px 120px; }
+    .anim-g-wave .root-g { animation: gTilt 1.2s ease-in-out infinite; transform-origin: 100px 180px; }
+    .anim-g-notice .root-g { animation: gFloat 3.6s ease-in-out infinite; transform-origin: 100px 120px; }
+    .anim-g-cheer .root-g { animation: gLift 820ms var(--ease-spring) infinite; transform-origin: 100px 180px; }
+    .anim-g-alert .root-g { animation: vShake 280ms linear infinite; }
+    .anim-g-sleep .root-g { animation: gFloat 5s ease-in-out infinite; opacity: 0.88; }
+
+    @keyframes qBreath { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.98) translateY(1.8px); } }
+    @keyframes qTilt { 0%,100% { transform: rotate(0deg); } 45% { transform: rotate(-4.5deg) translateY(-2px); } 80% { transform: rotate(2deg); } }
+    @keyframes qArmWave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-34deg); } }
+    @keyframes qHop { 0%,100% { transform: translateY(0) scale(1); } 42% { transform: translateY(-9px) scale(0.97, 1.04); } 78% { transform: translateY(1px) scale(1.03, 0.97); } }
+    @keyframes qNod { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3.5deg) translateY(2px); } }
+
+    @keyframes gFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
+    @keyframes gTilt { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg) translateY(-1.5px); } }
+    @keyframes gLift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px) scale(1.02); } }
+    @keyframes vShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+
+    .hair-sway { animation: hairWave 3.8s ease-in-out infinite; transform-origin: 100px 60px; }
+    @keyframes hairWave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(1.6deg); } }
+
+    .core-pulse { animation: coreGlow 2.1s ease-in-out infinite; }
+    @keyframes coreGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.62; } }
+
+    .flare-pulse { animation: flareAnim 2.4s ease-in-out infinite; }
+    @keyframes flareAnim { 0%,100% { opacity: 0.85; transform: scaleX(1); } 50% { opacity: 0.4; transform: scaleX(0.8); } }
+
+    .mote { animation: moteDrift 3s ease-in-out infinite; }
+    @keyframes moteDrift { 0%,100% { opacity: 0.9; transform: translateY(0); } 50% { opacity: 0.25; transform: translateY(-4px); } }
+
+    .hud-sweep { animation: hudMove 1.2s ease-in-out infinite; }
+    @keyframes hudMove { 0% { transform: translateY(-5px); opacity: 0.95; } 50% { transform: translateY(5px); opacity: 0.4; } 100% { transform: translateY(-5px); opacity: 0.95; } }
+
+    .eyes-g { transition: transform 100ms var(--ease-std); }
+
+    /* Real-size Stress Test Strip */
+    .size-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--bg);
+    }
+    .size-cell {
+      padding: 14px 12px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .size-cell:last-child { border-right: none; }
+    .size-lbl { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-align: center; }
+
+    .launcher-mock { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+    .launcher-badge {
+      position: absolute; top: -4px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: 99px; background: #EF4444; color: #FFF; font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg);
+    }
+    .launcher-dot {
+      position: absolute; bottom: 4px; left: -2px; width: 7px; height: 7px; border-radius: 50%;
+      background: #10B981; box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    /* Spec Details */
+    .spec-box { padding: 18px 28px; display: flex; flex-direction: column; gap: 11px; }
+    .spec-row { display: grid; grid-template-columns: 56px 1fr; gap: 12px; font-size: 12.5px; }
+    .spec-k { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; }
+    .spec-v { color: var(--text-muted); }
+
+    @media (max-width: 960px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .ver-col:first-child { border-right: none; border-bottom: 1px solid var(--line-strong); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand"><span class="brand-dot"></span>@rinova/devtools · MASCOT LAB</div>
+      <span class="tb-sub">高保真银发机甲纯代码矢量 HTML（图 1 Q 版 vs 图 2 原神立绘风）</span>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn active" id="tintBtn" onclick="toggleTint()">原图保真色</button>
+      <div class="tb-cell" title="切换到「跟随主题色」后可联动 5 套主题">
+        <button class="swatch active" style="background:#3B82F6" onclick="setTheme('default', this)"></button>
+        <button class="swatch" style="background:#10B981" onclick="setTheme('emerald', this)"></button>
+        <button class="swatch" style="background:#8B5CF6" onclick="setTheme('violet', this)"></button>
+        <button class="swatch" style="background:#F59E0B" onclick="setTheme('amber', this)"></button>
+        <button class="swatch" style="background:#94A3B8" onclick="setTheme('slate', this)"></button>
+      </div>
+      <button class="tb-btn" id="modeBtn" onclick="toggleMode()">DARK</button>
+    </div>
+  </header>
+
+  <!-- SHARED STATE CONTROL BAR -->
+  <div class="state-bar">
+    <div class="state-group">
+      <span class="state-label">联动情绪 / 动作</span>
+      <button class="st-pill active" onclick="setState('idle', this)">常态 Idle</button>
+      <button class="st-pill" onclick="setState('wave', this)">招手 Wave</button>
+      <button class="st-pill" onclick="setState('notice', this)">扫描 Notice</button>
+      <button class="st-pill" onclick="setState('cheer', this)">欢呼 Cheer</button>
+      <button class="st-pill" onclick="setState('alert', this)">告警 Alert</button>
+      <button class="st-pill" onclick="setState('sleep', this)">休眠 Sleep</button>
+    </div>
+    <span class="hint-mono">移动鼠标测试高保真矢量连续眼神追踪 · 点击角色可触发互动</span>
+  </div>
+
+  <!-- 50/50 COMPARISON -->
+  <section class="compare-grid">
+
+    <!-- ==================== FIG 1: HIGH-FIDELITY CHIBI Q-VERSION ==================== -->
+    <article class="ver-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">FIG 1 · 高保真 Q 版全身矢量</div>
+          <div class="col-title">银发机甲少女 · Q 版（2.5 头身）</div>
+          <div class="col-sub">暖光银白波浪长发 + 发光蓝耳麦/左肩甲 + 胸/臂/胯三处暖金能量核 + 菱形银耳坠</div>
+        </div>
+        <span class="badge-id">HIGH-FI Q版</span>
+      </div>
+
+      <div class="stage" onclick="poke('q')">
+        <span class="stage-corner">200×200 HIGH-FIDELITY VECTOR SVG</span>
+        <span class="stage-mood" id="moodQ">STATE: IDLE</span>
+        <div class="char-wrap anim-q-idle" id="wrapQ">
+          <span class="bubble" id="bubQ">✦ HI</span>
+          <div id="heroQ"></div>
+          <div class="char-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="q34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球实寸</span>
+        </div>
+        <div class="size-cell"><div id="q48"></div><span class="size-lbl">48×48 Playground 卡</span></div>
+        <div class="size-cell"><div id="q20"></div><span class="size-lbl">20×20 顶栏缩微标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">保真细节</span><span class="spec-v">完整还原图 1 全部特征：偏分银白大波浪长发与暖金逆光发梢、右耳蓝光耳麦+耳挂线、双侧银菱形耳坠、灰蓝大眼+斜线桃粉腮红、白黑金机甲全身（蓝光左肩甲、胸口金三角核、左臂金核、左胯圆金核与双腿白甲战靴）。</span></div>
+        <div class="spec-row"><span class="spec-k">动态交互</span><span class="spec-v">发丝柔顺微摆、耳机与肩甲蓝光晕脉冲、连续鼠标眼球追视、Wave 抬起右臂招手+单眼 Wink、Notice 全息蓝光扫描目镜。</span></div>
+      </div>
+    </article>
+
+    <!-- ==================== FIG 2: HIGH-FIDELITY GENSHIN-STYLE ==================== -->
+    <article class="ver-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">FIG 2 · 高保真原神风格半身矢量</div>
+          <div class="col-title">银发机甲少女 · 原神立绘风</div>
+          <div class="col-sub">3/4 优雅侧身姿态 + 琥珀金宝石眼眸 + 大型蓝光左肩甲 + 金色星轨背景光环</div>
+        </div>
+        <span class="badge-id">HIGH-FI 原神</span>
+      </div>
+
+      <div class="stage" onclick="poke('g')">
+        <span class="stage-corner">200×240 HIGH-FIDELITY VECTOR SVG</span>
+        <span class="stage-mood" id="moodG">STATE: IDLE</span>
+        <div class="char-wrap anim-g-idle" id="wrapG">
+          <span class="bubble" id="bubG">◈ HUD</span>
+          <div id="heroG"></div>
+          <div class="char-ground"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="g34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球实寸</span>
+        </div>
+        <div class="size-cell"><div id="g48"></div><span class="size-lbl">48×48 Playground 卡</span></div>
+        <div class="size-cell"><div id="g20"></div><span class="size-lbl">20×20 顶栏缩微标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">保真细节</span><span class="spec-v">忠实还原图 2 的 3/4 侧身优雅构图：左倾飘逸银白长发配金光逆光、双坠银耳环、<strong>琥珀金宝石眼眸</strong>与柔光红唇、大型冰蓝全息左肩甲（含内部同心圆光环）、胸口金光镂空领与三角核、左肘金核、白裙摆与左胯金色圆核，背景点缀金色星轨与微尘。</span></div>
+        <div class="spec-row"><span class="spec-k">动态交互</span><span class="spec-v">柔顺悬浮呼吸、长发轻摆、三处暖金核与蓝光肩甲同频呼吸、连续鼠标追视、Notice 展开 AR 全息扫描光幕。</span></div>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    let uid = 0;
+    let curState = 'idle';
+    let gx = 0, gy = 0;
+
+    /* ==================== FIG 1: HIGH-FIDELITY Q-VERSION SVG (200×200) ==================== */
+    function renderSilverQ(size, state, tx = 0, ty = 0) {
+      const id = 'sq' + (++uid);
+      const cyan = state === 'alert' ? '#FF3B5C' : 'var(--active-cyan)';
+      const gold = state === 'alert' ? '#FF6B4A' : '#FFD43B';
+      const glowOp = state === 'sleep' ? 0.42 : 1;
+
+      let eyes = '';
+      let mouth = '';
+      if (state === 'sleep') {
+        eyes = `
+          <path d="M68 83 Q78 89 88 83" fill="none" stroke="#2D2636" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M110 83 Q120 89 130 83" fill="none" stroke="#2D2636" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M94 97 Q99 99.5 104 97" fill="none" stroke="#D9526A" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`;
+      } else if (state === 'wave') {
+        eyes = `
+          <g class="eyes-g" style="transform:translate(${tx}px,${ty}px)">
+            <ellipse cx="78" cy="81" rx="10.2" ry="11.2" fill="#2A2D3D"/>
+            <ellipse cx="78" cy="84" rx="7.6" ry="6.2" fill="#9AA4B8"/>
+            <circle cx="78" cy="82" r="4.2" fill="#1F2230"/>
+            <circle cx="74" cy="76.5" r="3.8" fill="#FFFFFF"/>
+            <circle cx="82.5" cy="86" r="1.8" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M65 74.5 Q78 68 89.5 73.5" fill="none" stroke="#1E1824" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M109 81.5 Q119.5 72.5 131 81.5" fill="none" stroke="#1E1824" stroke-width="3.8" stroke-linecap="round"/>
+          </g>
+        `;
+        mouth = `<path d="M93 96.2 Q99 101.5 105 96.2" fill="none" stroke="#D94563" stroke-width="2.6" stroke-linecap="round"/>`;
+      } else if (state === 'cheer') {
+        eyes = `
+          <path d="M67 82.5 Q78 72 89 82.5" fill="none" stroke="#1E1824" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M109 82.5 Q120 72 131 82.5" fill="none" stroke="#1E1824" stroke-width="3.8" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M92 95.5 Q99 103.5 106 95.5 Z" fill="#E04E6B" stroke="#BA2D4A" stroke-width="1.2"/>`;
+      } else if (state === 'alert') {
+        eyes = `
+          <g>
+            <ellipse cx="78" cy="81.5" rx="9.5" ry="9.5" fill="#2A2D3D"/>
+            <circle cx="78" cy="82.5" r="4.2" fill="#FF3B5C"/>
+            <circle cx="74.8" cy="77.8" r="2.8" fill="#FFFFFF"/>
+            <path d="M65 71 L89 75.5" stroke="#1E1824" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="120" cy="81.5" rx="9.5" ry="9.5" fill="#2A2D3D"/>
+            <circle cx="120" cy="82.5" r="4.2" fill="#FF3B5C"/>
+            <circle cx="116.8" cy="77.8" r="2.8" fill="#FFFFFF"/>
+            <path d="M133 71 L109 75.5" stroke="#1E1824" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        `;
+        mouth = `<ellipse cx="99" cy="97.5" rx="4.2" ry="3.2" fill="#C92E4E"/>`;
+      } else {
+        eyes = `
+          <g class="eyes-g" style="transform:translate(${tx}px,${ty}px)">
+            <!-- Left glossy grey-slate anime eye -->
+            <ellipse cx="78" cy="81" rx="10.2" ry="11.2" fill="#2A2D3D"/>
+            <ellipse cx="78" cy="84" rx="7.6" ry="6.2" fill="#9AA4B8"/>
+            <circle cx="78" cy="82" r="4.2" fill="#1F2230"/>
+            <circle cx="74" cy="76.5" r="3.8" fill="#FFFFFF"/>
+            <circle cx="82.5" cy="86" r="1.8" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M64.5 74.5 Q78 68 89.5 73.5" fill="none" stroke="#1E1824" stroke-width="3.6" stroke-linecap="round"/>
+
+            <!-- Right glossy grey-slate anime eye -->
+            <ellipse cx="120" cy="81" rx="10.2" ry="11.2" fill="#2A2D3D"/>
+            <ellipse cx="120" cy="84" rx="7.6" ry="6.2" fill="#9AA4B8"/>
+            <circle cx="120" cy="82" r="4.2" fill="#1F2230"/>
+            <circle cx="116" cy="76.5" r="3.8" fill="#FFFFFF"/>
+            <circle cx="124.5" cy="86" r="1.8" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M108.5 73.5 Q120 68 133.5 74.5" fill="none" stroke="#1E1824" stroke-width="3.6" stroke-linecap="round"/>
+          </g>
+        `;
+        // Petite coral-red lips matching Fig 1
+        mouth = `<path d="M94.5 96.5 Q99 98.8 103.5 96.5 Q99 95.2 94.5 96.5 Z" fill="#E05268"/>`;
+      }
+
+      const hud = (state === 'notice' || state === 'alert') ? `
+        <rect x="58" y="68" width="84" height="25" rx="11" fill="${cyan}" fill-opacity="0.16" stroke="${cyan}" stroke-width="2.2"/>
+        <line class="hud-sweep" x1="65" y1="80.5" x2="135" y2="80.5" stroke="${cyan}" stroke-width="2.4" opacity="0.9"/>
+      ` : '';
+
+      return `
+      <svg style="width:${size}px;height:${size}px;overflow:visible;" viewBox="0 0 200 200" fill="none">
+        <defs>
+          <linearGradient id="${id}-hair" x1="40" y1="16" x2="165" y2="165" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="48%" stop-color="#E4E9F2"/>
+            <stop offset="84%" stop-color="#B8C3D6"/>
+            <stop offset="100%" stop-color="#F7DFC4"/>
+          </linearGradient>
+          <linearGradient id="${id}-skin" x1="100" y1="44" x2="100" y2="106" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF4EE"/>
+            <stop offset="100%" stop-color="#FAD5C9"/>
+          </linearGradient>
+          <linearGradient id="${id}-white" x1="70" y1="108" x2="130" y2="188" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="65%" stop-color="#E5EBF3"/>
+            <stop offset="100%" stop-color="#BDC7D6"/>
+          </linearGradient>
+          <linearGradient id="${id}-navy" x1="100" y1="105" x2="100" y2="188" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#333C4F"/>
+            <stop offset="100%" stop-color="#171C28"/>
+          </linearGradient>
+          <linearGradient id="${id}-gold" x1="80" y1="115" x2="128" y2="155" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF099"/>
+            <stop offset="55%" stop-color="${gold}"/>
+            <stop offset="100%" stop-color="#C98A1C"/>
+          </linearGradient>
+          <linearGradient id="${id}-cyan" x1="114" y1="102" x2="136" y2="122" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#B8FAFF"/>
+            <stop offset="50%" stop-color="${cyan}"/>
+            <stop offset="100%" stop-color="#0284C7"/>
+          </linearGradient>
+          <filter id="${id}-glow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="2.6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <g class="root-g">
+          <!-- Back Cascading Silver-White Wavy Hair (Warm Backlit Rim) -->
+          <g class="hair-sway">
+            <path d="M58 40 C38 66 28 106 20 132 C29 128 36 121 41 114 C34 134 33 152 44 164 C52 158 58 148 64 138 L136 138 C142 150 148 160 158 164 C168 150 169 130 161 112 C168 122 174 130 181 134 C174 102 162 66 142 40 C130 20 116 14 100 14 C84 14 70 20 58 40 Z"
+                  fill="url(#${id}-hair)" stroke="#3B3D4D" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Warm Golden Rim Light on Hair Tips -->
+            <path d="M22 130 C32 104 42 74 56 44 M178 132 C166 104 156 74 144 44" stroke="#FFE7B3" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+            <path d="M44 162 C52 150 56 138 60 124 M157 162 C150 150 145 138 140 124" stroke="#FFE7B3" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+          </g>
+
+          <!-- Sleek Dark Headband Over Crown -->
+          <path d="M56 54 C62 20 80 12 104 13 C124 14 139 24 146 48" fill="none" stroke="#1E2330" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M62 44 C70 20 84 15 104 15.5 C120 16 133 24 140 42" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+          <!-- Full-Body Chibi Legs & Armored Boots -->
+          <!-- Left Leg -->
+          <path d="M80 145 L79 180 C77 183 75 186 77 188 C80 190 92 189 93 186 L96 156 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M81 150 L93 157 L91 174 L80 172 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.8"/>
+          <path d="M81 174 L90 175 L89 185 L79 185 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.6"/>
+          <!-- Right Leg -->
+          <path d="M120 145 L121 180 C123 183 125 186 123 188 C120 190 108 189 107 186 L104 156 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M119 150 L107 157 L109 174 L120 172 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.8"/>
+          <path d="M119 174 L110 175 L111 185 L121 185 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.6"/>
+
+          <!-- Left Arm (Viewer Left) -->
+          <path d="M77 116 L62 142 C60 146 64 150 69 148 L82 128 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M67 129 L75 133 L69 144 L62 140 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.6"/>
+
+          <!-- Right Arm (Viewer Right — With Glowing Gold Forearm Core + Wave Animation!) -->
+          <g class="q-arm-r">
+            <path d="M122 116 L138 142 C140 146 136 150 131 148 L117 128 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M132 129 L124 133 L130 144 L137 140 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.6"/>
+            <!-- Glowing Gold Forearm Energy Core -->
+            <ellipse class="core-pulse" cx="131" cy="133" rx="4.2" ry="5" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+            <ellipse cx="131" cy="133" rx="2" ry="2.4" fill="#FFFFFF" opacity="0.85"/>
+            <line class="flare-pulse" x1="118" y1="133" x2="148" y2="133" stroke="${gold}" stroke-width="1.6" opacity="${glowOp * 0.75}" stroke-linecap="round"/>
+          </g>
+
+          <!-- Main Chibi Mecha Bodysuit Torso -->
+          <path d="M76 112 C78 106 88 103 100 103 C112 103 122 106 124 112 L120 152 C115 158 107 160 100 160 C93 160 85 158 80 152 Z"
+                fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- High Collar with Gold Trim & Keyhole Chest Cutout -->
+          <path d="M90 100 L110 100 L112 109 L88 109 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="2"/>
+          <path d="M90 108 Q100 116 110 108" fill="#FAD8CB" stroke="url(#${id}-gold)" stroke-width="2.2"/>
+
+          <!-- Sculpted White Chest Armor Plate -->
+          <path d="M80 115 C84 111 91 114 96 119 L104 119 C109 114 116 111 119 115 C120 122 114 128 100 128 C86 128 80 122 80 115 Z"
+                fill="url(#${id}-white)" stroke="#181C26" stroke-width="2"/>
+          <!-- Glowing Warm-Gold Chest Core -->
+          <polygon class="core-pulse" points="100,124 106,128.5 100,133 94,128.5" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+          <circle cx="100" cy="128.5" r="2.2" fill="#FFFFFF" opacity="0.88"/>
+
+          <!-- Segmented White Abdomen + Gold V-Belt -->
+          <path d="M91 134 L109 134 L106 146 L94 146 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.6"/>
+          <path d="M88 144 L96 151 L104 151 L112 144 L111 149 L104 155 L96 155 L89 149 Z" fill="url(#${id}-gold)" stroke="#181C26" stroke-width="1.4"/>
+
+          <!-- White Hip Armor Plate & Circular Gold Hip Reactor -->
+          <path d="M111 144 C118 142 124 147 125 157 L112 155 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.8"/>
+          <circle cx="118.5" cy="149.5" r="5" fill="#1E2433" stroke="#181C26" stroke-width="1.4"/>
+          <circle class="core-pulse" cx="118.5" cy="149.5" r="3" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+
+          <!-- Viewer-Left Small White Shoulder + Viewer-Right Glowing Cyan Left Shoulder Pauldron! -->
+          <path d="M74 114 C75 108 81 106 86 108 L83 117 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="1.8"/>
+          <g>
+            <path d="M114 110 C116 102 126 100 132 107 C136 112 135 120 128 122 L117 118 Z"
+                  fill="url(#${id}-cyan)" stroke="#181C26" stroke-width="2" stroke-linejoin="round" filter="url(#${id}-glow)"/>
+            <path d="M118 106 Q126 104 130 110" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+            <line class="flare-pulse" x1="112" y1="110" x2="152" y2="110" stroke="${cyan}" stroke-width="1.8" opacity="${glowOp * 0.72}" stroke-linecap="round"/>
+          </g>
+
+          <!-- Delicate Silver Diamond Drop Earrings -->
+          <polygon points="65,98 68,105 65,112 62,105" fill="#E8EEF7" stroke="#2D3547" stroke-width="1.3"/>
+          <polygon points="134,94 137,101 134,108 131,101" fill="#E8EEF7" stroke="#2D3547" stroke-width="1.3"/>
+
+          <!-- Round Chibi Face -->
+          <ellipse cx="99" cy="77" rx="40" ry="34.5" fill="url(#${id}-skin)" stroke="#3B3442" stroke-width="2.4"/>
+          <!-- Soft Peachy Cheeks + Diagonal Blush Lines -->
+          <ellipse cx="72" cy="89" rx="9" ry="4.5" fill="#FF8599" opacity="0.34"/>
+          <ellipse cx="126" cy="89" rx="9" ry="4.5" fill="#FF8599" opacity="0.34"/>
+          <path d="M68 90 L71 87 M72 90.5 L75 87.5 M122 90 L125 87 M126 90.5 L129 87.5" stroke="#E86A82" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+
+          <!-- Eyes & Mouth -->
+          ${eyes}
+          ${mouth}
+
+          <!-- Front Swept Off-Center Silver-White Hair Locks -->
+          <path d="M56 76 C54 44 72 22 100 22 C128 22 146 44 144 76 C141 56 132 42 118 39 C112 38 106 43 102 48 C98 40 90 36 82 39 C68 44 60 58 56 76 Z"
+                fill="url(#${id}-hair)" stroke="#3B3D4D" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Soft Side Framing Hair Strands -->
+          <path d="M56 62 C48 86 44 114 48 136 C54 114 58 92 64 72 Z" fill="url(#${id}-hair)" stroke="#3B3D4D" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M142 62 C152 84 156 108 152 132 C146 112 142 90 135 72 Z" fill="url(#${id}-hair)" stroke="#3B3D4D" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M74 28 Q94 21 116 26" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/>
+
+          <!-- Right-Side Glowing Cyan Sci-Fi Headset + Mic Loop -->
+          <g>
+            <path d="M144 69 L154 73 L148 82 L139 76" fill="none" stroke="#1E2330" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="144" cy="60" rx="8.5" ry="12.5" transform="rotate(-12 144 60)" fill="#242B3B" stroke="#141822" stroke-width="2.2"/>
+            <ellipse class="core-pulse" cx="145.5" cy="60" rx="5.2" ry="7.8" transform="rotate(-12 145.5 60)" fill="${cyan}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+            <ellipse cx="145.5" cy="60" rx="2.4" ry="3.8" transform="rotate(-12 145.5 60)" fill="#FFFFFF" opacity="0.85"/>
+            <line class="flare-pulse" x1="136" y1="60" x2="174" y2="60" stroke="${cyan}" stroke-width="2" opacity="${glowOp * 0.72}" stroke-linecap="round"/>
+          </g>
+
+          <!-- Floating Golden Dust Motes -->
+          <circle class="mote" cx="34" cy="86" r="2.2" fill="#FFE082"/>
+          <circle class="mote" cx="168" cy="96" r="1.8" fill="#FFE082"/>
+          <circle class="mote" cx="44" cy="148" r="1.6" fill="#FFFFFF"/>
+          ${hud}
+        </g>
+      </svg>`;
+    }
+
+    /* ==================== FIG 2: HIGH-FIDELITY GENSHIN-STYLE SVG (200×240) ==================== */
+    function renderSilverGenshin(size, state, tx = 0, ty = 0) {
+      const id = 'sg' + (++uid);
+      const cyan = state === 'alert' ? '#FF3B5C' : 'var(--active-cyan)';
+      const gold = state === 'alert' ? '#FF6B4A' : '#FFD43B';
+      const glowOp = state === 'sleep' ? 0.42 : 1;
+
+      let eyes = '';
+      let mouth = '';
+      if (state === 'sleep') {
+        eyes = `
+          <path d="M84 69 Q91 73 98 69" fill="none" stroke="#47333A" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M109 69 Q116 73 123 69" fill="none" stroke="#47333A" stroke-width="2.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M100 84.5 Q105 86 110 84.5" fill="none" stroke="#D9536A" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>`;
+      } else if (state === 'wave' || state === 'cheer') {
+        eyes = `
+          <path d="M84 69.5 Q91 63.5 98 69" fill="none" stroke="#3D2A32" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M109 69 Q116 63.5 123 69.5" fill="none" stroke="#3D2A32" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M99 84 Q105 88 111 83.8" fill="none" stroke="#D94563" stroke-width="2.1" stroke-linecap="round"/>`;
+      } else if (state === 'alert') {
+        eyes = `
+          <g>
+            <ellipse cx="91" cy="68.5" rx="6.2" ry="4.6" fill="#3D2A24"/>
+            <circle cx="91" cy="69" r="2.6" fill="#FF3B5C"/>
+            <circle cx="89" cy="67" r="1.4" fill="#FFFFFF"/>
+            <path d="M83 63.5 L98 65.8" stroke="#2D1E22" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="116" cy="68.5" rx="6.2" ry="4.6" fill="#3D2A24"/>
+            <circle cx="116" cy="69" r="2.6" fill="#FF3B5C"/>
+            <circle cx="114" cy="67" r="1.4" fill="#FFFFFF"/>
+            <path d="M124 63.5 L109 65.8" stroke="#2D1E22" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        `;
+        mouth = `<ellipse cx="105" cy="84.5" rx="3.2" ry="2" fill="#C93152"/>`;
+      } else {
+        // Warm Amber-Gold Jewel-Like Genshin Anime Eyes (Matching Fig 2!)
+        eyes = `
+          <g class="eyes-g" style="transform:translate(${tx}px,${ty}px)">
+            <ellipse cx="91" cy="68.5" rx="6.6" ry="5.4" fill="#473322"/>
+            <ellipse cx="91" cy="70.2" rx="5" ry="3.2" fill="#E6A93C"/>
+            <circle cx="91" cy="68.8" r="2.5" fill="#2B1E14"/>
+            <circle cx="88.5" cy="66.2" r="2" fill="#FFFFFF"/>
+            <circle cx="93" cy="71" r="0.9" fill="#FFF7D6"/>
+            <path d="M83 65 Q91 61.5 98.5 65.2" fill="none" stroke="#2D1E24" stroke-width="2.4" stroke-linecap="round"/>
+
+            <ellipse cx="116" cy="68.5" rx="6.6" ry="5.4" fill="#473322"/>
+            <ellipse cx="116" cy="70.2" rx="5" ry="3.2" fill="#E6A93C"/>
+            <circle cx="116" cy="68.8" r="2.5" fill="#2B1E14"/>
+            <circle cx="113.5" cy="66.2" r="2" fill="#FFFFFF"/>
+            <circle cx="118" cy="71" r="0.9" fill="#FFF7D6"/>
+            <path d="M108.5 65.2 Q116 61.5 124 65" fill="none" stroke="#2D1E24" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        `;
+        mouth = `<path d="M100 84 Q105 86.8 110 83.8 Q105 82.6 100 84 Z" fill="#E05068"/>`;
+      }
+
+      const hud = (state === 'notice' || state === 'alert') ? `
+        <rect x="76" y="59" width="56" height="17" rx="7.5" fill="${cyan}" fill-opacity="0.18" stroke="${cyan}" stroke-width="1.8"/>
+        <line class="hud-sweep" x1="82" y1="67.5" x2="126" y2="67.5" stroke="${cyan}" stroke-width="1.9" opacity="0.9"/>
+      ` : '';
+
+      return `
+      <svg style="width:${size}px;height:${Math.round(size * 1.15)}px;overflow:visible;" viewBox="0 0 200 230" fill="none">
+        <defs>
+          <linearGradient id="${id}-hair" x1="25" y1="16" x2="170" y2="175" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="44%" stop-color="#E4E9F4"/>
+            <stop offset="82%" stop-color="#B9C4D8"/>
+            <stop offset="100%" stop-color="#FFE4B5"/>
+          </linearGradient>
+          <linearGradient id="${id}-skin" x1="104" y1="36" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF5F0"/>
+            <stop offset="100%" stop-color="#F7D5CC"/>
+          </linearGradient>
+          <linearGradient id="${id}-navy" x1="100" y1="95" x2="100" y2="215" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#323C52"/>
+            <stop offset="100%" stop-color="#131824"/>
+          </linearGradient>
+          <linearGradient id="${id}-white" x1="65" y1="115" x2="135" y2="215" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="70%" stop-color="#E6ECF5"/>
+            <stop offset="100%" stop-color="#BCC7D8"/>
+          </linearGradient>
+          <linearGradient id="${id}-gold" x1="70" y1="105" x2="148" y2="195" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF3A8"/>
+            <stop offset="55%" stop-color="${gold}"/>
+            <stop offset="100%" stop-color="#C28416"/>
+          </linearGradient>
+          <linearGradient id="${id}-pauldron" x1="126" y1="88" x2="174" y2="136" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#C8FCFF"/>
+            <stop offset="45%" stop-color="${cyan}"/>
+            <stop offset="100%" stop-color="#0C4A6E"/>
+          </linearGradient>
+          <filter id="${id}-glow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <g class="root-g">
+          <!-- Genshin Golden Astrolabe & Starlight Arcs -->
+          <g opacity="0.68">
+            <circle cx="102" cy="112" r="78" stroke="#FDE078" stroke-width="1.2" stroke-dasharray="14 8"/>
+            <path d="M18 142 C10 88 44 34 102 22 C156 12 190 54 184 114" stroke="#FDE078" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+            <path d="M182 88 C192 142 158 198 100 208" stroke="${cyan}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+            <circle class="mote" cx="30" cy="52" r="3" fill="#FFF0A8"/>
+            <circle class="mote" cx="174" cy="46" r="2.4" fill="${cyan}"/>
+            <circle class="mote" cx="26" cy="164" r="2.2" fill="#FDE078"/>
+          </g>
+
+          <!-- Flowing Silver-White Long Hair Sweeping Left (Sunlit Rim) -->
+          <g class="hair-sway">
+            <path d="M72 34 C46 66 28 112 10 156 C24 148 36 138 46 126 C36 154 32 178 36 196 C54 182 68 164 78 144 L148 148 C156 160 166 172 178 176 C172 140 164 96 146 52 C136 24 122 14 104 14 C88 14 78 22 72 34 Z"
+                  fill="url(#${id}-hair)" stroke="#47495E" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M16 148 C34 116 52 80 74 42" stroke="#FFF2C6" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
+          </g>
+
+          <!-- Thin Dark Headband -->
+          <path d="M84 22 C94 12 114 12 128 24 L138 44" fill="none" stroke="#222838" stroke-width="4.2" stroke-linecap="round"/>
+
+          <!-- Viewer-Left Reaching Arm -->
+          <path d="M68 134 L22 162 L28 176 L72 152 Z" fill="url(#${id}-navy)" stroke="#181D2B" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M40 152 L58 143 L62 151 L44 160 Z" fill="url(#${id}-white)"/>
+
+          <!-- 3/4 Sculpted Cyber Armor Torso -->
+          <path d="M60 218 C64 184 68 158 74 134 C76 112 86 102 106 100 C128 100 144 112 146 136 L132 218 Z"
+                fill="url(#${id}-navy)" stroke="#161B28" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- Keyhole Chest Cutout with Glowing Gold Rim -->
+          <path d="M82 116 C92 108 112 108 122 118 C114 128 92 128 82 116 Z" fill="#FAD8CE" stroke="url(#${id}-gold)" stroke-width="3.2"/>
+
+          <!-- Sculpted White Bust Armor + Glowing Gold Diamond Core -->
+          <path d="M66 130 C72 118 86 122 96 130 C106 122 122 122 126 134 C124 146 108 152 90 152 C74 152 64 144 66 130 Z"
+                fill="url(#${id}-white)" stroke="#181D2B" stroke-width="2.2"/>
+          <polygon class="core-pulse" points="96,144 104,151 96,158 88,151" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+          <circle cx="96" cy="151" r="2.8" fill="#FFFFFF" opacity="0.9"/>
+
+          <!-- Segmented Dark-Navy & White Waist + Gold V-Belt -->
+          <path d="M84 160 L108 160 L104 182 L82 182 Z" fill="url(#${id}-white)" stroke="#181D2B" stroke-width="1.8"/>
+          <path d="M68 182 L84 196 L102 192 L114 180 L114 188 L102 200 L82 204 L66 190 Z" fill="url(#${id}-gold)" stroke="#181D2B" stroke-width="1.8"/>
+
+          <!-- White Split Hip Armor & Circular Glowing Gold Hip Reactor -->
+          <path d="M64 192 L84 204 L80 222 L54 222 Z" fill="url(#${id}-white)" stroke="#181D2B" stroke-width="2"/>
+          <path d="M104 196 C116 186 134 188 136 206 L132 222 L102 222 Z" fill="url(#${id}-white)" stroke="#181D2B" stroke-width="2"/>
+          <circle cx="122" cy="202" r="9.5" fill="#1B2232" stroke="#181D2B" stroke-width="2"/>
+          <circle class="core-pulse" cx="122" cy="202" r="5.8" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+          <circle cx="122" cy="202" r="2.4" fill="#FFF8D6"/>
+
+          <!-- Viewer-Right Arm with Glowing Warm-Gold Elbow Core -->
+          <path d="M142 128 L154 168 L148 218 L134 218 L136 168 L128 134 Z" fill="url(#${id}-navy)" stroke="#161B28" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M142 138 L148 164 L141 165 L136 140 Z" fill="url(#${id}-gold)"/>
+          <ellipse class="core-pulse" cx="145" cy="172" rx="6.5" ry="9" fill="${gold}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+          <ellipse cx="145" cy="172" rx="3" ry="4.5" fill="#FFFFFF" opacity="0.88"/>
+
+          <!-- Signature Oversized Glowing Cyan-Blue Left Shoulder Pauldron! -->
+          <g>
+            <path d="M126 108 C134 90 156 88 168 104 C174 114 172 130 160 134 L134 126 Z"
+                  fill="url(#${id}-pauldron)" stroke="#141A26" stroke-width="2.2" stroke-linejoin="round" filter="url(#${id}-glow)"/>
+            <path d="M134 98 Q152 94 162 106" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+            <circle cx="154" cy="116" r="8" fill="#0B1320" stroke="${cyan}" stroke-width="1.8"/>
+            <circle class="core-pulse" cx="154" cy="116" r="3.8" fill="${cyan}" opacity="${glowOp}"/>
+          </g>
+
+          <!-- Neck & High Cyber Collar -->
+          <path d="M96 86 L114 86 L116 105 L94 105 Z" fill="#F0C7BE"/>
+          <path d="M93 95 L117 95 L119 107 L91 107 Z" fill="url(#${id}-navy)" stroke="#94A3B8" stroke-width="1.1"/>
+
+          <!-- Double-Strand Silver Drop Earrings -->
+          <path d="M128 74 L126 85 M131 75 L131 89" stroke="#CBD5E1" stroke-width="1.4"/>
+          <polygon points="126,83 128.5,89 126,93 123.5,89" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+          <polygon points="131,87 133.5,93 131,97 128.5,93" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+
+          <!-- Refined Genshin 3/4 Face -->
+          <path d="M80 65 C80 44 92 34 106 34 C120 34 130 46 130 65 C130 82 117 94 105 94 C93 94 80 82 80 65 Z"
+                fill="url(#${id}-skin)" stroke="#5E3C48" stroke-width="1.8"/>
+          <ellipse cx="86" cy="77" rx="5.5" ry="2.5" fill="#FF8AA6" opacity="0.3"/>
+          <ellipse cx="120" cy="77" rx="5.5" ry="2.5" fill="#FF8AA6" opacity="0.3"/>
+          <circle cx="104.5" cy="77.2" r="0.9" fill="#C99488"/>
+
+          <!-- Amber-Gold Eyes & Coral Lips -->
+          ${eyes}
+          ${mouth}
+
+          <!-- Front Flowing Silver-White Crown Hair -->
+          <path d="M74 64 C74 36 88 22 106 22 C124 22 136 38 136 62 C131 46 122 38 112 36 C106 36 100 42 96 48 C90 39 80 44 74 64 Z"
+                fill="url(#${id}-hair)" stroke="#47495E" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M86 30 Q104 24 120 30" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+
+          <!-- Glowing Cyan-Blue Circular Sci-Fi Headset -->
+          <g>
+            <ellipse cx="136" cy="54" rx="9" ry="12.5" transform="rotate(-10 136 54)" fill="#242C3E" stroke="#141822" stroke-width="2"/>
+            <circle class="core-pulse" cx="138" cy="54" r="5.6" fill="${cyan}" filter="url(#${id}-glow)" opacity="${glowOp}"/>
+            <circle cx="138" cy="54" r="2.4" fill="#FFFFFF" opacity="0.9"/>
+            <line class="flare-pulse" x1="128" y1="54" x2="174" y2="54" stroke="${cyan}" stroke-width="1.8" opacity="${glowOp * 0.72}" stroke-linecap="round"/>
+          </g>
+          ${hud}
+        </g>
+      </svg>`;
+    }
+
+    const BUB_Q = { idle: '', wave: '✦ HI!', notice: 'SCAN', cheer: '♥ OK!', alert: '! ERR', sleep: 'Zzz' };
+    const BUB_G = { idle: '', wave: '◈ HI', notice: 'AR HUD', cheer: '✦ SYNC', alert: '! WARN', sleep: 'IDLE' };
+
+    function renderAll() {
+      document.getElementById('heroQ').innerHTML = renderSilverQ(216, curState, gx, gy);
+      document.getElementById('heroG').innerHTML = renderSilverGenshin(196, curState, gx * 0.75, gy * 0.75);
+
+      document.getElementById('q34').innerHTML = renderSilverQ(34, curState, 0, 0);
+      document.getElementById('q48').innerHTML = renderSilverQ(48, curState, 0, 0);
+      document.getElementById('q20').innerHTML = renderSilverQ(20, curState, 0, 0);
+
+      document.getElementById('g34').innerHTML = renderSilverGenshin(34, curState, 0, 0);
+      document.getElementById('g48').innerHTML = renderSilverGenshin(48, curState, 0, 0);
+      document.getElementById('g20').innerHTML = renderSilverGenshin(20, curState, 0, 0);
+
+      document.getElementById('wrapQ').className = `char-wrap anim-q-${curState}` + (BUB_Q[curState] ? ' show-bubble' : '');
+      document.getElementById('wrapG').className = `char-wrap anim-g-${curState}` + (BUB_G[curState] ? ' show-bubble' : '');
+      document.getElementById('bubQ').textContent = BUB_Q[curState];
+      document.getElementById('bubG').textContent = BUB_G[curState];
+      document.getElementById('moodQ').textContent = 'STATE: ' + curState.toUpperCase();
+      document.getElementById('moodG').textContent = 'STATE: ' + curState.toUpperCase();
+    }
+
+    function setState(st, btn) {
+      curState = st;
+      document.querySelectorAll('.st-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function poke(which) {
+      const prev = curState;
+      curState = which === 'q' ? 'wave' : 'notice';
+      renderAll();
+      setTimeout(() => { curState = prev; renderAll(); }, 1400);
+    }
+
+    function toggleTint() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-tint') === 'faithful' ? 'theme' : 'faithful';
+      html.setAttribute('data-tint', next);
+      const btn = document.getElementById('tintBtn');
+      btn.textContent = next === 'faithful' ? '原图保真色' : '跟随主题色';
+      btn.classList.toggle('active', next === 'faithful');
+    }
+
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next.toUpperCase();
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (curState !== 'idle' && curState !== 'notice') return;
+      const nx = e.clientX / window.innerWidth;
+      const ny = e.clientY / window.innerHeight;
+      gx = ((nx - 0.5) * 6.5).toFixed(2);
+      gy = ((ny - 0.5) * 4.2).toFixed(2);
+      const eq = document.querySelector('#heroQ .eyes-g');
+      if (eq) eq.style.transform = `translate(${gx}px, ${gy}px)`;
+      const eg = document.querySelector('#heroG .eyes-g');
+      if (eg) eg.style.transform = `translate(${(gx * 0.72).toFixed(2)}px, ${(gy * 0.72).toFixed(2)}px)`;
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

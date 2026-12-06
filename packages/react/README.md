@@ -15,7 +15,7 @@ pnpm add @rinova/devtools @rinova/devtools-react react react-dom
 ```tsx
 import { createReactDevtools, useDevtools } from '@rinova/devtools-react'
 
-const { provider, devtools } = createReactDevtools({
+const { Provider, devtools } = createReactDevtools({
   appName: 'My App',
   enabled: import.meta.env.DEV,
   config: [
@@ -23,7 +23,6 @@ const { provider, devtools } = createReactDevtools({
     { key: 'token', type: 'text', label: 'TOKEN', persist: false }
   ]
 })
-const Provider = provider
 
 root.render(
   <Provider>
@@ -58,7 +57,7 @@ root.render(
 | 导出 | 说明 |
 | --- | --- |
 | `createReactDevtools(options)` | 返回 `{ devtools, Provider }`，与 Vue 的 `createVueDevtools` 对齐 |
-| `useDevtools()` | 返回 `{ values, isOpen, open, close, toggle, getValue, setValue }` |
+| `useDevtools()` | 返回 `{ devtools, values, isOpen, locale, open, close, toggle, getValue, setValue, setLocale, t }` |
 | `RinovaDevtools` | 包裹子组件的即插即用组件 |
 
 `useDevtools()` 内部用 `useSyncExternalStore` 订阅 `config:change` / `open` / `close`，并发渲染下不会丢更新。

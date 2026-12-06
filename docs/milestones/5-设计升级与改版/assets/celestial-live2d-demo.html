@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live2D WebGL 网格变形驱动引擎 · 星澜角色高保真互动</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: #111622;
+      --panel-2: #171f30;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --accent: #38e8ff;
+      --violet: #a78bfa;
+      --stage-bg: radial-gradient(circle at 50% 42%, #1a2338 0%, #0e1320 68%, #080b12 100%);
+    }
+    [data-mode="light"] {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #eef2f7;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #64748b;
+      --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #eff4fb 70%, #e4ebf5 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px 24px;
+      gap: 14px;
+    }
+
+    .topbar {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 232, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 232, 255, 0.32);
+      letter-spacing: 0.03em;
+    }
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.2), rgba(167, 139, 250, 0.26));
+      border-color: rgba(56, 232, 255, 0.55);
+      color: var(--text);
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #071019;
+      border-color: var(--accent);
+      font-weight: 650;
+    }
+
+    .workspace {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* MAIN WEBGL STAGE */
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 580px;
+    }
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      background: var(--stage-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 520px;
+    }
+    .stage-wrap.dragover::after {
+      content: "松开鼠标立即导入原图并构建 Live2D 变形网格";
+      position: absolute;
+      inset: 14px;
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      background: rgba(9, 14, 24, 0.78);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #glCanvas:active { cursor: grabbing; }
+
+    /* Landmark calibration overlay */
+    #pinOverlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+    #pinOverlay.active { display: block; pointer-events: auto; }
+    .pin {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(56, 232, 255, 0.85);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.9);
+      cursor: move;
+      user-select: none;
+    }
+    .pin::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 18px;
+      top: -3px;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(9, 12, 18, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Floating drop prompt when no PNG loaded yet */
+    .empty-prompt {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: rgba(11, 16, 26, 0.84);
+      border: 1px solid rgba(56, 232, 255, 0.45);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      max-width: 92%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .empty-prompt.hidden { display: none; }
+    .empty-prompt span {
+      font-size: 12px;
+      color: #dbe4f3;
+    }
+    .empty-prompt strong { color: #38e8ff; }
+
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(11, 14, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+    [data-mode="light"] .chip {
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e293b;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .chip.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    [data-mode="light"] .chip.ok { color: #15803d; }
+
+    .stage-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* RIGHT INSPECTOR PANEL (Cubism-style Parameters) */
+    .inspector {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: 680px;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .param-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .param-head span:first-child { color: var(--text); font-weight: 500; }
+    .param-head span:last-child {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--panel-2);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 232, 255, 0.5);
+    }
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .mini-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+      background: var(--panel-2);
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .mini-note strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>
+        Live2D WebGL 网格变形引擎
+        <span class="tag">CUBISM-STYLE 2.5D MESH</span>
+      </h1>
+      <p>96×64 细分三角网格 · 2.5D 景深转头视差 · 眼睑像素压合眨眼 · 虹膜独立追踪 · 二阶弹簧发丝/流苏物理</p>
+    </div>
+    <div class="actions">
+      <input type="file" id="pngInput" accept="image/png,image/jpeg,image/webp" hidden />
+      <button class="btn primary" id="uploadBtn">导入原图 PNG（100% 驱动）</button>
+      <button class="btn" id="wireframeBtn">显示 Live2D 网格</button>
+      <button class="btn" id="calibrateBtn">校准五官锚点</button>
+      <button class="btn" id="modeBtn">浅色背景</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: WEBGL LIVE2D STAGE -->
+    <section class="stage-card">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="hud-top-left">
+          <span class="chip" id="fpsChip">60 FPS · WebGL</span>
+          <span class="chip" id="meshChip">12,288 三角面</span>
+          <span class="chip" id="srcChip">等待导入原图（当前为演示贴图）</span>
+        </div>
+
+        <canvas id="glCanvas"></canvas>
+
+        <!-- Draggable Landmark Calibration Pins -->
+        <div id="pinOverlay">
+          <div class="pin" data-key="leftEye" data-label="左眼中心"></div>
+          <div class="pin" data-key="rightEye" data-label="右眼中心"></div>
+          <div class="pin" data-key="mouth" data-label="嘴唇中心"></div>
+          <div class="pin" data-key="neck" data-label="颈部转轴"></div>
+        </div>
+
+        <!-- Floating Upload CTA -->
+        <div class="empty-prompt" id="emptyPrompt">
+          <span>把 <strong>C5951CD1-A875-4465-BCA9-08B1115C69B2.png</strong> 直接拖到这里，立即以 100% 原画质驱动 Live2D 网格变形</span>
+          <button class="btn primary" id="emptyUploadBtn" style="white-space:nowrap">选择原图</button>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="presets" id="presetBar">
+          <button class="btn active" data-preset="idle">自然待机</button>
+          <button class="btn" data-preset="wink">眨眼 Wink</button>
+          <button class="btn" data-preset="happy">开心微笑</button>
+          <button class="btn" data-preset="surprised">惊讶睁大</button>
+          <button class="btn" data-preset="sleepy">微醺困倦</button>
+          <button class="btn" data-preset="breeze">微风拂发</button>
+          <button class="btn" data-preset="talk">语音口型</button>
+        </div>
+        <button class="btn" id="resetBtn">重置参数</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: CUBISM PARAMETER INSPECTOR -->
+    <aside class="inspector">
+      <div>
+        <div class="sec-title">
+          <span>实时驱动开关</span>
+          <span style="color:var(--accent)">Live2D Core</span>
+        </div>
+        <div class="toggle-grid" style="margin-top:8px">
+          <button class="btn active" id="trackToggle">鼠标视线追踪</button>
+          <button class="btn active" id="blinkToggle">自动自然眨眼</button>
+          <button class="btn active" id="physicsToggle">发丝弹簧物理</button>
+          <button class="btn active" id="cutoutToggle">智能抠除白底</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">
+          <span>Cubism 骨骼参数（可手动拖动）</span>
+        </div>
+        <div class="param-list" style="margin-top:8px">
+          <div class="param-row">
+            <div class="param-head"><span>ParamAngleX（左右转头）</span><span id="valAngleX">0.0°</span></div>
+            <input type="range" id="slAngleX" min="-30" max="30" step="0.5" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamAngleY（抬头低头）</span><span id="valAngleY">0.0°</span></div>
+            <input type="range" id="slAngleY" min="-30" max="30" step="0.5" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamAngleZ（歪头倾斜）</span><span id="valAngleZ">0.0°</span></div>
+            <input type="range" id="slAngleZ" min="-25" max="25" step="0.5" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamEyeLOpen（左眼睁开）</span><span id="valEyeL">1.00</span></div>
+            <input type="range" id="slEyeL" min="0" max="1.2" step="0.01" value="1" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamEyeROpen（右眼睁开）</span><span id="valEyeR">1.00</span></div>
+            <input type="range" id="slEyeR" min="0" max="1.2" step="0.01" value="1" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamEyeBallX（眼球左右）</span><span id="valBallX">0.00</span></div>
+            <input type="range" id="slBallX" min="-1" max="1" step="0.02" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamEyeBallY（眼球上下）</span><span id="valBallY">0.00</span></div>
+            <input type="range" id="slBallY" min="-1" max="1" step="0.02" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamMouthOpenY（张嘴）</span><span id="valMouth">0.00</span></div>
+            <input type="range" id="slMouth" min="0" max="1" step="0.02" value="0" />
+          </div>
+          <div class="param-row">
+            <div class="param-head"><span>ParamBreath（胸腔呼吸）</span><span id="valBreath">0.50</span></div>
+            <input type="range" id="slBreath" min="0" max="1" step="0.02" value="0.5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-note">
+        <strong>为什么这版是真正的 Live2D 效果：</strong><br/>
+        • <strong>无缝压合眨眼</strong>：不再往眼睛上盖色块，而是在 Shader 里将原图上眼睑与真实睫毛沿网格向下压合，保留 100% 原画质与肤色过渡。<br/>
+        • <strong>2.5D 景深转头</strong>：面部、发丝、后发分层赋予不同 Z 深度，鼠标移动时面部前移、后发反向微滞，产生立体转向感。<br/>
+        • <strong>五官锚点可调</strong>：已按你发的 16:9 原图预校准；换其他正脸图点右上角「校准五官锚点」拖 4 个点即可适配。
+      </div>
+    </aside>
+  </main>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. LIVE2D ENGINE STATE & PRE-CALIBRATED LANDMARKS (for 16:9 portrait PNG)
+  // =========================================================================
+  const state = {
+    autoTrack: true,
+    autoBlink: true,
+    physicsOn: true,
+    removeBg: true,
+    wireframe: false,
+    calibrate: false,
+    preset: 'idle',
+    hasRealPng: false,
+    imgAspect: 16 / 9,
+
+    // Target & live Cubism parameters
+    angleX: 0, angleY: 0, angleZ: 0,
+    eyeLOpen: 1, eyeROpen: 1,
+    eyeBallX: 0, eyeBallY: 0,
+    mouthOpen: 0,
+    breath: 0.5,
+
+    // Mouse normalized [-1, 1]
+    mouseX: 0, mouseY: 0,
+    manualOverride: false,
+
+    // 2nd-order Spring Physics (Hair & Tassels)
+    prevAngleX: 0, prevAngleY: 0,
+    hairPosX: 0, hairVelX: 0,
+    hairPosY: 0, hairVelY: 0,
+    tasselPos: 0, tasselVel: 0,
+
+    // Blink scheduler
+    blinkClock: 0,
+    nextBlinkAt: 3.2,
+    blinkPhase: -1, // -1 = idle, 0..1 = blinking
+
+    // Pre-calibrated UV landmarks for C5951CD1-A875-4465-BCA9-08B1115C69B2.png (16:9)
+    landmarks: {
+      leftEye:  { u: 0.448, v: 0.504 },
+      rightEye: { u: 0.552, v: 0.504 },
+      mouth:    { u: 0.500, v: 0.614 },
+      neck:     { u: 0.500, v: 0.695 }
+    },
+
+    rawImage: null,
+    rawCanvas: null,
+    cutoutCanvas: null
+  };
+
+  // =========================================================================
+  // 2. WEBGL SETUP & SHADERS (True 2.5D Mesh Deformer + Seamless UV Eye/Mouth)
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true });
+  if (!gl) {
+    alert('当前浏览器不支持 WebGL，无法运行 Live2D 网格变形引擎。');
+    return;
+  }
+
+  const VS_SOURCE = `
+    attribute vec2 aUV;
+    varying vec2 vUV;
+    varying float vDepth;
+
+    uniform float uImgAspect;
+    uniform float uCanvasAspect;
+    uniform float uAngleX;     // -1..1
+    uniform float uAngleY;     // -1..1
+    uniform float uAngleZ;     // radians
+    uniform float uBreath;     // 0..1
+    uniform float uHairX;      // spring sway X
+    uniform float uHairY;      // spring sway Y
+    uniform float uTassel;     // spring sway tassels
+    uniform float uTime;
+    uniform vec2 uNeck;
+
+    float gauss(vec2 p, vec2 c, vec2 r) {
+      vec2 d = (p - c) / r;
+      return exp(-dot(d, d));
+    }
+
+    void main() {
+      vUV = aUV;
+      // Convert UV [0..1] (top-left origin) into local space centered at (0,0)
+      vec2 p = vec2((aUV.x - 0.5) * 2.0, (0.5 - aUV.y) * 2.0);
+
+      // Compute smooth semantic masks for Live2D deformers
+      float headCenterY = uNeck.y - 0.21;
+      float isAboveNeck = smoothstep(uNeck.y + 0.08, uNeck.y - 0.14, aUV.y);
+      float isTorso = smoothstep(uNeck.y - 0.04, uNeck.y + 0.16, aUV.y);
+
+      // Face core vs outer hair vs back hair depth field (Z-layering)
+      float faceMask = gauss(aUV, vec2(0.5, headCenterY + 0.03), vec2(0.11, 0.18));
+      float crownMask = gauss(aUV, vec2(0.5, headCenterY - 0.20), vec2(0.14, 0.16));
+      float outerHairMask = smoothstep(0.08, 0.24, abs(aUV.x - 0.5)) * smoothstep(0.18, 0.55, aUV.y);
+      float tasselMask = (gauss(aUV, vec2(0.31, 0.48), vec2(0.06, 0.16)) +
+                          gauss(aUV, vec2(0.69, 0.48), vec2(0.06, 0.16)));
+
+      // Pseudo-3D depth: face forward (+1.0), crown (+0.55), outer/back hair behind (-0.45)
+      float zDepth = faceMask * 1.05 + crownMask * 0.52 - outerHairMask * 0.55;
+      vDepth = zDepth;
+
+      // 1. Head Z-rotation around Neck Pivot
+      vec2 neckP = vec2((uNeck.x - 0.5) * 2.0, (0.5 - uNeck.y) * 2.0);
+      vec2 rel = p - neckP;
+      float rot = uAngleZ * isAboveNeck;
+      float cs = cos(rot), sn = sin(rot);
+      vec2 rotRel = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs);
+      p = neckP + rotRel;
+
+      // 2. 2.5D Head Yaw (AngleX) & Pitch (AngleY) with perspective depth parallax
+      float headParallaxX = uAngleX * (0.085 * faceMask + 0.045 * crownMask - 0.038 * outerHairMask) * isAboveNeck;
+      float headParallaxY = uAngleY * (0.075 * faceMask + 0.042 * crownMask - 0.025 * outerHairMask) * isAboveNeck;
+      p.x += headParallaxX;
+      p.y += headParallaxY;
+
+      // Subtle 3D perspective foreshortening when turning head left/right
+      float persp = 1.0 - (aUV.x - 0.5) * uAngleX * 0.22 * isAboveNeck;
+      p.x = mix(p.x, p.x * persp, faceMask * 0.75);
+
+      // 3. Torso Breathing & Subtle Body Follow
+      float breathLift = (uBreath - 0.5) * 0.024;
+      p.y += breathLift * (isTorso * 0.8 + isAboveNeck * 0.45);
+      p.x *= 1.0 + breathLift * 0.35 * isTorso;
+      p.x += uAngleX * 0.018 * isTorso;
+
+      // 4. Secondary Spring Physics on Flowing Hair Waves & Silver Tassels
+      float lowerFlow = smoothstep(0.32, 0.96, aUV.y);
+      float waveRipple = sin(uTime * 2.4 + aUV.y * 7.5 + abs(aUV.x - 0.5) * 9.0) * 0.008;
+      p.x += (uHairX * 0.085 + waveRipple) * outerHairMask * lowerFlow;
+      p.y += uHairY * 0.045 * outerHairMask * lowerFlow;
+      p.x += uTassel * 0.065 * tasselMask;
+
+      // Fit image aspect ratio cleanly inside viewport (contain with slight headroom)
+      vec2 clipPos = p;
+      if (uCanvasAspect > uImgAspect) {
+        clipPos.x *= uImgAspect / uCanvasAspect;
+      } else {
+        clipPos.y *= uCanvasAspect / uImgAspect;
+      }
+      clipPos *= 0.95;
+
+      gl_Position = vec4(clipPos, 0.0, 1.0);
+    }
+  `;
+
+  // Fragment Shader handles high-precision sub-pixel Eye Blinking (upper-lid pixel warp),
+  // Iris Tracking, Mouth Opening, and subtle Gemstone Optical Shimmer!
+  const FS_SOURCE = `
+    precision highp float;
+    varying vec2 vUV;
+    varying float vDepth;
+
+    uniform sampler2D uTex;
+    uniform vec2 uLeftEye;
+    uniform vec2 uRightEye;
+    uniform vec2 uMouth;
+    uniform float uImgAspect;
+    uniform float uEyeLOpen;
+    uniform float uEyeROpen;
+    uniform float uEyeBallX;
+    uniform float uEyeBallY;
+    uniform float uMouthOpen;
+    uniform float uTime;
+    uniform float uWireframeMode;
+
+    // Seamless Live2D eye-lid squash & iris gaze warp in UV space
+    vec2 deformEyeUV(vec2 uv, vec2 center, float openAmt, float ballX, float ballY, out float lashShadow) {
+      // Scale X distance by aspect ratio so ellipses stay circular in pixel space
+      vec2 rxry = vec2(0.036 * (1.778 / uImgAspect), 0.040);
+      vec2 d = (uv - center) / rxry;
+      float r2 = dot(d, d);
+      lashShadow = 0.0;
+
+      if (r2 > 2.2) return uv;
+
+      vec2 outUV = uv;
+
+      // 1. Iris Gaze Tracking strictly inside the eyeball socket
+      float irisMask = exp(-dot(d / vec2(0.56, 0.68), d / vec2(0.56, 0.68)) * 1.8);
+      // Reduce gaze shift as eyelid closes
+      float gazeGain = clamp(openAmt, 0.0, 1.0);
+      outUV.x -= ballX * 0.0075 * (1.778 / uImgAspect) * irisMask * gazeGain;
+      outUV.y += ballY * 0.0085 * irisMask * gazeGain;
+
+      // 2. Seamless Eyelid Blink / Widen (warps actual upper eyelid & lashes downward!)
+      float closeAmt = clamp(1.0 - openAmt, 0.0, 1.0);
+      float widenAmt = max(0.0, openAmt - 1.0);
+
+      // Horizontal falloff across eye width
+      float horiz = exp(-d.x * d.x * 1.45);
+      // Smoothly map vertical eye aperture
+      if (closeAmt > 0.001) {
+        // Vertical band covering upper lid down to lower lash line (d.y in [-1.15 .. +0.85])
+        float inUpperToMid = smoothstep(0.95, 0.25, d.y) * smoothstep(-1.45, -0.35, d.y);
+        // Pull UV upward so upper skin & dark eyelash curve descend smoothly over the iris!
+        float pullUp = closeAmt * horiz * inUpperToMid * rxry.y * 1.18;
+        outUV.y -= pullUp;
+
+        // Subtle lift of lower lid near bottom
+        float inLower = smoothstep(0.1, 0.8, d.y) * smoothstep(1.35, 0.6, d.y);
+        outUV.y += closeAmt * horiz * inLower * rxry.y * 0.22;
+
+        // Crisp dark-plum closed lash crease right where lids meet
+        float creaseY = mix(-0.45, 0.42, closeAmt);
+        float distCrease = abs(d.y - creaseY);
+        lashShadow = closeAmt * horiz * smoothstep(0.18, 0.0, distCrease) * 0.55;
+      } else if (widenAmt > 0.001) {
+        // Surprised widen: pull upper lid slightly upward
+        float inUpper = smoothstep(0.3, -0.7, d.y) * smoothstep(-1.35, -0.4, d.y);
+        outUV.y += widenAmt * horiz * inUpper * rxry.y * 0.45;
+      }
+
+      return outUV;
+    }
+
+    void main() {
+      if (uWireframeMode > 0.5) {
+        gl_FragColor = vec4(0.22, 0.91, 1.0, 0.42);
+        return;
+      }
+
+      float lashL = 0.0, lashR = 0.0;
+      vec2 uv = vUV;
+      uv = deformEyeUV(uv, uLeftEye, uEyeLOpen, uEyeBallX, uEyeBallY, lashL);
+      uv = deformEyeUV(uv, uRightEye, uEyeROpen, uEyeBallX, uEyeBallY, lashR);
+
+      // Mouth subtle open deform (vertical stretch around lip line + soft dark interior)
+      vec2 mRad = vec2(0.022 * (1.778 / uImgAspect), 0.018);
+      vec2 md = (uv - uMouth) / mRad;
+      float mInner = 0.0;
+      if (uMouthOpen > 0.01 && dot(md, md) < 2.2) {
+        float mh = exp(-md.x * md.x * 1.8);
+        float lowerLip = smoothstep(-0.1, 0.8, md.y) * smoothstep(1.5, 0.4, md.y);
+        uv.y -= uMouthOpen * mh * lowerLip * mRad.y * 0.72;
+        // Soft warm mouth interior when open
+        float cavity = exp(-dot(md / vec2(0.62, max(0.12, uMouthOpen * 0.65)), md / vec2(0.62, max(0.12, uMouthOpen * 0.65))));
+        mInner = cavity * uMouthOpen * 0.72;
+      }
+
+      vec4 col = texture2D(uTex, clamp(uv, 0.0, 1.0));
+      if (col.a < 0.01) discard;
+
+      // Apply subtle lash line darkening when fully blinked
+      float lash = max(lashL, lashR);
+      col.rgb = mix(col.rgb, vec3(0.18, 0.09, 0.24), lash);
+
+      // Apply warm anime mouth interior tone when talking/smiling open
+      col.rgb = mix(col.rgb, vec3(0.62, 0.28, 0.34), mInner);
+
+      // Subtle living gemstone & star-pin shimmer
+      float pulse = 0.5 + 0.5 * sin(uTime * 3.0);
+      vec2 orbD = (vUV - vec2(0.5, 0.825)) * vec2(uImgAspect, 1.0);
+      float orbGlow = exp(-dot(orbD, orbD) * 420.0) * (0.14 + 0.16 * pulse);
+      col.rgb += vec3(0.45, 0.92, 1.0) * orbGlow * col.a;
+
+      gl_FragColor = col;
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(s));
+    }
+    return s;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SOURCE));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SOURCE));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  // Build dense 96x64 Live2D triangle mesh
+  const COLS = 96, ROWS = 64;
+  const uvs = [];
+  for (let y = 0; y <= ROWS; y++) {
+    for (let x = 0; x <= COLS; x++) {
+      uvs.push(x / COLS, y / ROWS);
+    }
+  }
+  const triIndices = [];
+  const wireIndices = [];
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const i0 = y * (COLS + 1) + x;
+      const i1 = i0 + 1;
+      const i2 = i0 + (COLS + 1);
+      const i3 = i2 + 1;
+      triIndices.push(i0, i2, i1, i1, i2, i3);
+      if (x % 3 === 0 || y % 3 === 0) {
+        wireIndices.push(i0, i1, i0, i2);
+      }
+    }
+  }
+
+  const uvBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
+
+  const triBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triIndices), gl.STATIC_DRAW);
+
+  const wireBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireBuf);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wireIndices), gl.STATIC_DRAW);
+
+  const aUV = gl.getAttribLocation(prog, 'aUV');
+  gl.enableVertexAttribArray(aUV);
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+  gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
+
+  const U = {};
+  ['uTex','uImgAspect','uCanvasAspect','uAngleX','uAngleY','uAngleZ','uBreath',
+   'uHairX','uHairY','uTassel','uTime','uNeck','uLeftEye','uRightEye','uMouth',
+   'uEyeLOpen','uEyeROpen','uEyeBallX','uEyeBallY','uMouthOpen','uWireframeMode'
+  ].forEach(name => U[name] = gl.getUniformLocation(prog, name));
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+  function uploadTexture(sourceCanvas) {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+  }
+
+  // =========================================================================
+  // 3. SMART WHITE-BACKGROUND FLOOD-FILL REMOVAL (Zero Halo De-fringing)
+  // =========================================================================
+  function processImageToCanvases(img) {
+    // Cap texture to 1440px max for silky 60fps
+    const maxDim = 1440;
+    let w = img.width, h = img.height;
+    if (w > maxDim || h > maxDim) {
+      const s = maxDim / Math.max(w, h);
+      w = Math.round(w * s);
+      h = Math.round(h * s);
+    }
+
+    const rawC = document.createElement('canvas');
+    rawC.width = w; rawC.height = h;
+    const rctx = rawC.getContext('2d');
+    rctx.drawImage(img, 0, 0, w, h);
+
+    const cutC = document.createElement('canvas');
+    cutC.width = w; cutC.height = h;
+    const cctx = cutC.getContext('2d');
+    cctx.drawImage(rawC, 0, 0);
+
+    const imgData = cctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const n = w * h;
+    const visited = new Uint8Array(n);
+    const queue = new Int32Array(n);
+    let head = 0, tail = 0;
+
+    function isBgWhite(idx) {
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const mn = Math.min(r, g, b);
+      const mx = Math.max(r, g, b);
+      return mn > 234 && (mx - mn) < 16;
+    }
+
+    for (let x = 0; x < w; x++) {
+      for (const y of [0, h - 1]) {
+        const p = y * w + x;
+        if (!visited[p] && isBgWhite(p * 4)) { visited[p] = 1; queue[tail++] = p; }
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      for (const x of [0, w - 1]) {
+        const p = y * w + x;
+        if (!visited[p] && isBgWhite(p * 4)) { visited[p] = 1; queue[tail++] = p; }
+      }
+    }
+
+    while (head < tail) {
+      const p = queue[head++];
+      d[p * 4 + 3] = 0;
+      const x = p % w;
+      const y = (p - x) / w;
+      if (x > 0) { const np = p - 1; if (!visited[np]) { if (isBgWhite(np * 4)) { visited[np] = 1; queue[tail++] = np; } else feather(d, np * 4); } }
+      if (x < w - 1) { const np = p + 1; if (!visited[np]) { if (isBgWhite(np * 4)) { visited[np] = 1; queue[tail++] = np; } else feather(d, np * 4); } }
+      if (y > 0) { const np = p - w; if (!visited[np]) { if (isBgWhite(np * 4)) { visited[np] = 1; queue[tail++] = np; } else feather(d, np * 4); } }
+      if (y < h - 1) { const np = p + w; if (!visited[np]) { if (isBgWhite(np * 4)) { visited[np] = 1; queue[tail++] = np; } else feather(d, np * 4); } }
+    }
+
+    cctx.putImageData(imgData, 0, 0);
+    return { rawC, cutC, aspect: w / h };
+  }
+
+  function feather(d, idx) {
+    const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+    const lum = (r + g + b) / 3;
+    if (lum > 210 && Math.max(r, g, b) - Math.min(r, g, b) < 28) {
+      const a = Math.max(0, Math.min(1, (244 - lum) / 34));
+      d[idx + 3] = Math.round(a * 255);
+      // Slight dark edge de-fringe to kill white halo on dark mode
+      d[idx] = Math.round(r * (0.78 + 0.22 * a));
+      d[idx + 1] = Math.round(g * (0.78 + 0.22 * a));
+      d[idx + 2] = Math.round(b * (0.82 + 0.18 * a));
+    }
+  }
+
+  // Built-in placeholder texture so the WebGL mesh works immediately before PNG drop
+  function buildPlaceholderTexture() {
+    const c = document.createElement('canvas');
+    c.width = 960; c.height = 540;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 960, 540);
+    // Draw clean stylized guide portrait aligned to the exact same UV landmarks
+    const cx = 480;
+    // Flowing back hair
+    const hg = g.createLinearGradient(0, 40, 0, 520);
+    hg.addColorStop(0, '#4644a4'); hg.addColorStop(0.5, '#3aa8e0'); hg.addColorStop(1, '#9d75e8');
+    g.fillStyle = hg;
+    g.beginPath();
+    g.moveTo(cx - 110, 140);
+    g.bezierCurveTo(cx - 220, 290, cx - 320, 360, cx - 350, 535);
+    g.lineTo(cx + 350, 535);
+    g.bezierCurveTo(cx + 320, 360, cx + 220, 290, cx + 110, 140);
+    g.closePath();
+    g.fill();
+
+    // Bun
+    g.beginPath(); g.ellipse(cx, 56, 62, 40, 0, 0, Math.PI * 2); g.fill();
+    // Gold jade crown
+    g.fillStyle = '#e5c174';
+    g.beginPath(); g.arc(cx, 62, 26, Math.PI, 0); g.fill();
+    g.fillStyle = '#5eead4';
+    g.beginPath(); g.ellipse(cx, 58, 12, 15, 0, 0, Math.PI * 2); g.fill();
+
+    // Face
+    const sg = g.createLinearGradient(0, 170, 0, 370);
+    sg.addColorStop(0, '#fff3eb'); sg.addColorStop(1, '#f8d8ca');
+    g.fillStyle = sg;
+    g.beginPath();
+    g.ellipse(cx, 266, 94, 102, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Shoulders
+    g.fillStyle = '#202652';
+    g.beginPath();
+    g.moveTo(cx - 180, 540); g.quadraticCurveTo(cx - 120, 390, cx - 32, 378);
+    g.lineTo(cx + 32, 378); g.quadraticCurveTo(cx + 120, 390, cx + 180, 540);
+    g.closePath(); g.fill();
+
+    // Chest orb
+    const og = g.createRadialGradient(cx - 4, 440, 2, cx, 446, 22);
+    og.addColorStop(0, '#ffffff'); og.addColorStop(0.5, '#67e8f9'); og.addColorStop(1, '#6366f1');
+    g.fillStyle = og;
+    g.beginPath(); g.arc(cx, 446, 20, 0, Math.PI * 2); g.fill();
+
+    // Eyes at exact calibrated UV (0.448 / 0.552, 0.504) => x = 430 / 530, y = 272
+    for (const ex of [430, 530]) {
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(ex, 272, 26, 19, 0, 0, Math.PI * 2); g.fill();
+      const ig = g.createLinearGradient(ex, 254, ex, 290);
+      ig.addColorStop(0, '#2e2278'); ig.addColorStop(0.55, '#7c6ff2'); ig.addColorStop(1, '#d8d0ff');
+      g.fillStyle = ig;
+      g.beginPath(); g.ellipse(ex, 273, 16, 16, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#211554';
+      g.beginPath(); g.arc(ex, 274, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(ex - 6, 266, 4.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#2b1639'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.arc(ex, 277, 25, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    }
+
+    // Mouth at (0.500, 0.614) => (480, 331)
+    g.strokeStyle = '#b96d6a'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(466, 331); g.quadraticCurveTo(480, 337, 494, 331); g.stroke();
+
+    // Bangs
+    g.fillStyle = '#4888e4';
+    g.beginPath();
+    g.moveTo(cx - 102, 236); g.quadraticCurveTo(cx, 120, cx + 102, 236);
+    g.lineTo(cx + 84, 248); g.lineTo(cx + 42, 222); g.lineTo(cx, 248); g.lineTo(cx - 42, 222); g.lineTo(cx - 84, 248);
+    g.closePath(); g.fill();
+
+    return c;
+  }
+
+  function loadImageObj(img, name) {
+    const res = processImageToCanvases(img);
+    state.rawImage = img;
+    state.rawCanvas = res.rawC;
+    state.cutoutCanvas = res.cutC;
+    state.imgAspect = res.aspect;
+    state.hasRealPng = true;
+
+    // Auto-adapt landmarks if user drops a 1:1 square image vs 16:9 image
+    if (res.aspect < 1.3) {
+      state.landmarks = {
+        leftEye:  { u: 0.415, v: 0.455 },
+        rightEye: { u: 0.585, v: 0.455 },
+        mouth:    { u: 0.500, v: 0.560 },
+        neck:     { u: 0.500, v: 0.640 }
+      };
+    } else {
+      state.landmarks = {
+        leftEye:  { u: 0.448, v: 0.504 },
+        rightEye: { u: 0.552, v: 0.504 },
+        mouth:    { u: 0.500, v: 0.614 },
+        neck:     { u: 0.500, v: 0.695 }
+      };
+    }
+
+    uploadTexture(state.removeBg ? state.cutoutCanvas : state.rawCanvas);
+    document.getElementById('emptyPrompt').classList.add('hidden');
+    const srcChip = document.getElementById('srcChip');
+    srcChip.classList.add('ok');
+    srcChip.textContent = `100% 原图驱动：${name}`;
+    updateCalibrationPins();
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => loadImageObj(img, file.name);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Init placeholder immediately, and probe ./C5951CD1-A875-4465-BCA9-08B1115C69B2.png
+  const placeholder = buildPlaceholderTexture();
+  uploadTexture(placeholder);
+  const probe = new Image();
+  probe.onload = () => loadImageObj(probe, 'C5951CD1-A875-4465-BCA9-08B1115C69B2.png');
+  probe.src = './C5951CD1-A875-4465-BCA9-08B1115C69B2.png';
+
+  // =========================================================================
+  // 4. CALIBRATION PINS (Convert UV <-> Stage Screen Coordinates)
+  // =========================================================================
+  const pinOverlay = document.getElementById('pinOverlay');
+  function uvToScreen(u, v) {
+    const rect = canvas.getBoundingClientRect();
+    const cAspect = rect.width / rect.height;
+    let cx = (u - 0.5) * 2.0 * 0.95;
+    let cy = (0.5 - v) * 2.0 * 0.95;
+    if (cAspect > state.imgAspect) cx *= state.imgAspect / cAspect;
+    else cy *= cAspect / state.imgAspect;
+    return {
+      x: (cx * 0.5 + 0.5) * rect.width,
+      y: (0.5 - cy * 0.5) * rect.height
+    };
+  }
+  function screenToUV(px, py) {
+    const rect = canvas.getBoundingClientRect();
+    const cAspect = rect.width / rect.height;
+    let cx = (px / rect.width - 0.5) * 2.0;
+    let cy = (0.5 - py / rect.height) * 2.0;
+    if (cAspect > state.imgAspect) cx /= state.imgAspect / cAspect;
+    else cy /= cAspect / state.imgAspect;
+    cx /= 0.95; cy /= 0.95;
+    return {
+      u: Math.max(0.05, Math.min(0.95, cx * 0.5 + 0.5)),
+      v: Math.max(0.05, Math.min(0.95, 0.5 - cy * 0.5))
+    };
+  }
+  function updateCalibrationPins() {
+    pinOverlay.querySelectorAll('.pin').forEach(pin => {
+      const lm = state.landmarks[pin.dataset.key];
+      const pt = uvToScreen(lm.u, lm.v);
+      pin.style.left = pt.x + 'px';
+      pin.style.top = pt.y + 'px';
+    });
+  }
+
+  let activePin = null;
+  pinOverlay.addEventListener('pointerdown', e => {
+    const pin = e.target.closest('.pin');
+    if (!pin) return;
+    activePin = pin;
+    pin.setPointerCapture(e.pointerId);
+  });
+  pinOverlay.addEventListener('pointermove', e => {
+    if (!activePin) return;
+    const rect = canvas.getBoundingClientRect();
+    const uv = screenToUV(e.clientX - rect.left, e.clientY - rect.top);
+    state.landmarks[activePin.dataset.key] = uv;
+    updateCalibrationPins();
+  });
+  pinOverlay.addEventListener('pointerup', () => { activePin = null; });
+
+  // =========================================================================
+  // 5. MAIN 60FPS LIVE2D SIMULATION & RENDER LOOP
+  // =========================================================================
+  const sliders = {
+    angleX: document.getElementById('slAngleX'),
+    angleY: document.getElementById('slAngleY'),
+    angleZ: document.getElementById('slAngleZ'),
+    eyeL:   document.getElementById('slEyeL'),
+    eyeR:   document.getElementById('slEyeR'),
+    ballX:  document.getElementById('slBallX'),
+    ballY:  document.getElementById('slBallY'),
+    mouth:  document.getElementById('slMouth'),
+    breath: document.getElementById('slBreath')
+  };
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tw = Math.round(rect.width * dpr);
+    const th = Math.round(rect.height * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+      gl.viewport(0, 0, tw, th);
+      updateCalibrationPins();
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let lastTs = performance.now();
+  let fpsCount = 0, fpsAcc = 0;
+
+  function tick(ts) {
+    const dt = Math.min(0.04, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const t = ts * 0.001;
+
+    fpsCount++; fpsAcc += dt;
+    if (fpsAcc >= 0.5) {
+      document.getElementById('fpsChip').textContent = `${Math.round(fpsCount / fpsAcc)} FPS · WebGL`;
+      fpsCount = 0; fpsAcc = 0;
+    }
+
+    // 1. Target parameters from auto-track + preset
+    let tAngleX = parseFloat(sliders.angleX.value);
+    let tAngleY = parseFloat(sliders.angleY.value);
+    let tAngleZ = parseFloat(sliders.angleZ.value);
+    let tEyeL = parseFloat(sliders.eyeL.value);
+    let tEyeR = parseFloat(sliders.eyeR.value);
+    let tBallX = parseFloat(sliders.ballX.value);
+    let tBallY = parseFloat(sliders.ballY.value);
+    let tMouth = parseFloat(sliders.mouth.value);
+    let tBreath = 0.5 + 0.5 * Math.sin(t * 1.9);
+
+    if (state.autoTrack && !state.manualOverride) {
+      tAngleX = state.mouseX * 24;
+      tAngleY = -state.mouseY * 18;
+      tAngleZ = state.mouseX * 7.5;
+      tBallX = state.mouseX * 0.95;
+      tBallY = state.mouseY * 0.85;
+    }
+
+    // Preset overrides
+    if (state.preset === 'wink') {
+      tEyeR = 0.0; tEyeL = 1.05; tAngleZ += 6; tMouth = 0.18;
+    } else if (state.preset === 'happy') {
+      tEyeL = 0.15; tEyeR = 0.15; tMouth = 0.35; tAngleY += 4;
+    } else if (state.preset === 'surprised') {
+      tEyeL = 1.2; tEyeR = 1.2; tMouth = 0.72;
+    } else if (state.preset === 'sleepy') {
+      tEyeL = 0.42; tEyeR = 0.42; tAngleY -= 8; tBreath = 0.5 + 0.5 * Math.sin(t * 1.1);
+    } else if (state.preset === 'talk') {
+      tMouth = Math.max(0, 0.45 + 0.42 * Math.sin(t * 11.5) * Math.cos(t * 4.3));
+    }
+
+    // Automatic periodic blinking
+    if (state.autoBlink && state.preset !== 'happy' && state.preset !== 'wink' && !state.manualOverride) {
+      state.blinkClock += dt;
+      if (state.blinkPhase < 0 && state.blinkClock >= state.nextBlinkAt) {
+        state.blinkPhase = 0;
+        state.blinkClock = 0;
+        state.nextBlinkAt = 2.6 + Math.random() * 2.8;
+      }
+      if (state.blinkPhase >= 0) {
+        state.blinkPhase += dt / 0.17;
+        if (state.blinkPhase >= 1) {
+          state.blinkPhase = -1;
+        } else {
+          const env = state.blinkPhase < 0.45
+            ? state.blinkPhase / 0.45
+            : (1 - state.blinkPhase) / 0.55;
+          const blinkMul = 1 - Math.sin(env * Math.PI * 0.5);
+          tEyeL *= blinkMul;
+          tEyeR *= blinkMul;
+        }
+      }
+    }
+
+    // Smooth parameter interpolation
+    const lerp = 1 - Math.exp(-10 * dt);
+    state.angleX += (tAngleX - state.angleX) * lerp;
+    state.angleY += (tAngleY - state.angleY) * lerp;
+    state.angleZ += (tAngleZ - state.angleZ) * lerp;
+    state.eyeLOpen += (tEyeL - state.eyeLOpen) * Math.min(1, 24 * dt);
+    state.eyeROpen += (tEyeR - state.eyeROpen) * Math.min(1, 24 * dt);
+    state.eyeBallX += (tBallX - state.eyeBallX) * lerp;
+    state.eyeBallY += (tBallY - state.eyeBallY) * lerp;
+    state.mouthOpen += (tMouth - state.mouthOpen) * Math.min(1, 18 * dt);
+    state.breath = state.manualOverride ? parseFloat(sliders.breath.value) : tBreath;
+
+    // 2. 2nd-Order Spring Physics for Flowing Hair & Silver Tassels
+    if (state.physicsOn) {
+      const headVelX = (state.angleX - state.prevAngleX) / Math.max(0.004, dt);
+      const headVelY = (state.angleY - state.prevAngleY) / Math.max(0.004, dt);
+      const breeze = state.preset === 'breeze'
+        ? (0.95 + 0.55 * Math.sin(t * 3.8))
+        : (0.22 * Math.sin(t * 1.45));
+
+      const forceX = -headVelX * 0.025 + breeze - state.hairPosX * 22 - state.hairVelX * 3.8;
+      state.hairVelX += forceX * dt;
+      state.hairPosX += state.hairVelX * dt;
+
+      const forceY = -headVelY * 0.02 - state.hairPosY * 26 - state.hairVelY * 4.4;
+      state.hairVelY += forceY * dt;
+      state.hairPosY += state.hairVelY * dt;
+
+      const tForce = -headVelX * 0.032 + breeze * 1.2 - state.tasselPos * 16 - state.tasselVel * 2.6;
+      state.tasselVel += tForce * dt;
+      state.tasselPos += state.tasselVel * dt;
+    } else {
+      state.hairPosX *= 0.88; state.hairPosY *= 0.88; state.tasselPos *= 0.88;
+    }
+    state.prevAngleX = state.angleX;
+    state.prevAngleY = state.angleY;
+
+    // Sync inspector numeric readouts
+    document.getElementById('valAngleX').textContent = state.angleX.toFixed(1) + '°';
+    document.getElementById('valAngleY').textContent = state.angleY.toFixed(1) + '°';
+    document.getElementById('valAngleZ').textContent = state.angleZ.toFixed(1) + '°';
+    document.getElementById('valEyeL').textContent = state.eyeLOpen.toFixed(2);
+    document.getElementById('valEyeR').textContent = state.eyeROpen.toFixed(2);
+    document.getElementById('valBallX').textContent = state.eyeBallX.toFixed(2);
+    document.getElementById('valBallY').textContent = state.eyeBallY.toFixed(2);
+    document.getElementById('valMouth').textContent = state.mouthOpen.toFixed(2);
+    document.getElementById('valBreath').textContent = state.breath.toFixed(2);
+
+    if (!state.manualOverride) {
+      sliders.angleX.value = state.angleX;
+      sliders.angleY.value = state.angleY;
+      sliders.angleZ.value = state.angleZ;
+      sliders.eyeL.value = state.eyeLOpen;
+      sliders.eyeR.value = state.eyeROpen;
+      sliders.ballX.value = state.eyeBallX;
+      sliders.ballY.value = state.eyeBallY;
+      sliders.mouth.value = state.mouthOpen;
+      sliders.breath.value = state.breath;
+    }
+
+    // 3. Draw WebGL Mesh
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    gl.uniform1i(U.uTex, 0);
+    gl.uniform1f(U.uImgAspect, state.imgAspect);
+    gl.uniform1f(U.uCanvasAspect, canvas.width / Math.max(1, canvas.height));
+    gl.uniform1f(U.uAngleX, state.angleX / 30);
+    gl.uniform1f(U.uAngleY, state.angleY / 30);
+    gl.uniform1f(U.uAngleZ, (state.angleZ * Math.PI) / 180);
+    gl.uniform1f(U.uBreath, state.breath);
+    gl.uniform1f(U.uHairX, state.hairPosX);
+    gl.uniform1f(U.uHairY, state.hairPosY);
+    gl.uniform1f(U.uTassel, state.tasselPos);
+    gl.uniform1f(U.uTime, t);
+    gl.uniform2f(U.uNeck, state.landmarks.neck.u, state.landmarks.neck.v);
+    gl.uniform2f(U.uLeftEye, state.landmarks.leftEye.u, state.landmarks.leftEye.v);
+    gl.uniform2f(U.uRightEye, state.landmarks.rightEye.u, state.landmarks.rightEye.v);
+    gl.uniform2f(U.uMouth, state.landmarks.mouth.u, state.landmarks.mouth.v);
+    gl.uniform1f(U.uEyeLOpen, state.eyeLOpen);
+    gl.uniform1f(U.uEyeROpen, state.eyeROpen);
+    gl.uniform1f(U.uEyeBallX, state.eyeBallX);
+    gl.uniform1f(U.uEyeBallY, state.eyeBallY);
+    gl.uniform1f(U.uMouthOpen, state.mouthOpen);
+
+    // Textured pass
+    gl.uniform1f(U.uWireframeMode, 0.0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
+    gl.drawElements(gl.TRIANGLES, triIndices.length, gl.UNSIGNED_SHORT, 0);
+
+    // Optional Live2D Mesh Wireframe overlay
+    if (state.wireframe) {
+      gl.uniform1f(U.uWireframeMode, 1.0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireBuf);
+      gl.drawElements(gl.LINES, wireIndices.length, gl.UNSIGNED_SHORT, 0);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // =========================================================================
+  // 6. UI EVENTS
+  // =========================================================================
+  window.addEventListener('mousemove', e => {
+    state.mouseX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2.2));
+    state.mouseY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.5) * 2.2));
+  });
+
+  // Click stage to blink
+  canvas.addEventListener('click', () => {
+    state.blinkPhase = 0;
+  });
+
+  // File upload & Drag-Drop
+  const pngInput = document.getElementById('pngInput');
+  document.getElementById('uploadBtn').addEventListener('click', () => pngInput.click());
+  document.getElementById('emptyUploadBtn').addEventListener('click', () => pngInput.click());
+  pngInput.addEventListener('change', e => loadFile(e.target.files[0]));
+
+  const stageWrap = document.getElementById('stageWrap');
+  ['dragenter', 'dragover'].forEach(ev => {
+    document.body.addEventListener(ev, e => { e.preventDefault(); stageWrap.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    document.body.addEventListener(ev, e => { e.preventDefault(); stageWrap.classList.remove('dragover'); });
+  });
+  document.body.addEventListener('drop', e => {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  // Sliders enter manual override when dragged
+  Object.values(sliders).forEach(sl => {
+    sl.addEventListener('input', () => {
+      state.manualOverride = true;
+      state.autoTrack = false;
+      document.getElementById('trackToggle').classList.remove('active');
+    });
+  });
+
+  // Toggles
+  document.getElementById('trackToggle').addEventListener('click', function () {
+    state.autoTrack = !state.autoTrack;
+    if (state.autoTrack) state.manualOverride = false;
+    this.classList.toggle('active', state.autoTrack);
+  });
+  document.getElementById('blinkToggle').addEventListener('click', function () {
+    state.autoBlink = !state.autoBlink;
+    this.classList.toggle('active', state.autoBlink);
+  });
+  document.getElementById('physicsToggle').addEventListener('click', function () {
+    state.physicsOn = !state.physicsOn;
+    this.classList.toggle('active', state.physicsOn);
+  });
+  document.getElementById('cutoutToggle').addEventListener('click', function () {
+    state.removeBg = !state.removeBg;
+    this.classList.toggle('active', state.removeBg);
+    if (state.hasRealPng) {
+      uploadTexture(state.removeBg ? state.cutoutCanvas : state.rawCanvas);
+    }
+  });
+
+  document.getElementById('wireframeBtn').addEventListener('click', function () {
+    state.wireframe = !state.wireframe;
+    this.classList.toggle('active', state.wireframe);
+  });
+  document.getElementById('calibrateBtn').addEventListener('click', function () {
+    state.calibrate = !state.calibrate;
+    this.classList.toggle('active', state.calibrate);
+    pinOverlay.classList.toggle('active', state.calibrate);
+    if (state.calibrate) updateCalibrationPins();
+  });
+  document.getElementById('modeBtn').addEventListener('click', function () {
+    const html = document.documentElement;
+    const next = html.dataset.mode === 'dark' ? 'light' : 'dark';
+    html.dataset.mode = next;
+    this.textContent = next === 'dark' ? '浅色背景' : '深色背景';
+  });
+
+  // Presets
+  document.getElementById('presetBar').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#presetBar button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.preset = btn.dataset.preset;
+    state.manualOverride = false;
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.preset = 'idle';
+    state.manualOverride = false;
+    state.autoTrack = true;
+    document.getElementById('trackToggle').classList.add('active');
+    document.querySelectorAll('#presetBar button').forEach(b => b.classList.toggle('active', b.dataset.preset === 'idle'));
+  });
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

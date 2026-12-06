@@ -290,6 +290,7 @@ describe('网络面板的边界', () => {
 
     release('late-request-body')
     await tick(20)
+    click(q<HTMLButtonElement>('.rdt-segmented-tabs__tab[data-tab="payload"]'))
     expect(q('.rdt-detail').textContent).toContain('late-request-body')
   })
 
@@ -298,7 +299,8 @@ describe('网络面板的边界', () => {
     devtools.open('network')
     const errorChip = qa<HTMLButtonElement>('.rdt-chip').find((chip) => chip.textContent?.includes('异常'))
     click(errorChip!)
-    expect(q('.rdt-count').textContent).toBe('200 / 1000')
+    expect(errorChip!.querySelector('.rdt-count')?.textContent).toBe('200')
+    expect(shadow().querySelector('.rdt-net .rdt-layout-bar__group > .rdt-count')).toBeNull()
     expect(netRows().length).toBeGreaterThan(0)
     expect(netRows().length).toBeLessThanOrEqual(40)
     const search = q<HTMLInputElement>('.rdt-net .rdt-input')

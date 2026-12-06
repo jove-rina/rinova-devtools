@@ -35,12 +35,17 @@ button {
   cursor: pointer;
 }
 
+/* M5 全局基线：可聚焦控件统一双环焦点（列表行 / 行级卡片自带内侧 outline，不走此规则） */
 button:focus-visible,
-[role='button']:focus-visible,
 [role='tab']:focus-visible,
 [role='switch']:focus-visible {
+  outline: none;
+  box-shadow: var(--rdt-focus-ring);
+}
+
+[role='button']:focus-visible {
   outline: 2px solid var(--rdt-focus-outline);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .rdt-icon {
@@ -58,13 +63,13 @@ button:focus-visible,
   scrollbar-color: var(--rdt-scrollbar-thumb) var(--rdt-scrollbar-track);
 
   &::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
   }
 
   &::-webkit-scrollbar-thumb {
     background: var(--rdt-scrollbar-thumb);
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
     background-clip: padding-box;
     border-radius: var(--rdt-radius-pill);
   }

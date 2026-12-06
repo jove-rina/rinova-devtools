@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设置插件方案 B：双栏导航 + 实时预览工作台 · Rinova DevTools</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-side: #f8fafc;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --danger: #dc2626;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 28px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .workbench {
+      width: 100%;
+      max-width: 920px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      min-height: 560px;
+    }
+
+    /* Left Category Nav */
+    .side-nav {
+      background: var(--bg-side);
+      border-right: 1px solid var(--border);
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .nav-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 10px 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.14s;
+    }
+
+    .nav-btn:hover { background: #eef2f6; color: var(--text-primary); }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .side-about {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Right Content */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Live Preview Strip */
+    .preview-banner {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mini-devtools {
+      flex: 1;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      display: flex;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .mini-devtools.is-dark {
+      background: #0e1117;
+      border-color: #272e3a;
+      color: #e6edf3;
+    }
+
+    .mini-rail {
+      width: 30px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+      gap: 6px;
+    }
+
+    .mini-devtools.is-dark .mini-rail { border-right-color: #272e3a; }
+
+    .mini-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #cbd5e1;
+    }
+
+    .mini-body {
+      flex: 1;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-chip {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .preview-avatar-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .content-scroll {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-pane { display: none; flex-direction: column; gap: 14px; }
+    .section-pane.active { display: flex; }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .row-meta { display: flex; flex-direction: column; gap: 2px; }
+    .row-label { font-size: 13px; font-weight: 500; }
+    .row-desc { font-size: 12px; color: var(--text-secondary); }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .seg button {
+      border: none;
+      background: #fff;
+      padding: 5px 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+
+    .seg button:last-child { border-right: none; }
+    .seg button.active { background: var(--accent); color: #fff; font-weight: 500; }
+
+    .swatches { display: flex; gap: 6px; }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .avatar-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .av-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .av-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .btn-act {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-act:hover { background: var(--bg-side); }
+    .btn-danger { border-color: #fecaca; background: #fef2f2; color: var(--danger); font-weight: 500; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="workbench">
+    <aside class="side-nav">
+      <div>
+        <div class="nav-title">SETTINGS · 方案 B</div>
+        <div class="nav-list">
+          <button class="nav-btn active" data-pane="appearance">🎨 外观与主题</button>
+          <button class="nav-btn" data-pane="mascot">🤖 角色与悬浮球</button>
+          <button class="nav-btn" data-pane="window">🧭 窗口与数据</button>
+        </div>
+      </div>
+      <div class="side-about">
+        <div>Rinova DevTools</div>
+        <div>v0.5.0 · prefix: rdt:</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <!-- Live Preview Strip -->
+      <div class="preview-banner">
+        <div class="mini-devtools" id="mini-preview">
+          <div class="mini-rail">
+            <div class="mini-dot" id="mini-rail-active" style="background:var(--accent)"></div>
+            <div class="mini-dot"></div>
+            <div class="mini-dot"></div>
+          </div>
+          <div class="mini-body">
+            <div>
+              <div style="font-size:12px; font-weight:600;">实时预览 · <span id="pv-theme-name">默认蓝</span> / <span id="pv-mode-name">浅色</span></div>
+              <div style="font-size:11px; opacity:0.65; margin-top:2px;">尺寸：<span id="pv-size-name">中 (md)</span> · 语言：<span id="pv-lang-name">简体中文</span></div>
+            </div>
+            <span class="mini-chip" id="pv-btn">Action</span>
+          </div>
+        </div>
+        <div class="preview-avatar-box" id="pv-avatar" title="当前悬浮球形象">🤖</div>
+      </div>
+
+      <div class="content-scroll">
+        <!-- Pane 1: Appearance -->
+        <section class="section-pane active" id="pane-appearance">
+          <div class="pane-title">外观与主题</div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">语言 · Language</span><span class="row-desc">面板界面语言</span></div>
+            <div class="seg" data-pv="lang"><button class="active">简体中文</button><button>English</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">外观模式</span><span class="row-desc">深色 / 浅色 / 跟随系统</span></div>
+            <div class="seg" id="mode-seg"><button data-m="dark">深色</button><button class="active" data-m="light">浅色</button><button data-m="auto">自动</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">主题色板</span><span class="row-desc">切换主强调色与焦点环颜色</span></div>
+            <div class="swatches">
+              <button class="swatch active" data-c="#2563eb" data-n="默认蓝" style="background:#2563eb"></button>
+              <button class="swatch" data-c="#10b981" data-n="翠绿" style="background:#10b981"></button>
+              <button class="swatch" data-c="#8b5cf6" data-n="紫罗兰" style="background:#8b5cf6"></button>
+              <button class="swatch" data-c="#f59e0b" data-n="琥珀" style="background:#f59e0b"></button>
+              <button class="swatch" data-c="#64748b" data-n="岩灰" style="background:#64748b"></button>
+            </div>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">面板尺寸</span><span class="row-desc">控制整体控件间距与字号</span></div>
+            <div class="seg" data-pv="size"><button>小 (sm)</button><button class="active">中 (md)</button><button>大 (lg)</button></div>
+          </div>
+        </section>
+
+        <!-- Pane 2: Mascot -->
+        <section class="section-pane" id="pane-mascot">
+          <div class="pane-title">角色与悬浮球</div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">悬浮球形象</span><span class="row-desc">切换 5 位内置像素角色</span></div>
+            <div class="avatar-pills">
+              <button class="av-btn active" data-av="🤖">🤖 BOT</button>
+              <button class="av-btn" data-av="👩🏻‍💻">👩🏻‍💻 Faye</button>
+              <button class="av-btn" data-av="🗡️">🗡️ Prince</button>
+              <button class="av-btn" data-av="👑">👑 Princess</button>
+              <button class="av-btn" data-av="🐱">🐱 Cat</button>
+            </div>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">贴边自动收起</span><span class="row-desc">拖拽至窗口边缘自动半隐</span></div>
+            <div class="seg"><button class="active">开启</button><button>关闭</button></div>
+          </div>
+        </section>
+
+        <!-- Pane 3: Window & Data -->
+        <section class="section-pane" id="pane-window">
+          <div class="pane-title">窗口与数据</div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">面板顺序</span><span class="row-desc">恢复内置插件默认排列</span></div>
+            <button class="btn-act" onclick="toast('已恢复默认顺序')">恢复默认顺序</button>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label">窗口位置</span><span class="row-desc">复位浮动窗口与悬浮球位置</span></div>
+            <button class="btn-act" onclick="toast('已重置位置')">重置位置</button>
+          </div>
+          <div class="row-item">
+            <div class="row-meta"><span class="row-label" style="color:var(--danger)">本地数据</span><span class="row-desc">清除所有本地偏好与缓存</span></div>
+            <button class="btn-act btn-danger" id="btn-clear-b">清除全部本地数据</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已保存</div>
+
+  <script>
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pane-" + btn.dataset.pane).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".seg").forEach(seg => {
+      seg.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          seg.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          if (seg.dataset.pv === "lang") document.getElementById("pv-lang-name").textContent = b.textContent;
+          if (seg.dataset.pv === "size") document.getElementById("pv-size-name").textContent = b.textContent;
+          toast(`已更新：${b.textContent}`);
+        });
+      });
+    });
+
+    document.getElementById("mode-seg").querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        const pv = document.getElementById("mini-preview");
+        pv.classList.toggle("is-dark", b.dataset.m === "dark");
+        document.getElementById("pv-mode-name").textContent = b.textContent;
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
+        sw.classList.add("active");
+        document.documentElement.style.setProperty("--accent", sw.dataset.c);
+        document.getElementById("pv-theme-name").textContent = sw.dataset.n;
+        toast(`已切换主题：${sw.dataset.n}`);
+      });
+    });
+
+    document.querySelectorAll(".av-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".av-btn").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pv-avatar").textContent = btn.dataset.av;
+        toast(`已切换形象：${btn.textContent.trim()}`);
+      });
+    });
+
+    let armed = false;
+    document.getElementById("btn-clear-b").addEventListener("click", function () {
+      if (!armed) {
+        armed = true;
+        this.textContent = "再次点击确认清除";
+        setTimeout(() => { armed = false; this.textContent = "清除全部本地数据"; }, 2600);
+      } else {
+        armed = false;
+        this.textContent = "清除全部本地数据";
+        toast("已清除全部本地数据");
+      }
+    });
+  </script>
+</body>
+</html>

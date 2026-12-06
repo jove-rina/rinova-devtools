@@ -2,8 +2,8 @@
 
 # API 与使用说明
 
-> 状态：对应当前 `feature_milestone_3` 上的实现。包版本是 `0.12.5`；里程碑 3「插件排序与面板增强」的变更已并入本文，尚未随正式版本发布。
-> 关联：[架构设计](./架构设计.md) 记录选型与方案；本文记录已落地的 API 与用法。[内置组件产品需求](./milestones/1-内置组件/产品需求.md) 记录本里程碑的需求与优先级。
+> 状态：现行 API 与使用说明基线（对应当前仓库实现与 36 个官方内置组件）。
+> 关联：[架构设计](./架构设计.md) 记录选型与方案；[PRD](./PRD.md) 记录现行产品需求与交互口径。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
 
@@ -52,7 +52,7 @@ handle.dispose()
 
 ### 1.4 面板壳与文档流内容
 
-面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；出现分页时改为「上树下分页」，在自身默认高度内就能看到分页条，仍不会被压成 0 高。只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
+面板用 header / 主区 / 状态栏三行 grid 排布。主区 `overflow: hidden`，插件内容在 `.rdt-plugin-view` 里滚动，不会画到状态栏或底部圆角上。`.rdt-plugin-view` 默认带四周统一内边距（`var(--rdt-panel-pad-y) var(--rdt-panel-pad-x)`，随面板 `size` 档位自适应）；若自定义插件包含全宽贴边的 `Toolbar`、`Table` 或 `Splitter`，可在 `definePlugin({ padding: false, ... })` 中显式关闭默认留白。即使自定义插件把长内容直接放进文档流（不用 `ScrollArea` 或 `Splitter` 给定高度），裁切也由这层壳负责。直接放进 `.rdt-plugin-view` 的 `JsonView` 按内容撑开、由插件视图滚动，不会在默认中等尺寸下被压成 0 高；出现分页时改为「上树下分页」，在自身默认高度内就能看到分页条，仍不会被压成 0 高。只有放进 `ScrollArea` / `Splitter` 这类确定高度的容器时，才在组件内部滚动。底部缩放把手的层叠高于状态栏，避免被挡住。文档流里的操作按钮保持控件高度，不会被压扁。
 
 ## 2. 组件 API
 
@@ -62,7 +62,7 @@ handle.dispose()
 
 **Tooltip**：`text`（必填）、`delay`、`maxWidth`，以及 §1.2 的通用字段。
 
-**Popover**：`content`、`ariaLabel`、`closeOnOutside`，以及通用字段。
+**Popover**：`title`、`content`、`ariaLabel`、`closeOnOutside`，以及通用字段。
 
 **ContextMenu**：`items`（`{ value, label, icon?, danger?, disabled? }` 或 `{ divider: true }`）、`onSelect`，以及通用字段。
 
@@ -101,8 +101,13 @@ handle.dispose()
 | `activeRowKey` / `onRowClick` | 当前行与点击。可点行（有 `onRowClick` 或受控 `activeRowKey`）带 `tabindex="0"`，Enter / Space 同样触发；单元格内的按钮、输入框等交互控件点击或按键不触发行点击 |
 | `onRowFocus` | `(key, row) => void`，键盘在数据行之间移动焦点后触发；点击、程序性聚焦与 Tab 进入不触发。可点行的数据行是 roving tabindex 单列一站：`↑`/`↓` 逐行、`Home`/`End` 到首尾、`PageUp`/`PageDown` 按一屏移动；到首尾停住不循环，排序后按视觉顺序移动，虚拟滚动按全量顺序移动并滚入可见；行被删除或过滤掉时焦点移到相邻行，焦点不在列表内时数据刷新不抢焦点 |
 | `rowAriaLabel` | `(row, key) => string \| undefined`，行级可读名称（如「方法 + 状态 + 路径」），写在行元素的 `aria-label` 上 |
-| `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态 |
-| `columnSettings` | 默认开启。**没有可见按钮**（2026-12-03 起去掉表头齿轮）：右键任一数据列表头，或在表头单元格上按 Shift+F10 / 菜单键打开，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾，移到当前不可见的列时横向滚入可见；`selectable` 时全选列也并入同一停靠点（复选框本身不进 Tab 序列，在该单元格上按 Space / Enter 切换全选），右键选择列不拦截、保留浏览器默认菜单；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的表头单元格。设为 `false` 会关闭全部入口，右键恢复浏览器默认行为。需要可见按钮的消费端在自己的工具栏放按钮并受控 `hiddenKeys` |
+| `dense` / `maxHeight` / `empty` / `ariaLabel` | 外观与空态；标准行高 `34px`，`dense` 高密态 `28px`，吸顶表头 `32px`，支持表头 `1px` 列分割线与拖拽实时像素标尺气泡（`+10px, -24px`） |
+| `filterable` / `filter` / `defaultFilter` / `filterPlaceholder` / `filterPredicate` / `onFilterChange` | 可选集成工具条过滤输入框与受控/非受控关键词过滤 |
+| `densityToggle` / `onDenseChange` | 可选工具条右侧「标准 34px / 高密 28px」密度分段切换开关 |
+| `batchActions` | 可选多选批量操作胶囊按钮数组 `{ key, label, tone?, onClick(keys, rows) }`（`selectable` 且有选中项时显示） |
+| `footer` | 可选底部摘要栏文本或 `{ left?, right? }`（支持基于 `TableFooterContext` 的函数动态返回） |
+| `renderDurationBar(ms, maxMs, label?)` | 导出毫秒耗时条渲染辅助函数（`48×5px` 进度条，按最大值归一化且最小 `6%`，`>150ms` 警示红、`>100ms` 琥珀、`≤100ms` 强调色） |
+| `columnSettings` / `columnSettingsButton` | 默认均开启。表头最右端常驻 `22×20px` 低干扰可见列设置按钮（传 `columnSettingsButton={false}` 可仅隐藏右上角图标按钮，仍保留右键与 Shift+F10 打开列设置；内置网络/存储面板默认隐藏该按钮），与右键任一数据列表头及表头单元格 Shift+F10 / 菜单键三入口并存，至少保留一列。表头行是一个 Tab 停靠点（roving tabindex），所有数据列表头单元格可聚焦，左 / 右方向键移动，Home / End 到首尾，移到当前不可见的列时横向滚入可见；`selectable` 时全选列也并入同一停靠点（复选框本身不进 Tab 序列，在该单元格上按 Space / Enter 切换全选），右键选择列不拦截、保留浏览器默认菜单；可排序列上 Enter / Space 切换排序。表头单元格带 `aria-description="右键或 Shift+F10 打开列设置"`。Escape 关闭并把焦点还给打开它的触发位置。`columnSettings={false}` 会关闭全部入口，右键恢复浏览器默认行为 |
 | `hiddenKeys` / `defaultHiddenKeys` / `onColumnVisibilityChange` | 受控或非受控的隐藏列，事件为 `columnVisibility` |
 | `columnWidths` / `defaultColumnWidths` / `onColumnWidthChange` | 受控或非受控的列宽（像素），事件为 `columnWidth`。列边界常驻一条 1px 细线把柄（`--rdt-table-grip`），悬停所在表头单元格时加深一档（`--rdt-table-grip-hover`），悬停把柄或拖动中加粗为 2px 并变强调色（`--rdt-table-grip-active`）；热区 11px，把柄不可聚焦、不进 Tab 顺序，不提供键盘调列宽。最小宽度默认 64px，列给了更小的 `width` 或显式 `minWidth` 时以列自身为下限；标题 / 路径 / `title` / `path` / `url` / `name` 等关键列默认至少 160px |
 
@@ -150,7 +155,7 @@ handle.dispose()
 - **KeyValue**：`compact` 紧凑行；可复制项使用图标按钮和 `flashCopied`，复制完整值而不是截断预览。空状态不再写死「状态」标签。
 - **CodeEditor**：高亮使用 `--rdt-syn-*`，可跨行注释，搜索会标记命中词。工具栏搜索使用官方中号 `Input`，搜索框与按钮齐高（`--rdt-control-h`）。`toolbar: false` 可隐藏工具栏，`searchable: false` 可只隐藏搜索。`editable` 时工具栏另有「格式化」按钮，合法 JSON 整段格式化，非 JSON 时禁用。复制成功走 `flashCopied`。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）时不再做语法高亮，只保留纯文本与行号，根节点带 `is-plain`，工具栏不再给出额外说明。只读且内容超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000 字符）时只展示前面一段，末尾以 `… [truncated N chars]` 标出被截断的字符数，「复制代码」仍复制全文；编辑态（`editable`）始终是全文。降级后只渲染可视区附近的行（滚动时按需替换），搜索只作用于展示的内容（即预览）。单段文本最多标记 1000 处命中，超长行分段渲染。空间不足时提示整体换行，极窄时可在句内折行。默认只读；`editable: true` 时代码区可直接编辑，每次输入回传 `onChange(code)`。降级后仍可阅读、搜索和复制；隐藏工具栏时说明一并隐藏。
 - **Empty**：`compact` 紧凑尺寸，会覆盖默认的 `min-height` 与内边距。默认高度是 `auto`，不再使用 `height: 100%`，以免在普通文档流里被撑高；只有作为确定高度容器的直接子项时才会撑满。
-- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'faye'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
+- **TitleBar**：`appName`、`envLabel`、`envLocal`、`pageTitle`、`pageSubtitle`、`actions`、`maximized`、`avatar`、`onDblClick`。`avatar` 为品牌标的像素形象（`DevtoolsAvatar`，默认 `'bot'`）。左侧是像素角色品牌标、应用名和环境标签，中间是当前页名。默认宽度下优先保证页名完整；空间不足时先收或截摘要，仍不够再截页名，并用官方 Tooltip 立刻出示全名。空间足够时完整显示环境微标；只在确实放不下品牌标、完整微标和应用名时才完整收起微标（不留残画占位），把位置让给应用名；仍不够再截应用名，并用官方 Tooltip 出示全名。判断依据是标题栏里品牌区实际可获得的空间，而不是已经收缩后的品牌宽度。右侧只放窗口操作。双击标题栏只切换放大 / 还原。
 - **WindowControls**：`maximized` 以及 `onToggleMaximize` / `onClose`。只有两枚按钮：「放大 / 还原」「关闭」，没有缩小。放大为原位放大：锚定角像素不动，向另外两边长到 8px 安全边距；停在默认角时锚定 `defaultCorner`，拖离后按面板中心所在象限选最近视口角；只增不减，锚点越界先夹回，最小 280×220，长大区域遇到悬浮球止于其外 8px，视口变化按同一锚点重算。还原回到放大前的位置与尺寸。放大态下拖动标题栏会先还原，再开始拖动（面板保持按下点在面板内的相对位置）；放大态下拖动缩放手柄则以放大后的矩形为起点，按下未移动不改变任何状态，首次有效移动（超过 3px）即退出放大态并保持拖出的尺寸与位置，放大前记录作废，之后再放大 / 还原回到拖出的尺寸；缩放上限为放大后的范围。缩放时被拖动的边（角手柄为相邻两边，并把角标换成强调色）显示 2px 强调色高亮线与外发光，首次有效移动才出现，松手淡出，`prefers-reduced-motion: reduce` 下只保留静态高亮。单击或双击标题栏仍只切换放大 / 还原。悬浮球单击只开关面板。
 - **SideNav**：`items`、`footer`、`indicator`、`ariaLabel`。选中态为左缘 2px 中性竖条（主文字色）、图标主文字色、无底色；悬停只有中性浅底；无渐变、彩色阴影与按下缩放。主题 Token：`--rdt-nav-indicator`、`--rdt-nav-icon`、`--rdt-nav-icon-hover`、`--rdt-nav-icon-selected`、`--rdt-nav-bg-hover`、`--rdt-nav-bg-selected`、`--rdt-nav-radius`；`--rdt-rail-indicator` 保留一个版本作为 `--rdt-nav-indicator` 的别名，已弃用，自定义主题请改用新 Token。侧栏只有图标一种形态，没有展开 / 收起与名称标签；页签和主题入口都立即显示官方 Tooltip（`delay` 为 0），不用原生 `title`，可访问名称是 `aria-label`。同一时间只保留一条 Tooltip，指针离开当前项会立刻收起上一条。
 - **Table**：可排序表头用预留宽度的箭头指示方向，不再把 `↑` / `↓` 写进标题；表头 `z-index: 1`，末行不再画双边线。横向滚动发生在 `.rdt-table__scroller`，表头与列宽对齐。默认开启列设置（右键表头或 Shift+F10，无可见按钮），并可拖拽列宽；标题列默认不截断。大量行请开启 `virtual`。在 Splitter 窗格内由表格自己滚动，表头才能钉住。
@@ -163,7 +168,7 @@ handle.dispose()
 
 以下组件支持 `v-model`（同时保留原来的 `value` / `onChange` 等）：
 
-`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtToggle`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
+`RdtInput`、`RdtTextarea`、`RdtSegmented`、`RdtSwitch`、`RdtToggle`、`RdtCheckbox`、`RdtRadio`、`RdtRadioGroup`、`RdtCheckboxGroup`、`RdtSelect`、`RdtMultiSelect`、`RdtDatePicker`、`RdtTabs` / `RdtSegmentedTabs`（绑定 `activeKey`）、`RdtSplitter`（绑定 `size`）。
 
 常用插槽：
 
@@ -171,7 +176,7 @@ handle.dispose()
 | --- | --- |
 | `RdtTooltip` / `RdtPopover` / `RdtContextMenu` / `RdtDialog` | `#trigger`。Popover / Dialog 的默认插槽是内容；ContextMenu 的默认插槽也可作触发器 |
 | `RdtTable` | `#cell-{key}`，作用域为 `{ value, row, index, column }` |
-| `RdtTabs` | `#panel-{key}` |
+| `RdtTabs` / `RdtSegmentedTabs` | `#panel-{key}` |
 | `RdtToolbar` / `RdtStatusBar` | 默认插槽为 `content` / `status`，`#actions` / `#detail` 为另一侧 |
 | `RdtField` / `RdtSection` / `RdtScrollArea` / `RdtGrid` / `RdtGridItem` / `RdtSplitter` | 默认插槽为控件、内容或 `first`；Splitter 另有 `#second` |
 
@@ -271,12 +276,14 @@ const dialog = mount(Dialog, {
 
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
-| `Table` | `columns`（列 `fill` / `minWidth` / `resizable` / `hideable`）、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths`、`virtual`、`rowClass` | `onSortChange`、`onRowClick`（含行上 Enter / Space）、选择变更、`onColumnVisibilityChange`、`onColumnWidthChange`。列设置经右键或表头 Shift+F10 打开；关键列默认至少 160px |
+| `Table` | `columns`（列 `fill` / `minWidth` / `resizable` / `hideable`）、`rows`、`rowKey`、`sort`、`selectable`、`selectedKeys`、`activeRowKey`、`dense`、`maxHeight`、`empty`、`columnSettings`、`hiddenKeys`、`columnWidths`、`filterable`、`densityToggle`、`batchActions`、`footer`、`virtual`、`rowClass` | `onSortChange`、`onRowClick`（含行上 Enter / Space）、`onSelectionChange`、`onColumnVisibilityChange`、`onColumnWidthChange`、`onFilterChange`、`onDenseChange`。列设置支持表头可见按钮 / 右键 / Shift+F10；拖拽列宽显示实时像素标尺；另导出 `renderDurationBar` |
 | `JsonView` | `value`、`depth`、`collapsed` | `onCopy`。语法色走 `--rdt-syn-*`；`Error` / `Map` / `Set` 用弱徽章，`Date` 为可读 UTC 时间；「复制值」与「复制路径」可区分；数组超过 `JSON_VIEW_PAGE_SIZE`（100）项时上树下分页，默认高度首屏可见；长文本默认折叠 |
 | `KeyValue` | `items`、`columns`、`empty`、`compact` | `onCopy`。可复制项用图标 + `flashCopied`，复制完整值 |
 | `CodeEditor` | `code`、`language`（`text` / `json` / `js` / `css` / `html`）、`lineNumbers`、`toolbar`、`searchable`、`editable`、`ariaLabel` | `onChange(code)`（`editable` 时每次输入触发）、`onCopy`。Vue 下 `RdtCodeEditor` 的 `editable` 可配合 `v-model` 绑定 `code`。工具栏控件齐高。超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（500）行或 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（50 000）字符时降级为纯文本并按可视区渲染；只读且超过 `CODE_EDITOR_PREVIEW_CHARS`（20 000）字符时只展示截断预览，复制仍为全文 |
 | `Tabs` | `items`、`activeKey` / `defaultActiveKey`、`placement`、`ariaLabel` | `onChange` |
+| `SegmentedTabs` | `items`、`activeKey` / `defaultActiveKey`、`size`、`ariaLabel` | `onChange`。胶囊轨分段式页签条，严格单行不换行（超出横向滚动），支持角标与可选关联面板；Vue / React 为 `RdtSegmentedTabs` |
 | `Empty` | `text`、`icon`、`action`、`compact` | `compact` 为紧凑尺寸 |
+| `Mascot` | `avatar`、`mood`（`idle` / `happy` / `surprised` / `alert` / `sleep`）、`reaction`（`hop` / `nod` / `notice` / `talk` / `wave` / `cheer` / `shock` / `enter`）、`size`、`shadow`、`active`、`interactive`、`ariaLabel` | `onClick`。复用 16×16 像素角色与光学地影；Vue / React 为 `RdtMascot` |
 
 ### 布局
 
@@ -296,11 +303,11 @@ const dialog = mount(Dialog, {
 | 组件 | 常用属性 | 事件 / 说明 |
 | --- | --- | --- |
 | `Tooltip` | `text`、`label`、`delay`、`maxWidth`、`trigger`、`open` / `onOpenChange` | Vue / React 可用自定义触发器 |
-| `Popover` | `content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
+| `Popover` | `title`、`content`、`label`、`ariaLabel`、`closeOnOutside`、`trigger`、`open` / `onOpenChange` | 默认插槽 / React `children` 是内容 |
 | `ContextMenu` | `items`、`label`、`trigger`、`open` / `onOpenChange` | `onSelect`。受控打开会使用右键坐标 |
 | `Dialog` | `title`、`content`、`label`、`trigger`、`open` / `onOpenChange`、`confirmLabel`、`cancelLabel`、`confirmTone`、`confirmDisabled`、`hideCancel`、`closeOnBackdrop`、`mask`、`modal`（`page` / `panel`） | `onConfirm`（可异步）、`onClose`。可拖自己的标题栏 |
 
-官方封装一共 33 个组件（在原有 29 个上增加了 `TitleBar`、`WindowControls`、`SideNav`、`Toggle`）。
+官方封装一共 36 个组件（含 `Button` / `Input` / `Textarea` / `Tag` / `Segmented` / `Switch` / `Toggle` / `Checkbox` / `Radio` / `CheckboxGroup` / `RadioGroup` / `Select` / `MultiSelect` / `DatePicker` / `Field` / `Table` / `JsonView` / `KeyValue` / `CodeEditor` / `Tabs` / `SegmentedTabs` / `Empty` / `Mascot` / `Toolbar` / `StatusBar` / `TitleBar` / `WindowControls` / `SideNav` / `Section` / `ScrollArea` / `Splitter` / `Grid` / `Tooltip` / `Popover` / `ContextMenu` / `Dialog`）。
 
 
 ---
@@ -462,7 +469,7 @@ createDevtools({
 
 自定义主题 `DevtoolsThemeDefinition` 声明 `{ id, label, preview?, dark?, light? }`：`dark` / `light` 各是一份增量 token 表（键名可带或不带 `--rdt-` 前缀），未声明的 token 回落到 `default` 主题同侧的一套，两者至少声明其一。旧格式 `{ base, tokens }` 仍兼容但已标记 deprecated：视为只提供 `base` 一侧的一套，深浅切到另一侧时按 `default` 主题该侧渲染（主题保持选中）。`'dark' | 'light' | 'auto'` 保留为模式值，不能注册成主题 id；`setTheme` / `rt.ui.setTheme` 传入这三个值等同于 `setThemeMode`，不改已选主题。运行时增删主题用 `registerTheme()`（同 id 覆盖内置条目）/ `listThemes()`。
 
-用户可在设置面板选主题（色板组，含已注册自定义主题）与深浅模式（深色 / 浅色 / 跟随系统），侧栏太阳 / 月亮按钮只切深浅（跟随系统时点击变为显式的相反档）。选择持久化为 `ui.theme` 与 `ui.themeMode`；本地旧值自动迁移——`ui.theme` 为 `'dark' | 'light' | 'auto'` 时迁移为默认主题 + 对应模式，旧自定义主题 id 按其 `base` 定模式。变更派发 `ui:theme` / `ui:theme-mode` / `ui:themes` 事件。`DevtoolsBuiltinTheme` 保留为 `DevtoolsThemeMode` 的 deprecated 别名。
+用户可在设置面板选主题（色板组，含已注册自定义主题）与深浅模式（深色 / 浅色 / 跟随系统），侧栏太阳 / 月亮按钮只切深浅（跟随系统时点击变为显式的相反档）。选择持久化为 `ui.theme` 与 `ui.themeMode`；本地旧值自动迁移——`ui.theme` 为 `'dark' | 'light' | 'auto'` 时迁移为默认主题 + 对应模式，旧自定义主题 id 按其 `base` 定模式。变更派发 `ui:theme` / `ui:theme-mode` / `ui:themes` 事件。
 
 Table、JsonView、CodeEditor 等组件内滚动条与 ScrollArea 共用主题 Token（`--rdt-scrollbar-*`），原生控件也按主题声明 `color-scheme`。颜色全部收敛在 `packages/core/src/styles/tokens.less` 的 CSS 变量里；业务不需要、也不应该覆盖内部 class。需要品牌化时优先换 `--rdt-accent`。
 
@@ -471,7 +478,7 @@ Table、JsonView、CodeEditor 等组件内滚动条与 ScrollArea 共用主题 T
 
 > 里程碑 4 起提供。架构见 [架构设计.md](./架构设计.md)「国际化（I18N）架构方案」。内置可覆盖键以 `packages/core/src/i18n/zh-CN.ts` 为准，清单见 [docs/logs/developer/2026-12-04-M4内置文案键清单.md](./logs/developer/2026-12-04-M4内置文案键清单.md)。
 
-- **设置入口**：设置「外观」组第一行是语言行，标签固定「语言 · Language」，选项显示各语言的显示名（`label`）；可选语言不超过 3 种用分段按钮，更多时用下拉选择。切换即生效，读屏播报新语言名，面板根节点 `lang` 跟随当前语言。
+- **设置入口**：设置「外观与主题」组第一行是语言行，标签随当前语言显示（`settings.language`：「语言」/ `Language`），选项显示各语言的显示名（`label`）；可选语言不超过 3 种用分段按钮，更多时用下拉选择。切换即生效，读屏播报新语言名，面板根节点 `lang` 跟随当前语言。
 - **原地刷新**：切换语言不重建插件、不关面板、不改当前页；内置插件在 `ui:locale` 时自行刷新文字，筛选、选中与编辑中的输入保留。自定义插件需要跟随语言时，在 `render` 里用 `ctx.t()` 取文案，并在 `ctx.on('ui:locale', ...)` 里刷新自己的文字。
 - **事件**：`ui:locale` 载荷为 `{ locale: string }`（当前生效语言）。
 - **Vue / React**：`useDevtools()` 额外返回 `locale`（Vue 为 `ShallowRef<string>`，React 为 `string`，切换后更新）、`setLocale(code)`、`t(key, params?)`。
@@ -656,7 +663,7 @@ Vue 和 React 从各自的适配器包导入 `RdtTooltip`、`RdtPopover`、`RdtC
 | `KeyValue` | `items` 接受 `{ key, value, copyable?, render? }`。复制的是原始值的文本表示，而不是自定义节点。`columns` 控制每行分组数。 |
 | `Tabs` | `items` 接受 `{ key, label, content?, icon?, badge?, disabled? }`。使用 Vue 的 `#panel-<key>` 或 React 的 `panels={{ [key]: <Panel /> }}` 可渲染框架组件。切换时只隐藏未选中的内容，不重新挂载；使用 `activeKey` / `onChange` 可由消费端控制选中状态。 |
 
-Playground 的「接入说明」面板可以试用这四个组件。
+Playground 的「内置组件」板块可以交互试用这些组件。
 
 #### 3.4 使用面板布局组件
 
@@ -686,17 +693,11 @@ Vue / React 可直接导入 `RdtToolbar`、`RdtSection`、`RdtField`、`RdtScrol
 - `DatePicker` 使用 `YYYY-MM-DD` 字符串，不附带时间或时区；不传 `range` 时为单日，点选即关闭。`range: true` 时选择两个日期后返回 `[start, end]`。可用 `min` / `max` 限制可选范围，并通过月标题做年 / 月快选。`value` 用于受控模式，`defaultValue` 用于指定初值。`readonly` 时可打开查看，但不能改选。
 - `CodeEditor` 默认只读查看，设置 `editable` 后可直接编辑（编辑结果经 `onChange` 回传）；支持行号、按匹配行搜索定位、复制原始文本，以及 `json` / `js` / `css` / `html` 的基础高亮。高亮不是完整语法解析。行数超过 `CODE_EDITOR_HIGHLIGHT_MAX_LINES`（默认 500）或字符数超过 `CODE_EDITOR_HIGHLIGHT_MAX_CHARS`（默认 50 000）时降级为纯文本加行号，根节点增加 `is-plain`；降级后仍可阅读、搜索和复制（只读超大内容的搜索范围是预览）。降级内容只把可视区附近的行放进 DOM，因此浏览器自带的页内查找（Ctrl+F）找不到未渲染的行，请使用组件自带搜索；编辑态的文本框仍持有全文。
 
-`RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「接入说明 → 复杂控件」可以试用对话框内的下拉。
+`RdtDialog` 支持 Vue 默认插槽与 React children，例如 `<RdtDialog label="筛选" title="筛选条件"><RdtDatePicker ariaLabel="起始日期" /></RdtDialog>`。在 Playground 的「内置组件 → Dialog」可以交互试用对话框与内嵌下拉。
 
-#### 3.6 对照案例：请求诊断
+#### 3.6 交互式文档与组件工作台
 
-运行 `pnpm dev` 后，从 Playground 首页的「内置组件示例」导航打开下列页面。每页自动打开 DevTools，从侧栏切换「数据与布局」「表单控件」「浮层与其他」三个独立插件。每版均覆盖全部 33 个公共组件；`Tabs` 在「数据与布局」内独立演示，不用于承载分类。三版共用本地数据，无需接口或第三方 UI 库。
-
-| 页面 | 源码 | 接入方式 |
-| --- | --- | --- |
-| `/components-native.html` | [vanilla.ts](../examples/playground/src/request-diagnostics/vanilla.ts) | 内置工厂与 `mount()` |
-| `/components-vue.html` | [RequestDiagnostics.vue](../examples/playground/src/request-diagnostics/RequestDiagnostics.vue) | `Rdt*` 组件与 SFC 插槽 |
-| `/components-react.html` | [react.tsx](../examples/playground/src/request-diagnostics/react.tsx) | `Rdt*` 组件与 children |
+运行 `pnpm dev` 后打开 `examples/playground` 单页工作台（`http://localhost:5178`），可按「总览」「接入指南」「内置组件」「插件」「API」「实战案例」六个一级入口交互体验全部 36 个官方组件、Native / Vue 3 / React 18+ 代码切换、5 套内置主题 × 深浅模式以及页面左下角实时挂载的 DevTools 面板。
 
 ### 4. 用 Vue 写插件
 
@@ -816,7 +817,7 @@ actions: [
 </script>
 ```
 
-`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'faye'`（Faye，默认）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
+`avatar` 控制悬浮球与面板品牌标的出厂像素形象（`DevtoolsAvatar`）：`'bot'`（未来，默认）、`'faye'`（Faye）、`'prince'`（王子）、`'princess'`（公主）、`'cat'`（肥猫）。每个形象的招牌动作不同，见设计规范「像素角色」。用户在设置「形象」里选过后以本地记忆 `ui.avatar` 为准，变更派发 `ui:avatar` 事件（`{ avatar }`）；「清除本工具数据」回到 `avatar` 选项值。非法值忽略。
 
 ```ts
 createDevtools({ avatar: 'cat' })
@@ -824,7 +825,7 @@ createDevtools({ avatar: 'cat' })
 
 `defaultCorner` 控制出厂默认角，默认 `'bottom-left'`。同一取值同时约束：无拖拽记忆时的首次展开停靠、悬浮球初始位置、停在默认角时的放大锚点和「复位位置」。用户拖拽后的本地记忆优先，直到复位。
 
-完整可运行示例：`examples/playground/vanilla.html`（无框架，纯 DOM）。
+完整可运行演示与交互文档见 `examples/playground`（运行 `pnpm dev` 访问 `http://localhost:5178`）。
 
 ### 2. Vue 3
 
@@ -910,7 +911,7 @@ function App() {
 </RinovaDevtools>
 ```
 
-`options` 只在首次渲染读取，之后改配置请用 `devtools.setValue()` 或设置面板。完整示例：`examples/playground/react.html`。
+`options` 只在首次渲染读取，之后改配置请用 `devtools.setValue()` 或设置面板。完整交互文档与接入代码演示见 `examples/playground`。
 
 面板内使用官方组件时，从 `@rinova/devtools-react` 引入 `Rdt*` 组件。`className` / `style` 会写到真实根节点；`Toolbar` / `StatusBar` 等可直接传入 React 节点。用法见本文上文。
 
@@ -1061,7 +1062,7 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 
 - 搜索：URL / 方法 / 状态码。
 - 过滤：全部 / Fetch/XHR / 异常 / IMG / Socket；异常 = 请求失败、非 2xx/3xx 或网络错误（含 Socket 握手失败）。
-- 列表是官方 `Table`（`virtual`，行高随视图大小 26 / 32 / 36px，缓冲 6 行；1000 条记录时 DOM 里约 24 行）。默认列：路径（只显 `pathname + query`，同源与跨域同一口径、不带 host；单行省略，悬停 Tooltip 出完整 URL）、方法、状态、耗时、大小；列设置（右键表头或 Shift+F10）可显示类型、开始时间。所有列默认可排序。排序与列宽存在插件存储里，刷新后恢复，「清除本工具数据」一并清除。失败行左侧错误色竖条。
+- 列表是官方 `Table`（`virtual`，行高随视图大小 26 / 32 / 36px，缓冲 6 行；1000 条记录时 DOM 里约 24 行）。默认列：路径（只显 `pathname + query`，同源与跨域同一口径、不带 host；单行省略，悬停 Tooltip 出完整 URL）、方法、状态、耗时（内嵌 `renderDurationBar` 归一化耗时条）、大小；列设置支持表头右上角可见齿轮图标按钮、右键表头或 `Shift+F10` 三重入口，可显示类型、开始时间。所有列默认可排序。排序与列宽存在插件存储里，刷新后恢复，「清除本工具数据」一并清除。`4xx` 告警行左侧带琥珀竖条，`5xx` / 失败行左侧带 3px 错误色竖条与淡红微底。
 - 未选中时列表占满。选中一行后：插件内容区宽 ≥ 584px 时用官方 `Splitter` 左右分栏，列表默认占 67%，拖动范围按当前宽度与两侧像素下限计算（网络列表下限 314px、存储 376px、详情 176px，绝对范围 50%–75%），双击分割条回到 67% 并清掉已存比例；更窄时详情替换列表。分栏比例按插件存在界面偏好 `splitNetwork` / `splitStorage`，「清除本工具数据」一并清除。
 - 点击行或在行上按 Enter / Space 打开详情；分栏时点另一行直接切换。当前请求被过滤隐藏时详情保持打开；被「清空记录」或环形缓冲淘汰时详情关闭。「重放」后选中新请求。
 - 「清空记录」为两段式确认（`Button.confirm`，2600ms）。
@@ -1070,11 +1071,14 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 
 **详情**
 
-- 详情顶栏固定在最上方，第一个元素是「返回」（无障碍名称「返回列表」），其后为方法标签与路径（与列表同口径只显 `pathname + query`，悬停出完整 URL）；`cURL`、`重放` 在同行的右侧，仅 `fetch` / `xhr` 显示（IMG、Socket 不显示）。「返回」或 Escape 回到列表占满，刚看过的行保持高亮并获得焦点；原行不存在（被过滤或刚才是新增）时列表区域获得焦点。Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，内层控件（确认态按钮、浮层、对话框、重放编辑态）先处理——编辑态中未被输入控件消费的 Escape 先退出编辑态，再按才关详情；详情未打开时不关闭面板，面板没有全局 Escape 关闭，窗口「关闭」按钮的提示与名称都是「关闭」。
-- 信息区首行为完整 URL（协议 + 域名 + 端口 + 路径 + query，可复制），其后是状态、耗时、大小、类型（含开始时间）。URL 无法解析时，列表、顶栏与「URL」行都回退显示原文。
-- `kind: 'img'` 的详情在信息区之后、请求头之前有「预览」区块：按条目 URL 直接渲染图片，加载成功在图下标注自然尺寸「宽 × 高 px」，点击图片或标题行图标在新标签打开原图；加载失败只显示一行文字说明，不出现破图。
-- 请求头 / 响应头键值表以带边框卡片展示；长说明改为标题旁短标签，悬停显示完整说明；请求体 / 响应体可解析为 JSON 时以格式化文本（pretty-print）展示，非 JSON 按原文展示，不提供树形视图。请求体 / 响应体标题行不再提供独立复制按钮，复制使用文本框工具栏的「复制代码」（复制的是展示的格式化文本）。请求头与参数以 Tab 区分；参数从 URL 解析，保留重复键。
-- 操作：`cURL`（按原始记录复制）、`重放`（进入编辑态，顶栏右侧为「发送请求」与「cURL」：详情内容区换成表单，预填当前请求的方法 `Select`、URL `Input`、请求头独立成段；请求体与参数以 Tab 区分，参数的键值行可增删改，并与 URL 双向同步（改 参数回写 URL，改 URL 回填 参数），发送与 cURL 都以 URL 为准、请求体 `Textarea`，顶栏标题变为「重放」；编辑态内「复制 cURL」与「发送」都基于当前草稿，「返回」回到当前条目详情而非列表）。URL 为空或无法解析时「发送」禁用；key 为空的请求头行发送时忽略；GET / HEAD 禁用请求体。发送走 `replay(id, overrides)` 按草稿重发，产生的新条目自动选中。
+- 采用三段式卡片结构（详见 [网络详情](./design/pages/网络详情.md)）：
+  - **顶部操作栏**：Method + 截断 `pathname + query`（悬停 Tooltip 显示完整 URL），右侧为 `cURL`（仅 `fetch` / `xhr`）与「关闭详情」图标按钮（`×`）。无左上角返回与顶部重复「重放」按钮。
+  - **分段式标签栏**：`SegmentedTabs` 单行 5 页签——「概览」「头信息（含总数角标）」「载荷」「响应」「重放」（仅 `fetch` / `xhr` 显示重放）。
+  - **概览**：键值卡片按当前语言展示「请求地址」「状态」「耗时」「传输大小」「请求时间（`YYYY-MM-DD HH:mm:ss`）」，悬停行右侧可复制；存在错误时附加错误卡片；`kind: 'img'` 附加图片预览卡片（标注自然宽高 `宽 × 高 px`，点击在新标签打开原图，加载失败显示文字说明）。
+  - **头信息**：按「响应头 (N)」「请求头 (N)」可折叠分组卡片展示，分组头右侧提供权限微标签（`仅跨域公开` / `仅页面可见`）与整组复制按钮。
+  - **载荷 / 响应**：URL 查询参数（保留重复键）与请求体 / 响应体均由内置只读 `CodeEditor` 渲染（JSON 自动 2 空格格式化），复用其「复制代码」与查找能力。
+  - **重放**：内置表单（方法 `Select` + URL `Input` + 等高内联「发送请求」主按钮 + 与 URL 双向同步的参数编辑器 + 请求头 + 请求体，GET / HEAD 禁用请求体）。发送通过 `replay(id, overrides)` 执行，自动选中新生成的请求条目并切换回「概览」页签。
+- Escape 在插件内任一位置（工具栏、页签、列表、详情）都生效，内层控件（确认态按钮、浮层、对话框）先处理，未被消费的 Escape 关闭详情并把焦点还给原行（原行不存在时聚焦列表区域）。
 - 请求和响应头只显示页面脚本可采集的部分。浏览器自动追加且未公开的请求头、响应的 `Set-Cookie` 和未通过 CORS 公开的跨域响应头不在此列；需要查看实际发送的头时请使用浏览器原生网络面板。复制的 cURL 可能包含业务设置的 `Authorization`，分享前请先脱敏。
 
 **已知限制**
@@ -1116,15 +1120,17 @@ createDevtools({ pluginOrder: ['orders', 'network', 'console'] }) // 内置 + �
 
 | 项 | 行为 |
 | --- | --- |
+| 搜索与分组 | 顶部实时搜索框按中英文标签、描述过滤设置项，自动隐藏空分组卡片，无匹配显示紧凑 `Empty`。设置行收拢在「外观与主题（4）」「悬浮球与像素角色（2）」「布局与数据维护（3）」三张圆角卡片内 |
+| 语言 | 位于「外观与主题」首行，标签随当前语言显示（`语言` / `Language`）；切换原地刷新界面文字，重绘后自动还原控件焦点 |
 | 视图大小 | 小 / 中 / 大（`size`：`'sm' | 'md' | 'lg'`，分别为 12px / 14px / 16px 基准字号）。出厂默认「大」（`'lg'`）；用户在本地选过的档位保持不变，持久化 |
 | 主题 | 色板组（`role="radiogroup"`）：内置 5 种主题（默认 / 翠绿 / 紫罗兰 / 琥珀 / 岩灰）+ 已注册自定义主题，每枚双色圆点 + 名称；持久化为 `ui.theme` |
 | 深浅模式 | 深色 / 浅色 / 跟随系统，对当前主题生效；跟随系统随 `prefers-color-scheme` 实时切换；持久化为 `ui.themeMode` |
-| 形象 | 单选组（`role="radiogroup"`）：Faye / 王子 / 公主 / 肥猫，每项带像素预览；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
+| 形象 | 单选组（`role="radiogroup"`）：未来 / Faye / 王子 / 公主 / 肥猫，每项带实时微缩像素预览（仅选中项播放动画）；悬浮球与面板品牌标同步切换；持久化为 `ui.avatar` |
 | 面板顺序 | 「恢复默认顺序」清除侧栏拖拽 / 键盘排序记忆（`ui.pluginOrder`），回到代码配置顺序；无排序记忆时禁用 |
 | 面板与悬浮球位置 | 「复位位置」清除拖拽记忆与放大态，回到 `defaultCorner`（默认左下角），并与悬浮球错开 |
 | 悬浮球贴边隐匿 | 可见标签与无障碍名称一致，独立于「复位位置」，使用官方 Field + Switch |
-| 本地数据 | 清除本命名空间下的配置、界面偏好（含主题、深浅模式、形象、面板顺序）、插件存储；两段式确认 |
-| 关于 | 两行：`Rinova DevTools v{版本}` 与「存储命名空间：{前缀}」 |
+| 本地数据 | 清除本命名空间下的配置、界面偏好（含主题、深浅模式、形象、面板顺序）、插件存储；使用 `Button.confirm` 防跳变两段式确认 |
+| 关于 | 底部信息条展示 `Rinova DevTools v{版本}` 与「存储命名空间：{前缀}」 |
 | 滚动 | 只在标题栏和状态栏之间滚动，首屏与底部操作不被底栏挡住 |
 
 ### 7. 交互约定

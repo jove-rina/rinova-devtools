@@ -1,8 +1,8 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, Teleport, type ComponentObjectPropsOptions, type Slot, type Slots } from 'vue'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
-  type ComponentDef, type ComponentHandle, type TableProps, type TabsProps
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, SegmentedTabs, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, Mascot, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
+  type ComponentDef, type ComponentHandle, type SegmentedTabsProps, type TableProps, type TabsProps
 } from '@rinova/devtools'
 
 /** 仅允许值为 boolean（含可选 `boolean | undefined`）的字段；string / number / 联合类型会被排除。 */
@@ -225,7 +225,7 @@ export const RdtTooltip = wrap(Tooltip, [...overlayKeys, 'text', 'delay', 'maxWi
   booleans: ['open'],
   project: (props, target) => ({ ...props, trigger: target('trigger') ?? props.trigger })
 })
-export const RdtPopover = wrap(Popover, [...overlayKeys, 'content', 'ariaLabel', 'closeOnOutside'], {
+export const RdtPopover = wrap(Popover, [...overlayKeys, 'title', 'content', 'ariaLabel', 'maxWidth', 'closeOnOutside'], {
   booleans: ['closeOnOutside', 'open'],
   project: (props, target) => ({
     ...props,
@@ -240,9 +240,12 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
   'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
-  'columnSettings', 'virtual', 'rowClass', 'rowAriaLabel', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onRowFocus', 'onColumnVisibilityChange', 'onColumnWidthChange'
+  'columnSettings', 'columnSettingsButton', 'filterable', 'filterPlaceholder', 'filter', 'defaultFilter', 'filterPredicate',
+  'densityToggle', 'batchActions', 'footer', 'virtual', 'rowClass', 'rowAriaLabel',
+  'onSortChange', 'onSelectionChange', 'onRowClick', 'onRowFocus', 'onColumnVisibilityChange', 'onColumnWidthChange',
+  'onFilterChange', 'onDenseChange'
 ], {
-  booleans: ['selectable', 'dense', 'columnSettings'],
+  booleans: ['selectable', 'dense', 'columnSettings', 'columnSettingsButton', 'filterable', 'densityToggle'],
   // `<RdtTable virtual>` 简写为 true，也可传 { rowHeight, overscan }
   propTypes: { virtual: { type: [Boolean, Object], default: undefined } },
   project: (props, target, slots) => ({
@@ -264,12 +267,18 @@ export const RdtTabs = wrap(Tabs, ['items', 'ariaLabel', 'activeKey', 'defaultAc
     ...item, content: target(`panel-${item.key}`) ?? item.content
   })) })
 })
+export const RdtSegmentedTabs = wrap(SegmentedTabs, ['items', 'ariaLabel', 'activeKey', 'defaultActiveKey', 'size', 'onChange'], {
+  model: { prop: 'activeKey', event: 'onChange' },
+  project: (props: SegmentedTabsProps, target) => ({ ...props, items: props.items.map((item) => ({
+    ...item, content: target(`panel-${item.key}`) ?? item.content
+  })) })
+})
 export const RdtToolbar = wrap(Toolbar, ['title', 'content', 'actions'], {
   project: (props, target) => ({ ...props, content: target('default') ?? props.content, actions: target('actions') ?? props.actions })
 })
-export const RdtSection = wrap(Section, ['title', 'content', 'collapsible', 'defaultOpen'], {
+export const RdtSection = wrap(Section, ['title', 'content', 'collapsible', 'defaultOpen', 'actions'], {
   booleans: ['collapsible', 'defaultOpen'],
-  project: (props, target) => ({ ...props, content: target('default') ?? props.content })
+  project: (props, target) => ({ ...props, content: target('default') ?? props.content, actions: target('actions') ?? props.actions })
 })
 export const RdtField = wrap(Field, ['label', 'control', 'hint', 'error', 'layout'], {
   project: (props, target) => ({ ...props, control: target('default') ?? props.control })
@@ -334,3 +343,6 @@ export const RdtSideNav = wrap(SideNav, [
     footer: asNodeList(target('footer') ?? props.footer)
   })
 })
+export const RdtMascot = wrap(Mascot, [
+  'avatar', 'mood', 'reaction', 'size', 'shadow', 'active', 'interactive', 'ariaLabel', 'onClick'
+], { booleans: ['shadow', 'active', 'interactive'] })

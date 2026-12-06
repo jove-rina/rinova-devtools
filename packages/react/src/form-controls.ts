@@ -1,11 +1,11 @@
 import { createElement, Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
-  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
+  Button, Checkbox, ContextMenu, Input, JsonView, KeyValue, Popover, Radio, SegmentedTabs, Select, Switch, Table, Tabs, Tag, Textarea, Toggle, Tooltip, mount,
+  CheckboxGroup, CodeEditor, DatePicker, Dialog, Empty, Field, Grid, GridItem, Mascot, MultiSelect, RadioGroup, ScrollArea, Section, Segmented, SideNav, Splitter, StatusBar, TitleBar, Toolbar, WindowControls,
   type ComponentDef, type ComponentHandle, type ContextMenuProps, type DialogProps, type DialogResult,
-  type PopupCloseReason, type PopoverProps, type SplitterProps, type StatusBarProps, type TableColumn,
-  type TableProps, type TableRowKey, type TableSort, type TabsProps, type ToolbarProps, type TooltipProps
+  type PopupCloseReason, type PopoverProps, type SegmentedTabsProps, type SplitterProps, type StatusBarProps, type TableColumn,
+  type TableProps, type TableRowKey, type TableSort, type SectionProps, type TabsProps, type ToolbarProps, type TooltipProps
 } from '@rinova/devtools'
 
 type Appearance = { className?: string; class?: string; style?: CSSProperties }
@@ -143,7 +143,7 @@ function isDomNode(value: unknown): value is Node | string | number {
   return typeof value === 'string' || typeof value === 'number' || (typeof Node !== 'undefined' && value instanceof Node)
 }
 
-export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object }; columnVisibility: string[]; columnWidth: Record<string, number> }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
+export const RdtTable = wrap<TableProps, { sort: TableSort | null; selection: TableRowKey[]; rowClick: { key: TableRowKey; row: object }; columnVisibility: string[]; columnWidth: Record<string, number>; filter: string; denseChange: boolean }, { columns: ReadonlyArray<RdtTableColumn> }>(Table, (props, target) => ({
   ...props,
   columns: props.columns.map((column) => {
     const render = column.render as RdtTableColumn['render']
@@ -172,6 +172,9 @@ export const RdtKeyValue = wrap(KeyValue)
 export const RdtTabs = wrap<TabsProps, { change: string }, { panels?: Readonly<Record<string, ReactNode>> }>(Tabs, ({ panels, ...props }, target) => ({
   ...props, items: props.items.map((item) => ({ ...item, content: target(item.key, panels?.[item.key]) ?? item.content }))
 }))
+export const RdtSegmentedTabs = wrap<SegmentedTabsProps, { change: string }, { panels?: Readonly<Record<string, ReactNode>> }>(SegmentedTabs, ({ panels, ...props }, target) => ({
+  ...props, items: props.items.map((item) => ({ ...item, content: target(item.key, panels?.[item.key]) ?? item.content }))
+}))
 export const RdtToolbar = wrap<ToolbarProps, Record<never, never>, { children?: ReactNode; actions?: ReactNode }>(
   Toolbar,
   ({ children, actions, ...props }, target) => ({
@@ -180,7 +183,14 @@ export const RdtToolbar = wrap<ToolbarProps, Record<never, never>, { children?: 
     actions: target('actions', actions) ?? actions
   })
 )
-export const RdtSection = withChildren(Section, 'content')
+export const RdtSection = wrap<SectionProps, Record<never, never>, { children?: ReactNode; actions?: ReactNode }>(
+  Section,
+  ({ children, actions, ...props }, target) => ({
+    ...props,
+    content: target('content', children) ?? props.content,
+    actions: target('actions', actions) ?? actions
+  })
+)
 export const RdtField = withChildren(Field, 'control')
 export const RdtScrollArea = withChildren(ScrollArea, 'content')
 export const RdtGrid = withChildren(Grid, 'content')
@@ -214,3 +224,4 @@ export const RdtCodeEditor = wrap(CodeEditor)
 export const RdtTitleBar = wrap(TitleBar)
 export const RdtWindowControls = wrap(WindowControls)
 export const RdtSideNav = wrap(SideNav)
+export const RdtMascot = wrap(Mascot)

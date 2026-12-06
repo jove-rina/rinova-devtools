@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>组件设计稿 · Dialog（模态对话框） — Rinova DevTools M5 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="580" fill="#07090d"/>
+  <rect width="1080" height="580" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">组件设计稿 · Dialog（模态对话框）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">浮层 · 内核 Dialog · 适配器 RdtDialog · 页脚等宽高按钮、加载占位与页面级遮罩挖空</text>
+  <rect x="913" y="22" width="139" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="982.5" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">COMPONENT · OVERLAY</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">DARK MODE · 浮层材质与交互细节</text>
+  <text x="696" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">LIGHT MODE · 浅色对照与规格</text>
+  <rect x="28" y="106" width="650" height="430" rx="10" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="38" y1="106.7" x2="668" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="46" y="134" fill="#94a3b8" font-size="11" font-weight="600">1. 页面级模态（modal=&#x27;page&#x27; 顶栏可点遮罩挖空）&amp; M4 需求 1 页脚同高同宽规范</text>
+  <rect x="46" y="152" width="294" height="170" rx="12" fill="#181d26" stroke="rgba(255,255,255,0.165)" filter="url(#shadow-lg)"/>
+  <line x1="58" y1="152.8" x2="328" y2="152.8" stroke="rgba(255,255,255,0.09)"/>
+  <text x="64" y="180" fill="#edf2f7" font-size="13" font-weight="600">清空全部本地数据</text>
+  <g transform="translate(310,168) scale(0.750)" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></g>
+  <text x="64" y="208" fill="#94a3b8" font-size="11">将清除环境配置、插件排序与存储记录，</text>
+  <text x="64" y="226" fill="#94a3b8" font-size="11">该操作不可撤销。</text>
+  <rect x="144" y="278" width="88" height="30" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="188" y="297" fill="#edf2f7" font-size="11" text-anchor="middle">取消</text>
+  <rect x="238" y="278" width="88" height="30" rx="6" fill="#f85149"/>
+  <text x="282" y="297" fill="#fff" font-size="11" font-weight="600" text-anchor="middle">确认清空</text>
+  <rect x="362" y="152" width="294" height="170" rx="12" fill="#181d26" stroke="rgba(255,255,255,0.165)" filter="url(#shadow-lg)"/>
+  <line x1="374" y1="152.8" x2="644" y2="152.8" stroke="rgba(255,255,255,0.09)"/>
+  <text x="380" y="180" fill="#edf2f7" font-size="13" font-weight="600">导出诊断快照</text>
+  <text x="380" y="208" fill="#94a3b8" font-size="11">正在打包近 500 条请求与日志…</text>
+  <rect x="460" y="278" width="88" height="30" rx="6" fill="#1b212c" stroke="rgba(255,255,255,0.095)" opacity="0.55"/>
+  <text x="504" y="297" fill="#475569" font-size="11" text-anchor="middle">取消</text>
+  <rect x="554" y="278" width="88" height="30" rx="6" fill="#3b82f6"/>
+  <circle cx="598" cy="293" r="5.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.8"/>
+  <path d="M598 287.5 A5.5 5.5 0 0 1 603.5 293" fill="none" stroke="#fff" stroke-width="1.8"/>
+  <text x="46" y="356" fill="#60a5fa" font-size="11" font-weight="600">2. 页脚按钮与模态遮罩口径：</text>
+  <text x="46" y="378" fill="#94a3b8" font-size="10.5">• 同高 --rdt-control-h · 同宽夹在 --rdt-dialog-action-min-w ~ max-w，不换行超长省略</text>
+  <text x="46" y="398" fill="#94a3b8" font-size="10.5">• loading 时文字 visibility:hidden 占位，指示器居中，宽度不跳变，取消同步禁用</text>
+  <text x="46" y="418" fill="#64748b" font-size="10.5">• hideCancel 只读弹窗仅保留主按钮靠右对齐，不拉满整行</text>
+  <rect x="696" y="106" width="356" height="430" rx="10" fill="#eef1f6" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="708" y="118" width="332" height="406" rx="8" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="724" y="144" fill="#111827" font-size="12" font-weight="600">Light Mode Dialog</text>
+  <rect x="724" y="166" width="300" height="158" rx="12" fill="#ffffff" stroke="#c9d1de" filter="url(#shadow-light)"/>
+  <text x="742" y="194" fill="#111827" font-size="13" font-weight="600">Save changes?</text>
+  <text x="742" y="222" fill="#4b5563" font-size="11">Your modified request headers will</text>
+  <text x="742" y="240" fill="#4b5563" font-size="11">be saved for replay.</text>
+  <rect x="836" y="280" width="84" height="30" rx="6" fill="#f0f3f7" stroke="#e2e6ee"/>
+  <text x="878" y="299" fill="#111827" font-size="11" text-anchor="middle">Cancel</text>
+  <rect x="924" y="280" width="84" height="30" rx="6" fill="#2563eb"/>
+  <text x="966" y="299" fill="#fff" font-size="11" font-weight="600" text-anchor="middle">Confirm</text>
+  <!-- Footer -->
+  <line x1="28" y1="546" x2="1052" y2="546" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="566" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="566" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

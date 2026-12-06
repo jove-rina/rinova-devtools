@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · 默认像素角色 BOT（精密悬浮探针）</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #141820;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #edf2f7;
+      --muted: #94a3b8;
+      --led: #38e8ff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e2e6ee;
+      --text: #111827;
+      --muted: #4b5563;
+      --led: #0ea5e9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn.active { border-color: var(--led); color: var(--led); background: rgba(56,232,255,0.1); }
+
+    .stage {
+      height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      gap: 16px;
+    }
+
+    .bot-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      animation: hoverFloat 2.8s ease-in-out infinite;
+    }
+
+    .bot-wrap.state-wave { animation: waveTilt 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bot-wrap.state-cheer { animation: cheerHop 460ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bot-wrap.state-alert { animation: alertShake 320ms ease-in-out 2; }
+    .bot-wrap.state-sleep { animation: hoverFloat 4.6s ease-in-out infinite; opacity: 0.85; }
+
+    .shadow {
+      width: 54px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      filter: blur(2px);
+      animation: shadowScale 2.8s ease-in-out infinite;
+    }
+
+    .bubble {
+      position: absolute;
+      top: -26px;
+      right: -36px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--led);
+      color: #090b10;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.18s;
+    }
+
+    .bubble.show { opacity: 1; transform: scale(1); }
+    .bubble.err { background: #ff4d4f; color: #fff; }
+
+    .controls {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lbl { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+    .grp { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    @keyframes hoverFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes shadowScale { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(0.84); opacity: 0.3; } }
+    @keyframes waveTilt { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-8deg); } 70% { transform: rotate(5deg); } }
+    @keyframes cheerHop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px) scale(1.06, 0.94); } }
+    @keyframes alertShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div>
+        <h1>BOT · 默认像素形象（精密悬浮探针）</h1>
+        <p class="sub">16×16 原画 · 陶瓷护甲 + 黑曜石面罩 + 5 主题 LED 联动</p>
+      </div>
+      <button class="btn" id="btn-mode">切换 Dark / Light</button>
+    </div>
+
+    <div class="stage">
+      <div class="bot-wrap" id="bot-wrap">
+        <div class="bubble" id="bubble">HI!</div>
+        <svg id="bot-svg" width="96" height="96" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect class="led" x="7" y="0" width="2" height="1" fill="var(--led)"/>
+          <rect x="7" y="1" width="2" height="1" fill="#1B1F2A"/>
+          <rect x="4" y="2" width="8" height="1" fill="#1B1F2A"/>
+          <rect x="3" y="3" width="10" height="6" fill="#EEF2F8"/>
+          <rect x="2" y="4" width="12" height="5" fill="#0C1018"/>
+          <rect class="led" x="1" y="6" width="1" height="2" fill="var(--led)"/>
+          <rect class="led" x="14" y="6" width="1" height="2" fill="var(--led)"/>
+          <g id="eyes">
+            <rect class="led" x="5" y="6" width="2" height="2" fill="var(--led)"/>
+            <rect class="led" x="9" y="6" width="2" height="2" fill="var(--led)"/>
+            <rect x="5" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.75"/>
+            <rect x="9" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.75"/>
+          </g>
+          <rect x="4" y="9" width="8" height="1" fill="#EEF2F8"/>
+          <rect x="5" y="10" width="6" height="1" fill="#94A3B8"/>
+          <rect x="3" y="11" width="10" height="2" fill="#EEF2F8"/>
+          <rect class="led" x="6" y="12" width="4" height="1" fill="var(--led)"/>
+          <rect x="5" y="13" width="6" height="1" fill="#94A3B8"/>
+          <rect x="6" y="14" width="4" height="1" fill="#475569"/>
+          <rect class="led" id="thruster" x="6" y="15" width="4" height="1" fill="var(--led)"/>
+        </svg>
+      </div>
+      <div class="shadow"></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-row">
+        <span class="lbl">情绪与反应（6 态）</span>
+        <div class="grp" id="state-grp">
+          <button class="btn active" data-st="idle">idle 常态</button>
+          <button class="btn" data-st="wave">wave 招手</button>
+          <button class="btn" data-st="notice">notice 扫描</button>
+          <button class="btn" data-st="cheer">cheer 欢呼</button>
+          <button class="btn" data-st="alert">alert 告警</button>
+          <button class="btn" data-st="sleep">sleep 休眠</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <span class="lbl">5 套内置主题 LED</span>
+        <div class="grp" id="theme-grp">
+          <button class="btn active" data-d="#38E8FF" data-l="#0EA5E9">default</button>
+          <button class="btn" data-d="#34F5B5" data-l="#10B981">emerald</button>
+          <button class="btn" data-d="#C084FC" data-l="#8B5CF6">violet</button>
+          <button class="btn" data-d="#FCD34D" data-l="#F59E0B">amber</button>
+          <button class="btn" data-d="#E2E8F0" data-l="#64748B">slate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let curTheme = { d: "#38E8FF", l: "#0EA5E9" };
+    let curState = "idle";
+
+    function syncLed() {
+      const isLight = document.body.classList.contains("light");
+      const col = curState === "alert" ? "#FF4D4F" : (isLight ? curTheme.l : curTheme.d);
+      document.documentElement.style.setProperty("--led", col);
+    }
+
+    function setState(st) {
+      curState = st;
+      const wrap = document.getElementById("bot-wrap");
+      const bub = document.getElementById("bubble");
+      const eyes = document.getElementById("eyes");
+      wrap.className = "bot-wrap state-" + st;
+      bub.className = "bubble";
+
+      if (st === "sleep") {
+        eyes.innerHTML = `<rect x="4" y="7" width="3" height="1" fill="var(--led)" opacity="0.55"/><rect x="9" y="7" width="3" height="1" fill="var(--led)" opacity="0.55"/>`;
+        bub.textContent = "ZZZ"; bub.classList.add("show");
+      } else if (st === "alert") {
+        eyes.innerHTML = `<rect x="5" y="5" width="2" height="2" fill="#FF4D4F"/><rect x="5" y="8" width="2" height="1" fill="#FF4D4F"/><rect x="9" y="5" width="2" height="2" fill="#FF4D4F"/><rect x="9" y="8" width="2" height="1" fill="#FF4D4F"/>`;
+        bub.textContent = "! ERR"; bub.classList.add("show", "err");
+      } else if (st === "wave" || st === "cheer") {
+        eyes.innerHTML = `<rect x="5" y="6" width="1" height="1" fill="var(--led)"/><rect x="4" y="7" width="1" height="1" fill="var(--led)"/><rect x="6" y="7" width="1" height="1" fill="var(--led)"/><rect x="10" y="6" width="1" height="1" fill="var(--led)"/><rect x="9" y="7" width="1" height="1" fill="var(--led)"/><rect x="11" y="7" width="1" height="1" fill="var(--led)"/>`;
+        bub.textContent = st === "wave" ? "HI!" : "◈ OK"; bub.classList.add("show");
+      } else {
+        eyes.innerHTML = `<rect x="5" y="6" width="2" height="2" fill="var(--led)"/><rect x="9" y="6" width="2" height="2" fill="var(--led)"/><rect x="5" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.75"/><rect x="9" y="6" width="1" height="1" fill="#FFFFFF" opacity="0.75"/>`;
+        if (st === "notice") { bub.textContent = "SCAN"; bub.classList.add("show"); }
+      }
+      syncLed();
+    }
+
+    document.querySelectorAll("#state-grp .btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#state-grp .btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      setState(b.dataset.st);
+    }));
+
+    document.querySelectorAll("#theme-grp .btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#theme-grp .btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      curTheme = { d: b.dataset.d, l: b.dataset.l };
+      syncLed();
+    }));
+
+    document.getElementById("btn-mode").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      syncLed();
+    });
+  </script>
+</body>
+</html>

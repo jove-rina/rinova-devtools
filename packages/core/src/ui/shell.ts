@@ -18,7 +18,7 @@ import { copyText } from '../core/storage'
 import { runDevtoolsAction } from '../core/action-runner'
 import { mount, type ComponentHandle } from './component'
 import { clear, h, icon } from './dom'
-import { createMascot, mascotOf, type Mascot, type MascotMood, type MascotReaction } from './mascot'
+import { createMascot, mascotOf, type MascotInstance, type MascotMood, type MascotReaction } from './mascot'
 import { PANEL_MOVE_EVENT } from './layout-watch'
 import { Tooltip, type TooltipProps } from './overlays'
 import { SideNav, TitleBar, WindowControls, type SideNavProps, type TitleBarProps, type WindowControlsProps } from './shell-chrome'
@@ -103,8 +103,6 @@ const SETTINGS_CATALOG: Array<{ id: string; labelKey: keyof typeof zhCN; hintKey
   { id: 'autotuck', labelKey: 'settings.autoTuck', hintKey: 'settings.autoTuckHint' },
   { id: 'data', labelKey: 'settings.data', hintKey: 'settings.dataHint' }
 ]
-/** 设置面板的语言行标签固定双语（与 settings.ts 的 LANGUAGE_LABEL 一致） */
-const SETTINGS_LANGUAGE_LABEL = '语言 · Language'
 const COMMAND_RECENT_LIMIT = 20
 /** 定位高亮常亮时长（设计规范 §4.10：900ms 后开始淡出） */
 const LOCATE_FLASH_HOLD_MS = 900
@@ -186,8 +184,8 @@ export class Shell {
   private launcherBadge: HTMLElement
   private launcherPill: HTMLElement
   private launcherHot = false
-  private mascot: Mascot
-  private titleMascot?: Mascot
+  private mascot: MascotInstance
+  private titleMascot?: MascotInstance
   private dozing = false
   private dozeTimer: ReturnType<typeof setTimeout> | null = null
   private lastLogTotal = 0
@@ -896,7 +894,13 @@ export class Shell {
   registerPlugin(plugin: DevtoolsPlugin): void {
     if (this.entries.has(plugin.id)) this.unregisterPlugin(plugin.id)
 
-    const view = h('div', { class: 'rdt-plugin-view', dataset: { plugin: plugin.id } })
+    const view = h('div', {
+      class: 'rdt-plugin-view',
+      dataset: {
+        plugin: plugin.id,
+        ...(plugin.padding === false ? { padding: 'false' } : {})
+      }
+    })
     this.bodyEl.appendChild(view)
 
     const badgeEl = h('span', { class: 'rdt-rail__badge' })
@@ -1746,8 +1750,7 @@ export class Shell {
     const settingsPanel = this.entries.get('settings')
     if (settingsPanel) {
       for (const row of SETTINGS_CATALOG) {
-        const bilingual = row.id === 'locale'
-        const name = bilingual ? SETTINGS_LANGUAGE_LABEL : this.rt.t(row.labelKey)
+        const name = this.rt.t(row.labelKey)
         const variants: string[] = []
         for (const text of [zhCN[row.labelKey], enUS[row.labelKey]]) {
           if (text && text !== name && !variants.includes(text)) variants.push(text)
@@ -1760,7 +1763,7 @@ export class Shell {
           variants,
           icon: 'settings',
           // 文字全层级缺失时显示的是键名本身，用 mono 渲染（设计规范 §4.4 第 8 条）
-          keyFallback: !bilingual && this.rt.i18n.lookup(row.labelKey, locale) === undefined,
+          keyFallback: this.rt.i18n.lookup(row.labelKey, locale) === undefined,
           qualifier: settingsPanel.plugin.title,
           payload: { type: 'setting', id: row.id } satisfies CommandPayload
         })

@@ -16,6 +16,8 @@ export { Dialog } from './ui/dialog'
 export type { DialogProps, DialogResult } from './ui/dialog'
 export { TitleBar, WindowControls, SideNav } from './ui/shell-chrome'
 export type { TitleBarProps, WindowControlsProps, SideNavProps } from './ui/shell-chrome'
+export { Mascot, MASCOT_AVATARS, MASCOT_MOODS, MASCOT_REACTIONS, createMascot, mascotOf } from './ui/mascot'
+export type { MascotBubble, MascotInstance, MascotMood, MascotOptions, MascotProps, MascotReaction } from './ui/mascot'
 export { DatePicker } from './ui/date-picker'
 export type { DatePickerProps, DatePickerValue, DateRange } from './ui/date-picker'
 export { CodeEditor, CODE_EDITOR_HIGHLIGHT_MAX_CHARS, CODE_EDITOR_HIGHLIGHT_MAX_LINES, CODE_EDITOR_PREVIEW_CHARS } from './ui/code-editor'
@@ -33,13 +35,13 @@ export { ContextMenu, Popover, Tooltip } from './ui/overlays'
 export type { ContextMenuItem, ContextMenuProps, PopoverProps, TooltipProps } from './ui/overlays'
 export { MultiSelect, Select } from './ui/select'
 export type { MultiSelectProps, SelectOption, SelectProps } from './ui/select'
-export { defineTable, Table } from './ui/table'
-export type { TableColumn, TableProps, TableRowKey, TableSort } from './ui/table'
+export { defineTable, renderDurationBar, Table } from './ui/table'
+export type { TableBatchAction, TableColumn, TableFooterContext, TableFooterValue, TableProps, TableRowKey, TableSort } from './ui/table'
 export { JsonView, KeyValue, JSON_VIEW_PAGE_SIZE } from './ui/inspectors'
 export type { CopyResult, JsonViewProps, KeyValueItem, KeyValueProps } from './ui/inspectors'
-export { Tabs } from './ui/tabs'
-export type { TabItem, TabsProps } from './ui/tabs'
-export { formatBytes, formatDuration, formatClock, previewValue, prettyJSON } from './utils/format'
+export { Tabs, SegmentedTabs } from './ui/tabs'
+export type { TabItem, TabsProps, SegmentedTabItem, SegmentedTabsProps } from './ui/tabs'
+export { formatBytes, formatDuration, formatClock, formatDateTime, formatTimestamp, previewValue, prettyJSON } from './utils/format'
 export { toCurl } from './utils/curl'
 export type {
   ActionTone,
@@ -51,9 +53,7 @@ export type {
   ConfigValue,
   DevtoolsAction,
   DevtoolsActionContext,
-  DevtoolsBuiltinTheme,
   DevtoolsBuiltinThemeId,
-  DevtoolsDensity,
   DevtoolsInstance,
   DevtoolsOptions,
   DevtoolsPlugin,
@@ -62,7 +62,6 @@ export type {
   DevtoolsThemeMode,
   DevtoolsAvatar,
   DefaultCorner,
-  DockSide,
   FloatRect,
   IconName,
   LauncherOptions,

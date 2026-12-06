@@ -1,9 +1,11 @@
 import type { LogLevel } from '../types'
 import type { Runtime } from '../core/runtime'
-import { formatClock } from '../utils/format'
+import { formatTimestamp } from '../utils/format'
 import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Button, Input } from '../ui/form-controls'
+import { Button } from '../ui/form-controls'
+import { bindFilterOverflow, ToolbarSearch } from '../ui/toolbar-search'
+import { JsonView } from '../ui/inspectors'
 import { ScrollArea, Toolbar } from '../ui/layout'
 import { createListNav } from '../ui/list-nav'
 import { tr } from '../i18n/active'
@@ -18,7 +20,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'terminal',
     order: 50,
-    subtitle: () => rt.t('console.subtitle'),
+    padding: false,
     badge: () => {
       const errors = rt.logs.entries().filter((entry) => entry.level === 'error').length
       return errors || null
@@ -27,8 +29,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       let level: LevelFilter = 'all'
       let query = ''
 
-      const searchView = mount(Input, {
-        type: 'search',
+      const searchView = mount(ToolbarSearch, {
         placeholder: tr('console.search'),
         ariaLabel: tr('console.search'),
         onInput: (value) => {
@@ -37,6 +38,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         }
       })
       const filterbar = h('div', { class: 'rdt-filterbar' })
+      const filterOverflow = bindFilterOverflow(filterbar)
       const listView = mount(ScrollArea, { ariaLabel: tr('console.list') })
       listView.el.classList.add('rdt-loglist')
       // 行本身承担唯一 Tab 停靠点；ScrollArea 不再额外占一站
@@ -44,7 +46,10 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       listView.el.setAttribute('role', 'list')
       const listEl = listView.el
       const nav = createListNav({ container: listEl })
-      const countEl = h('span', { class: 'rdt-count' })
+      const rowHandles: Array<{ dispose(): void }> = []
+      const disposeRows = () => {
+        for (const handle of rowHandles.splice(0)) handle.dispose()
+      }
 
       const copyAllBtn = button('', {
         icon: 'copy',
@@ -55,7 +60,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           const text = filtered()
             .slice()
             .reverse()
-            .map((entry) => `[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
+            .map((entry) => `[${formatTimestamp(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
             .join('\n')
           void ctx.copy(text || tr('console.emptyValue'))
         }
@@ -75,7 +80,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       })
 
       const toolbar = mount(Toolbar, {
-        content: [searchView.el, countEl, filterbar],
+        content: [searchView.el, filterbar],
         actions: [copyAllBtn, clearButton.el]
       })
 
@@ -130,14 +135,15 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             )
           )
         }
+        filterOverflow.sync()
       }
 
       const renderList = () => {
         const entries = filtered()
-        countEl.textContent = `${entries.length} / ${rt.logs.entries().length}`
         renderFilterbar()
 
         nav.paint(() => {
+          disposeRows()
           clear(listEl)
           if (!entries.length) {
             listEl.appendChild(
@@ -151,6 +157,35 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
 
           for (const entry of entries) {
             const key = String(entry.id)
+            const timeText = formatTimestamp(entry.at)
+            const copyBtn = button('', {
+              icon: 'copy',
+              tone: 'ghost',
+              size: 'sm',
+              title: tr('common.copy'),
+              ariaLabel: tr('console.copyEntry'),
+              onClick: (event) => {
+                event.stopPropagation()
+                flashCopied(copyBtn)
+                void ctx.copy(`[${timeText}] ${entry.level.toUpperCase()} ${entry.args}`)
+              }
+            })
+            copyBtn.classList.add('rdt-logrow__copy')
+
+            const hasMeta = Boolean(entry.source) || entry.payload !== undefined
+            const msgText = hasMeta ? (entry.message ?? '') : entry.args
+            const headChildren: Array<Node | null> = []
+            if (entry.source) headChildren.push(h('span', { class: 'rdt-logrow__source', text: entry.source }))
+            if (msgText) headChildren.push(h('span', { class: 'rdt-logrow__msg', text: msgText }))
+            if (entry.count > 1) headChildren.push(h('span', { class: 'rdt-logrow__count', text: String(entry.count) }))
+
+            const contentChildren: HTMLElement[] = [h('div', { class: 'rdt-logrow__head' }, headChildren)]
+            if (entry.payload !== undefined) {
+              const jsonView = mount(JsonView, { value: { payload: entry.payload }, depth: 2 })
+              rowHandles.push(jsonView)
+              contentChildren.push(h('div', { class: 'rdt-logrow__payload' }, [jsonView.el]))
+            }
+
             const row = h(
               'div',
               {
@@ -158,19 +193,16 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
                 role: 'listitem',
                 tabindex: '-1',
                 dataset: { level: entry.level, listKey: key },
-                'aria-label': `${entry.level} ${formatClock(entry.at)} ${entry.args}${entry.count > 1 ? ` ×${entry.count}` : ''}`,
-                title: tr('console.copyEntry'),
-                onDblclick: () => {
-                  void ctx.copy(`[${formatClock(entry.at)}] ${entry.level.toUpperCase()} ${entry.args}`)
-                }
+                'aria-label': `${entry.level} ${timeText} ${entry.args}${entry.count > 1 ? ` ×${entry.count}` : ''}`
               },
               [
-                h('span', { class: 'rdt-logrow__time', text: formatClock(entry.at), title: formatClock(entry.at) }),
-                h('span', { class: 'rdt-logrow__level', text: entry.level }),
-                h('span', { class: 'rdt-logrow__msg' }, [
-                  h('span', { text: entry.args }),
-                  entry.count > 1 ? h('span', { class: 'rdt-logrow__count', text: String(entry.count) }) : null
-                ])
+                h('span', { class: 'rdt-logrow__time', text: timeText, title: timeText }),
+                h('span', { class: 'rdt-logrow__level' }, [
+                  h('span', { class: 'rdt-logrow__dot', 'aria-hidden': 'true' }),
+                  h('span', { text: entry.level })
+                ]),
+                h('div', { class: 'rdt-logrow__content' }, contentChildren),
+                copyBtn
               ]
             )
             listEl.appendChild(row)
@@ -185,7 +217,9 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       renderAll()
       ctx.onDispose(rt.logs.subscribeChange(() => renderAll()))
       ctx.onDispose(() => {
+        disposeRows()
         nav.dispose()
+        filterOverflow.dispose()
         searchView.dispose()
         listView.dispose()
         clearButton.dispose()

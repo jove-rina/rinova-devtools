@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="636" viewBox="0 0 1080 636" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>框架设计稿 · ListNavigation（列表键盘导航与焦点框架） — Rinova DevTools 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="led-glow" x="-40%" y="-80%" width="180%" height="260%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#3b82f6" flood-opacity="0.65"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="636" fill="#07090d"/>
+  <rect width="1080" height="636" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">框架设计稿 · ListNavigation（列表键盘导航与焦点框架）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">统一网络 / 日志 / 存储 / 快捷操作四大内置列表的焦点行双环、当前行底色、级别竖条与窄屏焦点流转规则</text>
+  <rect x="913" y="22" width="139" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="982.5" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">FRAMEWORK · LISTNAV</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">1. FOCUS ROW VS ACTIVE ROW（SPLIT DETAIL · 焦点行内侧环与当前行底色分离）</text>
+  <rect x="28" y="106" width="616" height="268" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="36" y1="106.7" x2="636" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <rect x="42" y="120" width="356" height="26" rx="6" fill="#1b212c"/>
+  <text x="54" y="137" fill="#64748b" font-size="10" font-weight="600">方法</text>
+  <text x="110" y="137" fill="#64748b" font-size="10" font-weight="600">状态</text>
+  <text x="162" y="137" fill="#64748b" font-size="10" font-weight="600">路径</text>
+  <text x="54" y="168" fill="#60a5fa" font-size="11" font-weight="600" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">GET</text>
+  <text x="110" y="168" fill="#3fb950" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">200</text>
+  <text x="162" y="168" fill="#94a3b8" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">/api/user</text>
+  <line x1="42" y1="178" x2="398" y2="178" stroke="rgba(255,255,255,0.048)"/>
+  <rect x="44" y="180" width="352" height="32" rx="4" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)" stroke-width="2"/>
+  <rect x="45" y="181" width="2.5" height="30" rx="1" fill="#f85149"/>
+  <text x="54" y="200" fill="#3fb950" font-size="11" font-weight="600" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">POST</text>
+  <text x="110" y="200" fill="#f85149" font-size="11" font-weight="600" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">500</text>
+  <text x="162" y="200" fill="#edf2f7" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">/api/order</text>
+  <rect x="44" y="214" width="352" height="30" rx="4" fill="rgba(255,255,255,0.045)"/>
+  <text x="54" y="233" fill="#60a5fa" font-size="11" font-weight="600" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">GET</text>
+  <text x="110" y="233" fill="#3fb950" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">200</text>
+  <text x="162" y="233" fill="#94a3b8" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">/api/cart</text>
+  <rect x="45" y="248" width="2.5" height="28" rx="1" fill="#f85149"/>
+  <text x="54" y="266" fill="#e3a830" font-size="11" font-weight="600" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">PUT</text>
+  <text x="110" y="266" fill="#f85149" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">500</text>
+  <text x="162" y="266" fill="#94a3b8" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">/api/stock</text>
+  <line x1="402" y1="120" x2="402" y2="330" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="406" y="120" width="222" height="210" rx="6" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="418" y="142" fill="#edf2f7" font-size="11" font-weight="600">‹ 详情 · POST /api/order</text>
+  <line x1="406" y1="152" x2="628" y2="152" stroke="rgba(255,255,255,0.048)"/>
+  <text x="418" y="174" fill="#f85149" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">状态: 500 · 212ms</text>
+  <text x="418" y="196" fill="#94a3b8" font-size="10.5">详情随焦点行同帧原地替换</text>
+  <text x="418" y="214" fill="#64748b" font-size="10">不重播滑入动效 · 不抢列表焦点</text>
+  <text x="44" y="358" fill="#60a5fa" font-size="10.5">规则：焦点行 = --rdt-selected + 内侧 2px 焦点环（仅 :focus-visible）；当前行 = 仅底色无环</text>
+  <text x="662" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">2. INLINE ACTION FOCUS YIELD · 行内按钮退让与两类列表</text>
+  <rect x="662" y="106" width="390" height="268" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="670" y1="106.7" x2="1044" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="678" y="130" fill="#edf2f7" font-size="11" font-weight="600">存储列表：行内按钮聚焦时，行焦点环褪去（保留当前行底色）</text>
+  <rect x="678" y="142" width="358" height="34" rx="6" fill="rgba(59,130,246,0.14)"/>
+  <text x="690" y="163" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">auth_token</text>
+  <text x="772" y="163" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">eyJhbGci••••</text>
+  <rect x="968" y="147" width="24" height="24" rx="5" fill="#1b212c"/>
+  <g transform="translate(974,153) scale(0.750)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6a1.5 1.5 0 0 1 1.5 1.5v.5"/></g>
+  <rect x="997" y="146" width="26" height="26" rx="5" fill="none" stroke="#0e1117" stroke-width="1.5"/><rect x="995.5" y="144.5" width="29" height="29" rx="6.5" fill="none" stroke="rgba(59,130,246,0.52)" stroke-width="1.8"/>
+  <rect x="998" y="147" width="24" height="24" rx="5" fill="#1b212c" stroke="rgba(59,130,246,0.52)"/>
+  <g transform="translate(1004,153) scale(0.750)" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 4.5 13.5 4.5"/><path d="M5.5 4.5V3h5v1.5"/><path d="M4 4.5l.8 9h6.4l.8-9"/></g>
+  <text x="678" y="204" fill="#edf2f7" font-size="11" font-weight="600">日志列表：只有焦点行，永不出现当前行底色；保留级别竖条</text>
+  <rect x="678" y="216" width="358" height="32" rx="4" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)" stroke-width="2"/>
+  <rect x="679" y="217" width="2.5" height="30" rx="1" fill="#e3a830"/>
+  <text x="690" y="236" fill="#e3a830" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">12:03:41  WARN   token 即将过期</text>
+  <text x="678" y="274" fill="#edf2f7" font-size="11" font-weight="600">键位规范（2026-12-05 移除 j/k 后现行口径）</text>
+  <text x="678" y="294" fill="#94a3b8" font-size="10.5">• Tab 整表占一站，roving tabindex 记忆稳定 rowKey</text>
+  <text x="678" y="314" fill="#94a3b8" font-size="10.5">• ↑/↓ 逐行 · Home/End 首尾 · PageUp/Down 翻屏（不循环）</text>
+  <text x="678" y="334" fill="#64748b" font-size="10">• 绝不声明 role=&quot;grid&quot; · 保持行内按钮真实可聚焦</text>
+  <text x="28" y="404" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">3. QUICK ACTIONS 2-COL GRID &amp; NARROW SHEET DETAIL · 快捷操作双列卡片 &amp; 窄屏详情焦点</text>
+  <rect x="28" y="416" width="616" height="174" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="36" y1="416.7" x2="636" y2="416.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="44" y="440" fill="#edf2f7" font-size="11" font-weight="600">快捷操作（lg 双列 Grid）：整卡即唯一可执行按钮（Enter / Space / 点击），「执行」仅作视觉徽标</text>
+  <rect x="44" y="456" width="282" height="48" rx="8" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)" stroke-width="2"/>
+  <g transform="translate(56,473) scale(0.812)" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"><polygon points="9 1.5 3 9 8 9 7 14.5 13 7 8 7 9 1.5"/></g>
+  <text x="76" y="477" fill="#edf2f7" font-size="11" font-weight="600">复制当前 Token</text>
+  <text x="76" y="493" fill="#64748b" font-size="9.5">写入剪贴板</text>
+  <rect x="270" y="469" width="44" height="22" rx="5" fill="#3b82f6"/>
+  <text x="292" y="483" fill="#fff" font-size="9.5" font-weight="500" text-anchor="middle">执行</text>
+  <rect x="338" y="456" width="282" height="48" rx="8" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <g transform="translate(350,473) scale(0.812)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"><polygon points="9 1.5 3 9 8 9 7 14.5 13 7 8 7 9 1.5"/></g>
+  <text x="370" y="477" fill="#edf2f7" font-size="11" font-weight="600">切换 Mock 网关</text>
+  <text x="370" y="493" fill="#64748b" font-size="9.5">切至本地 3001</text>
+  <rect x="564" y="469" width="44" height="22" rx="5" fill="#242c3a"/>
+  <text x="586" y="483" fill="#94a3b8" font-size="9.5" font-weight="500" text-anchor="middle">执行</text>
+  <rect x="44" y="514" width="282" height="48" rx="8" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <g transform="translate(56,531) scale(0.812)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"><polygon points="9 1.5 3 9 8 9 7 14.5 13 7 8 7 9 1.5"/></g>
+  <text x="76" y="535" fill="#edf2f7" font-size="11" font-weight="600">清空本地缓存</text>
+  <text x="76" y="551" fill="#64748b" font-size="9.5">需二次确认</text>
+  <rect x="270" y="527" width="44" height="22" rx="5" fill="#242c3a"/>
+  <text x="292" y="541" fill="#94a3b8" font-size="9.5" font-weight="500" text-anchor="middle">执行</text>
+  <rect x="338" y="514" width="282" height="48" rx="8" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <g transform="translate(350,531) scale(0.812)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"><polygon points="9 1.5 3 9 8 9 7 14.5 13 7 8 7 9 1.5"/></g>
+  <text x="370" y="535" fill="#edf2f7" font-size="11" font-weight="600">导出诊断报告</text>
+  <text x="370" y="551" fill="#64748b" font-size="9.5">下载 JSON 快照</text>
+  <rect x="564" y="527" width="44" height="22" rx="5" fill="#242c3a"/>
+  <text x="586" y="541" fill="#94a3b8" font-size="9.5" font-weight="500" text-anchor="middle">执行</text>
+  <rect x="662" y="416" width="390" height="174" rx="8" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="670" y1="416.7" x2="1044" y2="416.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="678" y="440" fill="#edf2f7" font-size="11" font-weight="600">窄屏替换形态（&lt; 480px）：Enter 后焦点入「返回」</text>
+  <rect x="678" y="454" width="358" height="120" rx="8" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="679" y="455" width="356" height="30" rx="7" fill="#141820"/>
+  <rect x="685" y="459" width="58" height="22" rx="4" fill="none" stroke="#0e1117" stroke-width="1.5"/><rect x="683.5" y="457.5" width="61" height="25" rx="5.5" fill="none" stroke="rgba(59,130,246,0.52)" stroke-width="1.8"/>
+  <rect x="686" y="460" width="56" height="20" rx="4" fill="#1b212c" stroke="rgba(59,130,246,0.52)"/>
+  <text x="714" y="474" fill="#edf2f7" font-size="10" font-weight="500" text-anchor="middle">‹ 返回</text>
+  <text x="756" y="474" fill="#94a3b8" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">POST /api/order</text>
+  <text x="690" y="508" fill="#f85149" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">状态：500 · 用时 212ms</text>
+  <text x="690" y="530" fill="#64748b" font-size="10">按 Esc 或点「返回」后，列表复现且焦点自动回到原行</text>
+  <text x="690" y="550" fill="#64748b" font-size="10">不残留第二处高亮 · ARIA 与视觉选中严格同步</text>
+  <!-- Footer -->
+  <line x1="28" y1="602" x2="1052" y2="602" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="622" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="622" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

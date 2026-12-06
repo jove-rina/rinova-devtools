@@ -1778,12 +1778,14 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       && Boolean(popover?.textContent.includes("本地示例数据"))
   })()`, true)
 
-  // 交互设计 6.8 第 1 条：没有齿轮按钮；右键与表头键盘（Shift+F10 / 菜单键）是列设置入口
-  await check(`${name} Table 列设置入口：无按钮，右键与表头键盘打开，焦点还原`, page, async () => {
+  // M5 S3：可见列设置按钮入口、右键与表头键盘（Shift+F10 / 菜单键）三入口并存
+  await check(`${name} Table 列设置入口：可见按钮、右键与表头键盘三入口并存，焦点还原`, page, async () => {
     const query = (code) => evaluate(page, `(() => {
       const s = document.querySelector("rinova-devtools").shadowRoot
       const view = s.querySelector('[data-plugin="components-diagnostics"].rdt-plugin-view')
-      const heads = () => [...view.querySelector('.rdt-table').querySelectorAll('thead th[data-key]')]
+      const table = view.querySelector('.rdt-table')
+      const settingsBtn = () => table.querySelector('.rdt-table__settings-btn')
+      const heads = () => [...table.querySelectorAll('thead th[data-key]')]
       // 列默认可排序（sortable !== false），示例表三列均可排序；取最后一列做键盘目标
       const plain = () => heads().at(-1)
       const menu = () => s.querySelector('.rdt-table__column-menu')
@@ -1791,17 +1793,32 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
       ${code}
     })()`)
     const key = async (value, code = value, modifiers = 0) => {
-      const windowsVirtualKeyCode = { Escape: 27, F10: 121, ContextMenu: 93, ArrowRight: 39, Home: 36 }[code]
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, F10: 121, ContextMenu: 93, ArrowRight: 39, Home: 36 }[code]
       for (const type of ['keyDown', 'keyUp']) {
         await page.send('Input.dispatchKeyEvent', { type, key: value, code, modifiers, windowsVirtualKeyCode })
       }
     }
     assert.equal(await query(`
       s.querySelector('.rdt-rail__item[data-plugin="components-diagnostics"]').click()
-      return !view.querySelector('button[aria-label="列设置"]') && heads().length > 1
+      const btn = settingsBtn()
+      return Boolean(btn) && !btn.hidden && !btn.closest('thead')
+        && btn.getAttribute('aria-label') === '列设置'
+        && btn.getAttribute('aria-haspopup') === 'dialog'
+        && btn.getAttribute('aria-expanded') === 'false'
+        && heads().length > 1
         && heads().every((th) => th.getAttribute('aria-description') === '右键或 Shift+F10 打开列设置')
         && Boolean(plain())
-    `), true, '无列设置按钮，表头带 aria-description')
+    `), true, '可见列设置按钮存在，表头带 aria-description')
+    assert.equal(await query(`
+      const btn = settingsBtn()
+      btn.click()
+      return Boolean(menu()) && btn.getAttribute('aria-expanded') === 'true' && s.activeElement === option()
+    `), true, '点击可见按钮打开列设置并聚焦首项')
+    await key('Escape')
+    assert.equal(await query(`
+      const btn = settingsBtn()
+      return !menu() && btn.getAttribute('aria-expanded') === 'false' && s.activeElement === btn
+    `), true, 'Escape 关闭可见按钮打开的列设置并还原焦点给按钮')
     assert.equal(await query(`
       const th = heads()[0]
       const box = th.getBoundingClientRect()
@@ -2459,7 +2476,7 @@ for (const [name, entry] of [['Vanilla', 'native'], ['Vue', 'vue'], ['React', 'r
           const style = getComputedStyle(el)
           const webkit = getComputedStyle(el, '::-webkit-scrollbar')
           if (style.scrollbarWidth !== 'thin' || style.scrollbarColor !== expectedColor
-            || expectedColor === 'auto' || webkit.width !== '7px' || webkit.height !== '7px') {
+            || expectedColor === 'auto' || webkit.width !== '6px' || webkit.height !== '6px') {
             return theme + ' / ' + selector + ' 未接入主题滚动条'
           }
         }
@@ -3490,6 +3507,280 @@ await check('E2E-M4-20 浏览器合成输入法事件中 Enter / Esc / Ctrl+K �
   await imePage.send('Page.close').catch(() => null)
   await r3.send('Page.bringToFront').catch(() => null)
   return afterClose && !rowDuring && rowAfter ? true : { step: 'row', initial, afterClose, afterCloseInfo, rowDuring, rowAfter }
+}, true)
+
+// ==================== 里程碑 5：设计升级与遗留收口专项 E2E ====================
+
+await check('E2E-M5-01 v2 Dark/Light CSS 变量基线与 5 套内置主题正交及对比度令牌', r3, async () => {
+  await r3.send('Page.bringToFront')
+  return await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const root = s.querySelector('.rdt-root')
+    const prevTheme = root.getAttribute('data-theme')
+    const prevBase = root.getAttribute('data-theme-base')
+    const read = (name) => getComputedStyle(root).getPropertyValue(name).trim().toLowerCase()
+    try {
+      root.removeAttribute('data-theme-base')
+      root.dataset.theme = 'dark'
+      const darkOk = read('--rdt-bg') === '#0e1117'
+        && read('--rdt-inset') === '#090b0f'
+        && read('--rdt-surface') === '#141820'
+        && read('--rdt-blur-panel') === '14px'
+        && read('--rdt-focus-ring').includes('var(--rdt-bg)')
+        && read('--rdt-focus-ring').includes('var(--rdt-accent-border)')
+
+      root.dataset.theme = 'light'
+      const lightOk = read('--rdt-bg') === '#f7f8fa' && read('--rdt-text') === '#111827'
+
+      const themes = ['emerald', 'violet', 'amber', 'slate']
+      const accents = {}
+      const contrastOk = themes.every((theme) => {
+        root.dataset.theme = theme
+        root.dataset.themeBase = 'dark'
+        const darkAccent = read('--rdt-accent')
+        const darkOnAccent = read('--rdt-on-accent')
+        root.dataset.themeBase = 'light'
+        const lightAccent = read('--rdt-accent')
+        const lightOnAccent = read('--rdt-on-accent')
+        accents[theme] = { darkAccent, darkOnAccent, lightAccent, lightOnAccent }
+        if (theme === 'amber' && (darkOnAccent !== '#0e1117' || lightOnAccent !== '#0e1117')) return false
+        if (theme === 'slate' && darkOnAccent !== '#0e1117') return false
+        return Boolean(darkAccent) && Boolean(lightAccent) && darkAccent !== lightAccent
+      })
+      const distinctAccents = new Set(Object.values(accents).map((item) => item.darkAccent)).size === themes.length
+      return darkOk && lightOk && contrastOk && distinctAccents
+        ? true
+        : { darkOk, lightOk, contrastOk, distinctAccents, accents }
+    } finally {
+      if (prevTheme === null) root.removeAttribute('data-theme')
+      else root.dataset.theme = prevTheme
+      if (prevBase === null) root.removeAttribute('data-theme-base')
+      else root.dataset.themeBase = prevBase
+    }
+  })()`)
+}, true)
+
+await check('E2E-M5-02 面板壳层顶部微高光、悬浮球展开态与 390px 窄屏无横向溢出', r3, async () => {
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(220)
+  const chrome = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const panel = s.querySelector('.rdt-panel')
+    const launcher = s.querySelector('.rdt-launcher')
+    const panelStyle = getComputedStyle(panel)
+    return {
+      open: panel.classList.contains('is-open'),
+      hasHighlight: panelStyle.boxShadow.includes('inset'),
+      hasBlur: (panelStyle.backdropFilter || panelStyle.webkitBackdropFilter || '').includes('14px'),
+      launcherOpen: Boolean(launcher) && launcher.classList.contains('is-open')
+    }
+  })()`)
+  await r3.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false })
+  await r3Sleep(260)
+  const narrow = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const panel = s.querySelector('.rdt-panel')
+    const view = s.querySelector('.rdt-plugin-view.is-active')
+    return {
+      panelNoOverflow: panel.scrollWidth <= panel.clientWidth + 1,
+      viewNoOverflow: !view || view.scrollWidth <= view.clientWidth + 1
+    }
+  })()`)
+  await r3.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false })
+  await r3Sleep(220)
+  return chrome.open && chrome.hasHighlight && chrome.hasBlur && chrome.launcherOpen && narrow.panelNoOverflow && narrow.viewNoOverflow
+    ? true
+    : { chrome, narrow }
+}, true)
+
+{
+  const m5CompPage = await openPage(`${origin}/components.html`)
+  await waitFor(m5CompPage, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector(".rdt-toggle")')
+  await m5CompPage.send('Page.bringToFront')
+
+  await check('E2E-M5-03 Toggle 开关感：内嵌微滑块轨、仅图标底部灯槽与浅底锁存态', m5CompPage, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const until = async (c) => { for (let i = 0; i < 40 && !c(); i++) await new Promise((r) => setTimeout(r, 60)); if (!c()) throw new Error("demo-form 未就绪") }
+    const form = s.querySelector('[data-plugin="demo-form"].rdt-plugin-view')
+    await until(() => form.classList.contains("is-active") && form.querySelector(".rdt-toggle"))
+    const byText = (t) => [...form.querySelectorAll(".rdt-toggle")].find((b) => b.textContent.trim() === t)
+    const keep = byText("保持日志")
+    const off = byText("只显示异常")
+    const iconOnly = form.querySelector('.rdt-toggle[aria-label="锁定滚动"]')
+    const indicator = keep?.querySelector('.rdt-toggle__indicator')
+    const indRect = indicator?.getBoundingClientRect()
+    const rootAccent = getComputedStyle(s.querySelector('.rdt-root')).getPropertyValue('--rdt-accent').trim()
+    const keepBg = keep ? getComputedStyle(keep).backgroundColor : ''
+    const ledStyle = iconOnly ? getComputedStyle(iconOnly, '::after') : null
+    const ledW = ledStyle ? parseFloat(ledStyle.width) : 0
+    const ledH = ledStyle ? parseFloat(ledStyle.height) : 0
+    const beforeSpace = off.getAttribute('aria-pressed')
+    off.focus()
+    off.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+    off.click()
+    const afterToggle = off.getAttribute('aria-pressed')
+    if (afterToggle !== beforeSpace) off.click()
+    const ok = Boolean(indicator)
+      && indRect.width >= 23 && indRect.width <= 25
+      && indRect.height >= 12 && indRect.height <= 14
+      && keepBg !== rootAccent && keepBg !== 'rgb(59, 130, 246)'
+      && iconOnly?.classList.contains('rdt-toggle--icon-only')
+      && ledW >= 13 && ledW <= 15 && ledH >= 2 && ledH <= 4
+      && beforeSpace !== afterToggle
+    return ok ? true : JSON.stringify({ indW: indRect?.width, indH: indRect?.height, keepBg, rootAccent, ledW, ledH, beforeSpace, afterToggle })
+  })()`, true)
+
+  await check('E2E-M5-04 S1/S7 Toggle 只读态虚线外框、默认光标与不可切态', m5CompPage, `(() => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const form = s.querySelector('[data-plugin="demo-form"].rdt-plugin-view')
+    const ro = [...form.querySelectorAll('.rdt-toggle')].find((b) => b.textContent.trim() === '只读')
+    if (!ro) return '未找到只读 Toggle'
+    const cs = getComputedStyle(ro)
+    const before = ro.getAttribute('aria-pressed')
+    ro.click()
+    return ro.classList.contains('is-readonly')
+      && cs.borderTopStyle === 'dashed'
+      && cs.cursor === 'default'
+      && cs.opacity === '1'
+      && ro.getAttribute('aria-pressed') === before
+      ? true
+      : JSON.stringify({ borderTopStyle: cs.borderTopStyle, cursor: cs.cursor, opacity: cs.opacity, cls: ro.className })
+  })()`, true)
+
+  await m5CompPage.send('Page.close').catch(() => null)
+}
+
+{
+  const m5NativePage = await openPage(`${origin}/components-native.html`)
+  await waitFor(m5NativePage, 'document.querySelector("rinova-devtools")?.shadowRoot?.querySelector("tbody tr")')
+  await m5NativePage.send('Page.bringToFront')
+
+  await check('E2E-M5-05 S3 Table 可见列设置按钮开关、列显隐与 en-US 实时更新', m5NativePage, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (cond) => { for (let i = 0; i < 40 && !cond(); i++) await frame(); if (!cond()) throw new Error("Table 未就绪") }
+    s.querySelector('.rdt-rail__item[data-plugin="components-diagnostics"]').click()
+    const view = s.querySelector('[data-plugin="components-diagnostics"].rdt-plugin-view')
+    await until(() => view.classList.contains('is-active') && view.querySelector('.rdt-table__settings-btn'))
+    const btn = view.querySelector('.rdt-table__settings-btn')
+    btn.click()
+    await until(() => Boolean(s.querySelector('.rdt-table__column-menu')))
+    const menu = s.querySelector('.rdt-table__column-menu')
+    const box = [...menu.querySelectorAll('input[type="checkbox"]')].find((el) => !el.disabled)
+    box.click()
+    await frame()
+    const colHidden = !box.checked
+    box.click()
+    await frame()
+    const colRestored = box.checked
+    // 再点击可见按钮应关闭菜单而不立即重开
+    btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    btn.click()
+    await frame()
+    const closedByBtn = !s.querySelector('.rdt-table__column-menu') && btn.getAttribute('aria-expanded') === 'false'
+    return colHidden && colRestored && closedByBtn ? true : JSON.stringify({ colHidden, colRestored, closedByBtn })
+  })()`, true)
+
+  await check('E2E-M5-06 S2 Button 两段式确认切换瞬间宽度零跳变与相邻控件零位移', m5NativePage, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const until = async (cond) => { for (let i = 0; i < 40 && !cond(); i++) await frame(); if (!cond()) throw new Error("overlays 未就绪") }
+    s.querySelector('.rdt-rail__item[data-plugin="components-overlays"]').click()
+    const overlays = s.querySelector('[data-plugin="components-overlays"].rdt-plugin-view')
+    await until(() => overlays.classList.contains('is-active') && overlays.querySelector('button[aria-label="危险操作"]'))
+    const button = overlays.querySelector('button[aria-label="危险操作"]')
+    const marker = document.createElement('span')
+    marker.textContent = '参照'
+    marker.style.display = 'inline-block'
+    button.after(marker)
+    await frame()
+    try {
+      const beforeBtn = button.getBoundingClientRect()
+      const beforeMarker = marker.getBoundingClientRect()
+      button.click()
+      await frame()
+      const armedBtn = button.getBoundingClientRect()
+      const armedMarker = marker.getBoundingClientRect()
+      const armedOk = button.dataset.armed === 'true'
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await frame()
+      const restoredBtn = button.getBoundingClientRect()
+      const sameLine = Math.abs(beforeMarker.top - armedMarker.top) <= 1
+      const noWidthJump = Math.abs(armedBtn.width - beforeBtn.width) <= 1 && Math.abs(restoredBtn.width - beforeBtn.width) <= 1
+      const noSiblingShift = !sameLine || Math.abs(armedMarker.left - beforeMarker.left) <= 1
+      return armedOk && noWidthJump && noSiblingShift
+        ? true
+        : JSON.stringify({ armedOk, beforeW: beforeBtn.width, armedW: armedBtn.width, restoredW: restoredBtn.width, beforeLeft: beforeMarker.left, armedLeft: armedMarker.left })
+    } finally {
+      marker.remove()
+    }
+  })()`, true)
+
+  await check('E2E-M5-07 S6 JsonView 连续翻页至末页锁定总体高度与分页条位置', m5NativePage, `(async () => {
+    const s = document.querySelector("rinova-devtools").shadowRoot
+    const view = s.querySelector('[data-plugin="components-overlays"].rdt-plugin-view')
+    const json = view.querySelector('.rdt-json-view.is-paged')
+    const tree = json.querySelector('.rdt-json-view__tree')
+    const footer = json.querySelector('.rdt-json-view__footer')
+    const firstJsonH = json.getBoundingClientRect().height
+    const firstFooter = footer.getBoundingClientRect()
+    const nextBtn = () => footer.querySelector('button:last-child')
+    const prevBtn = () => footer.querySelector('button:nth-last-child(2)')
+    let hops = 0
+    while (nextBtn() && !nextBtn().disabled && hops < 20) {
+      nextBtn().click()
+      hops += 1
+    }
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const lastJsonH = json.getBoundingClientRect().height
+    const lastFooter = footer.getBoundingClientRect()
+    const scrollReset = tree.scrollTop === 0
+    for (let i = 0; i < hops; i++) prevBtn()?.click()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const stable = hops > 0
+      && Math.abs(lastJsonH - firstJsonH) <= 1
+      && Math.abs(lastFooter.top - firstFooter.top) <= 1
+      && Math.abs(lastFooter.bottom - firstFooter.bottom) <= 1
+      && scrollReset
+    return stable ? true : JSON.stringify({ hops, firstJsonH, lastJsonH, firstTop: firstFooter.top, lastTop: lastFooter.top, scrollReset })
+  })()`, true)
+
+  await m5NativePage.send('Page.close').catch(() => null)
+}
+
+await check('E2E-M5-05b S3 网络表格在 en-US 下实时更新列设置按钮文案', r3, async () => {
+  await r3.send('Page.bringToFront')
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.open('network')`)
+  await r3Sleep(200)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setLocale('en-US')`)
+  await r3Sleep(120)
+  const enBtn = await r3Eval(r3, `(() => {
+    const btn = document.querySelector('rinova-devtools').shadowRoot.querySelector('.rdt-net__list .rdt-table__settings-btn')
+    return btn ? { ariaLabel: btn.getAttribute('aria-label'), title: btn.title } : null
+  })()`)
+  await r3Eval(r3, `window.__RINOVA_DEVTOOLS__.setLocale('zh-CN')`)
+  await r3Sleep(100)
+  return enBtn?.ariaLabel === 'Column settings' && enBtn?.title === 'Column settings' ? true : enBtn
+}, true)
+
+await check('E2E-M5-08 N1 全局 6px 滚动条（命令面板 .rdt-command__results 与 .rdt-layout-scroll）', r3, async () => {
+  await r3OpenPalette(r3)
+  await r3Sleep(100)
+  const scrollbars = await r3Eval(r3, `(() => {
+    const s = document.querySelector('rinova-devtools').shadowRoot
+    const targets = ['.rdt-command__results', '.rdt-layout-scroll']
+    return targets.map((sel) => {
+      const el = s.querySelector(sel)
+      if (!el) return { sel, missing: true }
+      const cs = getComputedStyle(el)
+      const wk = getComputedStyle(el, '::-webkit-scrollbar')
+      return { sel, width: cs.scrollbarWidth, wkW: wk.width, wkH: wk.height }
+    })
+  })()`)
+  await r3Press(r3, 'Escape', { settle: 180 })
+  const allOk = Array.isArray(scrollbars)
+    && scrollbars.every((item) => !item.missing && item.width === 'thin' && item.wkW === '6px' && item.wkH === '6px')
+  return allOk ? true : scrollbars
 }, true)
 
 console.log(failures ? `\n${failures} 项失败，用时 ${((Date.now() - started) / 1000).toFixed(1)}s` : `\n全部通过，用时 ${((Date.now() - started) / 1000).toFixed(1)}s`)

@@ -40,14 +40,16 @@ export const Toolbar = defineComponent<ToolbarProps, NoEvents>({
   name: 'Toolbar',
   create(props) {
     const title = h('strong')
+    const divider = h('span', { class: 'rdt-layout-bar__divider', 'aria-hidden': 'true' })
     const body = h('div', { class: 'rdt-layout-bar__group' })
     const actions = h('div', { class: 'rdt-layout-bar__group' })
-    const el = h('header', { class: 'rdt-layout-bar' }, [h('div', { class: 'rdt-layout-bar__group' }, [title, body]), actions])
+    const el = h('header', { class: 'rdt-layout-bar' }, [h('div', { class: 'rdt-layout-bar__group' }, [title, divider, body]), actions])
     const setBody = slot(body)
     const setActions = slot(actions)
     const update = (next: ToolbarProps) => {
       title.textContent = next.title ?? ''
       title.hidden = !next.title
+      divider.hidden = !next.title || nodesOf(next.content).length === 0
       setBody(next.content)
       setActions(next.actions)
     }
@@ -83,21 +85,35 @@ export interface SectionProps {
   content?: LayoutContent
   collapsible?: boolean
   defaultOpen?: boolean
+  /** 标题栏右侧扩展操作槽 */
+  actions?: LayoutContent
 }
 
 export const Section = defineComponent<SectionProps, NoEvents>({
   name: 'Section',
   create(props) {
-    const heading = h('h3', { class: 'rdt-layout-section__title' })
-    const summary = h('summary', { class: 'rdt-layout-section__title' })
+    const headingText = h('span', { class: 'rdt-layout-section__text' })
+    const summaryText = h('span', { class: 'rdt-layout-section__text' })
+    const chevron = h('span', { class: 'rdt-layout-section__chevron', 'aria-hidden': 'true' })
+    const actions = h('div', { class: 'rdt-layout-section__actions' })
+    // 操作槽内的点击不触发折叠
+    actions.addEventListener('click', (event) => {
+      if (actions.parentElement?.tagName === 'SUMMARY') event.preventDefault()
+    })
+    const heading = h('h3', { class: 'rdt-layout-section__title' }, headingText)
+    const summary = h('summary', { class: 'rdt-layout-section__title' }, [chevron, summaryText])
     const body = h('div', { class: 'rdt-layout-section__body' })
     const details = h('details', { open: props.defaultOpen !== false }, summary)
     const el = h('section', { class: 'rdt-layout-section' }, [heading, details])
     const setBody = slot(body)
+    const setActions = slot(actions)
     const update = (next: SectionProps) => {
-      heading.textContent = summary.textContent = next.title
+      headingText.textContent = summaryText.textContent = next.title
       heading.hidden = Boolean(next.collapsible)
       details.hidden = !next.collapsible
+      const titleHost = next.collapsible ? summary : heading
+      if (actions.parentElement !== titleHost) titleHost.append(actions)
+      setActions(next.actions)
       const parent = next.collapsible ? details : el
       if (body.parentElement !== parent) parent.append(body)
       setBody(next.content)

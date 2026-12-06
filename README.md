@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
+**Precision DevTools, Built Right Into Your App.** A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
 storage, console and quick actions, and lets your app extend it with its own debugging plugins.
 
 - The core depends only on the DOM: **Vue / React / Svelte / plain pages share one feature set**
@@ -36,7 +36,8 @@ import { createDevtools } from '@rinova/devtools'
 createDevtools({
   appName: 'My App',
   enabled: import.meta.env.DEV,
-  theme: 'auto',
+  theme: 'default',
+  themeMode: 'auto',
   size: 'md',
   storagePrefix: 'my-app-devtools',
   config: [
@@ -95,14 +96,14 @@ View size and theme changes made in the Settings panel are persisted.
 createDevtools({
   themes: [
     {
-      id: 'emerald-dark',
+      id: 'brand-emerald',
       label: 'Emerald',
-      base: 'dark', // tokens you do not declare fall back to the dark theme
       preview: ['#0f1714', '#10b981'],
-      tokens: { '--rdt-accent': '#10b981' }
+      dark: { '--rdt-accent': '#10b981' },
+      light: { '--rdt-accent': '#059669' }
     }
   ],
-  theme: 'emerald-dark'
+  theme: 'brand-emerald'
 })
 ```
 
@@ -116,7 +117,7 @@ Themes can also be added at runtime with `registerTheme()`. The full token list 
 | `packages/core` → `@rinova/devtools` | Framework-agnostic core: shell, config, network, console, built-in panels, plugin system |
 | `packages/vue` → `@rinova/devtools-vue` | Vue 3 plugin, `useDevtools()`, `<RinovaDevtools>` component |
 | `packages/react` → `@rinova/devtools-react` | React provider, `useDevtools()`, `<RinovaDevtools>` component |
-| `examples/playground` | Vue 3 demo (`/`), plain DOM demo (`/vanilla.html`), React demo (`/react.html`) |
+| `examples/playground` | Consumer-facing interactive docs and component / plugin / API workbench (`/`) |
 
 ## Local development
 
@@ -124,12 +125,12 @@ Themes can also be added at runtime with `registerTheme()`. The full token list 
 pnpm install
 pnpm dev          # http://localhost:5178
 pnpm typecheck
-pnpm test         # core 172 + vue 5 + react 11
+pnpm test
 pnpm test:coverage
 pnpm test:isolation  # production tree-shaking
 pnpm test:pack       # tarballs / node16 type consumer / ESM import
 pnpm test:csp        # strict CSP nonce check in a real browser (needs local Chrome or Edge)
-pnpm test:e2e        # three examples in real Chrome (19 assertions)
+pnpm test:e2e        # browser end-to-end assertions in real Chrome
 pnpm build
 pnpm verify       # build + typecheck + test
 pnpm release      # verify + all pre-release checks
@@ -141,22 +142,23 @@ Requires Node ≥ 22.12 and pnpm 12. See [CHANGELOG.md](./CHANGELOG.md) for rele
 
 Start from [docs/README.md](./docs/README.md). The documents are written in Chinese:
 
-- [Product definition](./docs/产品需求.md)
+- [Product definition](./docs/PRD.md)
 - [Architecture](./docs/架构设计.md)
 - [Config and state](./docs/API与使用说明.md)
 - [Plugin development](./docs/API与使用说明.md)
 - [Framework integration](./docs/API与使用说明.md)
 - [Built-in panels](./docs/API与使用说明.md)
-- [Decisions and roadmap](./docs/产品需求.md)
+- [Decisions and roadmap](./docs/PRD.md)
 - [Test plan and cases](./docs/测试用例.md)
-- [Design Tokens and theme spec](./docs/设计规范.md)
+- [Design system and Design Tokens](./docs/设计规范.md)
+- [Design specs, SVGs and interactive demos](./docs/design/README.md)
 
 ## Browser support
 
 **Chromium 111+ only** (Chrome, Edge and other browsers on the same engine):
 
 - The build target is fixed to `chrome111`; the CSS uses `color-mix()` (Chrome 111+) and `dvh` (108+).
-- The test baseline is real Chrome 158: `pnpm test:e2e` runs 19 UI assertions and `pnpm test:csp` runs the
+- The test baseline is real Chrome: `pnpm test:e2e` runs browser UI assertions and `pnpm test:csp` runs the
   strict CSP check.
 - Firefox and Safari are not supported, and issues there do not block a release.
 

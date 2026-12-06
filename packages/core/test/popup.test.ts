@@ -113,7 +113,7 @@ it('filters grouped options and toggles multiple values without closing the list
     search.value = 'WORK'
     search.dispatchEvent(new Event('input'))
     expect(shadow().querySelector('[aria-label="Frontend"]')).toBeNull()
-    expect(q('[role="group"]').getAttribute('aria-label')).toBe('Backend')
+    expect(q('.rdt-select-popup [role="group"]').getAttribute('aria-label')).toBe('Backend')
     press('Enter', { composed: true }, search)
     expect(change).toHaveBeenLastCalledWith(['api', 'worker'])
     expect(q('[role="option"]').getAttribute('aria-selected')).toBe('true')
@@ -183,6 +183,11 @@ it('popover retains its interactive content and returns focus after Escape', () 
     click(popover.el)
     expect(q('.rdt-popover input')).toBe(input)
     expect(input.value).toBe('draft')
+    expect(q('.rdt-popover').classList.contains('has-title')).toBe(false)
+    popover.patchProps({ title: 'Filter Settings' })
+    expect(q('.rdt-popover').classList.contains('has-title')).toBe(true)
+    expect(q('.rdt-popover__head .rdt-popover__title').textContent).toBe('Filter Settings')
+    expect(q('.rdt-popover__head button')).not.toBeNull()
   } finally {
     popover.dispose()
   }
@@ -237,7 +242,7 @@ it('merges non-contiguous option groups and collapses multi-select overflow', ()
   try {
     expect(select.el.textContent).toContain('已选 3 项')
     select.el.click()
-    const groups = [...shadow().querySelectorAll('[role="group"]')]
+    const groups = [...shadow().querySelectorAll('.rdt-select-popup [role="group"]')]
     expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Backend', 'Frontend'])
     expect(groups[0].querySelectorAll('[role="option"]')).toHaveLength(2)
   } finally {

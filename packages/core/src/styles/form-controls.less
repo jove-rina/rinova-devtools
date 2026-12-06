@@ -13,14 +13,93 @@
 }
 
 .rdt-choice {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--rdt-space-2);
 }
 
 .rdt-choice__control {
+  position: absolute;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  accent-color: var(--rdt-accent);
+  opacity: 0;
+  cursor: inherit;
+}
+
+.rdt-choice__control:focus-visible {
+  outline: none;
+}
+
+.rdt-choice__box {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--rdt-border-strong);
+  border-radius: var(--rdt-radius-xs);
+  background: var(--rdt-inset);
+  pointer-events: none;
+}
+
+.rdt-root[data-size='sm'] .rdt-choice__control,
+.rdt-root[data-size='sm'] .rdt-choice__box {
+  width: 14px;
+  height: 14px;
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']) .rdt-choice__box {
+  border-radius: var(--rdt-radius-full);
+}
+
+.rdt-choice:has(.rdt-choice__control:focus-visible) .rdt-choice__box {
+  box-shadow: var(--rdt-focus-ring);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)) .rdt-choice__box {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)) .rdt-choice__box::before {
+  content: '';
+  width: 70%;
+  height: 70%;
+  background: var(--rdt-on-accent);
+  clip-path: polygon(0 53%, 18% 35%, 40% 58%, 82% 12%, 100% 30%, 40% 92%);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='checkbox']:indeterminate) .rdt-choice__box::before {
+  width: 62%;
+  height: 2px;
+  clip-path: none;
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+}
+
+.rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-on-accent);
+}
+
+.rdt-root[data-size='sm'] .rdt-choice:has(.rdt-choice__control[type='radio']:checked) .rdt-choice__box::before {
+  width: 5px;
+  height: 5px;
+}
+
+.rdt-choice.is-readonly .rdt-choice__box,
+.rdt-choice.is-readonly:has(.rdt-choice__control:is(:checked, :indeterminate)) .rdt-choice__box {
+  border-style: dashed;
+  border-color: var(--rdt-border-strong);
 }
 
 .rdt-choice:has(.rdt-choice__control:disabled),
@@ -42,7 +121,9 @@
 }
 
 .rdt-segmented.is-readonly {
+  background: var(--rdt-inset);
   border-style: dashed;
+  border-color: var(--rdt-border-strong);
   cursor: default;
 }
 
@@ -59,55 +140,8 @@
 }
 
 .rdt-switch.is-readonly:focus-visible,
-.rdt-choice.is-readonly .rdt-choice__control:focus-visible {
+.rdt-choice.is-readonly:has(.rdt-choice__control:focus-visible) .rdt-choice__box {
   box-shadow: var(--rdt-focus-ring);
-}
-
-/* Native checkbox/radio widgets do not expose their border to CSS. Keep the
-   real input interactive for focus and render its readonly indicator here. */
-.rdt-choice.is-readonly .rdt-choice__control {
-  appearance: none;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  inline-size: var(--rdt-icon-sm);
-  block-size: var(--rdt-icon-sm);
-  border: 1px dashed var(--rdt-border-strong);
-  border-radius: var(--rdt-radius-xs);
-  background: var(--rdt-inset);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='radio'] {
-  border-radius: var(--rdt-radius-full);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control:is(:checked, :indeterminate) {
-  border-color: var(--rdt-accent);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:is(:checked, :indeterminate) {
-  background: var(--rdt-accent) padding-box;
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:is(:checked, :indeterminate)::before {
-  content: '';
-  inline-size: 70%;
-  block-size: 70%;
-  background: var(--rdt-on-accent);
-  clip-path: polygon(0 53%, 18% 35%, 40% 58%, 82% 12%, 100% 30%, 40% 92%);
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='checkbox']:indeterminate::before {
-  block-size: 2px;
-  clip-path: none;
-}
-
-.rdt-choice.is-readonly .rdt-choice__control[type='radio']:checked::before {
-  content: '';
-  inline-size: 55%;
-  block-size: 55%;
-  border-radius: var(--rdt-radius-full);
-  background: var(--rdt-accent);
 }
 
 /* 禁用光标统一为 not-allowed */
@@ -199,7 +233,7 @@
   appearance: none;
 }
 
-/* ---------- Toggle：物理按压锁存开关（aria-pressed，IEC ○/┃ 状态符 + 键帽按压层次） ---------- */
+/* ---------- Toggle：硬件锁存键帽 + 内嵌微开关轨（带文案）/ 底部 LED 状态灯槽（仅图标） ---------- */
 .rdt-toggle {
   position: relative;
   display: inline-flex;
@@ -208,7 +242,7 @@
   gap: var(--rdt-space-4);
   height: var(--rdt-control-h);
   padding: 0 9px 0 10px;
-  border: 1px solid var(--rdt-border-strong);
+  border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-sm);
   background: var(--rdt-surface-2);
   color: var(--rdt-text-secondary);
@@ -217,7 +251,7 @@
   white-space: nowrap;
   box-shadow:
     inset 0 1px 0 var(--rdt-highlight-top),
-    0 2px 0 var(--rdt-border);
+    0 2px 0 var(--rdt-border-strong);
   transition:
     background var(--rdt-duration-fast) var(--rdt-ease-standard),
     border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
@@ -238,33 +272,39 @@
   height: var(--rdt-icon-sm);
   color: var(--rdt-icon);
   flex: none;
-  transition: color var(--rdt-duration-fast) var(--rdt-ease-standard);
+  transition:
+    color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    transform var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
-/* 开关状态符：关态为空心圆环 ○（断开），开态弹性形变为实心竖光条 ┃（接通） */
+/* 带文案右侧独立内嵌微型开关轨：关态左端灰色滑块，开态通电右端白色滑块 */
 .rdt-toggle__indicator {
   position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 24px;
+  height: 13px;
+  border: 1px solid var(--rdt-border-strong);
+  border-radius: var(--rdt-radius-pill);
+  background: var(--rdt-inset);
+  transition:
+    background var(--rdt-duration-fast) var(--rdt-ease-standard),
+    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-toggle__indicator::after {
   content: '';
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid var(--rdt-text-tertiary);
-  border-radius: var(--rdt-radius-pill);
-  background: transparent;
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--rdt-radius-full);
+  background: var(--rdt-text-tertiary);
   transition:
-    width var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
-    height var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
-    border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    border-width var(--rdt-duration-fast) var(--rdt-ease-standard),
-    background var(--rdt-duration-fast) var(--rdt-ease-standard),
-    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
+    transform var(--rdt-duration-normal) var(--rdt-ease-spring-snappy),
+    background var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-toggle--sm {
@@ -275,8 +315,8 @@
 }
 
 .rdt-toggle--sm .rdt-toggle__indicator {
-  width: 10px;
-  height: 10px;
+  width: 20px;
+  height: 11px;
 }
 
 .rdt-toggle--sm .rdt-toggle__indicator::after {
@@ -284,27 +324,33 @@
   height: 7px;
 }
 
-/* 仅图标时为方形实体按键，右上角配微缩开关状态灯 */
+/* 仅图标时为方形锁存按键，图标上移留出底部 LED 状态灯槽 */
 .rdt-toggle--icon-only {
   justify-content: center;
   width: var(--rdt-control-h);
   padding: 0;
 }
 
+.rdt-toggle--icon-only .rdt-icon,
+.rdt-toggle--icon-only .rdt-spinner {
+  transform: translateY(-2.5px);
+}
+
 .rdt-toggle--icon-only::after {
   content: '';
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 4px;
-  height: 4px;
-  border-radius: var(--rdt-radius-full);
-  border: 1px solid var(--rdt-text-tertiary);
-  background: transparent;
+  bottom: 3.5px;
+  left: 50%;
+  width: 14px;
+  height: 3px;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-pill);
+  background: var(--rdt-inset);
+  transform: translateX(-50%);
   transition:
     background var(--rdt-duration-fast) var(--rdt-ease-standard),
     border-color var(--rdt-duration-fast) var(--rdt-ease-standard),
-    transform var(--rdt-duration-fast) var(--rdt-ease-spring-snappy);
+    box-shadow var(--rdt-duration-fast) var(--rdt-ease-standard);
 }
 
 .rdt-toggle--icon-only.rdt-toggle--sm {
@@ -312,14 +358,14 @@
 }
 
 .rdt-toggle--icon-only.rdt-toggle--sm::after {
-  top: 3px;
-  right: 3px;
-  width: 3.5px;
-  height: 3.5px;
+  bottom: 2.5px;
+  width: 11px;
+  height: 2.5px;
 }
 
 .rdt-toggle:not(:disabled):not(.is-readonly):hover {
   background: var(--rdt-surface-3);
+  border-color: var(--rdt-border-strong);
   color: var(--rdt-text);
 }
 
@@ -327,9 +373,12 @@
   color: var(--rdt-icon-hover);
 }
 
-.rdt-toggle:not(:disabled):not(.is-readonly):hover .rdt-toggle__indicator::after,
+.rdt-toggle:not(:disabled):not(.is-readonly):hover .rdt-toggle__indicator::after {
+  background: var(--rdt-text-secondary);
+}
+
 .rdt-toggle--icon-only:not(:disabled):not(.is-readonly):hover::after {
-  border-color: var(--rdt-text-secondary);
+  border-color: var(--rdt-border-strong);
 }
 
 /* 按下瞬间键帽下压 1px，消除底部投影模拟真实物理按程 */
@@ -338,71 +387,95 @@
   box-shadow: inset 0 1px 2px var(--rdt-overlay);
 }
 
-/* 开态：键帽锁存下沉 + 高饱和实心主题色通电 + 反色高对比内容 + ┃ 接通光条 */
+/* 开态：视觉下沉锁存（浅强调底 + 强调描边）+ 微轨通电右滑 / LED 灯槽点亮 */
 .rdt-toggle[aria-pressed='true'] {
-  background: var(--rdt-accent);
-  border-color: var(--rdt-accent);
-  color: var(--rdt-on-accent);
-  box-shadow:
-    inset 0 1px 0 var(--rdt-highlight-top),
-    inset 0 -1px 0 var(--rdt-overlay);
+  background: var(--rdt-accent-soft);
+  border-color: var(--rdt-accent-border);
+  color: var(--rdt-accent-text);
+  font-weight: var(--rdt-weight-semibold);
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px var(--rdt-overlay);
 }
 
 .rdt-toggle[aria-pressed='true'] .rdt-icon {
-  color: var(--rdt-on-accent);
+  color: var(--rdt-accent-text);
+}
+
+.rdt-toggle[aria-pressed='true'] .rdt-toggle__indicator {
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+  box-shadow: 0 0 6px var(--rdt-accent-soft);
 }
 
 .rdt-toggle[aria-pressed='true'] .rdt-toggle__indicator::after {
-  width: 3px;
-  height: 10px;
-  border-width: 0;
-  border-color: transparent;
   background: var(--rdt-on-accent);
-  box-shadow: 0 0 6px var(--rdt-highlight-subtle);
+  transform: translateX(11px);
 }
 
 .rdt-toggle--sm[aria-pressed='true'] .rdt-toggle__indicator::after {
-  width: 2.5px;
-  height: 8px;
+  transform: translateX(9px);
 }
 
 .rdt-toggle--icon-only[aria-pressed='true']::after {
-  border-color: var(--rdt-on-accent);
-  background: var(--rdt-on-accent);
-  transform: scale(1.1);
+  background: var(--rdt-accent);
+  border-color: var(--rdt-accent);
+  box-shadow: 0 0 6px var(--rdt-accent-border);
+  transform: translateX(-50%);
 }
 
 .rdt-toggle[aria-pressed='true']:not(:disabled):not(.is-readonly):hover {
-  background: var(--rdt-accent-hover);
-  border-color: var(--rdt-accent-hover);
-  color: var(--rdt-on-accent);
+  background: var(--rdt-accent-soft-hover);
+  border-color: var(--rdt-accent-border);
+  color: var(--rdt-accent-text);
 }
 
 .rdt-toggle[aria-pressed='true']:not(:disabled):not(.is-readonly):hover .rdt-icon {
-  color: var(--rdt-on-accent);
+  color: var(--rdt-accent-text);
+}
+
+.rdt-toggle[aria-pressed='true']:not(:disabled):not(.is-readonly):hover .rdt-toggle__indicator {
+  background: var(--rdt-accent-hover);
+  border-color: var(--rdt-accent-hover);
 }
 
 .rdt-toggle:focus-visible {
+  outline: none;
   box-shadow:
     var(--rdt-focus-ring),
     inset 0 1px 0 var(--rdt-highlight-top),
-    0 2px 0 var(--rdt-border);
+    0 2px 0 var(--rdt-border-strong);
 }
 
 .rdt-toggle[aria-pressed='true']:focus-visible {
+  outline: none;
   box-shadow:
     var(--rdt-focus-ring),
-    inset 0 1px 0 var(--rdt-highlight-top),
-    inset 0 -1px 0 var(--rdt-overlay);
+    inset 0 1px 2px var(--rdt-overlay);
 }
 
 .rdt-toggle:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
-/* 只读：虚线弱标记、颜色不变、无悬停高亮；与禁用同设按禁用（不画虚线） */
-.rdt-toggle.is-readonly {
+/* 只读：虚线弱标记、开/关位与配色锁定不变、无悬停高亮；与禁用同设按禁用（不画虚线） */
+.rdt-toggle.is-readonly:not(:disabled) {
   border-style: dashed;
+  border-color: var(--rdt-border-strong);
+  box-shadow: none;
+  transform: none;
   cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdt-toggle,
+  .rdt-toggle .rdt-icon,
+  .rdt-toggle__indicator,
+  .rdt-toggle__indicator::after,
+  .rdt-toggle--icon-only::after,
+  .rdt-switch,
+  .rdt-switch::after {
+    transition: none;
+  }
 }

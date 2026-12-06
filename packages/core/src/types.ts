@@ -5,13 +5,10 @@
  * 适配器（Vue / React / 原生）只负责把宿主状态翻译成这些描述。
  */
 
-/** 深浅模式：深色 / 浅色 / 跟随系统（与主题正交，里程碑 3 交互设计 §3） */
+/** 深浅模式：深色 / 浅色 / 跟随系统（与主题正交） */
 export type DevtoolsThemeMode = 'dark' | 'light' | 'auto'
 
-/** @deprecated 请使用 DevtoolsThemeMode；旧语义「主题 = 深/浅/跟随系统」已拆成主题 id + 深浅模式 */
-export type DevtoolsBuiltinTheme = DevtoolsThemeMode
-
-/** 内置主题 id：5 种，每种含深浅两套色板（里程碑 3 设计规范 §2.2） */
+/** 内置主题 id：5 种，每种含深浅两套色板 */
 export type DevtoolsBuiltinThemeId = 'default' | 'emerald' | 'violet' | 'amber' | 'slate'
 
 /**
@@ -24,21 +21,15 @@ export type DevtoolsTheme = DevtoolsBuiltinThemeId | DevtoolsThemeMode | (string
 export type PanelSize = 'sm' | 'md' | 'lg'
 
 /** 悬浮球与面板品牌标的像素形象 */
-export type DevtoolsAvatar = 'faye' | 'prince' | 'princess' | 'cat'
+export type DevtoolsAvatar = 'bot' | 'faye' | 'prince' | 'princess' | 'cat'
 
-/** 面板与悬浮球的出厂默认角，同时约束首次展开、缩小落点、悬浮球初始位置和复位位置 */
+/** 面板与悬浮球的出厂默认角，同时约束首次展开、悬浮球初始位置和复位位置 */
 export type DefaultCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 
 export interface PanelPosition {
   x: number
   y: number
 }
-
-/** @deprecated 停靠切换已移除，面板支持任意位置拖拽并按 PanelSize 三档自适应 */
-export type DockSide = 'right' | 'left' | 'bottom' | 'float'
-
-/** @deprecated 已由 PanelSize ('sm' | 'md' | 'lg') 统一驱动视图密度与尺寸 */
-export type DevtoolsDensity = 'compact' | 'comfortable'
 
 export interface DevtoolsThemeDefinition {
   /** 唯一主题标识，写入 data-theme 属性 */
@@ -239,6 +230,12 @@ export interface LogEntry {
   at: number
   args: string
   count: number
+  /** 可选：从首参数 `[Source]` 提取的模块来源名 */
+  source?: string
+  /** 可选：去掉来源前缀与结构化载荷后的文本摘要 */
+  message?: string
+  /** 可选：附带的结构化对象 / 数组快照 */
+  payload?: unknown
 }
 
 export interface DevtoolsActionContext {
@@ -329,6 +326,11 @@ export interface DevtoolsPlugin {
   /** 面板标题下方的说明文案 */
   subtitle?: string | (() => string)
   enabled?: boolean | (() => boolean)
+  /**
+   * 是否为插件内容容器添加默认四周内边距（`var(--rdt-panel-pad-y) var(--rdt-panel-pad-x)`），默认 `true`。
+   * 需要全宽贴边工具栏/表格或自行控制滚动区内边距的插件可设为 `false`。
+   */
+  padding?: boolean
   /** 侧栏角标，返回 null 表示不显示 */
   badge?: () => number | string | null
   /**
@@ -385,23 +387,13 @@ export interface DevtoolsOptions {
   size?: PanelSize
   /**
    * 面板与悬浮球的出厂默认角，默认 `'bottom-left'`。
-   * 同一取值同时约束：无拖拽记忆时的首次展开停靠、悬浮球初始位置、缩小落点和「复位位置」。
+   * 同一取值同时约束：无拖拽记忆时的首次展开停靠、悬浮球初始位置和「复位位置」。
    * 用户拖拽后的本地记忆优先，直到复位。
    */
   defaultCorner?: DefaultCorner
-  /** @deprecated 已移除视图停靠切换，请使用 size 控制视图档位，面板支持直接拖拽 */
-  dock?: DockSide
-  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
-  density?: DevtoolsDensity
-  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
-  width?: number
-  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
-  minWidth?: number
-  /** @deprecated 请使用 size: 'sm' | 'md' | 'lg' */
-  maxWidth?: number
   /** 悬浮球；false 表示不显示（只保留程序调用） */
   launcher?: boolean | LauncherOptions
-  /** 悬浮球与面板品牌标的出厂像素形象，默认 'faye'；用户在设置里改过后以本地记忆为准 */
+  /** 悬浮球与面板品牌标的出厂像素形象，默认 'bot'；用户在设置里改过后以本地记忆为准 */
   avatar?: DevtoolsAvatar
   /**
    * 严格 CSP 环境下的 style nonce：`style-src 'nonce-...'`。

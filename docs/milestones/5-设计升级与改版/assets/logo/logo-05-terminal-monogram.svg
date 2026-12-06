@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Proposal 5: Kinetic Terminal Monogram (R + >_) -->
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#2563EB"/>
+  <!-- Left Vertical Pillar -->
+  <rect x="16" y="15" width="7" height="34" rx="2" fill="#FFFFFF"/>
+  <!-- Right Chevron Forming R Bowl & Terminal Prompt -->
+  <path d="M29 18L44 27L29 36" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Kick Leg / Command Underline -->
+  <path d="M32 39L46 47" stroke="#93C5FD" stroke-width="6.5" stroke-linecap="round"/>
+</svg>

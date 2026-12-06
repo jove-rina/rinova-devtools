@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import {
   RdtButton, RdtCheckbox, RdtCheckboxGroup, RdtCodeEditor, RdtContextMenu, RdtDatePicker, RdtDialog, RdtEmpty,
-  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
-  RdtSection, RdtSegmented, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
+  RdtField, RdtInput, RdtJsonView, RdtKeyValue, RdtMascot, RdtMultiSelect, RdtPopover, RdtRadio, RdtRadioGroup, RdtScrollArea,
+  RdtSection, RdtSegmented, RdtSegmentedTabs, RdtSelect, RdtSideNav, RdtSplitter, RdtStatusBar, RdtSwitch, RdtTable, RdtTabs, RdtTag, RdtTextarea,
   RdtTitleBar, RdtToolbar, RdtTooltip, RdtWindowControls
 } from '../src/index'
 
@@ -49,6 +49,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
     h(RdtJsonView, { value: { a: 1 } }),
     h(RdtKeyValue, { items: [{ key: 'status', value: 200 }], compact: true }),
     h(RdtTabs, { items: [{ key: 'one', label: 'One', content: '面板' }] }),
+    h(RdtSegmentedTabs, { items: [{ key: 'overview', label: '概览', badge: 2 }, { key: 'headers', label: '头信息' }], defaultActiveKey: 'overview' }),
     h(RdtToolbar, { title: '工具' }, { default: () => '主体' }),
     h(RdtSection, { title: '区块' }, { default: () => '内容' }),
     h(RdtField, { label: '字段' }, { default: () => h(RdtSwitch, { ariaLabel: '字段开关' }) }),
@@ -58,6 +59,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
     h(RdtTitleBar, { appName: 'App', envLabel: '本地' }),
     h(RdtWindowControls, { maximized: false }),
     h(RdtSideNav, { ariaLabel: '导航' }),
+    h(RdtMascot, { avatar: 'faye', size: 48, shadow: true }),
     h(RdtEmpty, { text: '暂无', compact: true }),
     h(RdtDialog, { label: '打开', title: '标题', content: '正文' }),
     h(RdtDatePicker, { ariaLabel: '日期' }),
@@ -85,6 +87,7 @@ it('covers official Vue wrappers with props, slots and events', async () => {
   expect(container.querySelector('.rdt-title-bar')).not.toBeNull()
   expect(container.querySelector('.rdt-window-controls')).not.toBeNull()
   expect(container.querySelector('.rdt-rail')).not.toBeNull()
+  expect(container.querySelector('.rdt-mascot-host')).not.toBeNull()
   expect(container.querySelector('.rdt-empty--compact')?.textContent).toContain('暂无')
   expect(container.querySelector('.rdt-dialog-trigger')).not.toBeNull()
   expect(container.querySelector('.rdt-code-editor')?.classList.contains('is-bare')).toBe(true)
@@ -162,7 +165,7 @@ it('N-B JsonView 复制反馈与 N-A 禁用 Switch 状态随 Vue 包装透传', 
   }
 })
 
-it('Table 无齿轮按钮，右键与表头 Shift+F10 随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
+it('Table 表头可见列设置按钮、右键与表头 Shift+F10 随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
   const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   const rows = [{ id: 1, a: 1, b: 2 }]
   const container = mount(() => h('div', { class: 'rdt-root' }, [
@@ -176,7 +179,8 @@ it('Table 无齿轮按钮，右键与表头 Shift+F10 随 Vue 包装透传，col
   ;(enabled as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 200, 60)] as unknown as DOMRectList
   const menu = () => container.querySelector<HTMLElement>('.rdt-table__column-menu')
   const escape = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
-  expect(container.querySelector('.rdt-table__settings, button[aria-label="列设置"]')).toBeNull()
+  expect(enabled.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(false)
+  expect(off.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(true)
   // 右键入口
   const contextOpen = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })
   enabled.querySelector('th[data-key="b"]')!.dispatchEvent(contextOpen)

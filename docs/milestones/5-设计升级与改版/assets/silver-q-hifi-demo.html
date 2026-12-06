@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default" data-tint="faithful">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · Q 版银发机甲高保真对比（精细 SVG vs 60fps Canvas）</title>
+  <style>
+    :root {
+      --dur-fast: 140ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0A0C10;
+      --pane: #0E1117;
+      --stage-bg: #1F2633;
+      --surface: #131720;
+      --inset: #07090C;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --hatch: rgba(255, 255, 255, 0.032);
+    }
+
+    html[data-mode="light"] {
+      --bg: #FFFFFF;
+      --pane: #F8FAFC;
+      --stage-bg: #EDF1F7;
+      --surface: #F1F5F9;
+      --inset: #FAFBFC;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #94A3B8;
+      --hatch: rgba(15, 23, 42, 0.035);
+    }
+
+    html[data-theme="default"] { --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.12); --accent-border: rgba(59,130,246,0.42); --led: #42F5FF; }
+    html[data-mode="light"][data-theme="default"] { --accent: #2563EB; --accent-text: #1D4ED8; --accent-soft: rgba(37,99,235,0.09); --accent-border: rgba(37,99,235,0.34); --led: #0EA5E9; }
+    html[data-theme="emerald"] { --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.12); --accent-border: rgba(16,185,129,0.42); --led: #34F5B5; }
+    html[data-mode="light"][data-theme="emerald"] { --accent: #059669; --accent-text: #047857; --accent-soft: rgba(5,150,105,0.09); --accent-border: rgba(5,150,105,0.34); --led: #10B981; }
+    html[data-theme="violet"] { --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.13); --accent-border: rgba(139,92,246,0.44); --led: #C084FC; }
+    html[data-mode="light"][data-theme="violet"] { --accent: #7C3AED; --accent-text: #6D28D9; --accent-soft: rgba(124,58,237,0.09); --accent-border: rgba(124,58,237,0.34); --led: #8B5CF6; }
+    html[data-theme="amber"] { --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.13); --accent-border: rgba(245,158,11,0.44); --led: #FCD34D; }
+    html[data-mode="light"][data-theme="amber"] { --accent: #D97706; --accent-text: #B45309; --accent-soft: rgba(217,119,6,0.10); --accent-border: rgba(217,119,6,0.36); --led: #F59E0B; }
+    html[data-theme="slate"] { --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.14); --accent-border: rgba(148,163,184,0.42); --led: #E2E8F0; }
+    html[data-mode="light"][data-theme="slate"] { --accent: #475569; --accent-text: #334155; --accent-soft: rgba(71,85,105,0.09); --accent-border: rgba(71,85,105,0.34); --led: #64748B; }
+
+    html[data-tint="faithful"] { --active-cyan: #42F5FF; }
+    html[data-tint="theme"] { --active-cyan: var(--led); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; height: 44px; background: var(--bg);
+      border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; }
+    .tb-brand {
+      height: 100%; padding: 0 20px; border-right: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .brand-dot { width: 8px; height: 8px; background: var(--accent); }
+    .tb-sub { padding: 0 16px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .tb-right { display: flex; align-items: stretch; }
+    .tb-cell { padding: 0 14px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .swatch:hover { transform: scale(1.3); }
+    .swatch.active { outline: 1px solid var(--text); outline-offset: 2px; }
+    .tb-btn {
+      padding: 0 13px; border: none; border-left: 1px solid var(--line); background: transparent;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--surface); color: var(--text); }
+    .tb-btn.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    /* Shared State Bar */
+    .state-bar {
+      min-height: 40px; padding: 6px 20px; background: var(--pane); border-bottom: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .state-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .state-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.04em; text-transform: uppercase; margin-right: 4px; }
+    .st-pill {
+      height: 24px; padding: 0 10px; border-radius: 2px; background: var(--inset);
+      border: 1px solid var(--line-strong); color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all var(--dur-fast);
+    }
+    .st-pill:hover { color: var(--text); border-color: var(--text-dim); }
+    .st-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
+    .hint-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
+    /* 50/50 Comparison Grid */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line);
+    }
+    .ver-col { display: flex; flex-direction: column; }
+    .ver-col:first-child { border-right: 1px solid var(--line); }
+
+    .col-head {
+      padding: 18px 28px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .col-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; letter-spacing: 0.05em; }
+    .col-title { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .col-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .badge-id {
+      flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; padding: 2px 8px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-text); font-weight: 700;
+    }
+
+    /* Interactive Stage */
+    .stage {
+      height: 390px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+      background-color: var(--stage-bg);
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(255, 224, 178, 0.09) 0%, transparent 56%),
+        repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none;
+    }
+    .stage-corner { position: absolute; top: 12px; left: 16px; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+    .stage-mood { position: absolute; top: 12px; right: 16px; font-family: var(--font-mono); font-size: 10px; color: var(--accent-text); }
+
+    .char-wrap { position: relative; width: 320px; height: 320px; display: grid; place-items: center; }
+    .bubble {
+      position: absolute; top: 16px; right: 24px; padding: 3px 9px; border-radius: 2px;
+      background: var(--bg); border: 1px solid var(--accent-border);
+      color: var(--accent-text); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      opacity: 0; transform: translateY(6px) scale(0.8); pointer-events: none;
+      transition: opacity 180ms var(--ease-std), transform 220ms var(--ease-pop);
+    }
+    .char-wrap.show-bubble .bubble { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* SVG Motion */
+    .anim-svg-idle .svg-root { animation: sBreath 2.6s ease-in-out infinite; transform-origin: 200px 365px; }
+    .anim-svg-wave .svg-root { animation: sTilt 760ms var(--ease-spring) infinite; transform-origin: 200px 320px; }
+    .anim-svg-wave .svg-arm-r { animation: sArmWave 420ms ease-in-out infinite; transform-origin: 244px 226px; }
+    .anim-svg-cheer .svg-root { animation: sHop 520ms var(--ease-pop) infinite; transform-origin: 200px 365px; }
+    .anim-svg-alert .svg-root { animation: sShake 260ms linear infinite; }
+    .anim-svg-sleep .svg-root { animation: sNod 3.8s ease-in-out infinite; transform-origin: 200px 300px; opacity: 0.92; }
+
+    @keyframes sBreath { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.985) translateY(2.2px); } }
+    @keyframes sTilt { 0%,100% { transform: rotate(0deg); } 45% { transform: rotate(-4deg) translateY(-2px); } 80% { transform: rotate(2deg); } }
+    @keyframes sArmWave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-34deg); } }
+    @keyframes sHop { 0%,100% { transform: translateY(0) scale(1); } 42% { transform: translateY(-14px) scale(0.97, 1.04); } 78% { transform: translateY(1.5px) scale(1.03, 0.97); } }
+    @keyframes sNod { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3.2deg) translateY(2px); } }
+    @keyframes sShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+    .svg-hair-sway { animation: sHair 3.8s ease-in-out infinite; transform-origin: 200px 100px; }
+    @keyframes sHair { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(1.4deg); } }
+    .svg-eyes-g { transition: transform 110ms var(--ease-std); }
+    .svg-hud-sweep { animation: sHud 1.2s ease-in-out infinite; }
+    @keyframes sHud { 0% { transform: translateY(-8px); opacity: 0.95; } 50% { transform: translateY(8px); opacity: 0.4; } 100% { transform: translateY(-8px); opacity: 0.95; } }
+
+    /* Real-size Stress Test Strip */
+    .size-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: var(--bg);
+    }
+    .size-cell {
+      padding: 14px 12px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .size-cell:last-child { border-right: none; }
+    .size-lbl { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-align: center; }
+
+    .launcher-mock { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+    .launcher-badge {
+      position: absolute; top: -4px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: 99px; background: #EF4444; color: #FFF; font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg);
+    }
+    .launcher-dot {
+      position: absolute; bottom: 4px; left: -2px; width: 7px; height: 7px; border-radius: 50%;
+      background: #10B981; box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    /* Spec Details */
+    .spec-box { padding: 18px 28px; display: flex; flex-direction: column; gap: 10px; }
+    .spec-row { display: grid; grid-template-columns: 60px 1fr; gap: 12px; font-size: 12.5px; }
+    .spec-k { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-text); font-weight: 700; }
+    .spec-v { color: var(--text-muted); }
+
+    @media (max-width: 960px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .ver-col:first-child { border-right: none; border-bottom: 1px solid var(--line-strong); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand"><span class="brand-dot"></span>@rinova/devtools · MASCOT LAB</div>
+      <span class="tb-sub">图 1 Q 版高保真重绘对比（左：400×400 精细 SVG · 右：Retina 60fps Canvas 2D）</span>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn active" id="tintBtn" onclick="toggleTint()">原图保真色</button>
+      <div class="tb-cell" title="切换到「跟随主题色」后可联动 5 套主题">
+        <button class="swatch active" style="background:#3B82F6" onclick="setTheme('default', this)"></button>
+        <button class="swatch" style="background:#10B981" onclick="setTheme('emerald', this)"></button>
+        <button class="swatch" style="background:#8B5CF6" onclick="setTheme('violet', this)"></button>
+        <button class="swatch" style="background:#F59E0B" onclick="setTheme('amber', this)"></button>
+        <button class="swatch" style="background:#94A3B8" onclick="setTheme('slate', this)"></button>
+      </div>
+      <button class="tb-btn" id="modeBtn" onclick="toggleMode()">DARK</button>
+    </div>
+  </header>
+
+  <!-- SHARED STATE CONTROL BAR -->
+  <div class="state-bar">
+    <div class="state-group">
+      <span class="state-label">联动情绪 / 动作</span>
+      <button class="st-pill active" onclick="setState('idle', this)">常态 Idle</button>
+      <button class="st-pill" onclick="setState('wave', this)">招手 Wave</button>
+      <button class="st-pill" onclick="setState('notice', this)">扫描 Notice</button>
+      <button class="st-pill" onclick="setState('cheer', this)">欢呼 Cheer</button>
+      <button class="st-pill" onclick="setState('alert', this)">告警 Alert</button>
+      <button class="st-pill" onclick="setState('sleep', this)">休眠 Sleep</button>
+    </div>
+    <span class="hint-mono">移动鼠标测试弹簧阻尼追视 · 观察右侧 Canvas 实时光学泛光、自然眨眼与金色尘粒</span>
+  </div>
+
+  <!-- 50/50 COMPARISON: HIGH-FIDELITY SVG vs HIGH-FIDELITY CANVAS -->
+  <section class="compare-grid">
+
+    <!-- ==================== LEFT: HIGH-FIDELITY SVG (400×400) ==================== -->
+    <article class="ver-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION 1 · 精细分层矢量 SVG</div>
+          <div class="col-title">Q 版高保真 · SVG 版本</div>
+          <div class="col-sub">重塑 S 型露额偏分银发、分层发束、杏仁大眼、机甲分片与暖金逆光边</div>
+        </div>
+        <span class="badge-id">SVG 400×400</span>
+      </div>
+
+      <div class="stage" onclick="poke()">
+        <span class="stage-corner">PURE INLINE SVG · SHARP AT ANY DPI</span>
+        <span class="stage-mood" id="moodSvg">STATE: IDLE</span>
+        <div class="char-wrap anim-svg-idle" id="wrapSvg">
+          <span class="bubble" id="bubSvg">✦ HI</span>
+          <div id="heroSvg"></div>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <div id="svg34"></div>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球实寸</span>
+        </div>
+        <div class="size-cell"><div id="svg48"></div><span class="size-lbl">48×48 角色卡</span></div>
+        <div class="size-cell"><div id="svg20"></div><span class="size-lbl">20×20 顶栏标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">保真重构</span><span class="spec-v">彻底修正了上一版发际线和脸型偏差：严格还原图 1 的<strong>S 型露额偏分大波浪银发</strong>、左右 6 簇外翻分层发尾与暖金逆光边缘、微挑眉毛与杏仁大眼、菱形耳坠、右耳 U 型护架蓝光耳麦及全身白/深蓝/金分片机甲。</span></div>
+        <div class="spec-row"><span class="spec-k">工程优势</span><span class="spec-v">零依赖纯 DOM 矢量、任意缩放不发虚、CSS 动画 GPU 合成开销极低，可直接嵌入 Shadow DOM。</span></div>
+      </div>
+    </article>
+
+    <!-- ==================== RIGHT: HIGH-FIDELITY HTML5 CANVAS 2D ==================== -->
+    <article class="ver-col">
+      <div class="col-head">
+        <div>
+          <div class="col-tag">VERSION 2 · 实时光学 60FPS CANVAS 2D</div>
+          <div class="col-title">Q 版高保真 · Canvas 版本</div>
+          <div class="col-sub">Retina 2× 绘制 + 加法混合真实光学镜头光晕 + 弹簧眼神追踪 + 自然眨眼与粒子</div>
+        </div>
+        <span class="badge-id">CANVAS 60FPS</span>
+      </div>
+
+      <div class="stage" onclick="poke()">
+        <span class="stage-corner">HTML5 CANVAS 2D · RETINA 2× DPR</span>
+        <span class="stage-mood" id="moodCvs">STATE: IDLE</span>
+        <div class="char-wrap" id="wrapCvs">
+          <span class="bubble" id="bubCvs">✦ HI</span>
+          <canvas id="heroCanvas" width="640" height="640" style="width:320px;height:320px;"></canvas>
+        </div>
+      </div>
+
+      <div class="size-strip">
+        <div class="size-cell">
+          <div class="launcher-mock">
+            <canvas id="cvs34" width="68" height="68" style="width:34px;height:34px;"></canvas>
+            <span class="launcher-badge">3</span>
+            <span class="launcher-dot"></span>
+          </div>
+          <span class="size-lbl">34×34 悬浮球实寸</span>
+        </div>
+        <div class="size-cell"><canvas id="cvs48" width="96" height="96" style="width:48px;height:48px;"></canvas><span class="size-lbl">48×48 角色卡</span></div>
+        <div class="size-cell"><canvas id="cvs20" width="40" height="40" style="width:20px;height:20px;"></canvas><span class="size-lbl">20×20 顶栏标</span></div>
+      </div>
+
+      <div class="spec-box">
+        <div class="spec-row"><span class="spec-k">画面质感</span><span class="spec-v">用 Canvas 2D 原生径向柔光与 <code>globalCompositeOperation = 'lighter'</code> 实现原图特有的<strong>暖金背光发晕、耳机/肩甲青光水平炫光、臂/胸/胯暖金核心辉光</strong>与 18 颗动态漂浮金粉尘粒，插画氛围更逼近原图。</span></div>
+        <div class="spec-row"><span class="spec-k">物理动效</span><span class="spec-v">60fps 弹簧阻尼眼球追踪、每 3.6 秒自然瞬目眨眼、外层发尾正弦微摆、Wave 抬右臂招手与 Notice 全息扫描线。</span></div>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    let uid = 0;
+    let curState = 'idle';
+    let targetGx = 0, targetGy = 0;
+    let curGx = 0, curGy = 0;
+
+    function getCyanColor() {
+      if (curState === 'alert') return '#FF3B5C';
+      const val = getComputedStyle(document.documentElement).getPropertyValue('--active-cyan').trim();
+      return val || '#42F5FF';
+    }
+    function getGoldColor() {
+      return curState === 'alert' ? '#FF6B4A' : '#FFD43B';
+    }
+
+    /* ============================================================================
+       1. HIGH-FIDELITY SVG Q-VERSION (400×400 PRECISION VECTOR)
+       ============================================================================ */
+    function renderHiFiSvg(size, state, tx = 0, ty = 0) {
+      const id = 'hq' + (++uid);
+      const cyan = state === 'alert' ? '#FF3B5C' : 'var(--active-cyan)';
+      const gold = state === 'alert' ? '#FF6B4A' : '#FFD43B';
+      const glowOp = state === 'sleep' ? 0.42 : 1;
+
+      let eyesSvg = '';
+      let mouthSvg = '';
+      if (state === 'sleep') {
+        eyesSvg = `
+          <path d="M140 148 Q158 158 176 148" fill="none" stroke="#2D2434" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M214 146 Q232 156 250 146" fill="none" stroke="#2D2434" stroke-width="5.5" stroke-linecap="round"/>
+        `;
+        mouthSvg = `<path d="M188 178 Q197 182 206 178" fill="none" stroke="#D9536A" stroke-width="3.6" stroke-linecap="round" opacity="0.78"/>`;
+      } else if (state === 'wave') {
+        eyesSvg = `
+          <g class="svg-eyes-g" style="transform:translate(${tx}px,${ty}px)">
+            <ellipse cx="160" cy="147" rx="18" ry="15.5" fill="#2A2838"/>
+            <ellipse cx="160" cy="151" rx="13.5" ry="9.5" fill="url(#${id}-iris)"/>
+            <circle cx="160" cy="148" r="6.8" fill="#1D1B28"/>
+            <circle cx="152" cy="141" r="5.6" fill="#FFFFFF"/>
+            <circle cx="168" cy="154" r="2.6" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M136 138 C146 128 168 128 178 139" fill="none" stroke="#1E1722" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M212 146 Q230 130 252 145" fill="none" stroke="#1E1722" stroke-width="6.5" stroke-linecap="round"/>
+          </g>
+        `;
+        mouthSvg = `<path d="M186 176 Q197 185 208 175" fill="none" stroke="#D94563" stroke-width="4" stroke-linecap="round"/>`;
+      } else if (state === 'cheer') {
+        eyesSvg = `
+          <path d="M138 148 Q158 131 178 148" fill="none" stroke="#1E1722" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M212 146 Q232 129 252 146" fill="none" stroke="#1E1722" stroke-width="6.5" stroke-linecap="round"/>
+        `;
+        mouthSvg = `<path d="M184 175 Q197 189 210 175 Z" fill="#E35670" stroke="#BA2D4A" stroke-width="1.8"/>`;
+      } else if (state === 'alert') {
+        eyesSvg = `
+          <g>
+            <ellipse cx="160" cy="147" rx="16.5" ry="13.5" fill="#2A2838"/>
+            <circle cx="160" cy="148" r="6.5" fill="#FF3B5C"/>
+            <circle cx="154" cy="142" r="4.2" fill="#FFFFFF"/>
+            <path d="M138 132 L179 140" stroke="#1E1722" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="230" cy="145" rx="16.5" ry="13.5" fill="#2A2838"/>
+            <circle cx="230" cy="146" r="6.5" fill="#FF3B5C"/>
+            <circle cx="224" cy="140" r="4.2" fill="#FFFFFF"/>
+            <path d="M252 130 L211 138" stroke="#1E1722" stroke-width="6" stroke-linecap="round"/>
+          </g>
+        `;
+        mouthSvg = `<ellipse cx="197" cy="179" rx="6.5" ry="4.6" fill="#C92E4E"/>`;
+      } else {
+        eyesSvg = `
+          <g class="svg-eyes-g" style="transform:translate(${tx}px,${ty}px)">
+            <!-- Left Almond Chibi Eye (Matches Fig 1!) -->
+            <ellipse cx="160" cy="147" rx="18" ry="15.5" fill="#FFFFFF"/>
+            <ellipse cx="161" cy="147" rx="14.5" ry="14" fill="#2B2938"/>
+            <ellipse cx="161" cy="151.5" rx="11.2" ry="8.2" fill="url(#${id}-iris)"/>
+            <circle cx="161" cy="148" r="5.6" fill="#1D1B28"/>
+            <circle cx="154" cy="141.5" r="5.2" fill="#FFFFFF"/>
+            <circle cx="167.5" cy="153.5" r="2.5" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M136 138 C146 128 168 128 178 139" fill="none" stroke="#1F1722" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M145 159 Q161 163 175 158" fill="none" stroke="#5E4D5C" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+
+            <!-- Right Almond Chibi Eye -->
+            <ellipse cx="230" cy="145" rx="18.5" ry="15.5" fill="#FFFFFF"/>
+            <ellipse cx="229" cy="145" rx="14.8" ry="14" fill="#2B2938"/>
+            <ellipse cx="229" cy="149.5" rx="11.4" ry="8.2" fill="url(#${id}-iris)"/>
+            <circle cx="229" cy="146" r="5.6" fill="#1D1B28"/>
+            <circle cx="222" cy="139.5" r="5.2" fill="#FFFFFF"/>
+            <circle cx="235.5" cy="151.5" r="2.5" fill="#FFFFFF" opacity="0.9"/>
+            <path d="M212 137 C222 126 244 126 255 136" fill="none" stroke="#1F1722" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M215 157 Q229 161 244 156" fill="none" stroke="#5E4D5C" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+          </g>
+        `;
+        mouthSvg = `
+          <path d="M189 177.5 Q197 181.5 205 177.5 Q197 174.8 189 177.5 Z" fill="#E26478"/>
+          <ellipse cx="197" cy="177.8" rx="3" ry="1" fill="#FFB3C1" opacity="0.7"/>
+        `;
+      }
+
+      const hud = (state === 'notice' || state === 'alert') ? `
+        <rect x="122" y="122" width="150" height="46" rx="20" fill="${cyan}" fill-opacity="0.15" stroke="${cyan}" stroke-width="3"/>
+        <line class="svg-hud-sweep" x1="134" y1="145" x2="260" y2="145" stroke="${cyan}" stroke-width="3.2" opacity="0.92"/>
+      ` : '';
+
+      return `
+      <svg style="width:${size}px;height:${size}px;overflow:visible;" viewBox="0 0 400 400" fill="none">
+        <defs>
+          <radialGradient id="${id}-rim" cx="50%" cy="50%" r="50%">
+            <stop offset="55%" stop-color="#FFE4B5" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#FFE4B5" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="${id}-hair" x1="90" y1="28" x2="320" y2="330" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="42%" stop-color="#E7ECF5"/>
+            <stop offset="78%" stop-color="#BDC6D9"/>
+            <stop offset="100%" stop-color="#F7DEC4"/>
+          </linearGradient>
+          <linearGradient id="${id}-hair-sh" x1="120" y1="80" x2="280" y2="310" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#CFD8E8"/>
+            <stop offset="100%" stop-color="#9BA7BE"/>
+          </linearGradient>
+          <linearGradient id="${id}-skin" x1="196" y1="84" x2="196" y2="198" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF5F0"/>
+            <stop offset="70%" stop-color="#FCE2D8"/>
+            <stop offset="100%" stop-color="#F5C9BE"/>
+          </linearGradient>
+          <linearGradient id="${id}-iris" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6F7A94"/>
+            <stop offset="100%" stop-color="#C8D2E6"/>
+          </linearGradient>
+          <radialGradient id="${id}-blush" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF7F94" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#FF7F94" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="${id}-white" x1="150" y1="210" x2="250" y2="380" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="62%" stop-color="#E6ECF5"/>
+            <stop offset="100%" stop-color="#B9C4D6"/>
+          </linearGradient>
+          <linearGradient id="${id}-navy" x1="200" y1="200" x2="200" y2="380" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#374157"/>
+            <stop offset="100%" stop-color="#171C28"/>
+          </linearGradient>
+          <linearGradient id="${id}-gold" x1="160" y1="220" x2="260" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF2A6"/>
+            <stop offset="52%" stop-color="${gold}"/>
+            <stop offset="100%" stop-color="#C48518"/>
+          </linearGradient>
+          <linearGradient id="${id}-cyan" x1="224" y1="192" x2="268" y2="232" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#CCF9FF"/>
+            <stop offset="48%" stop-color="${cyan}"/>
+            <stop offset="100%" stop-color="#0284C7"/>
+          </linearGradient>
+          <filter id="${id}-bloom" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Ground Shadow -->
+        <ellipse cx="200" cy="382" rx="108" ry="13" fill="#080B12" opacity="0.45"/>
+
+        <g class="svg-root">
+          <!-- Warm Backlit Halo Behind Hair -->
+          <ellipse cx="200" cy="215" rx="158" ry="145" fill="url(#${id}-rim)"/>
+
+          <!-- Multi-Layered Cascading Silver-White Back Hair (6 Sculpted Outer Tendrils Each Side) -->
+          <g class="svg-hair-sway">
+            <path d="M120 74 C92 108 78 162 62 210 C52 240 42 260 36 272 C52 266 64 252 72 238 C58 272 58 302 74 322 C86 312 96 296 106 278 C100 302 104 320 118 332 C130 318 136 296 142 276 L258 276 C264 298 272 318 286 330 C298 314 300 296 294 276 C306 294 318 310 332 318 C346 294 344 260 330 228 C340 242 350 256 364 266 C352 216 332 152 308 106 C284 56 248 26 200 26 C160 26 136 46 120 74 Z"
+                  fill="url(#${id}-hair)" stroke="#2E3040" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Inner Hair Shadow Depth -->
+            <path d="M110 198 C96 242 94 282 110 316 C126 294 134 262 140 228 L260 228 C266 262 276 294 292 314 C306 280 302 240 288 198 Z"
+                  fill="url(#${id}-hair-sh)" opacity="0.65"/>
+            <!-- Warm Golden Rim Highlights on Hair Edges -->
+            <path d="M40 268 C58 228 74 176 96 116 M76 318 C92 292 102 260 112 224 M360 262 C340 222 324 170 304 112 M330 314 C314 286 304 256 294 224"
+                  stroke="#FFE6B8" stroke-width="3.6" stroke-linecap="round" opacity="0.72"/>
+          </g>
+
+          <!-- Crown Headband -->
+          <path d="M118 96 C128 38 162 24 206 25 C244 26 274 44 288 86" fill="none" stroke="#1E2330" stroke-width="12" stroke-linecap="round"/>
+          <path d="M128 78 C142 38 168 30 206 31 C238 32 264 46 278 76" fill="none" stroke="#8C99B0" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+
+          <!-- Sturdy Chibi Armored Legs & Boots -->
+          <!-- Left Leg -->
+          <path d="M162 288 L159 354 C155 362 151 370 154 375 C160 379 182 377 185 370 L192 314 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M163 296 L186 310 L183 342 L161 338 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="3"/>
+          <polygon points="172,334 184,344 172,356 161,344" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.8"/>
+          <path d="M162 352 L182 354 L180 373 L158 373 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.8"/>
+          <!-- Right Leg -->
+          <path d="M238 288 L241 354 C245 362 249 370 246 375 C240 379 218 377 215 370 L208 314 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M237 296 L214 310 L217 342 L239 338 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="3"/>
+          <polygon points="228,334 239,344 228,356 216,344" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.8"/>
+          <path d="M238 352 L218 354 L220 373 L242 373 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.8"/>
+
+          <!-- Left Arm (Viewer Left) -->
+          <path d="M158 228 L128 280 C124 288 130 296 140 294 L166 254 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M138 254 L154 262 L141 284 L128 276 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.6"/>
+
+          <!-- Right Arm (Viewer Right — With Gold Energy Core + Wave!) -->
+          <g class="svg-arm-r">
+            <path d="M242 228 L274 280 C278 288 272 296 262 294 L234 254 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="3.8" stroke-linejoin="round"/>
+            <path d="M262 254 L246 262 L259 284 L272 276 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.6"/>
+            <ellipse cx="261" cy="262" rx="7.5" ry="9" fill="${gold}" filter="url(#${id}-bloom)" opacity="${glowOp}"/>
+            <ellipse cx="261" cy="262" rx="3.4" ry="4.4" fill="#FFFFFF" opacity="0.9"/>
+            <line x1="234" y1="262" x2="296" y2="262" stroke="${gold}" stroke-width="2.6" opacity="${glowOp * 0.78}" stroke-linecap="round"/>
+          </g>
+
+          <!-- Main Chibi Armor Torso -->
+          <path d="M154 222 C160 208 178 202 200 202 C222 202 240 208 246 222 L238 302 C228 314 214 318 200 318 C186 318 172 314 162 302 Z"
+                fill="url(#${id}-navy)" stroke="#181C26" stroke-width="4" stroke-linejoin="round"/>
+          <!-- High Collar + Gold Keyhole Cutout -->
+          <path d="M180 194 L220 194 L224 214 L176 214 Z" fill="url(#${id}-navy)" stroke="#181C26" stroke-width="3.2"/>
+          <path d="M180 212 Q200 228 220 212" fill="#FAD8CB" stroke="url(#${id}-gold)" stroke-width="4"/>
+
+          <!-- Sculpted White Bust Plate + Glowing Gold Triangular Core -->
+          <path d="M162 228 C170 218 184 226 194 234 L206 234 C216 226 230 218 238 228 C240 242 228 254 200 254 C172 254 160 242 162 228 Z"
+                fill="url(#${id}-white)" stroke="#181C26" stroke-width="3.2"/>
+          <polygon points="200,246 211,254 200,263 189,254" fill="${gold}" filter="url(#${id}-bloom)" opacity="${glowOp}"/>
+          <circle cx="200" cy="254" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+
+          <!-- Segmented White Abdomen Plates + Gold V-Belt -->
+          <path d="M182 264 L218 264 L214 276 L186 276 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.6"/>
+          <path d="M184 278 L216 278 L211 290 L189 290 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="2.6"/>
+          <path d="M174 286 L192 300 L208 300 L226 286 L224 296 L208 308 L192 308 L176 296 Z" fill="url(#${id}-gold)" stroke="#181C26" stroke-width="2.6"/>
+
+          <!-- White Flared Hip Plates + Circular Gold Hip Reactor -->
+          <path d="M176 286 C162 284 152 294 150 312 L176 308 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="3"/>
+          <path d="M224 286 C238 284 248 294 250 312 L224 308 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="3"/>
+          <circle cx="236" cy="297" r="9.5" fill="#1C2230" stroke="#181C26" stroke-width="2.4"/>
+          <circle cx="236" cy="297" r="5.6" fill="${gold}" filter="url(#${id}-bloom)" opacity="${glowOp}"/>
+          <circle cx="236" cy="297" r="2.2" fill="#FFF9D6"/>
+
+          <!-- Left White Shoulder + Right Glowing Cyan Pauldron -->
+          <path d="M150 226 C152 214 162 210 172 214 L166 232 Z" fill="url(#${id}-white)" stroke="#181C26" stroke-width="3"/>
+          <g>
+            <path d="M226 218 C230 202 252 198 264 212 C272 222 270 236 256 240 L234 232 Z"
+                  fill="url(#${id}-cyan)" stroke="#181C26" stroke-width="3.2" stroke-linejoin="round" filter="url(#${id}-bloom)"/>
+            <path d="M234 210 Q250 206 260 218" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.88"/>
+            <line x1="220" y1="216" x2="302" y2="216" stroke="${cyan}" stroke-width="3" opacity="${glowOp * 0.72}" stroke-linecap="round"/>
+          </g>
+
+          <!-- Delicate Silver Diamond Drop Earrings -->
+          <polygon points="142,184 147,196 142,208 137,196" fill="#EEF3FA" stroke="#2D3547" stroke-width="2.2"/>
+          <polygon points="256,178 261,190 256,202 251,190" fill="#EEF3FA" stroke="#2D3547" stroke-width="2.2"/>
+
+          <!-- Chibi Face (Plump Cheeks + Gentle Chin) -->
+          <path d="M124 140 C124 94 154 74 198 74 C242 74 268 96 268 140 C268 176 238 198 198 198 C156 198 124 176 124 140 Z"
+                fill="url(#${id}-skin)" stroke="#3B3140" stroke-width="3.8"/>
+
+          <!-- Diffused Peachy Blush + Delicate Slanted Blush Lines -->
+          <ellipse cx="148" cy="166" rx="22" ry="11" fill="url(#${id}-blush)"/>
+          <ellipse cx="242" cy="164" rx="22" ry="11" fill="url(#${id}-blush)"/>
+          <path d="M140 168 L145 162 M147 169 L152 163 M154 168 L159 162 M232 166 L237 160 M239 167 L244 161 M246 166 L251 160"
+                stroke="#E86A82" stroke-width="2" stroke-linecap="round" opacity="0.58"/>
+
+          <!-- Soft Arched Silver-Grey Brows -->
+          <path d="M140 121 Q158 116 174 122" fill="none" stroke="#6E778A" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M214 120 Q230 113 248 118" fill="none" stroke="#6E778A" stroke-width="3.6" stroke-linecap="round"/>
+
+          <!-- Eyes & Petite Coral Mouth -->
+          ${eyesSvg}
+          ${mouthSvg}
+
+          <!-- Authentic Exposed-Forehead Off-Center S-Wave Silver Hair Locks (Matches Fig 1!) -->
+          <path d="M122 146 C118 96 142 52 198 44 C252 40 282 78 278 134 C272 104 256 80 232 76 C218 74 206 80 198 92 C194 74 180 68 164 74 C142 82 128 112 122 146 Z"
+                fill="url(#${id}-hair)" stroke="#35384A" stroke-width="3.4" stroke-linejoin="round"/>
+          <!-- Side Framing Sweeping Strands -->
+          <path d="M124 108 C102 156 96 208 106 254 C118 214 124 168 136 128 Z" fill="url(#${id}-hair)" stroke="#35384A" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M270 108 C294 152 302 200 294 248 C280 208 272 164 258 128 Z" fill="url(#${id}-hair)" stroke="#35384A" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M150 56 Q192 42 234 54" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+          <!-- Right-Side Glowing Cyan Headset + U-Shaped Guard Loop -->
+          <g>
+            <path d="M284 122 L298 136 L284 148 L272 134" fill="none" stroke="#1C212E" stroke-width="5" stroke-linejoin="round"/>
+            <ellipse cx="282" cy="112" rx="15" ry="22" transform="rotate(-14 282 112)" fill="#242C3E" stroke="#141822" stroke-width="3.6"/>
+            <ellipse cx="285" cy="112" rx="9.5" ry="14" transform="rotate(-14 285 112)" fill="${cyan}" filter="url(#${id}-bloom)" opacity="${glowOp}"/>
+            <ellipse cx="285" cy="112" rx="4.5" ry="6.8" transform="rotate(-14 285 112)" fill="#FFFFFF" opacity="0.88"/>
+            <line x1="268" y1="112" x2="342" y2="112" stroke="${cyan}" stroke-width="3.2" opacity="${glowOp * 0.72}" stroke-linecap="round"/>
+          </g>
+          ${hud}
+        </g>
+      </svg>`;
+    }
+
+    /* ============================================================================
+       2. HIGH-FIDELITY HTML5 CANVAS 2D Q-VERSION (60FPS RETINA + ADDITIVE BLOOM)
+       ============================================================================ */
+    const MOTES = Array.from({ length: 18 }, (_, i) => ({
+      x: 35 + ((i * 73) % 330),
+      y: 40 + ((i * 97) % 310),
+      r: 1.2 + (i % 3) * 0.9,
+      phase: i * 0.7,
+      speed: 0.5 + (i % 4) * 0.22
+    }));
+
+    function drawCanvasChibi(ctx, w, h, t, state, gxVal, gyVal, blinkFactor) {
+      const cyan = getCyanColor();
+      const gold = getGoldColor();
+      const glowOp = state === 'sleep' ? 0.42 : 1;
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+      const scale = w / 400;
+      ctx.scale(scale, scale);
+
+      // Compute physics motion per state
+      let bodyY = Math.sin(t * 2.4) * 2.2;
+      let bodyScaleY = 1 - Math.sin(t * 2.4) * 0.012;
+      let bodyRot = 0;
+      let armRRot = 0;
+      let shakeX = 0;
+      if (state === 'wave') {
+        bodyRot = Math.sin(t * 5.2) * 0.065;
+        armRRot = -0.35 + Math.sin(t * 9.5) * 0.38;
+      } else if (state === 'cheer') {
+        const hop = Math.abs(Math.sin(t * 6));
+        bodyY = -hop * 16;
+        bodyScaleY = 1 + (hop - 0.5) * 0.06;
+      } else if (state === 'alert') {
+        shakeX = Math.sin(t * 36) * 2.8;
+      } else if (state === 'sleep') {
+        bodyRot = Math.sin(t * 1.4) * 0.045;
+        bodyY = Math.sin(t * 1.4) * 1.8;
+      }
+
+      // Ground shadow
+      ctx.save();
+      ctx.fillStyle = 'rgba(8, 11, 18, 0.46)';
+      ctx.beginPath();
+      ctx.ellipse(200, 382, 108 * (1 + bodyY * 0.005), 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Apply root transform
+      ctx.save();
+      ctx.translate(200 + shakeX, 365 + bodyY);
+      ctx.rotate(bodyRot);
+      ctx.scale(1 / Math.sqrt(bodyScaleY), bodyScaleY);
+      ctx.translate(-200, -365);
+
+      // 1. Warm Backlight Rim Halo
+      const halo = ctx.createRadialGradient(200, 210, 40, 200, 210, 170);
+      halo.addColorStop(0, 'rgba(255, 226, 176, 0.28)');
+      halo.addColorStop(0.65, 'rgba(255, 214, 150, 0.12)');
+      halo.addColorStop(1, 'rgba(255, 214, 150, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(200, 210, 170, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Cascading Silver-White Back Hair with gentle sway
+      const sway = Math.sin(t * 1.8) * 0.022;
+      ctx.save();
+      ctx.translate(200, 100);
+      ctx.rotate(sway);
+      ctx.translate(-200, -100);
+
+      const hairGrad = ctx.createLinearGradient(90, 28, 320, 330);
+      hairGrad.addColorStop(0, '#FFFFFF');
+      hairGrad.addColorStop(0.42, '#E7ECF5');
+      hairGrad.addColorStop(0.78, '#BDC6D9');
+      hairGrad.addColorStop(1, '#F7DEC4');
+
+      const backHair = new Path2D('M120 74 C92 108 78 162 62 210 C52 240 42 260 36 272 C52 266 64 252 72 238 C58 272 58 302 74 322 C86 312 96 296 106 278 C100 302 104 320 118 332 C130 318 136 296 142 276 L258 276 C264 298 272 318 286 330 C298 314 300 296 294 276 C306 294 318 310 332 318 C346 294 344 260 330 228 C340 242 350 256 364 266 C352 216 332 152 308 106 C284 56 248 26 200 26 C160 26 136 46 120 74 Z');
+      ctx.fillStyle = hairGrad;
+      ctx.fill(backHair);
+      ctx.strokeStyle = '#2E3040';
+      ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      ctx.stroke(backHair);
+
+      // Warm backlit hair rim lines
+      ctx.strokeStyle = 'rgba(255, 232, 188, 0.78)';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.stroke(new Path2D('M40 268 C58 228 74 176 96 116 M360 262 C340 222 324 170 304 112'));
+      ctx.restore();
+
+      // 3. Headband
+      ctx.strokeStyle = '#1E2330';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.stroke(new Path2D('M118 96 C128 38 162 24 206 25 C244 26 274 44 288 86'));
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke(new Path2D('M128 78 C142 38 168 30 206 31 C238 32 264 46 278 76'));
+
+      // Gradients for Armor
+      const navyGrad = ctx.createLinearGradient(200, 200, 200, 380);
+      navyGrad.addColorStop(0, '#374157');
+      navyGrad.addColorStop(1, '#171C28');
+      const whiteGrad = ctx.createLinearGradient(150, 210, 250, 380);
+      whiteGrad.addColorStop(0, '#FFFFFF');
+      whiteGrad.addColorStop(0.65, '#E6ECF5');
+      whiteGrad.addColorStop(1, '#B9C4D6');
+      const goldGrad = ctx.createLinearGradient(160, 220, 260, 300);
+      goldGrad.addColorStop(0, '#FFF2A6');
+      goldGrad.addColorStop(0.55, gold);
+      goldGrad.addColorStop(1, '#C48518');
+
+      function fillStroke(p, fill, stroke = '#181C26', lw = 3.2) {
+        const path = new Path2D(p);
+        ctx.fillStyle = fill;
+        ctx.fill(path);
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(path); }
+      }
+
+      // 4. Legs & Boots
+      fillStroke('M162 288 L159 354 C155 362 151 370 154 375 C160 379 182 377 185 370 L192 314 Z', navyGrad, '#181C26', 4);
+      fillStroke('M163 296 L186 310 L183 342 L161 338 Z', whiteGrad, '#181C26', 3);
+      fillStroke('M172 334 L184 344 L172 356 L161 344 Z', whiteGrad, '#181C26', 2.6);
+      fillStroke('M162 352 L182 354 L180 373 L158 373 Z', whiteGrad, '#181C26', 2.6);
+
+      fillStroke('M238 288 L241 354 C245 362 249 370 246 375 C240 379 218 377 215 370 L208 314 Z', navyGrad, '#181C26', 4);
+      fillStroke('M237 296 L214 310 L217 342 L239 338 Z', whiteGrad, '#181C26', 3);
+      fillStroke('M228 334 L239 344 L228 356 L216 344 Z', whiteGrad, '#181C26', 2.6);
+      fillStroke('M238 352 L218 354 L220 373 L242 373 Z', whiteGrad, '#181C26', 2.6);
+
+      // 5. Left & Right Arms
+      fillStroke('M158 228 L128 280 C124 288 130 296 140 294 L166 254 Z', navyGrad, '#181C26', 3.6);
+      fillStroke('M138 254 L154 262 L141 284 L128 276 Z', whiteGrad, '#181C26', 2.6);
+
+      ctx.save();
+      ctx.translate(244, 226);
+      ctx.rotate(armRRot);
+      ctx.translate(-244, -226);
+      fillStroke('M242 228 L274 280 C278 288 272 296 262 294 L234 254 Z', navyGrad, '#181C26', 3.6);
+      fillStroke('M262 254 L246 262 L259 284 L272 276 Z', whiteGrad, '#181C26', 2.6);
+      drawGlowOrb(ctx, 261, 262, 10, gold, glowOp, true);
+      ctx.restore();
+
+      // 6. Torso, Chestplate, Gold Cores, Hip Reactor & Glowing Cyan Left Pauldron
+      fillStroke('M154 222 C160 208 178 202 200 202 C222 202 240 208 246 222 L238 302 C228 314 214 318 200 318 C186 318 172 314 162 302 Z', navyGrad, '#181C26', 4);
+      fillStroke('M180 194 L220 194 L224 214 L176 214 Z', navyGrad, '#181C26', 3.2);
+      fillStroke('M180 212 Q200 228 220 212', '#FAD8CB', goldGrad, 4);
+      fillStroke('M162 228 C170 218 184 226 194 234 L206 234 C216 226 230 218 238 228 C240 242 228 254 200 254 C172 254 160 242 162 228 Z', whiteGrad, '#181C26', 3.2);
+      drawGlowOrb(ctx, 200, 254, 10, gold, glowOp, false);
+
+      fillStroke('M182 264 L218 264 L214 276 L186 276 Z', whiteGrad, '#181C26', 2.6);
+      fillStroke('M184 278 L216 278 L211 290 L189 290 Z', whiteGrad, '#181C26', 2.6);
+      fillStroke('M174 286 L192 300 L208 300 L226 286 L224 296 L208 308 L192 308 L176 296 Z', goldGrad, '#181C26', 2.6);
+
+      fillStroke('M176 286 C162 284 152 294 150 312 L176 308 Z', whiteGrad, '#181C26', 3);
+      fillStroke('M224 286 C238 284 248 294 250 312 L224 308 Z', whiteGrad, '#181C26', 3);
+      ctx.fillStyle = '#1C2230';
+      ctx.beginPath(); ctx.arc(236, 297, 9.5, 0, Math.PI * 2); ctx.fill();
+      drawGlowOrb(ctx, 236, 297, 7, gold, glowOp, false);
+
+      fillStroke('M150 226 C152 214 162 210 172 214 L166 232 Z', whiteGrad, '#181C26', 3);
+      const pGrad = ctx.createLinearGradient(226, 198, 268, 240);
+      pGrad.addColorStop(0, '#CCF9FF'); pGrad.addColorStop(0.5, cyan); pGrad.addColorStop(1, '#0284C7');
+      fillStroke('M226 218 C230 202 252 198 264 212 C272 222 270 236 256 240 L234 232 Z', pGrad, '#181C26', 3.2);
+      drawOpticalFlare(ctx, 252, 215, 58, cyan, glowOp * 0.85);
+
+      // 7. Silver Diamond Drop Earrings
+      fillStroke('M142 184 L147 196 L142 208 L137 196 Z', '#EEF3FA', '#2D3547', 2.2);
+      fillStroke('M256 178 L261 190 L256 202 L251 190 Z', '#EEF3FA', '#2D3547', 2.2);
+
+      // 8. Chibi Face + Soft Diffused Blush
+      const skinGrad = ctx.createLinearGradient(196, 84, 196, 198);
+      skinGrad.addColorStop(0, '#FFF5F0'); skinGrad.addColorStop(0.7, '#FCE2D8'); skinGrad.addColorStop(1, '#F5C9BE');
+      fillStroke('M124 140 C124 94 154 74 198 74 C242 74 268 96 268 140 C268 176 238 198 198 198 C156 198 124 176 124 140 Z', skinGrad, '#3B3140', 3.8);
+
+      [[148, 166], [242, 164]].forEach(([bx, by]) => {
+        const bg = ctx.createRadialGradient(bx, by, 2, bx, by, 22);
+        bg.addColorStop(0, 'rgba(255, 126, 148, 0.5)');
+        bg.addColorStop(1, 'rgba(255, 126, 148, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.ellipse(bx, by, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = 'rgba(232, 106, 130, 0.58)';
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.stroke(new Path2D('M140 168 L145 162 M147 169 L152 163 M154 168 L159 162 M232 166 L237 160 M239 167 L244 161 M246 166 L251 160'));
+
+      // Brows
+      ctx.strokeStyle = '#6E778A'; ctx.lineWidth = 3.6;
+      ctx.stroke(new Path2D('M140 121 Q158 116 174 122 M214 120 Q230 113 248 118'));
+
+      // 9. Eyes (with live blinking + spring gaze!)
+      drawCanvasEyes(ctx, state, gxVal, gyVal, blinkFactor);
+
+      // 10. Petite Coral Mouth
+      if (state === 'cheer') {
+        fillStroke('M184 175 Q197 189 210 175 Z', '#E35670', '#BA2D4A', 1.8);
+      } else if (state === 'wave') {
+        ctx.strokeStyle = '#D94563'; ctx.lineWidth = 4; ctx.stroke(new Path2D('M186 176 Q197 185 208 175'));
+      } else if (state === 'alert') {
+        ctx.fillStyle = '#C92E4E'; ctx.beginPath(); ctx.ellipse(197, 179, 6.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        fillStroke('M189 177.5 Q197 181.5 205 177.5 Q197 174.8 189 177.5 Z', '#E26478', null);
+      }
+
+      // 11. Front S-Wave Silver Hair Locks
+      fillStroke('M122 146 C118 96 142 52 198 44 C252 40 282 78 278 134 C272 104 256 80 232 76 C218 74 206 80 198 92 C194 74 180 68 164 74 C142 82 128 112 122 146 Z', hairGrad, '#35384A', 3.4);
+      fillStroke('M124 108 C102 156 96 208 106 254 C118 214 124 168 136 128 Z', hairGrad, '#35384A', 2.8);
+      fillStroke('M270 108 C294 152 302 200 294 248 C280 208 272 164 258 128 Z', hairGrad, '#35384A', 2.8);
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 5.5;
+      ctx.stroke(new Path2D('M150 56 Q192 42 234 54'));
+
+      // 12. Right-Side Cyan Headset + Additive Optical Lens Flare
+      ctx.strokeStyle = '#1C212E'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+      ctx.stroke(new Path2D('M284 122 L298 136 L284 148 L272 134'));
+      ctx.save();
+      ctx.translate(282, 112); ctx.rotate(-0.24);
+      ctx.fillStyle = '#242C3E'; ctx.strokeStyle = '#141822'; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cyan;
+      ctx.beginPath(); ctx.ellipse(3, 0, 9.5, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath(); ctx.ellipse(3, 0, 4.5, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawOpticalFlare(ctx, 286, 112, 74, cyan, glowOp);
+
+      // 13. Optional AR Notice HUD Visor
+      if (state === 'notice' || state === 'alert') {
+        ctx.save();
+        ctx.fillStyle = cyan;
+        ctx.globalAlpha = 0.16;
+        roundRect(ctx, 122, 122, 150, 46, 20); ctx.fill();
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = cyan; ctx.lineWidth = 3;
+        roundRect(ctx, 122, 122, 150, 46, 20); ctx.stroke();
+        const sy = 145 + Math.sin(t * 5) * 10;
+        ctx.beginPath(); ctx.moveTo(134, sy); ctx.lineTo(260, sy); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore(); // end root transform
+
+      // 14. Additive Floating Golden Bokeh Dust Motes
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      MOTES.forEach(m => {
+        const my = m.y + Math.sin(t * m.speed + m.phase) * 7;
+        const op = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.8 + m.phase));
+        const mg = ctx.createRadialGradient(m.x, my, 0, m.x, my, m.r * 3.5);
+        mg.addColorStop(0, `rgba(255, 232, 156, ${op})`);
+        mg.addColorStop(1, 'rgba(255, 232, 156, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(m.x, my, m.r * 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawCanvasEyes(ctx, state, gxVal, gyVal, blink) {
+      if (state === 'sleep' || blink > 0.85) {
+        ctx.strokeStyle = '#2D2434'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.stroke(new Path2D('M140 148 Q158 158 176 148 M214 146 Q232 156 250 146'));
+        return;
+      }
+      if (state === 'cheer') {
+        ctx.strokeStyle = '#1E1722'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.stroke(new Path2D('M138 148 Q158 131 178 148 M212 146 Q232 129 252 146'));
+        return;
+      }
+      const drawSingleEye = (cx, cy, isRight) => {
+        if (state === 'wave' && isRight) {
+          ctx.strokeStyle = '#1E1722'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+          ctx.stroke(new Path2D('M212 146 Q230 130 252 145'));
+          return;
+        }
+        ctx.save();
+        ctx.translate(gxVal, gyVal);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.ellipse(cx, cy, 18, 15.5 * (1 - blink * 0.8), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2B2938';
+        ctx.beginPath(); ctx.ellipse(cx, cy, 14.5, 14 * (1 - blink * 0.8), 0, 0, Math.PI * 2); ctx.fill();
+        if (state === 'alert') {
+          ctx.fillStyle = '#FF3B5C';
+          ctx.beginPath(); ctx.arc(cx, cy + 1, 6.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const ig = ctx.createLinearGradient(cx, cy - 8, cx, cy + 12);
+          ig.addColorStop(0, '#6F7A94'); ig.addColorStop(1, '#CBD5E8');
+          ctx.fillStyle = ig;
+          ctx.beginPath(); ctx.ellipse(cx, cy + 4.5, 11.2, 8 * (1 - blink * 0.8), 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1D1B28';
+          ctx.beginPath(); ctx.arc(cx, cy + 1, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(cx - 7, cy - 5.5, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 6.5, cy + 6.5, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1F1722'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.stroke(new Path2D(isRight ? `M${cx - 18} ${cy - 8} C${cx - 8} ${cy - 19} ${cx + 14} ${cy - 19} ${cx + 25} ${cy - 9}` : `M${cx - 24} ${cy - 9} C${cx - 14} ${cy - 19} ${cx + 8} ${cy - 19} ${cx + 18} ${cy - 8}`));
+        ctx.restore();
+      };
+      drawSingleEye(160, 147, false);
+      drawSingleEye(230, 145, true);
+    }
+
+    function drawGlowOrb(ctx, x, y, r, color, op, withFlare) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(x, y, 1, x, y, r * 2.4);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.35, color);
+      g.addColorStop(1, 'rgba(255, 212, 59, 0)');
+      ctx.globalAlpha = op;
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      if (withFlare) drawOpticalFlare(ctx, x, y, 42, color, op * 0.8);
+      ctx.restore();
+    }
+
+    function drawOpticalFlare(ctx, x, y, len, color, op) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = op;
+      const fg = ctx.createLinearGradient(x - len, y, x + len, y);
+      fg.addColorStop(0, 'rgba(66,245,255,0)');
+      fg.addColorStop(0.42, color);
+      fg.addColorStop(0.5, '#FFFFFF');
+      fg.addColorStop(0.58, color);
+      fg.addColorStop(1, 'rgba(66,245,255,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.ellipse(x, y, len, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    /* ================= RENDER LOOP & CONTROLS ================= */
+    const BUB = { idle: '', wave: '✦ HI!', notice: 'SCAN', cheer: '♥ OK!', alert: '! ERR', sleep: 'Zzz' };
+
+    function renderSvgAll() {
+      document.getElementById('heroSvg').innerHTML = renderHiFiSvg(320, curState, curGx, curGy);
+      document.getElementById('svg34').innerHTML = renderHiFiSvg(34, curState, 0, 0);
+      document.getElementById('svg48').innerHTML = renderHiFiSvg(48, curState, 0, 0);
+      document.getElementById('svg20').innerHTML = renderHiFiSvg(20, curState, 0, 0);
+
+      const b = BUB[curState];
+      document.getElementById('wrapSvg').className = `char-wrap anim-svg-${curState}` + (b ? ' show-bubble' : '');
+      document.getElementById('wrapCvs').className = 'char-wrap' + (b ? ' show-bubble' : '');
+      document.getElementById('bubSvg').textContent = b;
+      document.getElementById('bubCvs').textContent = b;
+      document.getElementById('moodSvg').textContent = 'STATE: ' + curState.toUpperCase();
+      document.getElementById('moodCvs').textContent = 'STATE: ' + curState.toUpperCase();
+    }
+
+    function renderSmallCanvases(t) {
+      [['cvs34', 68], ['cvs48', 96], ['cvs20', 40]].forEach(([id, px]) => {
+        const c = document.getElementById(id);
+        if (c) drawCanvasChibi(c.getContext('2d'), px, px, t, curState, 0, 0, 0);
+      });
+    }
+
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let lastSmall = 0;
+
+    function tick(now) {
+      const t = now * 0.001;
+      // Spring-damped smooth eye tracking
+      curGx += (targetGx - curGx) * 0.14;
+      curGy += (targetGy - curGy) * 0.14;
+
+      // Natural periodic blink every 3.6s
+      const cycle = t % 3.6;
+      const blink = (cycle > 3.44 && curState === 'idle') ? Math.sin(((cycle - 3.44) / 0.16) * Math.PI) : 0;
+
+      drawCanvasChibi(heroCtx, heroCanvas.width, heroCanvas.height, t, curState, curGx, curGy, blink);
+      if (now - lastSmall > 80) {
+        renderSmallCanvases(t);
+        lastSmall = now;
+      }
+
+      const svgEyes = document.querySelector('#heroSvg .svg-eyes-g');
+      if (svgEyes) svgEyes.style.transform = `translate(${curGx.toFixed(2)}px, ${curGy.toFixed(2)}px)`;
+      requestAnimationFrame(tick);
+    }
+
+    function setState(st, btn) {
+      curState = st;
+      document.querySelectorAll('.st-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSvgAll();
+    }
+
+    function poke() {
+      const prev = curState;
+      curState = prev === 'wave' ? 'notice' : 'wave';
+      renderSvgAll();
+      setTimeout(() => { curState = prev; renderSvgAll(); }, 1500);
+    }
+
+    function toggleTint() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-tint') === 'faithful' ? 'theme' : 'faithful';
+      html.setAttribute('data-tint', next);
+      const btn = document.getElementById('tintBtn');
+      btn.textContent = next === 'faithful' ? '原图保真色' : '跟随主题色';
+      btn.classList.toggle('active', next === 'faithful');
+    }
+
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next.toUpperCase();
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (curState !== 'idle' && curState !== 'notice') { targetGx = 0; targetGy = 0; return; }
+      const nx = e.clientX / window.innerWidth;
+      const ny = e.clientY / window.innerHeight;
+      targetGx = (nx - 0.5) * 11;
+      targetGy = (ny - 0.5) * 6.5;
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSvgAll();
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

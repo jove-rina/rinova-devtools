@@ -8,6 +8,22 @@
 
 ### 新增
 
+- `DevtoolsPlugin.padding?: boolean`（默认 `true`）：`.rdt-plugin-view` 默认提供统一的四周内边距（`var(--rdt-panel-pad-y) var(--rdt-panel-pad-x)`），内置全宽/自带滚动区面板及自定义插件可通过 `padding: false` 自行控制布局边距；同步将配置面板（`.rdt-config`）与共享工具栏（`.rdt-toolbar`）的水平内边距统一为 `--rdt-panel-pad-x`。
+- 新增默认像素形象 `'bot'`（精密悬浮探针），配套 5 套内置主题 × 深浅模式联动的 `--rdt-mascot-led` 令牌（内置角色共 5 位：`bot` / `faye` / `prince` / `princess` / `cat`），并公开导出 `Mascot` / `RdtMascot`、`createMascot`、`mascotOf`、`MASCOT_AVATARS`、`MASCOT_MOODS`、`MASCOT_REACTIONS`。
+- 新增 `SegmentedTabs` / `RdtSegmentedTabs` 单行不换行胶囊轨分段页签组件（支持角标计数与可选关联面板）。
+- `Table` 工程网格升级：新增 `filterable` / `filter` / `defaultFilter` / `filterPredicate` / `onFilterChange`、`densityToggle` / `onDenseChange`（标准 34px / 高密 28px）、`batchActions`、`footer`、`columnSettingsButton`（表头最右端可见列设置图标按钮，与右键及 `Shift+F10` 并存）、拖拽列宽实时像素标尺气泡，以及 `renderDurationBar()` 导出辅助函数。
+- 全新消费端交互文档工作台（`examples/playground`）：50/50 独立分栏，覆盖总览、接入指南、全部 36 个内置组件、内置与自定义插件、API 现场调用台与实战案例，支持中英文双语、5 主题 × 深浅联动、`⌘K` 全站检索与品牌 Logo 开场动效。
+
+### 变更
+
+- 全局视觉体系升级（v2 Design Tokens）：拉开深浅表面海拔阶梯、壳层/浮层 `1px` 光学微高光 `--rdt-highlight-top`、玻璃边框 `--rdt-border-glass`、双环精确焦点 `--rdt-focus-ring`、全组件 `6px` 主题化细轨滚动条、硬件锁存感 `Toggle`、全表单统一虚线只读态、`Button` 两段式确认防跳变网格占位，以及 `JsonView` 分页定高。
+- 网络详情页重构为三段式 5 页签卡片结构（「概览」「头信息」「载荷」「响应」「重放」），集成 `SegmentedTabs`、`CodeEditor` 与内联发送重放按钮，去掉顶部冗余返回与重放按钮。
+- 设置面板重构为三大圆角分组卡片（「外观与主题」「悬浮球与像素角色」「布局与数据维护」），顶部新增中英文实时搜索过滤与 `Empty` 空态。
+
+### 移除
+
+- 移除 `DevtoolsOptions` 中已失效的 `@deprecated` 选项（`dock`、`density`、`width`、`minWidth`、`maxWidth`），移除未再使用的 `DockSide`、`DevtoolsDensity`、`DevtoolsBuiltinTheme` 类型，清理过期死 CSS 类与未使用的 i18n 文案键。
+
 - 命令面板：焦点在面板内时按 `Ctrl`/`⌘+K`（或点状态栏右端「搜索」入口）唤起，再按一次或 `Esc` 关闭并回到唤起前焦点。可搜索并执行四类条目：已注册面板（切换面板）、快捷操作（含两段式确认，与快捷操作面板同一确认与执行链路）、配置字段与设置行（只切面板、滚动定位并聚焦，绝不改值或直接执行）；网络 / 日志 / 存储等用户数据不进索引。匹配大小写不敏感、空格分词无序、全半角归一；内置条目固定可用中、英两种内置名称搜到。空输入列全部面板，有记录时列「最近使用」（≤5 条，去重倒序，持久化键 `<prefix>:command-recent`，「清除本工具数据」一并清除）。`↑`/`↓` 跨组循环移动选中、悬停即选中、点击等同回车、`Tab` 不离开浮层；打开期间切换语言关键词保留、结果原地按新语言刷新。运行中注册 / 注销面板、动作、配置字段即时刷新索引。本轮不开放自定义命令、不提供改键能力、不新增动作 hidden / disabled API。
 - 列表键盘导航：网络、存储、日志、快捷操作四个内置列表共用一套键位——列表只占一个 Tab 停靠点（roving tabindex），`↑`/`↓` 逐行（首尾停住）、`Home`/`End` 首尾、`PageUp`/`PageDown` 按屏移动；`Enter` 打开详情或执行（日志行无操作）；详情分栏时移动行使详情跟随，`Esc` 关闭详情回到原行；窄屏替换形态 `Enter` 打开详情后焦点进入返回控件。行内按钮保留自然 Tab 可达，不接管方向键。
 - `Table` 新增 `onRowFocus`（键盘在行间移动焦点后触发）与 `rowAriaLabel`（行级可读名称）属性；可点行的数据行支持完整的行级键盘导航（键位同上，排序后按视觉顺序、虚拟滚动按全量顺序移动并滚入可见，行删除 / 过滤后焦点移到相邻行）。Vue `RdtTable` 与 React `RdtTable` 同步支持这两个属性。
@@ -100,6 +116,7 @@
 - 迁移方式：不再需要缩小或侧栏展开时直接删除上述属性、事件与方法调用；需要缩小类行为的消费端自行实现（例如用 `devtools.close()` 收起面板）。依赖 `aria-label="缩小"`、`"展开"`、`"展开导航"` 的选择器需删除；`data-rdt-*` 稳定选择器不变。
 
 ### 新增
+
 - 壳层开放官方封装 `TitleBar`、`WindowControls`、`SideNav`（Vue / React 为 `RdtTitleBar`、`RdtWindowControls`、`RdtSideNav`）。标题栏左侧是探针、应用名和环境标签，中间是当前页名，右侧只放放大（还原）/ 关闭；主题不进窗口按钮组。
 - `createDevtools({ defaultCorner })` 出厂默认角为 `'bottom-left'`，同时约束首次展开停靠、悬浮球初始位置和「复位位置」的目标。
 - `Dialog` 增加 `mask`（默认 `true`，与 `modal`、`closeOnBackdrop` 独立），并可用自己的标题栏拖动。面板级对话框随面板关闭而关闭、拖拽时跟随面板；页面级对话框锚在页面上，不随面板关闭。

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>组件设计稿 · JsonView（JSON 结构树） — Rinova DevTools 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="580" fill="#07090d"/>
+  <rect width="1080" height="580" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">组件设计稿 · JsonView（JSON 结构树）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">数据展示 · 内核 JsonView · 适配器 RdtJsonView · S6 分页定高与复制防跳变</text>
+  <rect x="932" y="22" width="120" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="992.0" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">COMPONENT · DATA</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">DARK MODE · 改版视觉与状态细节</text>
+  <text x="696" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">LIGHT MODE · 浅色对照与规格</text>
+  <rect x="28" y="106" width="650" height="430" rx="10" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="38" y1="106.7" x2="668" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="46" y="134" fill="#60a5fa" font-size="11" font-weight="600">1. S6 遗留收口：分页定高树区（固定 20rem / 100% · 不足留白 · 分页条不跳移）</text>
+  <rect x="46" y="148" width="612" height="260" rx="8" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="60" y="164" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">▼ </text>
+  <text x="76" y="164" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">payload</text>
+  <text x="125" y="164" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: Object {4}</text>
+  <rect x="52" y="177" width="590" height="22" rx="4" fill="rgba(255,255,255,0.045)"/>
+  <line x1="66" y1="166" x2="66" y2="194" stroke="rgba(255,255,255,0.048)"/>
+  <text x="78" y="190" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  </text>
+  <text x="94" y="190" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">userId</text>
+  <text x="136" y="190" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: </text>
+  <text x="150" y="190" fill="#a5d6ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">&quot;usr_92a81f&quot;</text>
+  <rect x="504" y="179" width="64" height="18" rx="4" fill="rgba(63,185,80,0.13)" stroke="rgba(63,185,80,0.36)"/>
+  <text x="536" y="191" fill="#3fb950" font-size="9.5" font-weight="600" text-anchor="middle">已复制</text>
+  <rect x="574" y="179" width="64" height="18" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="606" y="191" fill="#94a3b8" font-size="9.5" text-anchor="middle">复制路径</text>
+  <line x1="66" y1="166" x2="66" y2="220" stroke="rgba(255,255,255,0.048)"/>
+  <text x="78" y="216" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  </text>
+  <text x="94" y="216" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">createdAt</text>
+  <text x="157" y="216" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: </text>
+  <text x="171" y="216" fill="#ffa657" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Date  2026-12-05 05:40:00 UTC</text>
+  <line x1="66" y1="166" x2="66" y2="246" stroke="rgba(255,255,255,0.048)"/>
+  <text x="78" y="242" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  </text>
+  <text x="94" y="242" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">error</text>
+  <text x="129" y="242" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: </text>
+  <text x="143" y="242" fill="#f85149" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Error  TimeoutError: 8000ms exceeded</text>
+  <line x1="66" y1="166" x2="66" y2="272" stroke="rgba(255,255,255,0.048)"/>
+  <text x="78" y="268" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">▼ </text>
+  <text x="94" y="268" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">items</text>
+  <text x="129" y="268" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: Array [101] (第 2/2 页：第 101 项)</text>
+  <line x1="66" y1="166" x2="66" y2="298" stroke="rgba(255,255,255,0.048)"/>
+  <text x="96" y="294" fill="#64748b" font-size="10" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">  </text>
+  <text x="112" y="294" fill="#79c0ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">100</text>
+  <text x="133" y="294" fill="#64748b" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">: </text>
+  <text x="147" y="294" fill="#a5d6ff" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">{ &quot;sku&quot;: &quot;RDT-&quot;, &quot;qty&quot;: 1 }</text>
+  <text x="352.0" y="344" fill="#64748b" font-size="10" text-anchor="middle">— 本页仅 1 项，树区定高留白以锁定底部分页条位置 —</text>
+  <rect x="650" y="158" width="4.5" height="42" rx="2.25" fill="rgba(148,163,184,0.24)"/>
+  <rect x="47" y="374" width="610" height="33" rx="7" fill="#141820"/>
+  <line x1="47" y1="374" x2="657" y2="374" stroke="rgba(255,255,255,0.095)"/>
+  <text x="60" y="395" fill="#64748b" font-size="10">共 101 项 · 每页 100 项</text>
+  <rect x="492" y="381" width="48" height="20" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)"/>
+  <text x="516" y="394" fill="#edf2f7" font-size="9.5" text-anchor="middle">上一页</text>
+  <text x="564" y="394" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">2 / 2</text>
+  <rect x="588" y="381" width="48" height="20" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.095)" opacity="0.45"/>
+  <text x="612" y="394" fill="#475569" font-size="9.5" text-anchor="middle">下一页</text>
+  <text x="46" y="434" fill="#94a3b8" font-size="11" font-weight="600">2. 交互与排版规格：</text>
+  <text x="46" y="456" fill="#64748b" font-size="10.5">• 「复制值 / 已复制 / 复制失败」三态叠层等宽占位，1200ms 自动复原并配合 aria-live 播报</text>
+  <text x="46" y="476" fill="#64748b" font-size="10.5">• 长文本（&gt;96 字或含换行，如 Error.stack）默认折叠为 3 行 + 「展开 / 收起」</text>
+  <rect x="696" y="106" width="356" height="430" rx="10" fill="#eef1f6" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="708" y="118" width="332" height="406" rx="8" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="724" y="144" fill="#111827" font-size="12" font-weight="600">Light Mode JsonView</text>
+  <rect x="724" y="162" width="300" height="180" rx="7" fill="#f1f3f7" stroke="#e2e6ee"/>
+  <text x="736" y="186" fill="#0550ae" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">▼ config: {3}</text>
+  <text x="752" y="208" fill="#0a3069" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">env: &quot;production&quot;</text>
+  <text x="752" y="230" fill="#953800" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">retries: 3</text>
+  <text x="752" y="252" fill="#8250df" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">strict: true</text>
+  <text x="752" y="274" fill="#6e7781" font-size="10.5" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">proxy: null</text>
+  <!-- Footer -->
+  <line x1="28" y1="546" x2="1052" y2="546" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="566" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="566" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

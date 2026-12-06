@@ -3,11 +3,16 @@
  * 16×16 格原画见 mascot-avatars.ts；表情按眼 / 嘴锚点叠加图层；
  * 情绪（mood）是持续状态，反应（reaction）是叠加其上的一次性动作，结束后回到当前情绪。动效全部在 mascot.less。
  */
+import { defineComponent } from './component'
 import type { DevtoolsAvatar } from '../types'
 import { AVATAR_ART, DEFAULT_AVATAR, type AvatarArt, type AvatarProp } from './mascot-avatars'
 
 export type MascotMood = 'idle' | 'happy' | 'surprised' | 'alert' | 'sleep'
 export type MascotReaction = 'hop' | 'nod' | 'notice' | 'talk' | 'wave' | 'cheer' | 'shock' | 'enter'
+
+export const MASCOT_AVATARS: readonly DevtoolsAvatar[] = ['bot', 'faye', 'prince', 'princess', 'cat']
+export const MASCOT_MOODS: readonly MascotMood[] = ['idle', 'happy', 'surprised', 'alert', 'sleep']
+export const MASCOT_REACTIONS: readonly MascotReaction[] = ['hop', 'nod', 'notice', 'talk', 'wave', 'cheer', 'shock', 'enter']
 
 export type MascotBubble =
   | 'heart'
@@ -211,7 +216,7 @@ function reveal(el: Element, shown: boolean): void {
   for (const animation of el.getAnimations?.({ subtree: true }) ?? []) animation.currentTime = 0
 }
 
-export interface Mascot {
+export interface MascotInstance {
   readonly el: SVGSVGElement
   mood(): MascotMood
   avatar(): DevtoolsAvatar
@@ -230,18 +235,34 @@ export interface MascotOptions {
   mood?: MascotMood
 }
 
-const registry = new WeakMap<Element, Mascot>()
+export interface MascotProps {
+  avatar?: DevtoolsAvatar
+  mood?: MascotMood
+  reaction?: MascotReaction | null
+  size?: number
+  shadow?: boolean
+  active?: boolean
+  interactive?: boolean
+  ariaLabel?: string
+  onClick?: (event: MouseEvent) => void
+}
 
-/** 由已挂载的 svg 取回实例（壳层用来驱动标题栏里的品牌标） */
-export function mascotOf(el: Element | null | undefined): Mascot | undefined {
-  return el ? registry.get(el) : undefined
+const registry = new WeakMap<Element, MascotInstance>()
+
+/** 由已挂载的 svg 或 Mascot 组件根节点取回实例 */
+export function mascotOf(el: Element | null | undefined): MascotInstance | undefined {
+  if (!el) return undefined
+  const direct = registry.get(el)
+  if (direct) return direct
+  const inner = el.querySelector('.rdt-mascot')
+  return inner ? registry.get(inner) : undefined
 }
 
 export function isAvatar(value: unknown): value is DevtoolsAvatar {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(AVATAR_ART, value)
 }
 
-export function createMascot(options: MascotOptions = {}): Mascot {
+export function createMascot(options: MascotOptions = {}): MascotInstance {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('class', 'rdt-mascot')
   svg.setAttribute('viewBox', `0 0 ${GRID} ${GRID}`)
@@ -359,9 +380,11 @@ export function createMascot(options: MascotOptions = {}): Mascot {
     const over = reaction ? art.reactions?.[reaction] : undefined
     const face = FACES[over?.face ?? spec?.face ?? current]
     for (const kind of EYES) setShown(eyes[kind], kind === face.eyes)
-    // 说话时额外叠上张嘴层，由 CSS 闪动成开合
+    // 说话时额外叠上张嘴层，由 CSS 闪动成开合；无嘴部原画（如 bot）保持全部隐藏
     const mouthKind = over?.mouth ?? face.mouth
-    for (const kind of MOUTHS) setShown(mouth[kind], kind === mouthKind || (!over?.mouth && kind === 'o' && reaction === 'talk'))
+    for (const kind of MOUTHS) {
+      setShown(mouth[kind], Boolean(art.mouth) && (kind === mouthKind || (!over?.mouth && kind === 'o' && reaction === 'talk')))
+    }
     setShown(lid, face.lid !== 'none')
     lid.dataset.lid = face.lid
     if (wink) setShown(wink, face.eyes === 'open' && face.lid === 'blink')
@@ -399,7 +422,7 @@ export function createMascot(options: MascotOptions = {}): Mascot {
   build()
   apply()
 
-  const mascot: Mascot = {
+  const mascot: MascotInstance = {
     el: svg as SVGSVGElement,
     mood: () => current,
     avatar: () => avatar,
@@ -432,3 +455,101 @@ export function createMascot(options: MascotOptions = {}): Mascot {
   registry.set(svg, mascot)
   return mascot
 }
+
+/** 独立可挂载的像素角色组件（Native / Vue 3 / React 18+ 共用） */
+export const Mascot = defineComponent<MascotProps, { click: MouseEvent }, HTMLElement>({
+  name: 'Mascot',
+  create(props, emit) {
+    const host = document.createElement('span')
+    host.className = 'rdt-mascot-host'
+
+    const instance = createMascot({ avatar: props.avatar, mood: props.mood })
+    const ground = document.createElement('span')
+    ground.className = 'rdt-mascot-host__ground'
+    ground.setAttribute('aria-hidden', 'true')
+
+    host.append(instance.el, ground)
+
+    let current = props
+    let prevReaction: MascotReaction | null | undefined = undefined
+
+    const triggerClick = (event: MouseEvent) => {
+      if (current.interactive) {
+        instance.react('cheer')
+      }
+      current.onClick?.(event)
+      emit('click', event)
+    }
+
+    const onHostClick = (event: MouseEvent) => {
+      if (!current.interactive && !current.onClick) return
+      triggerClick(event)
+    }
+
+    const onHostKeyDown = (event: KeyboardEvent) => {
+      if (!current.interactive && !current.onClick) return
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        host.click()
+      }
+    }
+
+    host.addEventListener('click', onHostClick)
+    host.addEventListener('keydown', onHostKeyDown)
+
+    const update = (next: MascotProps) => {
+      current = next
+      const targetAvatar = next.avatar ?? DEFAULT_AVATAR
+      if (targetAvatar !== instance.avatar()) {
+        instance.setAvatar(targetAvatar)
+      }
+      const targetMood = next.mood ?? 'idle'
+      if (targetMood !== instance.mood()) {
+        instance.setMood(targetMood)
+      }
+      if (next.reaction && next.reaction !== prevReaction) {
+        if (next.reaction === 'enter') instance.enter()
+        else instance.react(next.reaction)
+      }
+      prevReaction = next.reaction
+
+      const size = Math.max(16, next.size ?? 48)
+      host.style.setProperty('--rdt-mascot-size', `${size}px`)
+      ground.hidden = !next.shadow
+
+      if (next.active) host.dataset.active = 'true'
+      else delete host.dataset.active
+
+      const isInteractive = Boolean(next.interactive || next.onClick)
+      if (isInteractive) {
+        host.dataset.interactive = 'true'
+        host.setAttribute('role', 'button')
+        host.tabIndex = 0
+      } else {
+        delete host.dataset.interactive
+        host.removeAttribute('role')
+        host.removeAttribute('tabindex')
+      }
+
+      if (next.ariaLabel) {
+        host.setAttribute('aria-label', next.ariaLabel)
+      } else if (isInteractive) {
+        host.setAttribute('aria-label', AVATAR_ART[instance.avatar()].label)
+      } else {
+        host.removeAttribute('aria-label')
+      }
+    }
+
+    update(props)
+
+    return {
+      el: host,
+      update,
+      dispose() {
+        host.removeEventListener('click', onHostClick)
+        host.removeEventListener('keydown', onHostKeyDown)
+        instance.dispose()
+      }
+    }
+  }
+})

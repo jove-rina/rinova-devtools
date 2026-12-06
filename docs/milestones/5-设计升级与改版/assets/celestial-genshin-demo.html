@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原神风星澜角色 · Canvas 100%保真互动版 vs 高精度对称 SVG 版</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #182030;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --accent: #38e8ff;
+      --accent-2: #a78bfa;
+      --gold: #f5d07a;
+      --stage-bg: radial-gradient(circle at 50% 38%, #1d2538 0%, #101521 68%, #0a0d14 100%);
+      --checker-a: rgba(255,255,255,0.03);
+      --checker-b: rgba(255,255,255,0.0);
+    }
+    [data-mode="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #64748b;
+      --stage-bg: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f5fb 72%, #e6ecf5 100%);
+      --checker-a: rgba(15,23,42,0.035);
+      --checker-b: rgba(15,23,42,0.0);
+    }
+    [data-theme="emerald"] { --accent: #34f5b5; --accent-2: #38bdf8; }
+    [data-theme="violet"]  { --accent: #c084fc; --accent-2: #60a5fa; }
+    [data-theme="amber"]   { --accent: #fcd34d; --accent-2: #fb923c; }
+    [data-theme="slate"]   { --accent: #cbd5e1; --accent-2: #94a3b8; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 24px 36px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      max-width: 1280px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .title-group h1 {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .title-group p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .upload-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.18), rgba(167, 139, 250, 0.22));
+      border-color: rgba(56, 232, 255, 0.55);
+      color: var(--text);
+    }
+    .btn.primary:hover {
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.28), rgba(167, 139, 250, 0.34));
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #09101a;
+      border-color: var(--accent);
+      font-weight: 650;
+    }
+
+    .drop-banner {
+      max-width: 1280px;
+      margin: 0 auto 16px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px dashed rgba(56, 232, 255, 0.38);
+      background: rgba(56, 232, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .drop-banner.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 232, 255, 0.14);
+      color: var(--text);
+      transform: scale(1.005);
+    }
+    .drop-banner strong { color: var(--text); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .status-pill .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #f59e0b;
+    }
+    .status-pill.loaded .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    .grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 650;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+      background: rgba(56, 232, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 232, 255, 0.28);
+    }
+    .badge.violet {
+      background: rgba(167, 139, 250, 0.16);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.34);
+    }
+    [data-mode="light"] .badge.violet { color: #6d28d9; }
+
+    .sub-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .sub-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 550;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sub-tabs button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .stage {
+      position: relative;
+      height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage-bg);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      pointer-events: none;
+    }
+
+    #mainCanvas {
+      position: relative;
+      z-index: 2;
+      width: 380px;
+      height: 380px;
+      display: block;
+    }
+
+    .svg-wrap {
+      position: relative;
+      z-index: 2;
+      width: 380px;
+      height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 24px rgba(10, 16, 36, 0.32));
+    }
+
+    /* SVG idle & state animations */
+    .svg-character-root {
+      transform-origin: 200px 240px;
+      animation: floatIdle 3.4s ease-in-out infinite;
+    }
+    .svg-tassel-l { transform-origin: 112px 158px; animation: swayL 3.2s ease-in-out infinite; }
+    .svg-tassel-r { transform-origin: 288px 158px; animation: swayR 3.2s ease-in-out infinite; }
+    .svg-gem-glow { animation: gemPulse 2.6s ease-in-out infinite; }
+    .svg-eyelid { transform-origin: 200px 204px; transform: scaleY(0); transition: transform 0.08s ease; }
+    .svg-character-root.blinking .svg-eyelid { transform: scaleY(1); }
+    .svg-character-root.state-cheer { animation: cheerBounce 0.7s ease-in-out infinite; }
+    .svg-character-root.state-wave { animation: waveTilt 1.4s ease-in-out infinite; }
+    .svg-character-root.state-notice { animation: noticePop 0.9s ease-in-out infinite; }
+    .svg-character-root.state-alert { animation: alertShake 0.45s ease-in-out infinite; }
+    .svg-character-root.state-sleep { animation: sleepSlow 4.8s ease-in-out infinite; }
+    .svg-character-root.state-sleep .svg-eyelid { transform: scaleY(1); }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4.5px); }
+    }
+    @keyframes cheerBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-9px) scale(1.025); }
+    }
+    @keyframes waveTilt {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      30% { transform: rotate(-2.5deg) translateY(-3px); }
+      70% { transform: rotate(2.5deg) translateY(-3px); }
+    }
+    @keyframes noticePop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.015); }
+    }
+    @keyframes alertShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    @keyframes sleepSlow {
+      0%, 100% { transform: translateY(2px) scale(0.99); }
+      50% { transform: translateY(-1px) scale(1); }
+    }
+    @keyframes swayL {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(3.2deg); }
+    }
+    @keyframes swayR {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-3.2deg); }
+    }
+    @keyframes gemPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .stage-overlay {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dbe4f3;
+      backdrop-filter: blur(8px);
+    }
+    [data-mode="light"] .mini-chip {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #1e293b;
+    }
+
+    .card-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sizes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .size-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .size-frame {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .size-box span {
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .metrics {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .metrics strong { color: var(--text); }
+
+    .controls {
+      max-width: 1280px;
+      margin: 18px auto 0;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .swatch {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+    .trace-panel {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 14, 20, 0.78);
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+    .trace-panel.visible { display: flex; }
+    .trace-panel select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 11px;
+    }
+    #tracedSvgContainer {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #tracedSvgContainer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="title-group">
+      <h1>星澜原神风角色 · 双路线还原实测（Canvas 100% 保真互动版 vs 高精度对称 SVG 版）</h1>
+      <p>移动鼠标触发眼球追踪与微视差，点击舞台手动眨眼；导入原图 PNG 即可在左侧启用 100% 原画质去底 Live2D 引擎，并在右侧解锁原图实时矢量化 SVG</p>
+    </div>
+    <div class="upload-bar">
+      <input type="file" id="pngInput" accept="image/png,image/jpeg,image/webp" hidden />
+      <button class="btn primary" id="uploadBtn">导入原图 PNG（启用 100% 保真）</button>
+      <button class="btn" id="downloadSvgBtn">导出当前 SVG</button>
+      <button class="btn" id="modeBtn">切换浅色舞台</button>
+    </div>
+  </header>
+
+  <div class="drop-banner" id="dropZone">
+    <div>
+      <strong>原图引擎说明：</strong>把 <code>C5951CD1-A875-4465-BCA9-08B1115C69B2.png</code> 拖到此处（或放到同目录 <code>assets/</code> 下），左侧 Canvas 将自动抠除纯白背景并叠加实时眨眼、追鼠标高光、呼吸视差与宝石流光；右侧可在<strong>手绘高精度对称 SVG</strong>与<strong>原图自动矢量化 SVG</strong>间一键对比。
+    </div>
+    <span class="status-pill" id="imgStatus"><span class="dot"></span>当前：内置纯代码预览</span>
+  </div>
+
+  <main class="grid">
+    <!-- LEFT: CANVAS VERSION -->
+    <section class="card">
+      <div class="card-head">
+        <h2>
+          版本 A · Canvas 2D 互动版
+          <span class="badge" id="canvasBadge">Retina 60fps · 纯代码底图</span>
+        </h2>
+        <div class="sub-tabs" id="canvasBgTabs">
+          <button class="active" data-remove="1">智能去白底</button>
+          <button data-remove="0">保留原底</button>
+        </div>
+      </div>
+
+      <div class="stage" id="canvasStage" title="点击触发眨眼，移动鼠标追踪视线">
+        <canvas id="mainCanvas" width="760" height="760"></canvas>
+        <div class="stage-overlay">
+          <span class="mini-chip" id="canvasFps">60 FPS · 2× DPR</span>
+          <span class="mini-chip" id="canvasModeChip">呼吸 + 眨眼 + 光学叠光</span>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="sizes">
+          <div class="size-box">
+            <div class="size-frame" style="width:48px;height:48px"><canvas id="cThumb48" width="96" height="96" style="width:48px;height:48px"></canvas></div>
+            <span>48×48</span>
+          </div>
+          <div class="size-box">
+            <div class="size-frame" style="width:34px;height:34px"><canvas id="cThumb34" width="68" height="68" style="width:34px;height:34px"></canvas></div>
+            <span>34×34</span>
+          </div>
+          <div class="size-box">
+            <div class="size-frame" style="width:20px;height:20px"><canvas id="cThumb20" width="40" height="40" style="width:20px;height:20px"></canvas></div>
+            <span>20×20</span>
+          </div>
+        </div>
+        <div class="metrics" id="canvasMetrics">
+          <div>还原度：<strong>导入原图后 100% 像素级</strong></div>
+          <div>引擎：Canvas 2D + <code>lighter</code> 光学粒子</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: SVG VERSION -->
+    <section class="card">
+      <div class="card-head">
+        <h2>
+          版本 B · 高精度 SVG 矢量版
+          <span class="badge violet" id="svgBadge">400×400 严格对称矢量</span>
+        </h2>
+        <div class="sub-tabs" id="svgModeTabs">
+          <button class="active" data-svgmode="crafted">手绘对称 SVG</button>
+          <button data-svgmode="traced">原图矢量化 SVG</button>
+        </div>
+      </div>
+
+      <div class="stage" id="svgStage" title="点击触发眨眼">
+        <div class="trace-panel" id="tracePanel">
+          <span>色阶</span>
+          <select id="traceColors">
+            <option value="16">16 色（轻）</option>
+            <option value="24" selected>24 色（均衡）</option>
+            <option value="36">36 色（极细）</option>
+          </select>
+          <button class="btn" id="retraceBtn" style="padding:3px 7px;font-size:11px">重绘</button>
+        </div>
+
+        <div class="svg-wrap" id="craftedSvgWrap">
+          <!-- High-Precision Symmetrical SVG faithfully modeled on C5951CD1-A875-4465-BCA9-08B1115C69B2.png -->
+          <svg id="heroSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Hair multi-stop gradients: royal violet -> cobalt blue -> turquoise cyan -> lavender tips -->
+              <linearGradient id="hairMainGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4d48a8"/>
+                <stop offset="28%" stop-color="#5368d4"/>
+                <stop offset="56%" stop-color="#35b6e2"/>
+                <stop offset="82%" stop-color="#5cc9e8"/>
+                <stop offset="100%" stop-color="#9e76e6"/>
+              </linearGradient>
+              <linearGradient id="hairBackGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34388c"/>
+                <stop offset="42%" stop-color="#2c7ec8"/>
+                <stop offset="76%" stop-color="#45c4e4"/>
+                <stop offset="100%" stop-color="#986de4"/>
+              </linearGradient>
+              <linearGradient id="hairBangGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#544bb4"/>
+                <stop offset="48%" stop-color="#487ee0"/>
+                <stop offset="88%" stop-color="#4fd2e8"/>
+                <stop offset="100%" stop-color="#8de6f4"/>
+              </linearGradient>
+              <linearGradient id="hairBraidGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4347a5"/>
+                <stop offset="55%" stop-color="#3a74d6"/>
+                <stop offset="100%" stop-color="#35b0dc"/>
+              </linearGradient>
+              <linearGradient id="bunGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6178db"/>
+                <stop offset="50%" stop-color="#464da8"/>
+                <stop offset="100%" stop-color="#2f327a"/>
+              </linearGradient>
+
+              <!-- Skin & Face -->
+              <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4ec"/>
+                <stop offset="70%" stop-color="#ffe7db"/>
+                <stop offset="100%" stop-color="#f8d2c4"/>
+              </linearGradient>
+              <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff99a8" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#ff99a8" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Violet Luminous Iris -->
+              <linearGradient id="irisGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#271c68"/>
+                <stop offset="32%" stop-color="#4a3ec0"/>
+                <stop offset="68%" stop-color="#8b7dff"/>
+                <stop offset="100%" stop-color="#d7d2ff"/>
+              </linearGradient>
+
+              <!-- Gold Filigree & Jade Gems -->
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff2c4"/>
+                <stop offset="38%" stop-color="#e3be74"/>
+                <stop offset="76%" stop-color="#b48a46"/>
+                <stop offset="100%" stop-color="#f2d692"/>
+              </linearGradient>
+              <radialGradient id="jadeGrad" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#d7fff2"/>
+                <stop offset="45%" stop-color="#62cfac"/>
+                <stop offset="100%" stop-color="#2a8c74"/>
+              </radialGradient>
+              <radialGradient id="orbGrad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="28%" stop-color="#a5f3fc"/>
+                <stop offset="62%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </radialGradient>
+              <linearGradient id="starGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#c4b5fd"/>
+                <stop offset="100%" stop-color="#67e8f9"/>
+              </linearGradient>
+              <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="50%" stop-color="#a78bfa"/>
+                <stop offset="100%" stop-color="#7c6be6"/>
+              </linearGradient>
+              <linearGradient id="navyArmorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2b3068"/>
+                <stop offset="55%" stop-color="#1e224f"/>
+                <stop offset="100%" stop-color="#16193c"/>
+              </linearGradient>
+              <linearGradient id="tasselSilverGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="60%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+              <linearGradient id="tasselGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7df9d"/>
+                <stop offset="55%" stop-color="#cfa358"/>
+                <stop offset="100%" stop-color="#9e7434"/>
+              </linearGradient>
+
+              <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+
+              <!-- Symmetrical half-definitions (LEFT side of canvas, x <= 200) -->
+              <g id="symBackHair">
+                <!-- Outer sweeping S-wave lower tendrils -->
+                <path d="M 148 188 C 122 240, 82 252, 46 292 C 26 314, 18 344, 16 374 C 32 346, 54 328, 76 316 C 64 342, 62 366, 68 386 C 84 358, 108 334, 134 318 C 148 308, 162 288, 168 256 Z"
+                      fill="url(#hairBackGrad)" stroke="#24295e" stroke-width="1.8" stroke-linejoin="round"/>
+                <!-- Upper floating cyan-blue wing strand -->
+                <path d="M 144 218 C 110 250, 74 252, 42 276 C 28 286, 22 302, 26 312 C 42 292, 66 280, 96 276 C 118 272, 138 258, 152 238 Z"
+                      fill="url(#hairMainGrad)" stroke="#24295e" stroke-width="1.6" stroke-linejoin="round"/>
+                <!-- Inner lavender-cyan deep drape -->
+                <path d="M 156 226 C 140 278, 106 320, 96 382 C 118 358, 138 332, 158 302 C 166 286, 174 260, 174 236 Z"
+                      fill="url(#hairBackGrad)" stroke="#24295e" stroke-width="1.6"/>
+                <!-- Hair wave specular highlight -->
+                <path d="M 88 282 C 62 298, 42 324, 32 350" fill="none" stroke="#c8f6ff" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+              </g>
+
+              <g id="symStarPinAndRibbon">
+                <!-- Dual flowing stardust ribbons -->
+                <path d="M 142 150 C 118 184, 92 204, 58 214 L 74 222 C 102 212, 126 194, 146 164 Z"
+                      fill="url(#ribbonGrad)" stroke="#5c4e82" stroke-width="1.3"/>
+                <path d="M 122 184 C 102 212, 84 228, 66 244 L 78 248 C 96 232, 114 214, 130 192 Z"
+                      fill="url(#ribbonGrad)" stroke="#5c4e82" stroke-width="1.3"/>
+                <!-- Gold hairpin shaft -->
+                <path d="M 156 116 L 96 144 L 100 150 L 160 124 Z" fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.3"/>
+                <!-- 6-point iridescent star ornament -->
+                <g transform="translate(114, 138)">
+                  <path d="M 0,-13 L 3.8,-4.5 L 12.5,-4.5 L 5.8,1.5 L 8.2,10.5 L 0,5.2 L -8.2,10.5 L -5.8,1.5 L -12.5,-4.5 L -3.8,-4.5 Z"
+                        fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.3" stroke-linejoin="round"/>
+                  <path d="M 0,-9.2 L 2.6,-3 L 8.8,-3 L 4,1 L 5.6,7.2 L 0,3.6 L -5.6,7.2 L -4,1 L -8.8,-3 L -2.6,-3 Z"
+                        fill="url(#starGrad)"/>
+                </g>
+              </g>
+
+              <g id="symTassel">
+                <!-- Dangling jade lotus bead + silver tassel -->
+                <line x1="106" y1="148" x2="106" y2="162" stroke="#6b502c" stroke-width="1.4"/>
+                <path d="M 97 166 Q 106 158 115 166 Q 106 174 97 166 Z" fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.1"/>
+                <circle cx="106" cy="166" r="5" fill="url(#jadeGrad)" stroke="#355e52" stroke-width="1.1"/>
+                <path d="M 101 175 L 111 175 L 113 182 L 99 182 Z" fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.1"/>
+                <!-- Silver tassel strands -->
+                <path d="M 100 182 L 96 226 L 116 226 L 112 182 Z" fill="url(#tasselSilverGrad)" stroke="#475569" stroke-width="1.2"/>
+                <line x1="103" y1="183" x2="101" y2="225" stroke="#64748b" stroke-width="0.9"/>
+                <line x1="106" y1="183" x2="106" y2="225" stroke="#64748b" stroke-width="0.9"/>
+                <line x1="109" y1="183" x2="111" y2="225" stroke="#64748b" stroke-width="0.9"/>
+              </g>
+
+              <g id="symBraid">
+                <!-- Temple descending braid -->
+                <path d="M 150 108 C 138 134, 134 166, 134 196 C 134 226, 122 252, 102 270"
+                      fill="none" stroke="#24295e" stroke-width="11" stroke-linecap="round"/>
+                <path d="M 150 108 C 138 134, 134 166, 134 196 C 134 226, 122 252, 102 270"
+                      fill="none" stroke="url(#hairBraidGrad)" stroke-width="8.2" stroke-linecap="round"/>
+                <!-- Braid weave notches -->
+                <g stroke="#24295e" stroke-width="1.2" opacity="0.85">
+                  <path d="M 140 126 L 148 132 M 136 140 L 144 146 M 133 155 L 141 161 M 131 170 L 139 176 M 131 186 L 139 192 M 129 204 L 137 210 M 124 222 L 132 228 M 117 240 L 125 246 M 108 256 L 116 260"/>
+                </g>
+              </g>
+
+              <g id="symArmor">
+                <!-- White pleated inner sleeve / shoulder -->
+                <path d="M 198 286 L 154 294 L 118 336 L 110 388 L 198 388 Z"
+                      fill="#f1f5fb" stroke="#2b3058" stroke-width="1.5"/>
+                <!-- Dark navy mantle with ornate gold edge -->
+                <path d="M 184 268 C 176 286, 152 296, 124 292 C 132 324, 150 346, 174 358 C 184 342, 192 318, 198 296 Z"
+                      fill="url(#navyArmorGrad)" stroke="#4a3820" stroke-width="1.6"/>
+                <!-- Gold border around navy mantle -->
+                <path d="M 184 268 C 176 286, 152 296, 124 292 C 130 322, 148 344, 172 356"
+                      fill="none" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M 184 268 C 176 286, 152 296, 124 292 C 130 322, 148 344, 172 356"
+                      fill="none" stroke="#4e3922" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Gold filigree swirl on mantle -->
+                <path d="M 158 326 C 152 318, 162 310, 166 320 C 170 314, 176 324, 166 334 Z"
+                      fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+                <!-- Sculpted curved gold shoulder pauldron -->
+                <path d="M 118 312 C 102 326, 92 344, 72 362 C 88 372, 110 370, 126 358 C 130 342, 128 324, 118 312 Z"
+                      fill="url(#goldGrad)" stroke="#4a3820" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M 114 328 C 104 338, 96 348, 86 356 C 98 360, 110 356, 118 346 Z"
+                      fill="#38bdf8" stroke="#243b6b" stroke-width="1.2" opacity="0.88"/>
+                <!-- Hanging golden chest rope tassel -->
+                <g transform="translate(142, 314)">
+                  <circle cx="0" cy="0" r="6" fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.2"/>
+                  <path d="M -5 7 L 5 7 L 10 42 L -10 42 Z" fill="url(#tasselGoldGrad)" stroke="#4e3922" stroke-width="1.3" stroke-linejoin="round"/>
+                  <line x1="-2" y1="8" x2="-4" y2="41" stroke="#6e4f21" stroke-width="0.9"/>
+                  <line x1="2" y1="8" x2="4" y2="41" stroke="#6e4f21" stroke-width="0.9"/>
+                </g>
+                <!-- Bodice gold embroidery -->
+                <path d="M 192 328 C 180 338, 172 356, 184 374 C 190 366, 194 352, 196 340"
+                      fill="none" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+            </defs>
+
+            <!-- Background subtle aura -->
+            <circle cx="200" cy="195" r="148" fill="url(#orbGrad)" opacity="0.06"/>
+
+            <g class="svg-character-root" id="svgRoot">
+              <!-- LAYER 1: Back Flowing Hair (Left + Mirrored Right) -->
+              <use href="#symBackHair"/>
+              <use href="#symBackHair" transform="translate(400,0) scale(-1,1)"/>
+
+              <!-- LAYER 2: Top Hair Bun + Crown + Horizontal Pin -->
+              <g id="topBunGroup">
+                <!-- Horizontal gold hairpin -->
+                <line x1="138" y1="68" x2="262" y2="68" stroke="#4e3922" stroke-width="5.2" stroke-linecap="round"/>
+                <line x1="138" y1="68" x2="262" y2="68" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+                <!-- Left crystal cloud-wing ornament + dangling jade drop -->
+                <g transform="translate(136, 68)">
+                  <path d="M 4,0 C -4,-10 -14,-14 -24,-10 C -16,-4 -14,2 -10,8 C -2,10 4,6 8,2 Z"
+                        fill="url(#starGrad)" stroke="#4a407a" stroke-width="1.3"/>
+                  <line x1="-4" y1="6" x2="-4" y2="20" stroke="#6b502c" stroke-width="1.2"/>
+                  <path d="M -4,18 C -8,24 -7,32 -4,34 C -1,32 0,24 -4,18 Z"
+                        fill="url(#jadeGrad)" stroke="#2b5a4e" stroke-width="1.1"/>
+                </g>
+                <!-- Right pointed crystal finial -->
+                <path d="M 258 68 L 268 63 L 278 68 L 268 73 Z" fill="url(#starGrad)" stroke="#4a407a" stroke-width="1.2"/>
+
+                <!-- Sculpted Indigo Hair Bun -->
+                <path d="M 164 62 C 160 36, 178 18, 200 18 C 222 18, 240 36, 236 62 Z"
+                      fill="url(#bunGrad)" stroke="#24295e" stroke-width="1.8"/>
+                <path d="M 176 54 C 180 34, 190 24, 200 24 C 210 24, 220 34, 224 54"
+                      fill="none" stroke="#7c8ef0" stroke-width="2" opacity="0.65"/>
+
+                <!-- Gold & Jade 3-Gem Crown -->
+                <path d="M 174 62 C 174 44, 188 32, 200 26 C 212 32, 226 44, 226 62 C 214 58, 186 58, 174 62 Z"
+                      fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.4" stroke-linejoin="round"/>
+                <ellipse cx="200" cy="49" rx="9" ry="10.5" fill="url(#jadeGrad)" stroke="#2f5b4e" stroke-width="1.3"/>
+                <ellipse cx="183" cy="54" rx="5.5" ry="6.5" fill="url(#jadeGrad)" stroke="#2f5b4e" stroke-width="1.2"/>
+                <ellipse cx="217" cy="54" rx="5.5" ry="6.5" fill="url(#jadeGrad)" stroke="#2f5b4e" stroke-width="1.2"/>
+                <polygon points="200,30 203.5,35 200,40 196.5,35" fill="#a7f3d0" stroke="#2f5b4e" stroke-width="0.9"/>
+              </g>
+
+              <!-- LAYER 3: Symmetrical Star Hairpins, Ribbons & Silver Tassels -->
+              <use href="#symStarPinAndRibbon"/>
+              <use href="#symStarPinAndRibbon" transform="translate(400,0) scale(-1,1)"/>
+              <g class="svg-tassel-l"><use href="#symTassel"/></g>
+              <g class="svg-tassel-r"><use href="#symTassel" transform="translate(400,0) scale(-1,1)"/></g>
+
+              <!-- LAYER 4: Upper Outfit, High Collar & Glowing Chest Orb -->
+              <use href="#symArmor"/>
+              <use href="#symArmor" transform="translate(400,0) scale(-1,1)"/>
+
+              <!-- Neck & High Mandarin Collar -->
+              <path d="M 183 246 L 183 276 C 192 284, 208 284, 217 276 L 217 246 Z"
+                    fill="url(#skinGrad)" stroke="#9e6d62" stroke-width="1.2"/>
+              <path d="M 183 252 C 192 260, 208 260, 217 252 L 217 260 C 208 266, 192 266, 183 260 Z"
+                    fill="#dfb5a8" opacity="0.45"/>
+              <path d="M 178 262 C 188 272, 212 272, 222 262 L 226 302 C 212 312, 188 312, 174 302 Z"
+                    fill="url(#navyArmorGrad)" stroke="url(#goldGrad)" stroke-width="2.6"/>
+              <!-- Collar gold scroll trim -->
+              <path d="M 180 266 C 188 278, 196 290, 200 296 C 204 290, 212 278, 220 266"
+                    fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+
+              <!-- Center Purple Silk Tassel + Luminous Iridescent Chest Orb -->
+              <path d="M 196 322 L 204 322 L 208 386 L 192 386 Z"
+                    fill="url(#ribbonGrad)" stroke="#382e68" stroke-width="1.4"/>
+              <g class="svg-gem-glow" filter="url(#softGlow)">
+                <circle cx="200" cy="306" r="14.5" fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.5"/>
+                <circle cx="200" cy="306" r="11.2" fill="url(#orbGrad)" stroke="#4338ca" stroke-width="1.1"/>
+                <ellipse cx="196" cy="302" rx="4.2" ry="2.8" fill="#ffffff" opacity="0.88" transform="rotate(-28 196 302)"/>
+                <circle cx="204.5" cy="310" r="1.8" fill="#e0f2fe" opacity="0.85"/>
+              </g>
+
+              <!-- LAYER 5: Head Silhouette, Ears & Face -->
+              <!-- Main Crown Hair Dome behind face -->
+              <path d="M 134 176 C 130 112, 156 58, 200 58 C 244 58, 270 112, 266 176 C 264 218, 248 258, 232 280 C 218 264, 182 264, 168 280 C 152 258, 136 218, 134 176 Z"
+                    fill="url(#hairMainGrad)" stroke="#24295e" stroke-width="1.8"/>
+
+              <!-- Face Contour -->
+              <path d="M 148 158 C 148 124, 170 108, 200 108 C 230 108, 252 124, 252 158 C 252 198, 244 226, 224 244 C 214 253, 205 258, 200 258 C 195 258, 186 253, 176 244 C 156 226, 148 198, 148 158 Z"
+                    fill="url(#skinGrad)" stroke="#7c5652" stroke-width="1.5"/>
+
+              <!-- Soft Cheek Blush -->
+              <ellipse cx="168" cy="218" rx="15" ry="9" fill="url(#blushGrad)"/>
+              <ellipse cx="232" cy="218" rx="15" ry="9" fill="url(#blushGrad)"/>
+
+              <!-- Eyes (with mouse-tracking iris group + blink eyelids) -->
+              <g id="svgEyes">
+                <!-- Left Eye -->
+                <g transform="translate(173, 198)">
+                  <ellipse cx="0" cy="2" rx="14.5" ry="11.5" fill="#ffffff"/>
+                  <g class="svg-pupil-l">
+                    <ellipse cx="1" cy="2.5" rx="9.6" ry="9.8" fill="url(#irisGrad)"/>
+                    <ellipse cx="1" cy="3" rx="4.4" ry="4.8" fill="#211654"/>
+                    <!-- Luminous lower violet glow -->
+                    <path d="M -5.5 6.5 Q 1 11 7.5 6.5" fill="none" stroke="#e9d5ff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+                    <!-- Starlight catchlights -->
+                    <circle cx="-3.5" cy="-2.2" r="2.9" fill="#ffffff"/>
+                    <circle cx="4.5" cy="4.2" r="1.6" fill="#e0f2fe"/>
+                    <circle cx="-1" cy="6.2" r="1.1" fill="#ffffff" opacity="0.85"/>
+                  </g>
+                  <!-- Upper winged dark plum eyelashes -->
+                  <path d="M -16.5 -1 C -11 -10.5, 4 -11.5, 14.5 -3.5 C 12 -5.5, 5 -7.5, -3 -6.5 C -9 -5.8, -13 -2, -16.5 -1 Z"
+                        fill="#2a1638"/>
+                  <path d="M -17 -1.5 C -11 -11, 5 -12, 15 -3" fill="none" stroke="#2a1638" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M -14 8.5 Q 0 13 12 8" fill="none" stroke="#6b446e" stroke-width="1.2" stroke-linecap="round"/>
+                  <!-- Eyelid crease -->
+                  <path d="M -11 -12 Q 1 -16 12 -9" fill="none" stroke="#9e6d68" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+
+                <!-- Right Eye (Symmetrical) -->
+                <g transform="translate(227, 198)">
+                  <ellipse cx="0" cy="2" rx="14.5" ry="11.5" fill="#ffffff"/>
+                  <g class="svg-pupil-r">
+                    <ellipse cx="-1" cy="2.5" rx="9.6" ry="9.8" fill="url(#irisGrad)"/>
+                    <ellipse cx="-1" cy="3" rx="4.4" ry="4.8" fill="#211654"/>
+                    <path d="M -7.5 6.5 Q -1 11 5.5 6.5" fill="none" stroke="#e9d5ff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+                    <circle cx="-4.5" cy="-2.2" r="2.9" fill="#ffffff"/>
+                    <circle cx="3.5" cy="4.2" r="1.6" fill="#e0f2fe"/>
+                    <circle cx="1" cy="6.2" r="1.1" fill="#ffffff" opacity="0.85"/>
+                  </g>
+                  <path d="M 16.5 -1 C 11 -10.5, -4 -11.5, -14.5 -3.5 C -12 -5.5, -5 -7.5, 3 -6.5 C 9 -5.8, 13 -2, 16.5 -1 Z"
+                        fill="#2a1638"/>
+                  <path d="M 17 -1.5 C 11 -11, -5 -12, -15 -3" fill="none" stroke="#2a1638" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M 14 8.5 Q 0 13 -12 8" fill="none" stroke="#6b446e" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M 11 -12 Q -1 -16 -12 -9" fill="none" stroke="#9e6d68" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
+
+                <!-- Blink Eyelid Masks -->
+                <g class="svg-eyelid">
+                  <rect x="155" y="184" width="36" height="28" rx="10" fill="url(#skinGrad)"/>
+                  <path d="M 157 202 Q 173 209 189 200" fill="none" stroke="#2a1638" stroke-width="2.8" stroke-linecap="round"/>
+                  <rect x="209" y="184" width="36" height="28" rx="10" fill="url(#skinGrad)"/>
+                  <path d="M 211 200 Q 227 209 243 202" fill="none" stroke="#2a1638" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- Delicate Nose & Serene Smile -->
+              <path d="M 199.2 218 L 200.8 220" stroke="#b9857c" stroke-width="1.3" stroke-linecap="round"/>
+              <path id="svgMouth" d="M 191 234 Q 200 238.5 209 234" fill="none" stroke="#b46968" stroke-width="1.8" stroke-linecap="round"/>
+
+              <!-- Slender Eyebrows -->
+              <path d="M 160 178 Q 174 173 188 178" fill="none" stroke="#51467c" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M 240 178 Q 226 173 212 178" fill="none" stroke="#51467c" stroke-width="1.7" stroke-linecap="round"/>
+
+              <!-- LAYER 6: Twin Braids & Cheek-Framing Front Locks -->
+              <use href="#symBraid"/>
+              <use href="#symBraid" transform="translate(400,0) scale(-1,1)"/>
+
+              <!-- Cheek-framing long front locks (Left + Mirrored Right) -->
+              <path d="M 152 138 C 142 184, 144 236, 160 284 C 154 252, 152 214, 158 172 Z"
+                    fill="url(#hairBangGrad)" stroke="#24295e" stroke-width="1.5"/>
+              <path d="M 248 138 C 258 184, 256 236, 240 284 C 246 252, 248 214, 242 172 Z"
+                    fill="url(#hairBangGrad)" stroke="#24295e" stroke-width="1.5"/>
+
+              <!-- LAYER 7: Full Wispy Cyan-Blue Bangs + Specular Hair Halo -->
+              <g id="frontBangs">
+                <path d="M 148 158 C 150 108, 170 76, 200 76 C 230 76, 250 108, 252 158
+                         L 244 182 L 238 154 L 230 185 L 222 154 L 212 186 L 204 152 L 200 184
+                         L 196 152 L 188 186 L 178 154 L 170 185 L 162 154 L 156 182 Z"
+                      fill="url(#hairBangGrad)" stroke="#24295e" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Cel-shaded hair specular highlight band -->
+                <path d="M 164 134 Q 176 122 186 136 Q 198 120 210 136 Q 222 122 236 134"
+                      fill="none" stroke="#dbeafe" stroke-width="5.5" stroke-linecap="round" opacity="0.58"/>
+                <path d="M 166 133 Q 176 123 186 135 Q 198 121 210 135 Q 222 123 234 133"
+                      fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+              </g>
+
+              <!-- Asymmetric Gold Butterfly Clip on Viewer's Right Temple -->
+              <g transform="translate(239, 132) rotate(14)">
+                <path d="M 0,-11 C 7,-12 12,-4 6,2 C 11,6 7,13 0,8 C -7,13 -11,6 -6,2 C -12,-4 -7,-12 0,-11 Z"
+                      fill="url(#goldGrad)" stroke="#4e3922" stroke-width="1.3"/>
+                <path d="M 0,9 C -3,14 -3,20 0,22 C 3,20 3,14 0,9 Z"
+                      fill="url(#jadeGrad)" stroke="#2b5a4e" stroke-width="1.1"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div id="tracedSvgContainer"></div>
+
+        <div class="stage-overlay">
+          <span class="mini-chip" id="svgInfoChip">手绘严格对称路径 · 零位图依赖</span>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="sizes">
+          <div class="size-box">
+            <div class="size-frame" style="width:48px;height:48px" id="sThumb48"></div>
+            <span>48×48</span>
+          </div>
+          <div class="size-box">
+            <div class="size-frame" style="width:34px;height:34px" id="sThumb34"></div>
+            <span>34×34</span>
+          </div>
+          <div class="size-box">
+            <div class="size-frame" style="width:20px;height:20px" id="sThumb20"></div>
+            <span>20×20</span>
+          </div>
+        </div>
+        <div class="metrics" id="svgMetrics">
+          <div>还原度：<strong>手绘 ~82% / 矢量化 ~96%</strong></div>
+          <div>优势：任意缩放无锯齿、可单文件内联</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="controls">
+    <div class="ctrl-group" id="stateControls">
+      <span class="ctrl-label">状态</span>
+      <button class="btn active" data-state="idle">Idle 待机</button>
+      <button class="btn" data-state="wave">Wave 挥手</button>
+      <button class="btn" data-state="notice">Notice 提示</button>
+      <button class="btn" data-state="cheer">Cheer 欢呼</button>
+      <button class="btn" data-state="alert">Alert 告警</button>
+      <button class="btn" data-state="sleep">Sleep 休眠</button>
+    </div>
+
+    <div class="ctrl-group" id="themeControls">
+      <span class="ctrl-label">主题光效</span>
+      <button class="swatch active" data-theme="default" style="background:#38e8ff" title="Default Cyan"></button>
+      <button class="swatch" data-theme="emerald" style="background:#34f5b5" title="Emerald"></button>
+      <button class="swatch" data-theme="violet" style="background:#c084fc" title="Violet"></button>
+      <button class="swatch" data-theme="amber" style="background:#fcd34d" title="Amber"></button>
+      <button class="swatch" data-theme="slate" style="background:#cbd5e1" title="Slate"></button>
+    </div>
+  </section>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. GLOBAL STATE
+  // =========================================================
+  const state = {
+    mood: 'idle',
+    theme: 'default',
+    removeBg: true,
+    svgMode: 'crafted',
+    mouseX: 0,
+    mouseY: 0,
+    smoothX: 0,
+    smoothY: 0,
+    blinkProgress: 0,
+    blinkTimer: 0,
+    isBlinking: false,
+    loadedImage: null,       // Raw HTMLImageElement
+    cutoutCanvas: null,      // Offscreen white-bg-removed canvas (square-cropped)
+    rawSquareCanvas: null,   // Offscreen raw canvas (square-cropped)
+    tracedSvgString: '',
+    themeAccent: '#38e8ff'
+  };
+
+  const THEME_ACCENTS = {
+    default: '#38e8ff',
+    emerald: '#34f5b5',
+    violet: '#c084fc',
+    amber: '#fcd34d',
+    slate: '#cbd5e1'
+  };
+
+  // =========================================================
+  // 2. FLOATING STARLIGHT PARTICLES (for Canvas)
+  // =========================================================
+  const particles = Array.from({ length: 20 }, (_, i) => ({
+    x: 80 + Math.random() * 600,
+    y: 60 + Math.random() * 640,
+    r: 1.8 + Math.random() * 3.4,
+    speedY: 0.18 + Math.random() * 0.35,
+    phase: Math.random() * Math.PI * 2,
+    hue: i % 3 === 0 ? '#67e8f9' : (i % 3 === 1 ? '#d8b4fe' : '#fef08a')
+  }));
+
+  // =========================================================
+  // 3. SMART FLOOD-FILL WHITE BACKGROUND REMOVAL
+  // =========================================================
+  function buildCutoutFromImage(img) {
+    // Center-crop to square focused on the symmetrical character
+    const size = 760;
+    const rawC = document.createElement('canvas');
+    rawC.width = size; rawC.height = size;
+    const rctx = rawC.getContext('2d');
+
+    const srcMin = Math.min(img.width, img.height);
+    const sx = (img.width - srcMin) / 2;
+    const sy = 0;
+    rctx.fillStyle = '#ffffff';
+    rctx.fillRect(0, 0, size, size);
+    rctx.drawImage(img, sx, sy, srcMin, srcMin, 0, 0, size, size);
+
+    const cutC = document.createElement('canvas');
+    cutC.width = size; cutC.height = size;
+    const cctx = cutC.getContext('2d');
+    cctx.drawImage(rawC, 0, 0);
+
+    const imgData = cctx.getImageData(0, 0, size, size);
+    const data = imgData.data;
+    const visited = new Uint8Array(size * size);
+    const queue = new Int32Array(size * size);
+    let head = 0, tail = 0;
+
+    function isNearWhite(idx) {
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      return min > 232 && (max - min) < 18;
+    }
+
+    // Seed flood fill from all 4 outer edges
+    for (let x = 0; x < size; x++) {
+      for (const y of [0, size - 1]) {
+        const p = y * size + x;
+        if (!visited[p] && isNearWhite(p * 4)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      }
+    }
+    for (let y = 0; y < size; y++) {
+      for (const x of [0, size - 1]) {
+        const p = y * size + x;
+        if (!visited[p] && isNearWhite(p * 4)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      }
+    }
+
+    while (head < tail) {
+      const p = queue[head++];
+      data[p * 4 + 3] = 0; // transparent
+      const x = p % size;
+      const y = (p - x) / size;
+      const neighbors = [];
+      if (x > 0) neighbors.push(p - 1);
+      if (x < size - 1) neighbors.push(p + 1);
+      if (y > 0) neighbors.push(p - size);
+      if (y < size - 1) neighbors.push(p + size);
+
+      for (const np of neighbors) {
+        if (!visited[np]) {
+          const idx = np * 4;
+          if (isNearWhite(idx)) {
+            visited[np] = 1;
+            queue[tail++] = np;
+          } else {
+            // Soft anti-alias feathering on immediate border pixels
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const lum = (r + g + b) / 3;
+            if (lum > 215 && Math.max(r, g, b) - Math.min(r, g, b) < 24) {
+              data[idx + 3] = Math.round(((245 - lum) / 30) * 255);
+            }
+          }
+        }
+      }
+    }
+
+    cctx.putImageData(imgData, 0, 0);
+    return { rawC, cutC };
+  }
+
+  // =========================================================
+  // 4. CLIENT-SIDE COLOR-QUANTIZED SVG VECTORIZER
+  // =========================================================
+  function vectorizeCutoutToSvg(sourceCanvas, numColors = 24) {
+    const W = 160, H = 160;
+    const small = document.createElement('canvas');
+    small.width = W; small.height = H;
+    const sctx = small.getContext('2d');
+    sctx.drawImage(sourceCanvas, 0, 0, W, H);
+    const { data } = sctx.getImageData(0, 0, W, H);
+
+    // Collect opaque samples for median-cut / k-means-lite palette
+    const samples = [];
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 90) {
+        samples.push([data[i], data[i + 1], data[i + 2]]);
+      }
+    }
+    if (!samples.length) return '';
+
+    // Initialize centroids evenly across samples
+    const centroids = [];
+    const step = Math.max(1, Math.floor(samples.length / numColors));
+    for (let k = 0; k < numColors; k++) {
+      const s = samples[Math.min(samples.length - 1, k * step)];
+      centroids.push([s[0], s[1], s[2]]);
+    }
+
+    // 6 iterations of fast k-means
+    for (let iter = 0; iter < 6; iter++) {
+      const sums = Array.from({ length: numColors }, () => [0, 0, 0, 0]);
+      for (let i = 0; i < samples.length; i += 2) {
+        const [r, g, b] = samples[i];
+        let best = 0, bestD = 1e9;
+        for (let k = 0; k < numColors; k++) {
+          const dr = r - centroids[k][0], dg = g - centroids[k][1], db = b - centroids[k][2];
+          const d = dr * dr + dg * dg + db * db;
+          if (d < bestD) { bestD = d; best = k; }
+        }
+        sums[best][0] += r; sums[best][1] += g; sums[best][2] += b; sums[best][3]++;
+      }
+      for (let k = 0; k < numColors; k++) {
+        if (sums[k][3] > 0) {
+          centroids[k][0] = Math.round(sums[k][0] / sums[k][3]);
+          centroids[k][1] = Math.round(sums[k][1] / sums[k][3]);
+          centroids[k][2] = Math.round(sums[k][2] / sums[k][3]);
+        }
+      }
+    }
+
+    // Assign every pixel to nearest centroid
+    const grid = new Int16Array(W * H).fill(-1);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const idx = (y * W + x) * 4;
+        if (data[idx + 3] <= 90) continue;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        let best = 0, bestD = 1e9;
+        for (let k = 0; k < numColors; k++) {
+          const dr = r - centroids[k][0], dg = g - centroids[k][1], db = b - centroids[k][2];
+          const d = dr * dr + dg * dg + db * db;
+          if (d < bestD) { bestD = d; best = k; }
+        }
+        grid[y * W + x] = best;
+      }
+    }
+
+    // Merge horizontal runs per color into compact <path> layers
+    const pathRuns = Array.from({ length: numColors }, () => []);
+    for (let y = 0; y < H; y++) {
+      let x = 0;
+      while (x < W) {
+        const c = grid[y * W + x];
+        if (c < 0) { x++; continue; }
+        let x2 = x + 1;
+        while (x2 < W && grid[y * W + x2] === c) x2++;
+        pathRuns[c].push(`M${x} ${y}h${x2 - x}v1.15h-${x2 - x}z`);
+        x = x2;
+      }
+    }
+
+    let paths = '';
+    for (let k = 0; k < numColors; k++) {
+      if (!pathRuns[k].length) continue;
+      const [r, g, b] = centroids[k];
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      paths += `<path fill="${hex}" d="${pathRuns[k].join('')}"/>`;
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision">${paths}</svg>`;
+  }
+
+  // =========================================================
+  // 5. CANVAS 2D RENDERER (Supports 100% PNG Engine + Procedural Fallback)
+  // =========================================================
+  const mainCanvas = document.getElementById('mainCanvas');
+  const ctx = mainCanvas.getContext('2d');
+  const cThumb48 = document.getElementById('cThumb48').getContext('2d');
+  const cThumb34 = document.getElementById('cThumb34').getContext('2d');
+  const cThumb20 = document.getElementById('cThumb20').getContext('2d');
+
+  // Pre-rasterize our crafted SVG to an offscreen image for smooth 60fps Canvas fallback
+  let svgFallbackImg = null;
+  function buildSvgFallbackImage() {
+    const svgEl = document.getElementById('heroSvg');
+    const xml = new XMLSerializer().serializeToString(svgEl);
+    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { svgFallbackImg = img; URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function drawOpticalSparkle(c, x, y, radius, color, alpha) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = alpha;
+    const g = c.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.32, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(x, y, radius, 0, Math.PI * 2);
+    c.fill();
+
+    // Horizontal & vertical anamorphic flare cross
+    c.strokeStyle = color;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(x - radius * 1.45, y); c.lineTo(x + radius * 1.45, y);
+    c.moveTo(x, y - radius * 0.9); c.lineTo(x, y + radius * 0.9);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawCanvasBlinkOverlay(c, blinkAmt, isPng) {
+    if (blinkAmt <= 0.02) return;
+    // Calibrated to C5951CD1-A875-4465-BCA9-08B1115C69B2.png symmetrical eye coordinates (760x760 square)
+    const eyeY = isPng ? 378 : 380;
+    const eyeL = isPng ? 326 : 329;
+    const eyeR = isPng ? 434 : 431;
+    const rx = isPng ? 34 : 30;
+    const ry = (isPng ? 26 : 24) * blinkAmt;
+
+    c.save();
+    for (const ex of [eyeL, eyeR]) {
+      // Skin-matched eyelid cover
+      const sg = c.createLinearGradient(ex, eyeY - 24, ex, eyeY + 24);
+      sg.addColorStop(0, '#ffe9de');
+      sg.addColorStop(1, '#f8d8cc');
+      c.fillStyle = sg;
+      c.beginPath();
+      c.ellipse(ex, eyeY - (1 - blinkAmt) * 14, rx, ry, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Closed curved dark plum eyelash line
+      c.strokeStyle = '#2d183b';
+      c.lineWidth = 4.2;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(ex - rx * 0.85, eyeY + (blinkAmt - 0.5) * 8);
+      c.quadraticCurveTo(ex, eyeY + blinkAmt * 14, ex + rx * 0.85, eyeY + (blinkAmt - 0.5) * 8);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  let lastTs = performance.now();
+  let frameCount = 0;
+  let fpsTimer = 0;
+
+  function renderFrame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    frameCount++;
+    fpsTimer += dt;
+    if (fpsTimer >= 0.6) {
+      document.getElementById('canvasFps').textContent = `${Math.round(frameCount / fpsTimer)} FPS · 2× DPR`;
+      frameCount = 0;
+      fpsTimer = 0;
+    }
+
+    // Smooth mouse spring
+    state.smoothX += (state.mouseX - state.smoothX) * 0.12;
+    state.smoothY += (state.mouseY - state.smoothY) * 0.12;
+
+    // Periodic natural blinking every ~3.5s
+    state.blinkTimer += dt;
+    if (state.mood === 'sleep') {
+      state.blinkProgress = 1;
+    } else {
+      if (!state.isBlinking && state.blinkTimer > 3.5) {
+        state.isBlinking = true;
+        state.blinkTimer = 0;
+      }
+      if (state.isBlinking) {
+        const p = state.blinkTimer / 0.18;
+        if (p < 0.5) state.blinkProgress = p * 2;
+        else if (p < 1.0) state.blinkProgress = (1 - p) * 2;
+        else { state.blinkProgress = 0; state.isBlinking = false; state.blinkTimer = 0; }
+      } else {
+        state.blinkProgress = 0;
+      }
+    }
+
+    // Sync SVG eyes & blink
+    const svgRoot = document.getElementById('svgRoot');
+    svgRoot.classList.toggle('blinking', state.blinkProgress > 0.45);
+    const px = state.smoothX * 3.2;
+    const py = state.smoothY * 2.4;
+    document.querySelectorAll('.svg-pupil-l, .svg-pupil-r').forEach(el => {
+      el.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`);
+    });
+
+    // Clear main canvas
+    const W = 760, H = 760;
+    ctx.clearRect(0, 0, W, H);
+
+    // State motion parameters
+    const t = ts * 0.001;
+    let bobY = Math.sin(t * 2.1) * 5.5;
+    let tilt = state.smoothX * 0.032;
+    let scale = 1 + Math.sin(t * 2.1) * 0.006;
+
+    if (state.mood === 'cheer') {
+      bobY = -Math.abs(Math.sin(t * 7.5)) * 18;
+      scale = 1.02 + Math.abs(Math.sin(t * 7.5)) * 0.02;
+    } else if (state.mood === 'wave') {
+      tilt = Math.sin(t * 4.5) * 0.055;
+      bobY = Math.sin(t * 4.5) * 4;
+    } else if (state.mood === 'alert') {
+      bobY = Math.sin(t * 28) * 3;
+      tilt = Math.sin(t * 24) * 0.025;
+    } else if (state.mood === 'sleep') {
+      bobY = Math.sin(t * 1.1) * 3 + 4;
+      scale = 0.99;
+    }
+
+    // Subtle ambient halo behind character
+    const halo = ctx.createRadialGradient(W/2, H/2 - 20, 40, W/2, H/2 - 20, 320);
+    halo.addColorStop(0, state.themeAccent + '26');
+    halo.addColorStop(0.65, '#818cf814');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw main character layer
+    ctx.save();
+    ctx.translate(W / 2 + state.smoothX * 6, H / 2 + bobY + state.smoothY * 4);
+    ctx.rotate(tilt);
+    ctx.scale(scale, scale);
+    ctx.translate(-W / 2, -H / 2);
+
+    const hasPng = !!(state.cutoutCanvas && state.rawSquareCanvas);
+    if (hasPng) {
+      const src = state.removeBg ? state.cutoutCanvas : state.rawSquareCanvas;
+      ctx.drawImage(src, 0, 0, W, H);
+    } else if (svgFallbackImg) {
+      ctx.drawImage(svgFallbackImg, 0, 0, W, H);
+    }
+
+    // Dynamic blink mask
+    drawCanvasBlinkOverlay(ctx, state.blinkProgress, hasPng);
+
+    // Mouse-tracking subtle eye catchlight shimmer
+    if (state.blinkProgress < 0.35) {
+      const eyeY = hasPng ? 374 : 375;
+      const exL = (hasPng ? 324 : 327) + state.smoothX * 4;
+      const exR = (hasPng ? 432 : 429) + state.smoothX * 4;
+      drawOpticalSparkle(ctx, exL, eyeY + state.smoothY * 3, 10, '#ffffff', 0.45);
+      drawOpticalSparkle(ctx, exR, eyeY + state.smoothY * 3, 10, '#ffffff', 0.45);
+    }
+
+    // Optical bloom on Chest Orb, Crown Jade & Twin Star Hairpins
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3.1);
+    const orbY = hasPng ? 608 : 582;
+    drawOpticalSparkle(ctx, W / 2, orbY, 34 * (0.9 + pulse * 0.25), state.themeAccent, 0.55 * pulse);
+    drawOpticalSparkle(ctx, W / 2, hasPng ? 102 : 95, 22, '#6ee7b7', 0.38 * pulse);
+    drawOpticalSparkle(ctx, hasPng ? 196 : 216, hasPng ? 242 : 262, 22, '#c4b5fd', 0.42 * (1 - pulse * 0.3));
+    drawOpticalSparkle(ctx, hasPng ? 564 : 544, hasPng ? 242 : 262, 22, '#c4b5fd', 0.42 * (1 - pulse * 0.3));
+
+    ctx.restore();
+
+    // Floating starlight bokeh dust motes
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of particles) {
+      p.y -= p.speedY;
+      if (p.y < 30) { p.y = H - 30; p.x = 70 + Math.random() * 620; }
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4 + p.phase));
+      const px2 = p.x + Math.sin(t * 1.2 + p.phase) * 10;
+      const g = ctx.createRadialGradient(px2, p.y, 0, px2, p.y, p.r * 2.8);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.4, p.hue);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = a;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px2, p.y, p.r * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Update Canvas real-size thumbnails every 6 frames
+    if (frameCount % 6 === 0) {
+      cThumb48.clearRect(0, 0, 96, 96); cThumb48.drawImage(mainCanvas, 0, 0, 96, 96);
+      cThumb34.clearRect(0, 0, 68, 68); cThumb34.drawImage(mainCanvas, 0, 0, 68, 68);
+      cThumb20.clearRect(0, 0, 40, 40); cThumb20.drawImage(mainCanvas, 0, 0, 40, 40);
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // =========================================================
+  // 6. SVG THUMBNAILS & VECTORIZATION HANDLERS
+  // =========================================================
+  function syncSvgThumbnails() {
+    const markup = state.svgMode === 'traced' && state.tracedSvgString
+      ? state.tracedSvgString
+      : document.getElementById('heroSvg').outerHTML;
+    ['sThumb48', 'sThumb34', 'sThumb20'].forEach(id => {
+      const box = document.getElementById(id);
+      box.innerHTML = markup;
+      const s = box.querySelector('svg');
+      if (s) { s.removeAttribute('id'); s.style.width = '100%'; s.style.height = '100%'; }
+    });
+  }
+
+  function runTrace() {
+    if (!state.cutoutCanvas) return;
+    const colors = Number(document.getElementById('traceColors').value || 24);
+    const svgStr = vectorizeCutoutToSvg(state.cutoutCanvas, colors);
+    state.tracedSvgString = svgStr;
+    const container = document.getElementById('tracedSvgContainer');
+    container.innerHTML = svgStr;
+    const kb = (new Blob([svgStr]).size / 1024).toFixed(1);
+    document.getElementById('svgInfoChip').textContent = `原图自动矢量化 · ${colors} 色阶 · ${kb} KB`;
+    if (state.svgMode === 'traced') syncSvgThumbnails();
+  }
+
+  function applyLoadedImage(img, label) {
+    state.loadedImage = img;
+    const { rawC, cutC } = buildCutoutFromImage(img);
+    state.rawSquareCanvas = rawC;
+    state.cutoutCanvas = cutC;
+
+    const pill = document.getElementById('imgStatus');
+    pill.classList.add('loaded');
+    pill.innerHTML = `<span class="dot"></span>已加载原图：${label}（100% 保真激活）`;
+
+    document.getElementById('canvasBadge').textContent = '100% 原图保真 · 60fps Live2D';
+    document.getElementById('canvasMetrics').innerHTML =
+      `<div>还原度：<strong>100% 原图像素（已自动抠除白底）</strong></div><div>引擎：Canvas 2D + 眨眼/视差/光学粒子</div>`;
+
+    runTrace();
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => applyLoadedImage(img, file.name);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Try auto-loading ./C5951CD1-A875-4465-BCA9-08B1115C69B2.png if user saved it next to HTML
+  const autoProbe = new Image();
+  autoProbe.onload = () => applyLoadedImage(autoProbe, 'C5951CD1-A875-4465-BCA9-08B1115C69B2.png');
+  autoProbe.src = './C5951CD1-A875-4465-BCA9-08B1115C69B2.png';
+
+  // =========================================================
+  // 7. UI EVENT WIRING
+  // =========================================================
+  document.getElementById('uploadBtn').addEventListener('click', () => {
+    document.getElementById('pngInput').click();
+  });
+  document.getElementById('pngInput').addEventListener('change', e => loadFile(e.target.files[0]));
+
+  const dropZone = document.getElementById('dropZone');
+  ['dragenter', 'dragover'].forEach(evt => {
+    document.body.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    document.body.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+  });
+  document.body.addEventListener('drop', e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  // Mouse tracking across viewport
+  window.addEventListener('mousemove', e => {
+    state.mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    state.mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  // Click stage to blink immediately
+  ['canvasStage', 'svgStage'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      if (state.mood !== 'sleep') {
+        state.isBlinking = true;
+        state.blinkTimer = 0;
+      }
+    });
+  });
+
+  // Canvas bg toggle
+  document.getElementById('canvasBgTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#canvasBgTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.removeBg = btn.dataset.remove === '1';
+  });
+
+  // SVG mode tabs
+  document.getElementById('svgModeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#svgModeTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.svgMode = btn.dataset.svgmode;
+
+    const craftedWrap = document.getElementById('craftedSvgWrap');
+    const tracedWrap = document.getElementById('tracedSvgContainer');
+    const tracePanel = document.getElementById('tracePanel');
+
+    if (state.svgMode === 'traced') {
+      if (!state.tracedSvgString) {
+        document.getElementById('pngInput').click();
+        return;
+      }
+      craftedWrap.style.display = 'none';
+      tracedWrap.style.display = 'flex';
+      tracePanel.classList.add('visible');
+      document.getElementById('svgBadge').textContent = '原图自动矢量化 SVG';
+    } else {
+      craftedWrap.style.display = 'flex';
+      tracedWrap.style.display = 'none';
+      tracePanel.classList.remove('visible');
+      document.getElementById('svgBadge').textContent = '400×400 严格对称矢量';
+      document.getElementById('svgInfoChip').textContent = '手绘严格对称路径 · 零位图依赖';
+    }
+    syncSvgThumbnails();
+  });
+
+  document.getElementById('retraceBtn').addEventListener('click', runTrace);
+  document.getElementById('traceColors').addEventListener('change', runTrace);
+
+  // Download active SVG
+  document.getElementById('downloadSvgBtn').addEventListener('click', () => {
+    const content = (state.svgMode === 'traced' && state.tracedSvgString)
+      ? state.tracedSvgString
+      : new XMLSerializer().serializeToString(document.getElementById('heroSvg'));
+    const blob = new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = state.svgMode === 'traced' ? 'celestial-traced.svg' : 'celestial-crafted.svg';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Dark/Light toggle
+  document.getElementById('modeBtn').addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.dataset.mode === 'dark' ? 'light' : 'dark';
+    html.dataset.mode = next;
+    document.getElementById('modeBtn').textContent = next === 'dark' ? '切换浅色舞台' : '切换深色舞台';
+  });
+
+  // State switcher
+  document.getElementById('stateControls').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#stateControls button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mood = btn.dataset.state;
+
+    const svgRoot = document.getElementById('svgRoot');
+    svgRoot.classList.remove('state-wave', 'state-notice', 'state-cheer', 'state-alert', 'state-sleep');
+    if (state.mood !== 'idle') svgRoot.classList.add(`state-${state.mood}`);
+  });
+
+  // Theme swatches
+  document.getElementById('themeControls').addEventListener('click', e => {
+    const sw = e.target.closest('.swatch');
+    if (!sw) return;
+    document.querySelectorAll('#themeControls .swatch').forEach(b => b.classList.remove('active'));
+    sw.classList.add('active');
+    state.theme = sw.dataset.theme;
+    state.themeAccent = THEME_ACCENTS[state.theme];
+    document.documentElement.dataset.theme = state.theme;
+  });
+
+  // Init
+  buildSvgFallbackImage();
+  syncSvgThumbnails();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

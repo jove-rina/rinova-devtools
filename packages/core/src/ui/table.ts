@@ -2,8 +2,8 @@ import { defineComponent, mount, type ComponentHandle } from './component'
 import { h, icon } from './dom'
 import { Checkbox, type CheckboxProps } from './form-controls'
 import { createPopup, type PopupPoint } from './popup'
-import { previewValue } from '../utils/format'
-import { tr as translate } from '../i18n/active'
+import { formatDuration, previewValue } from '../utils/format'
+import { bindAttr, bindText, tr as translate, unbind } from '../i18n/active'
 
 export type TableRowKey = string | number
 
@@ -39,6 +39,23 @@ export interface TableVirtualOptions {
   overscan?: number
 }
 
+export interface TableBatchAction<Row extends object = object> {
+  key: string
+  label: string
+  tone?: 'default' | 'danger'
+  onClick: (keys: TableRowKey[], rows: Row[]) => void
+}
+
+export interface TableFooterContext<Row extends object = object> {
+  total: number
+  filtered: number
+  selectedCount: number
+  activeKey: TableRowKey | undefined
+  activeRow: Row | undefined
+}
+
+export type TableFooterValue = string | { left?: string; right?: string }
+
 export interface TableProps<Row extends object = object> {
   ariaLabel?: string
   columns: readonly TableColumn<Row>[]
@@ -57,6 +74,20 @@ export interface TableProps<Row extends object = object> {
   columnWidths?: Readonly<Record<string, number>>
   defaultColumnWidths?: Readonly<Record<string, number>>
   columnSettings?: boolean
+  /** 是否在表头右上角显示可见列设置图标按钮（默认在 columnSettings 开启时显示） */
+  columnSettingsButton?: boolean
+  /** 集成工具条过滤输入框 */
+  filterable?: boolean
+  filterPlaceholder?: string
+  filter?: string
+  defaultFilter?: string
+  filterPredicate?: (row: Row, query: string) => boolean
+  /** 工具条右侧「标准 34px / 高密 28px」密度切换 */
+  densityToggle?: boolean
+  /** 多选后在工具条浮现的批量操作按钮 */
+  batchActions?: readonly TableBatchAction<Row>[]
+  /** 表格底部摘要栏 */
+  footer?: TableFooterValue | ((ctx: TableFooterContext<Row>) => TableFooterValue | null | undefined)
   /** 虚拟滚动：固定行高，只渲染可视行 ± 缓冲行。表格需要确定高度（`maxHeight` 或父容器高度） */
   virtual?: boolean | TableVirtualOptions
   /** 行级附加类 */
@@ -70,6 +101,8 @@ export interface TableProps<Row extends object = object> {
   onRowFocus?: (key: TableRowKey, row: Row) => void
   onColumnVisibilityChange?: (hiddenKeys: string[]) => void
   onColumnWidthChange?: (widths: Record<string, number>) => void
+  onFilterChange?: (query: string) => void
+  onDenseChange?: (dense: boolean) => void
 }
 
 const MIN_COL_WIDTH = 64
@@ -139,6 +172,27 @@ interface RowEntry<Row> {
   check?: HTMLInputElement
 }
 
+/** 渲染归一化内嵌耗时条（>150ms 警示红、>100ms 琥珀、≤100ms 主强调，最小 6% 宽） */
+export function renderDurationBar(ms: number, maxMs: number, label?: string): HTMLElement {
+  const display = label ?? formatDuration(ms)
+  if (!Number.isFinite(ms) || ms < 0) {
+    return h('span', { class: 'rdt-table-dur__val', text: display })
+  }
+  const denom = Number.isFinite(maxMs) && maxMs > 0 ? maxMs : Math.max(1, ms)
+  const pct = Math.min(100, Math.max(6, Math.round((ms / denom) * 100)))
+  const tone = ms > 150 ? 'danger' : ms > 100 ? 'warn' : 'accent'
+  const fill = h('span', { class: 'rdt-table-dur__fill', dataset: { tone } })
+  fill.style.width = `${pct}%`
+  return h('span', { class: 'rdt-table-dur' }, [
+    h('span', { class: 'rdt-table-dur__track', 'aria-hidden': 'true' }, fill),
+    h('span', { class: 'rdt-table-dur__val', text: display })
+  ])
+}
+
+function defaultFilterMatch<Row extends object>(row: Row, columns: readonly TableColumn<Row>[], query: string): boolean {
+  return columns.some((col) => text(read(row, col.key)).toLowerCase().includes(query))
+}
+
 export function defineTable<Row extends object = object>() {
   return defineComponent<TableProps<Row>, {
     sort: TableSort | null
@@ -146,6 +200,8 @@ export function defineTable<Row extends object = object>() {
     rowClick: { key: TableRowKey; row: Row }
     columnVisibility: string[]
     columnWidth: Record<string, number>
+    filter: string
+    denseChange: boolean
   }>({
     name: 'Table',
     create(props, emit) {
@@ -154,7 +210,27 @@ export function defineTable<Row extends object = object>() {
       let localActive: TableRowKey | undefined
       let localHidden = [...(props.defaultHiddenKeys ?? [])]
       const localWidths: Record<string, number> = { ...(props.defaultColumnWidths ?? {}) }
+      let localFilter = props.defaultFilter ?? ''
+      let localDense = Boolean(props.dense)
       const el = h('div', { class: 'rdt-table' })
+      const filterInput = h('input', {
+        type: 'search',
+        class: 'rdt-table__filter',
+        hidden: true
+      }) as HTMLInputElement
+      bindAttr(filterInput, 'aria-label', 'component.table.filterLabel')
+      const batchText = h('span', { class: 'rdt-table__batch-count' })
+      const batchButtons = h('div', { class: 'rdt-table__batch-actions' })
+      const batchBar = h('div', { class: 'rdt-table__batch', hidden: true }, [batchText, batchButtons])
+      const toolbarLeft = h('div', { class: 'rdt-table__toolbar-left' }, [filterInput, batchBar])
+      const densityStdBtn = h('button', { type: 'button', class: 'rdt-table__density-btn', dataset: { density: 'standard' } })
+      const densityDenseBtn = h('button', { type: 'button', class: 'rdt-table__density-btn', dataset: { density: 'dense' } })
+      bindText(densityStdBtn, 'component.table.densityStandard')
+      bindText(densityDenseBtn, 'component.table.densityDense')
+      const densityGrp = h('div', { class: 'rdt-table__density', role: 'group', hidden: true }, [densityStdBtn, densityDenseBtn])
+      bindAttr(densityGrp, 'aria-label', 'component.table.densityLabel')
+      const toolbar = h('div', { class: 'rdt-table__toolbar', hidden: true }, [toolbarLeft, densityGrp])
+
       const scroller = h('div', { class: 'rdt-table__scroller' })
       const colgroup = h('colgroup')
       const head = h('thead')
@@ -163,7 +239,11 @@ export function defineTable<Row extends object = object>() {
       // 列宽把柄叠层：吸顶、随横向滚动，层叠高于整个 thead，不依赖相邻 th 的层叠顺序
       const grips = h('div', { class: 'rdt-table__grips' })
       scroller.append(grips, table)
-      el.append(scroller)
+      const viewport = h('div', { class: 'rdt-table__viewport' })
+      const footerLeft = h('span', { class: 'rdt-table__footer-left' })
+      const footerRight = h('span', { class: 'rdt-table__footer-right' })
+      const footerEl = h('div', { class: 'rdt-table__footer', hidden: true }, [footerLeft, footerRight])
+      const widthTip = h('div', { class: 'rdt-table__width-tip', 'aria-hidden': 'true', hidden: true })
       const settingsPanel = h('div', {
         class: 'rdt-table__column-menu', role: 'dialog', 'aria-label': translate('component.table.columnSettings'), tabindex: -1
       })
@@ -173,6 +253,7 @@ export function defineTable<Row extends object = object>() {
         placement: 'bottom',
         closeOnAnchorPress: true,
         onClose(reason) {
+          settingsBtn.setAttribute('aria-expanded', 'false')
           if (reason === 'escape') returnFocus?.()?.focus({ preventScroll: true })
           returnFocus = undefined
         }
@@ -181,7 +262,16 @@ export function defineTable<Row extends object = object>() {
       let dragging: { column: TableColumn<Row>; startX: number; startWidth: number } | null = null
       let preview: { key: string; width: number } | null = null
       const guide = h('div', { class: 'rdt-table__resize-guide', hidden: true })
-      el.append(guide)
+      const settingsBtn = h('button', {
+        type: 'button',
+        class: 'rdt-table__settings-btn',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': 'false'
+      }, [icon('sliders-horizontal', 'sm')])
+      bindAttr(settingsBtn, 'aria-label', 'component.table.columnSettings')
+      bindAttr(settingsBtn, 'title', 'component.table.columnSettings')
+      el.append(toolbar, viewport, footerEl, widthTip)
+      viewport.append(scroller, guide, settingsBtn)
       let gripMap = new Map<string, HTMLElement>()
       let hoverKey: string | undefined
 
@@ -215,6 +305,9 @@ export function defineTable<Row extends object = object>() {
       let lastSortSig = ''
       let lastRowKey: TableProps<Row>['rowKey']
       let lastOrderColumns: readonly TableColumn<Row>[] | undefined
+      let lastFilterSig = ''
+      let lastFilterPred: TableProps<Row>['filterPredicate']
+      let lastLocaleSig = ''
       let colgroupSig = ''
       let headSig = ''
       let settingsSig = ''
@@ -227,7 +320,10 @@ export function defineTable<Row extends object = object>() {
       const selectionOf = () => props.selectedKeys === undefined ? selected : new Set(props.selectedKeys)
       const activeOf = () => props.activeRowKey === undefined ? localActive : props.activeRowKey ?? undefined
       const hiddenOf = () => new Set(props.hiddenKeys === undefined ? localHidden : props.hiddenKeys)
+      const filterOf = () => props.filter === undefined ? localFilter : props.filter
+      const isDense = () => props.dense === undefined ? localDense : Boolean(props.dense)
       const showSettings = () => props.columnSettings !== false
+      const showSettingsButton = () => showSettings() && props.columnSettingsButton !== false
       const clickable = () => Boolean(props.onRowClick) || props.activeRowKey !== undefined
       const virtualOf = () => {
         if (!props.virtual) return null
@@ -468,7 +564,7 @@ export function defineTable<Row extends object = object>() {
         }
         // 有 ResizeObserver 时读缓存（表头尺寸变化会刷新），不在写 DOM 后强制同步布局
         const height = hasObserver ? metrics.head : head.getBoundingClientRect().height
-        if (height > 0) grips.style.setProperty('--rdt-table-head-h', `${height}px`)
+        if (height > 0) el.style.setProperty('--rdt-table-head-h', `${height}px`)
       }
 
       function markGripHover(key: string | undefined) {
@@ -526,8 +622,15 @@ export function defineTable<Row extends object = object>() {
       }
 
       const moveGuide = (x: number) => {
-        const box = el.getBoundingClientRect()
+        const box = viewport.getBoundingClientRect()
         guide.style.left = `${Math.min(box.width, Math.max(0, x - box.left))}px`
+      }
+
+      const moveWidthTip = (clientX: number, clientY: number, width: number) => {
+        widthTip.textContent = `${Math.round(width)}px`
+        const maxLeft = typeof window !== 'undefined' ? Math.max(8, window.innerWidth - 68) : clientX + 10
+        widthTip.style.left = `${Math.min(maxLeft, Math.max(8, clientX + 10))}px`
+        widthTip.style.top = `${Math.max(8, clientY - 24)}px`
       }
 
       const startResize = (event: PointerEvent, column: TableColumn<Row>) => {
@@ -537,7 +640,9 @@ export function defineTable<Row extends object = object>() {
         dragging = { column, startX: event.clientX, startWidth: rendered.get(column.key) ?? widthOf(column) }
         el.classList.add('is-resizing')
         guide.hidden = false
+        widthTip.hidden = false
         moveGuide(event.clientX)
+        moveWidthTip(event.clientX, event.clientY, dragging.startWidth)
       }
 
       const dragWidth = (event: PointerEvent) => dragging
@@ -545,9 +650,11 @@ export function defineTable<Row extends object = object>() {
 
       const onPointerMove = (event: PointerEvent) => {
         if (!dragging) return
-        preview = { key: dragging.column.key, width: dragWidth(event) }
+        const nextWidth = dragWidth(event)
+        preview = { key: dragging.column.key, width: nextWidth }
         applyWidths()
         moveGuide(event.clientX)
+        moveWidthTip(event.clientX, event.clientY, nextWidth)
       }
 
       const onPointerUp = (event: PointerEvent) => {
@@ -558,6 +665,7 @@ export function defineTable<Row extends object = object>() {
         preview = null
         el.classList.remove('is-resizing')
         guide.hidden = true
+        widthTip.hidden = true
         commitWidths(column, width)
       }
 
@@ -822,14 +930,86 @@ export function defineTable<Row extends object = object>() {
         }
       }
 
+      function renderChrome() {
+        const picked = selectionOf()
+        const selectedCount = picked.size
+        const showFilter = Boolean(props.filterable)
+        const showDensity = Boolean(props.densityToggle)
+        const actions = props.batchActions ?? []
+        const showBatch = Boolean(props.selectable && selectedCount > 0 && actions.length)
+        toolbar.hidden = !showFilter && !showDensity && !showBatch
+        filterInput.hidden = !showFilter
+        if (showFilter) {
+          filterInput.placeholder = props.filterPlaceholder ?? translate('component.table.filterPlaceholder')
+          const currentFilter = filterOf()
+          if (activeElement() !== filterInput && filterInput.value !== currentFilter) filterInput.value = currentFilter
+        }
+        batchBar.hidden = !showBatch
+        if (showBatch) {
+          batchText.textContent = translate('component.table.selectedCount', { count: selectedCount })
+          batchButtons.replaceChildren(...actions.map((action) => h('button', {
+            type: 'button',
+            class: `rdt-table__batch-btn${action.tone === 'danger' ? ' is-danger' : ''}`,
+            text: action.label,
+            onClick: () => {
+              const keys = [...picked]
+              const keySet = new Set(keys.map(String))
+              const rows = props.rows.filter((row, index) => keySet.has(String(keyOf(row, index))))
+              action.onClick(keys, rows)
+            }
+          })))
+        } else {
+          batchButtons.replaceChildren()
+        }
+        densityGrp.hidden = !showDensity
+        if (showDensity) {
+          const denseNow = isDense()
+          densityStdBtn.classList.toggle('is-active', !denseNow)
+          densityStdBtn.setAttribute('aria-pressed', String(!denseNow))
+          densityDenseBtn.classList.toggle('is-active', denseNow)
+          densityDenseBtn.setAttribute('aria-pressed', String(denseNow))
+        }
+        el.classList.toggle('is-dense', isDense())
+
+        const active = activeOf()
+        const activeEntry = active === undefined ? undefined : byKey().get(String(active))
+        const rawFooter = typeof props.footer === 'function'
+          ? props.footer({
+              total: props.rows.length,
+              filtered: ordered.length,
+              selectedCount,
+              activeKey: active,
+              activeRow: activeEntry?.row
+            })
+          : props.footer
+        if (!rawFooter) {
+          footerEl.hidden = true
+        } else {
+          footerEl.hidden = false
+          const left = typeof rawFooter === 'string' ? rawFooter : rawFooter.left ?? ''
+          const right = typeof rawFooter === 'string' ? '' : rawFooter.right ?? ''
+          footerLeft.textContent = left
+          footerRight.textContent = right
+          footerRight.hidden = !right
+        }
+      }
+
       function render() {
         const sort = props.sort === undefined ? localSort : props.sort ?? undefined
         columns = visibleColumns()
         const sortColumn = columns.find((item) => item.key === sort?.key && isSortable(item))
         const sortSig = sortColumn && sort ? `${sort.key}|${sort.direction}` : ''
+        const filterQuery = filterOf().trim().toLowerCase()
         // 只改 activeRowKey 等时不必重新建键与排序
-        if (props.rows !== lastRows || sortSig !== lastSortSig || props.rowKey !== lastRowKey || props.columns !== lastOrderColumns) {
-          const rows = props.rows.map((row, index) => ({ row, key: keyOf(row, index) }))
+        if (
+          props.rows !== lastRows || sortSig !== lastSortSig || props.rowKey !== lastRowKey ||
+          props.columns !== lastOrderColumns || filterQuery !== lastFilterSig || props.filterPredicate !== lastFilterPred
+        ) {
+          let rows = props.rows.map((row, index) => ({ row, key: keyOf(row, index) }))
+          if (filterQuery) {
+            const pred = props.filterPredicate
+            rows = rows.filter(({ row }) => pred ? pred(row, filterQuery) : defaultFilterMatch(row, props.columns, filterQuery))
+          }
           if (sortColumn && sort) {
             const order = sort.direction === 'asc' ? 1 : -1
             rows.sort((a, b) => order * (sortColumn.compare
@@ -842,14 +1022,18 @@ export function defineTable<Row extends object = object>() {
           lastSortSig = sortSig
           lastRowKey = props.rowKey
           lastOrderColumns = props.columns
+          lastFilterSig = filterQuery
+          lastFilterPred = props.filterPredicate
         }
         // ordered 是排序后的视觉 / 全量顺序；即使行数组未变，过滤外因导致的行数变化也要在这里校正 roving key
         syncRowNav()
         // 列结构变化时作废行缓存（rowClass 每次 paintRow 都会重新应用，不影响行内容，不作废缓存）
         const nextStructure = `${columns.map((column) => column.key).join('\u0000')}|${Boolean(props.selectable)}`
-        if (nextStructure !== structure || lastColumns !== props.columns) {
+        const localeSig = `${translate('common.empty')}|${translate('component.table.columnHint')}|${translate('component.table.selectAll')}|${props.columns.map((column) => column.title).join('\u0000')}`
+        if (nextStructure !== structure || lastColumns !== props.columns || localeSig !== lastLocaleSig) {
           structure = nextStructure
           lastColumns = props.columns
+          lastLocaleSig = localeSig
           version += 1
         }
         if (colgroupSig !== nextStructure || colgroup.childElementCount === 0) {
@@ -861,7 +1045,11 @@ export function defineTable<Row extends object = object>() {
         }
         applyWidths()
         // 有选择列时表头全选态随数据变化，每次都画
-        const nextHeadSig = `${version}|${nextStructure}|${sortSig}|${showSettings()}`
+        const enabled = showSettings()
+        const buttonVisible = showSettingsButton()
+        settingsBtn.hidden = !buttonVisible
+        el.classList.toggle('has-column-settings', buttonVisible)
+        const nextHeadSig = `${version}|${nextStructure}|${sortSig}|${enabled}`
         if (props.selectable || nextHeadSig !== headSig || !head.firstChild) {
           headSig = nextHeadSig
           renderHead(sort, sortColumn)
@@ -869,6 +1057,7 @@ export function defineTable<Row extends object = object>() {
           metrics.head = -1
         }
         renderBody(true)
+        renderChrome()
         const nextSettingsSig = `${version}|${nextStructure}`
         if (nextSettingsSig !== settingsSig) {
           settingsSig = nextSettingsSig
@@ -904,6 +1093,7 @@ export function defineTable<Row extends object = object>() {
         if (props.activeRowKey === undefined) {
           localActive = key
           renderBody(true)
+          renderChrome()
         }
         props.onRowClick?.(key, row)
         emit('rowClick', { key, row })
@@ -984,10 +1174,29 @@ export function defineTable<Row extends object = object>() {
           paintSettings()
         }
         if (!popup.open(point)) return
+        settingsBtn.setAttribute('aria-expanded', origin === settingsBtn ? 'true' : 'false')
         const key = origin.dataset.key
         returnFocus = () => (origin.isConnected ? origin : headerCell(key))
         ;(settingsChoices()[0] ?? settingsPanel).focus()
       }
+
+      let suppressBtnClick = false
+      settingsBtn.addEventListener('pointerdown', () => {
+        suppressBtnClick = popup.isOpen() && settingsBtn.getAttribute('aria-expanded') === 'true'
+      })
+      settingsBtn.addEventListener('click', () => {
+        if (suppressBtnClick) {
+          suppressBtnClick = false
+          return
+        }
+        if (!showSettingsButton()) return
+        if (popup.isOpen() && settingsBtn.getAttribute('aria-expanded') === 'true') {
+          popup.close()
+          return
+        }
+        const { left, right, bottom } = settingsBtn.getBoundingClientRect()
+        openSettings(settingsBtn, { x: right || left, y: bottom })
+      })
 
       settingsPanel.addEventListener('keydown', (event) => {
         const delta = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1
@@ -1074,6 +1283,27 @@ export function defineTable<Row extends object = object>() {
         }
       })
 
+      filterInput.addEventListener('input', () => {
+        const next = filterInput.value
+        if (props.filter === undefined) {
+          localFilter = next
+          render()
+        }
+        props.onFilterChange?.(next)
+        emit('filter', next)
+      })
+      const setDensity = (nextDense: boolean) => {
+        if (nextDense === isDense()) return
+        if (props.dense === undefined) {
+          localDense = nextDense
+          renderChrome()
+        }
+        props.onDenseChange?.(nextDense)
+        emit('denseChange', nextDense)
+      }
+      densityStdBtn.addEventListener('click', () => setDensity(false))
+      densityDenseBtn.addEventListener('click', () => setDensity(true))
+
       const update = (next: TableProps<Row>) => {
         const previousActive = props.activeRowKey
         props = next
@@ -1085,7 +1315,7 @@ export function defineTable<Row extends object = object>() {
         const allowed = new Set(props.columns.map((column) => column.key))
         if (props.hiddenKeys === undefined) localHidden = localHidden.filter((key) => allowed.has(key))
         if (!showSettings()) popup.close()
-        el.classList.toggle('is-dense', Boolean(props.dense))
+        el.classList.toggle('is-dense', isDense())
         el.classList.toggle('is-interactive', clickable())
         el.classList.toggle('is-virtual', Boolean(props.virtual))
         el.style.maxHeight = props.maxHeight === undefined ? '' : `${Math.max(0, props.maxHeight)}px`
@@ -1097,6 +1327,12 @@ export function defineTable<Row extends object = object>() {
       }
       update(props)
       return { el, update, dispose: () => {
+        widthTip.hidden = true
+        unbind(settingsBtn)
+        unbind(filterInput)
+        unbind(densityStdBtn)
+        unbind(densityDenseBtn)
+        unbind(densityGrp)
         tableNav.delete(el)
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('pointerup', onPointerUp)

@@ -4,6 +4,7 @@ import { button, clear, empty, flashCopied, h } from '../ui/dom'
 import { mount, type ComponentHandle } from '../ui/component'
 import { CodeEditor } from '../ui/code-editor'
 import { Button, Input, type ButtonProps } from '../ui/form-controls'
+import { ToolbarSearch } from '../ui/toolbar-search'
 import { Field, Toolbar } from '../ui/layout'
 import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
@@ -111,11 +112,12 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'database',
     order: 60,
-    subtitle: () => rt.t('storage.subtitle'),
+    padding: false,
     render(container, ctx) {
       let kind: StoreKind = 'local'
       let query = ''
       let editing: StoreItem | null = null
+      let activeDraft: { key: string; value: string } | null = null
       let creating = false
       /** 关闭详情后仍高亮的「刚看过的行」 */
       let lastViewedKey: string | null = null
@@ -129,8 +131,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         readStore(target).filter((item) => target === 'cookie' || !item.key.startsWith(namespace))
 
       const tabsEl = h('div', { class: 'rdt-store-tabs', role: 'tablist', 'aria-label': tr('storage.kind') })
-      const searchView = mount(Input, {
-        type: 'search',
+      const searchView = mount(ToolbarSearch, {
         placeholder: tr('storage.filterPlaceholder'),
         ariaLabel: tr('storage.filterLabel'),
         onInput: (value) => {
@@ -232,11 +233,11 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           render: (_value, row) => h('span', { class: 'rdt-store-value', text: row.value || '—', dataset: { tip: row.value } })
         },
         {
-          key: 'size', title: tr('common.size'), width: '72px', align: 'right', sortable: true,
+          key: 'size', get title() { return tr('common.size') }, width: '72px', align: 'right', sortable: true,
           render: (_value, row) => h('span', { class: 'rdt-store-size', text: formatBytes(row.size) })
         },
         {
-          key: 'actions', title: tr('storage.actions'), width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
+          key: 'actions', get title() { return tr('storage.actions') }, width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
           render: (_value, row) => renderActions(row)
         }
       ]
@@ -248,6 +249,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         rows,
         rowKey: 'key',
         dense: true,
+        columnSettingsButton: false,
         ...persisted,
         // 当前行底色只表示详情正在展示该行；新增与详情关闭后都不保留高亮
         activeRowKey: creating || !editing ? null : editing.key,
@@ -271,6 +273,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         list: listEl,
         scroller,
         detailLabel: tr('storage.detail'),
+        showBack: false,
         onClosed: (focus) => {
           const wasCreating = creating
           if (editing && !creating) lastViewedKey = editing.key
@@ -310,6 +313,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const disposeEditor = () => {
+        activeDraft = null
         for (const handle of editorHandles.splice(0)) handle.dispose()
         clear(master.content)
         clear(master.title)
@@ -431,12 +435,9 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         disposeEditor()
         const current = editing
         master.title.replaceChildren(
-          ...(creating
-            ? [h('span', { class: 'rdt-detail-bar__text', text: tr('storage.addItem', { kind: KIND_NAME[kind] }) })]
-            : [
-                h('span', { class: 'rdt-tag', text: KIND_NAME[kind] }),
-                h('span', { class: 'rdt-detail-bar__text rdt-store-edit__key', text: current.key, dataset: { tip: current.key } })
-              ])
+          creating
+            ? h('span', { class: 'rdt-detail-bar__text', text: tr('storage.add') })
+            : h('span', { class: 'rdt-detail-bar__text rdt-store-edit__key', text: current.key, dataset: { tip: current.key } })
         )
 
         const keyView = mount(Input, {
@@ -444,11 +445,15 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           placeholder: 'key',
           value: current.key,
           readonly: !creating,
-          ariaLabel: 'Key'
+          ariaLabel: 'Key',
+          onInput: (val) => {
+            if (activeDraft) activeDraft.key = val
+          }
         })
         editorHandles.push(keyView)
         const keyInput = keyView.el.querySelector('input') as HTMLInputElement
         let draft = current.value
+        activeDraft = { key: current.key, value: draft }
         const valueView = mount(CodeEditor, {
           code: draft,
           language: isProbablyJSON(draft) ? 'json' : 'text',
@@ -456,6 +461,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ariaLabel: 'Value',
           onChange: (value) => {
             draft = value
+            if (activeDraft) activeDraft.value = value
             valueView.patchProps({ code: value, language: isProbablyJSON(value) ? 'json' : 'text' })
           }
         })
@@ -463,6 +469,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const copyValue = button('', {
           icon: 'copy',
           tone: 'ghost',
+          size: 'sm',
           title: tr('common.copyValue'),
           ariaLabel: tr('common.copyValue'),
           onClick: () => {
@@ -470,7 +477,20 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             void ctx.copy(draft)
           }
         })
-        master.title.append(copyValue)
+        const closeBtn = mount(Button, {
+          label: '',
+          icon: 'x',
+          tone: 'ghost',
+          size: 'sm',
+          title: tr('network.closeDetail'),
+          ariaLabel: tr('network.closeDetail'),
+          onClick: () => master.close(true)
+        })
+        closeBtn.el.dataset.detailClose = 'true'
+        editorHandles.push(closeBtn)
+        master.title.append(
+          h('div', { class: 'rdt-store-edit__title-actions' }, [copyValue, closeBtn.el])
+        )
 
         const actions = h('div', { class: 'rdt-store-edit__actions' })
         actions.appendChild(h('div', { class: 'rdt-toolbar__spacer' }))
@@ -545,14 +565,19 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (!editing) renderAll()
         master.relayout()
       })
-      // 语言切换：原地改写工具栏文案并重绘；正在编辑时只刷新外围，不丢输入
+      // 语言切换：原地改写工具栏、列表表头与已打开的详情文案（保留正在编辑的草稿）
       ctx.on('ui:locale', () => {
+        tabsEl.setAttribute('aria-label', tr('storage.kind'))
         searchView.patchProps({ placeholder: tr('storage.filterPlaceholder'), ariaLabel: tr('storage.filterLabel') })
         addButton.querySelector('.rdt-btn__label')?.replaceChildren(tr('storage.add'))
         refreshButton.title = tr('storage.refresh')
         clearButton.patchProps(clearProps())
-        if (editing) renderList()
-        else renderAll()
+        master.setDetailLabel(tr('storage.detail'))
+        if (editing && activeDraft) {
+          editing = { ...editing, key: activeDraft.key, value: activeDraft.value, size: byteSize(activeDraft.value) }
+        }
+        renderAll()
+        if (editing) renderEditor()
       })
       ctx.on('ui:size', () => master.relayout())
       ctx.onDispose(() => {

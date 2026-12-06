@@ -7,23 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@lucide/vue": "1.68.0",
-    "@rinova/devtools": "workspace:^",
-    "@rinova/devtools-react": "workspace:^",
-    "@rinova/devtools-vue": "workspace:^",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "vue": "3.5.44"
+    "@rinova/devtools": "workspace:^"
   },
   "devDependencies": {
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-vue": "6.0.10",
     "typescript": "5.9.3",
-    "vite": "8.3.5",
-    "vue-tsc": "3.3.14"
+    "vite": "8.3.5"
   }
 }

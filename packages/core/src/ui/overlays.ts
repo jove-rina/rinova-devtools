@@ -235,8 +235,10 @@ export const Tooltip = defineComponent<TooltipProps, PopupEvents, HTMLElement>({
 })
 
 export interface PopoverProps extends OverlayProps {
+  title?: string
   content?: string | Node
   ariaLabel?: string
+  maxWidth?: number
   closeOnOutside?: boolean
 }
 
@@ -246,12 +248,15 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
     const { trigger, defaultTrigger } = resolveTrigger(props)
     const id = `rdt-popover-${++nextId}`
     const content = h('div', { id, role: 'dialog', tabIndex: -1, class: 'rdt-popover' })
-    const body = h('div')
-    const closeButton = button('', { icon: 'x', tone: 'ghost', ariaLabel: tr('component.overlay.close') })
-    content.append(closeButton, body)
+    const titleEl = h('span', { class: 'rdt-popover__title' })
+    const closeButton = button('', { icon: 'x', tone: 'ghost', size: 'sm', ariaLabel: tr('component.overlay.close') })
+    const head = h('div', { class: 'rdt-popover__head' }, [titleEl, closeButton])
+    const body = h('div', { class: 'rdt-popover__body' })
+    content.append(head, body)
     let disposed = false
     const options = {
       placement: props.placement,
+      maxWidth: props.maxWidth ?? 280,
       closeOnOutside: props.closeOnOutside,
       onClose(reason: PopupCloseReason) {
         showState(trigger, id, false)
@@ -290,10 +295,15 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
     const update = (next: PopoverProps) => {
       if (props.content !== next.content || !body.hasChildNodes()) body.replaceChildren(next.content ?? '')
       props = next
+      const hasTitle = Boolean(props.title)
+      titleEl.textContent = props.title ?? ''
+      titleEl.hidden = !hasTitle
+      content.classList.toggle('has-title', hasTitle)
       options.placement = props.placement
+      options.maxWidth = props.maxWidth ?? 280
       options.closeOnOutside = props.closeOnOutside
       paintTrigger(trigger, defaultTrigger, props.label)
-      content.setAttribute('aria-label', props.ariaLabel ?? props.label ?? tr('component.overlay.label'))
+      content.setAttribute('aria-label', props.ariaLabel ?? props.title ?? props.label ?? tr('component.overlay.label'))
       if (props.open === true) actuallyOpen()
       else if (props.open === false && popup.isOpen()) popup.close()
     }

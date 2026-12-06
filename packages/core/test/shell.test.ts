@@ -350,6 +350,23 @@ describe('插件注册', () => {
     expect(qa('.rdt-rail__item').map((button) => button.getAttribute('aria-label'))).not.toContain('后注册')
   })
 
+  it('默认启用四周留白并支持插件通过 padding: false 取消内边距', () => {
+    mountDevtools({
+      storagePrefix: 'plugin-padding',
+      builtinPlugins: ['config'],
+      plugins: [
+        definePlugin({ id: 'padded-default', title: '默认留白', render: () => {} }),
+        definePlugin({ id: 'full-bleed', title: '全宽贴边', padding: false, render: () => {} })
+      ]
+    })
+    const defaultView = q('.rdt-plugin-view[data-plugin="padded-default"]')
+    const bleedView = q('.rdt-plugin-view[data-plugin="full-bleed"]')
+    const configView = q('.rdt-plugin-view[data-plugin="config"]')
+    expect(defaultView.getAttribute('data-padding')).toBeNull()
+    expect(bleedView.dataset.padding).toBe('false')
+    expect(configView.dataset.padding).toBe('false')
+  })
+
   it('插件私有存储按 id 隔离', () => {
     const seen: string[] = []
     const make = (id: string, key: string, value: string) =>

@@ -33,6 +33,8 @@ export interface ReplayEditorOptions {
   toast(text: string, tone?: ToastTone): void
   /** 发送成功且产生了新条目：宿主切到新条目的只读详情 */
   onSent(entry: NetworkEntry): void
+  /** 将「发送改包请求」主按钮内联放置在首行请求栏右侧（M5 Tab 5 改包重放形态） */
+  inlineSend?: boolean
 }
 
 /**
@@ -199,9 +201,13 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
       void options.copy(toCurl(draftEntry()))
     }
   })
-  const sendBtn = button(tr('replay.send'), { icon: 'send', tone: 'primary', onClick: () => void send() })
+  const sendBtn = button(tr('replay.send'), {
+    icon: 'send',
+    tone: 'primary',
+    onClick: () => void send()
+  })
   const syncSend = () => {
-    sendBtn.disabled = !validUrl()
+    sendBtn.disabled = !validUrl() || sending
   }
 
   let sending = false
@@ -242,10 +248,11 @@ export function mountReplayEditor(options: ReplayEditorOptions): { el: HTMLEleme
   syncBody()
   syncSend()
 
-  // 方法与 URL 同一行：方法定宽，URL 占满剩余宽度
-  const head = h('div', { class: 'rdt-replay-edit__head' }, [
+  // 方法与 URL 同一行：方法定宽，URL 占满剩余宽度；inlineSend 模式下右侧附主发送钮
+  const head = h('div', { class: options.inlineSend ? 'rdt-replay-edit__head is-inline' : 'rdt-replay-edit__head' }, [
     h('div', { class: 'rdt-replay-edit__method' }, [methodField.el]),
-    h('div', { class: 'rdt-replay-edit__url' }, [urlField.el])
+    h('div', { class: 'rdt-replay-edit__url' }, [urlField.el]),
+    ...(options.inlineSend ? [h('div', { class: 'rdt-replay-edit__send' }, [sendBtn])] : [])
   ])
   const el = h('div', { class: 'rdt-replay-edit' }, [
     head,

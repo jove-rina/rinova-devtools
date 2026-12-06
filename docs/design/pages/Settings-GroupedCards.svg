@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 820" width="1160" height="820" fill="none">
+  <defs>
+    <filter id="shellShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#1c1917" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1160" height="820" fill="#f5f3ef"/>
+
+  <!-- Spec Header -->
+  <text x="40" y="44" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#1f1e1b">设置（Settings）· 分组卡片列表</text>
+  <text x="40" y="68" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" fill="#6e6a61">三分组信息架构 · 顶部实时关键词过滤 · S2 两段式防跳变确认</text>
+  <rect x="940" y="26" width="180" height="28" rx="6" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="1030" y="44" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#df5228">现行设计稿 · Settings</text>
+
+  <!-- Main Settings Panel (Left 720px) -->
+  <g filter="url(#shellShadow)">
+    <rect x="40" y="94" width="720" height="686" rx="14" fill="#fcfbf9" stroke="#e6e2da"/>
+  </g>
+
+  <!-- Panel Top Bar -->
+  <path d="M40 108 a14 14 0 0 1 14 -14 h692 a14 14 0 0 1 14 14 v42 H40 z" fill="#ffffff"/>
+  <line x1="40" y1="150" x2="760" y2="150" stroke="#e6e2da"/>
+  <text x="60" y="128" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#1f1e1b">设置</text>
+  <rect x="100" y="112" width="96" height="22" rx="11" fill="#f4f2ee" stroke="#e6e2da"/>
+  <text x="148" y="127" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6e6a61">分组卡片流</text>
+
+  <!-- Search Box -->
+  <rect x="520" y="108" width="220" height="30" rx="8" fill="#f4f2ee" stroke="#e6e2da"/>
+  <circle cx="536" cy="123" r="5" stroke="#989389" stroke-width="1.5"/>
+  <line x1="540" y1="127" x2="543" y2="130" stroke="#989389" stroke-width="1.5"/>
+  <text x="550" y="127" font-family="-apple-system, sans-serif" font-size="12" fill="#989389">搜索设置项...</text>
+
+  <!-- Group 1: 外观与主题 -->
+  <text x="62" y="176" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#6e6a61">外观与主题</text>
+  <text x="738" y="176" text-anchor="end" font-family="-apple-system, sans-serif" font-size="12" fill="#989389">4 项</text>
+  <rect x="60" y="186" width="680" height="224" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+
+  <!-- Row 1: Language -->
+  <line x1="60" y1="242" x2="740" y2="242" stroke="#f0ede7"/>
+  <text x="76" y="210" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">语言 · Language</text>
+  <text x="76" y="228" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">固定双语标签，切换面板界面语言立即生效</text>
+  <rect x="580" y="198" width="144" height="30" rx="8" fill="#f4f2ee" stroke="#e6e2da"/>
+  <rect x="583" y="201" width="72" height="24" rx="6" fill="#ffffff"/>
+  <text x="619" y="217" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="500" fill="#1f1e1b">简体中文</text>
+  <text x="688" y="217" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">English</text>
+
+  <!-- Row 2: Mode -->
+  <line x1="60" y1="298" x2="740" y2="298" stroke="#f0ede7"/>
+  <text x="76" y="266" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">外观模式</text>
+  <text x="76" y="284" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">深色 / 浅色 / 跟随系统</text>
+  <rect x="524" y="254" width="200" height="30" rx="8" fill="#f4f2ee" stroke="#e6e2da"/>
+  <text x="556" y="273" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">深色</text>
+  <rect x="586" y="257" width="60" height="24" rx="6" fill="#ffffff"/>
+  <text x="616" y="273" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="500" fill="#1f1e1b">浅色</text>
+  <text x="684" y="273" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">跟随系统</text>
+
+  <!-- Row 3: Theme Swatches -->
+  <line x1="60" y1="354" x2="740" y2="354" stroke="#f0ede7"/>
+  <text x="76" y="322" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">主题色板</text>
+  <text x="76" y="340" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">5 套内置主题与悬浮探针 LED 联动</text>
+  <rect x="374" y="312" width="68" height="28" rx="8" fill="rgba(223,82,40,0.1)" stroke="#df5228"/>
+  <circle cx="388" cy="326" r="5" fill="#2563eb"/>
+  <text x="414" y="330" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#1f1e1b">默认蓝</text>
+  <rect x="448" y="312" width="62" height="28" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+  <circle cx="462" cy="326" r="5" fill="#10b981"/>
+  <text x="486" y="330" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">翠绿</text>
+  <rect x="516" y="312" width="70" height="28" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+  <circle cx="530" cy="326" r="5" fill="#8b5cf6"/>
+  <text x="558" y="330" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">紫罗兰</text>
+  <rect x="592" y="312" width="62" height="28" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+  <circle cx="606" cy="326" r="5" fill="#f59e0b"/>
+  <text x="630" y="330" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">琥珀</text>
+  <rect x="660" y="312" width="64" height="28" rx="8" fill="#ffffff" stroke="#e6e2da"/>
+  <circle cx="674" cy="326" r="5" fill="#64748b"/>
+  <text x="698" y="330" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">岩灰</text>
+
+  <!-- Row 4: Size -->
+  <text x="76" y="378" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">面板尺寸</text>
+  <text x="76" y="396" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">调整控件高度、内边距与信息密度</text>
+  <rect x="604" y="368" width="120" height="30" rx="8" fill="#f4f2ee" stroke="#e6e2da"/>
+  <text x="624" y="387" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">小</text>
+  <rect x="646" y="371" width="36" height="24" rx="6" fill="#ffffff"/>
+  <text x="664" y="387" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="500" fill="#1f1e1b">中</text>
+  <text x="704" y="387" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">大</text>
+
+  <!-- Group 2: 悬浮球与像素角色 -->
+  <text x="62" y="434" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#6e6a61">悬浮球与像素角色</text>
+  <text x="738" y="434" text-anchor="end" font-family="-apple-system, sans-serif" font-size="12" fill="#989389">2 项</text>
+  <rect x="60" y="444" width="680" height="122" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+
+  <line x1="60" y1="514" x2="740" y2="514" stroke="#f0ede7"/>
+  <text x="76" y="474" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">悬浮球形象</text>
+  <text x="76" y="492" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">悬浮球与顶栏品牌标共用同一角色</text>
+  <!-- 5 Avatar Cards -->
+  <rect x="386" y="456" width="62" height="46" rx="9" fill="rgba(223,82,40,0.1)" stroke="#df5228"/>
+  <text x="417" y="494" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#1f1e1b">BOT</text>
+  <rect x="456" y="456" width="62" height="46" rx="9" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="487" y="494" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6e6a61">Faye</text>
+  <rect x="526" y="456" width="62" height="46" rx="9" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="557" y="494" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6e6a61">Prince</text>
+  <rect x="596" y="456" width="62" height="46" rx="9" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="627" y="494" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6e6a61">Princess</text>
+  <rect x="666" y="456" width="58" height="46" rx="9" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="695" y="494" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6e6a61">Cat</text>
+
+  <text x="76" y="544" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">贴边自动收起</text>
+  <rect x="686" y="529" width="38" height="22" rx="11" fill="#df5228"/>
+  <circle cx="713" cy="540" r="8" fill="#ffffff"/>
+
+  <!-- Group 3: 布局与数据维护 -->
+  <text x="62" y="590" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#6e6a61">布局与数据维护</text>
+  <text x="738" y="590" text-anchor="end" font-family="-apple-system, sans-serif" font-size="12" fill="#989389">3 项</text>
+  <rect x="60" y="600" width="680" height="156" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+
+  <line x1="60" y1="652" x2="740" y2="652" stroke="#f0ede7"/>
+  <line x1="60" y1="704" x2="740" y2="704" stroke="#f0ede7"/>
+  <text x="76" y="630" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">面板顺序</text>
+  <rect x="614" y="611" width="110" height="30" rx="8" fill="#ffffff" stroke="#d5d0c5" opacity="0.5"/>
+  <text x="669" y="630" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">恢复默认顺序</text>
+
+  <text x="76" y="682" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#1f1e1b">窗口位置</text>
+  <rect x="638" y="663" width="86" height="30" rx="8" fill="#ffffff" stroke="#d5d0c5"/>
+  <text x="681" y="682" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1f1e1b">重置位置</text>
+
+  <text x="76" y="734" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#cf3626">本地数据</text>
+  <!-- S2 Confirming State -->
+  <rect x="576" y="715" width="148" height="32" rx="8" fill="#cf3626"/>
+  <text x="650" y="735" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#ffffff">再次点击确认清除</text>
+  <rect x="576" y="744" width="96" height="3" fill="rgba(255,255,255,0.85)"/>
+
+  <!-- Right Spec Annotation Column (340px) -->
+  <rect x="786" y="94" width="334" height="210" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="806" y="122" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#1f1e1b">1. 三分组信息架构</text>
+  <text x="806" y="148" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 外观与主题（4）：语言、模式、色板、尺寸</text>
+  <text x="806" y="172" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 悬浮球与角色（2）：5 位形象、贴边收起</text>
+  <text x="806" y="196" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 布局与数据（3）：顺序、位置、清除数据</text>
+  <text x="806" y="224" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 顶部搜索：实时过滤匹配行并隐藏空分组</text>
+  <text x="806" y="248" font-family="-apple-system, sans-serif" font-size="12" fill="#df5228">• 语言标签固定「语言 · Language」双语</text>
+  <text x="806" y="276" font-family="Menlo, monospace" font-size="11.5" fill="#989389">卡片圆角 12px · 行内距 13px 16px</text>
+
+  <rect x="786" y="322" width="334" height="210" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="806" y="350" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#1f1e1b">2. S2 两段式防跳变确认</text>
+  <rect x="806" y="370" width="148" height="32" rx="8" fill="#fdf1ef" stroke="#f3c4be"/>
+  <text x="880" y="390" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="500" fill="#cf3626">清除全部本地数据</text>
+  <text x="966" y="390" font-family="-apple-system, sans-serif" font-size="11.5" fill="#6e6a61">常态</text>
+  <rect x="806" y="416" width="148" height="32" rx="8" fill="#cf3626"/>
+  <text x="880" y="436" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#ffffff">再次点击确认清除</text>
+  <rect x="806" y="445" width="96" height="3" fill="rgba(255,255,255,0.85)"/>
+  <text x="966" y="436" font-family="-apple-system, sans-serif" font-size="11.5" fill="#cf3626">确认态 (2.6s)</text>
+  <text x="806" y="478" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">CSS Grid 单格叠放占位，宽度零跳变</text>
+  <text x="806" y="502" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">支持 Esc 键立即取消确认态</text>
+
+  <rect x="786" y="550" width="334" height="230" rx="12" fill="#ffffff" stroke="#e6e2da"/>
+  <text x="806" y="578" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#1f1e1b">3. 无障碍与窄屏适配</text>
+  <text x="806" y="606" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 双环焦点：1px 内隙 + 2px 强调外环</text>
+  <text x="806" y="630" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 语言切换后焦点自动落回新语言选项</text>
+  <text x="806" y="654" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 无排序记忆时「恢复默认顺序」呈禁用态</text>
+  <text x="806" y="678" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 窄面板（&lt;480px）右侧控件自动换行折行</text>
+  <text x="806" y="706" font-family="-apple-system, sans-serif" font-size="12" fill="#6e6a61">• 底部保留版本与 storagePrefix 标识条</text>
+  <text x="806" y="742" font-family="Menlo, monospace" font-size="11.5" fill="#989389">N1 滚动条 6px · prefers-reduced-motion</text>
+</svg>

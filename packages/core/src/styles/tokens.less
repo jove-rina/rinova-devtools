@@ -11,36 +11,36 @@
   --rdt-on-accent: #ffffff;
 
   /* 2. 中性背景与表面海拔 (Surfaces & Backgrounds) */
-  --rdt-inset: #0b0f14;
-  --rdt-inset-hover: #0f141b;
-  --rdt-bg: #11161c;
-  --rdt-bg-translucent: rgba(17, 22, 28, 0.88);
-  --rdt-surface: #161c23;
-  --rdt-surface-2: #1d242e;
-  --rdt-surface-3: #262f3b;
-  --rdt-surface-elevated: #1f2732;
+  --rdt-inset: #090b0f;
+  --rdt-inset-hover: #0c0f15;
+  --rdt-bg: #0e1117;
+  --rdt-bg-translucent: rgba(14, 17, 23, 0.84);
+  --rdt-surface: #141820;
+  --rdt-surface-2: #1b212c;
+  --rdt-surface-3: #242c3a;
+  --rdt-surface-elevated: #181d26;
   --rdt-overlay: rgba(0, 0, 0, 0.36);
   --rdt-backdrop-header: linear-gradient(180deg, var(--rdt-surface), var(--rdt-bg));
-  --rdt-highlight-top: rgba(255, 255, 255, 0.08);
+  --rdt-highlight-top: rgba(255, 255, 255, 0.09);
   --rdt-highlight-subtle: rgba(148, 184, 255, 0.18);
 
   /* 3. 边框与分割线 (Borders & Dividers) */
-  --rdt-border-subtle: rgba(255, 255, 255, 0.055);
-  --rdt-border: #27303c;
-  --rdt-border-strong: #384454;
+  --rdt-border-subtle: rgba(255, 255, 255, 0.048);
+  --rdt-border: rgba(255, 255, 255, 0.09);
+  --rdt-border-strong: rgba(255, 255, 255, 0.16);
   --rdt-border-focus: var(--rdt-accent-border);
-  --rdt-border-glass: rgba(255, 255, 255, 0.11);
+  --rdt-border-glass: rgba(255, 255, 255, 0.12);
   --rdt-divider: var(--rdt-border);
   --rdt-ring-offset: var(--rdt-surface);
 
   /* 4. 文本与图标 (Text & Icons) */
-  --rdt-text: #e8eef5;
-  --rdt-text-secondary: #9ba8b8;
-  --rdt-text-tertiary: #6e7d8f;
+  --rdt-text: #edf2f7;
+  --rdt-text-secondary: #94a3b8;
+  --rdt-text-tertiary: #64748b;
   --rdt-text-disabled: #4b5664;
   --rdt-text-inverse: #0b0f14;
-  --rdt-icon: #9ba8b8;
-  --rdt-icon-hover: #e8eef5;
+  --rdt-icon: #94a3b8;
+  --rdt-icon-hover: #edf2f7;
   --rdt-icon-active: var(--rdt-accent-text);
   --rdt-icon-muted: #5c6a7b;
   --rdt-placeholder: var(--rdt-text-tertiary);
@@ -106,10 +106,10 @@
   --rdt-hover: rgba(255, 255, 255, 0.048);
   --rdt-active: rgba(255, 255, 255, 0.085);
   --rdt-selected: var(--rdt-accent-soft);
-  --rdt-focus-ring: 0 0 0 2px var(--rdt-accent-soft);
+  --rdt-focus-ring: 0 0 0 1px var(--rdt-bg), 0 0 0 3px var(--rdt-accent-border);
   --rdt-focus-outline: var(--rdt-accent-border);
   --rdt-selection-bg: rgba(59, 130, 246, 0.28);
-  --rdt-scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --rdt-scrollbar-thumb: rgba(148, 163, 184, 0.22);
   --rdt-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
   --rdt-scrollbar-track: transparent;
   --rdt-resizer-active: var(--rdt-accent-border);
@@ -171,10 +171,10 @@
   --rdt-dialog-action-max-w: 128px;
   --rdt-tag-h: 20px;
   --rdt-panel-gap: 12px;
-  --rdt-panel-pad-x: 11px;
+  --rdt-panel-pad-x: 8px;
   --rdt-panel-pad-y: 8px;
   --rdt-net-cols: 46px 38px minmax(0, 1fr) 52px;
-  --rdt-log-cols: 12.5ch 40px minmax(0, 1fr);
+  --rdt-log-cols: 19.5ch 64px minmax(0, 1fr) auto;
   --rdt-kv-key-w: 76px;
   --rdt-code-max-h: 230px;
 
@@ -206,7 +206,7 @@
     0 18px 36px rgba(0, 0, 0, 0.5),
     0 4px 12px rgba(59, 130, 246, 0.24);
   --rdt-blur-sm: 8px;
-  --rdt-blur-panel: 12px;
+  --rdt-blur-panel: 14px;
 
   /* 12. 动效系统 (Motion) */
   --rdt-duration-instant: 80ms;
@@ -242,17 +242,17 @@
   --rdt-launcher-border-hover: rgba(96, 165, 250, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(96, 165, 250, 0.26), transparent 62%);
   --rdt-launcher-pulse-color: var(--rdt-accent);
-  --rdt-launcher-idle-opacity: 0.72;
-  --rdt-launcher-tuck-offset: 32%;
+  --rdt-launcher-idle-opacity: 0.55;
+  --rdt-launcher-tuck-offset: 55%;
   --rdt-launcher-pill-bg: var(--rdt-bg-translucent);
   --rdt-launcher-pill-border: var(--rdt-border-glass);
   --rdt-launcher-badge-bg: var(--rdt-error);
   --rdt-launcher-badge-fg: var(--rdt-on-error);
-  --rdt-launcher-badge-ring: #11161d;
+  --rdt-launcher-badge-ring: #0e1117;
   --rdt-launcher-mascot-size: 32px;
   --rdt-launcher-mascot-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
-  --rdt-launcher-ground: rgba(0, 0, 0, 0.22);
-  --rdt-launcher-ground-open: var(--rdt-accent);
+  --rdt-launcher-ground: rgba(0, 0, 0, 0.38);
+  --rdt-launcher-ground-open: color-mix(in srgb, var(--rdt-accent) 46%, transparent);
 
   /* 像素角色 Mascot 气泡配色（形象原画色写在 ui/mascot-avatars.ts，见设计规范「像素角色」） */
   --rdt-mascot-heart: #ff5c8a;
@@ -266,9 +266,12 @@
   --rdt-mascot-hair-hi: color-mix(in srgb, var(--rdt-mascot-hair) 62%, #ffffff);
   --rdt-mascot-hair-lo: color-mix(in srgb, var(--rdt-mascot-hair) 68%, #000000);
   --rdt-mascot-scan: var(--rdt-accent);
+  --rdt-mascot-led: #38e8ff;
+  --rdt-mascot-glitch-a: #ff3b6b;
+  --rdt-mascot-glitch-b: #5ff0ff;
 
   --rdt-panel-bg: var(--rdt-bg);
-  --rdt-panel-border: var(--rdt-border);
+  --rdt-panel-border: var(--rdt-border-glass);
   --rdt-panel-radius: var(--rdt-radius-lg);
 
   --rdt-rail-bg: var(--rdt-surface);
@@ -285,10 +288,17 @@
   --rdt-rail-badge-bg: var(--rdt-error);
   --rdt-rail-badge-fg: var(--rdt-on-error);
 
-  /* Table 列宽把柄（里程碑 2 设计规范 5.1） */
+  /* Table 列宽把柄（里程碑 2 设计规范 5.1）& M5 方案 B 瑞士工程网格 */
   --rdt-table-grip: var(--rdt-text-tertiary);
-  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
+  --rdt-table-head-row-h: 32px;
+  --rdt-table-row-h: 34px;
+  --rdt-table-row-h-dense: 28px;
+  --rdt-table-ruler-bg: var(--rdt-surface-elevated);
+  --rdt-table-ruler-fg: var(--rdt-text);
+  --rdt-table-err-bg: rgba(248, 81, 73, 0.08);
+  --rdt-table-dur-track: rgba(148, 163, 184, 0.22);
 
   --rdt-switch-w: 32px;
   --rdt-switch-h: 18px;
@@ -330,30 +340,30 @@
   --rdt-accent-text: #1d4ed8;
   --rdt-on-accent: #ffffff;
 
-  --rdt-inset: #f4f6f9;
-  --rdt-inset-hover: #edf0f5;
-  --rdt-bg: #f8f9fb;
-  --rdt-bg-translucent: rgba(248, 249, 251, 0.88);
+  --rdt-inset: #f1f3f7;
+  --rdt-inset-hover: #e9edf3;
+  --rdt-bg: #f7f8fa;
+  --rdt-bg-translucent: rgba(247, 248, 250, 0.86);
   --rdt-surface: #ffffff;
-  --rdt-surface-2: #f1f4f8;
-  --rdt-surface-3: #e5eaf0;
+  --rdt-surface-2: #f0f3f7;
+  --rdt-surface-3: #e5e9f0;
   --rdt-surface-elevated: #ffffff;
   --rdt-overlay: rgba(15, 23, 42, 0.16);
-  --rdt-highlight-top: rgba(255, 255, 255, 0.8);
+  --rdt-highlight-top: rgba(255, 255, 255, 0.9);
   --rdt-highlight-subtle: rgba(255, 255, 255, 0.65);
 
-  --rdt-border-subtle: rgba(15, 23, 42, 0.06);
-  --rdt-border: #dfe4ec;
-  --rdt-border-strong: #c5cedb;
-  --rdt-border-glass: rgba(15, 23, 42, 0.1);
+  --rdt-border-subtle: rgba(15, 23, 42, 0.055);
+  --rdt-border: #e2e6ee;
+  --rdt-border-strong: #c9d1de;
+  --rdt-border-glass: rgba(15, 23, 42, 0.09);
 
-  --rdt-text: #18202a;
-  --rdt-text-secondary: #526071;
-  --rdt-text-tertiary: #7d8a9a;
+  --rdt-text: #111827;
+  --rdt-text-secondary: #4b5563;
+  --rdt-text-tertiary: #7c8696;
   --rdt-text-disabled: #adb7c4;
   --rdt-text-inverse: #ffffff;
-  --rdt-icon: #526071;
-  --rdt-icon-hover: #18202a;
+  --rdt-icon: #4b5563;
+  --rdt-icon-hover: #111827;
   --rdt-icon-muted: #94a1b2;
 
   --rdt-ok: #1a7f37;
@@ -400,8 +410,8 @@
   --rdt-hover: rgba(15, 23, 42, 0.045);
   --rdt-active: rgba(15, 23, 42, 0.08);
   --rdt-selection-bg: rgba(37, 99, 235, 0.18);
-  --rdt-scrollbar-thumb: rgba(15, 23, 42, 0.18);
-  --rdt-scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+  --rdt-scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --rdt-scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
 
   --rdt-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.08);
   --rdt-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.08);
@@ -426,16 +436,21 @@
   --rdt-launcher-border: rgba(15, 23, 42, 0.14);
   --rdt-launcher-border-hover: rgba(37, 99, 235, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(37, 99, 235, 0.1), transparent 62%);
-  --rdt-launcher-idle-opacity: 0.78;
+  --rdt-launcher-ground: rgba(15, 23, 42, 0.16);
   --rdt-launcher-badge-ring: #ffffff;
+  --rdt-mascot-led: #0ea5e9;
 
   --rdt-switch-thumb: #ffffff;
   --rdt-switch-border-disabled: #64748b;
   --rdt-switch-thumb-disabled: #64748b;
 
   --rdt-table-grip: #64748b;
-  --rdt-table-grip-hover: var(--rdt-text-secondary);
+  --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
+  --rdt-table-ruler-bg: #0f172a;
+  --rdt-table-ruler-fg: #ffffff;
+  --rdt-table-err-bg: rgba(239, 68, 68, 0.045);
+  --rdt-table-dur-track: var(--rdt-border);
 }
 
 /* 视图大小与基准字体三档联动：小 (sm = 12px) · 默认 (md = 14px) · 大 (lg = 16px) */
@@ -472,10 +487,10 @@
   --rdt-switch-h: 16px;
   --rdt-switch-thumb-size: 10px;
   --rdt-switch-shift: 12px;
-  --rdt-panel-pad-x: 8px;
+  --rdt-panel-pad-x: 6px;
   --rdt-panel-pad-y: 6px;
   --rdt-net-cols: 40px 32px minmax(0, 1fr) 44px;
-  --rdt-log-cols: 12.5ch 34px minmax(0, 1fr);
+  --rdt-log-cols: 19.5ch 56px minmax(0, 1fr) auto;
   --rdt-kv-key-w: 64px;
   --rdt-code-max-h: 170px;
 }
@@ -513,10 +528,10 @@
   --rdt-switch-h: 20px;
   --rdt-switch-thumb-size: 14px;
   --rdt-switch-shift: 16px;
-  --rdt-panel-pad-x: 14px;
-  --rdt-panel-pad-y: 11px;
+  --rdt-panel-pad-x: 10px;
+  --rdt-panel-pad-y: 10px;
   --rdt-net-cols: 54px 44px minmax(0, 1fr) 60px;
-  --rdt-log-cols: 12.5ch 46px minmax(0, 1fr);
+  --rdt-log-cols: 19.5ch 72px minmax(0, 1fr) auto;
   --rdt-kv-key-w: 90px;
   --rdt-code-max-h: 320px;
 }
@@ -540,6 +555,7 @@
   --rdt-selection-bg: rgba(16, 185, 129, 0.28);
   --rdt-launcher-border-hover: rgba(52, 211, 153, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(52, 211, 153, 0.26), transparent 62%);
+  --rdt-mascot-led: #34f5b5;
 }
 
 .rdt-root[data-theme='emerald'][data-theme-base='light'] {
@@ -554,6 +570,7 @@
   --rdt-selection-bg: rgba(5, 150, 105, 0.18);
   --rdt-launcher-border-hover: rgba(5, 150, 105, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(5, 150, 105, 0.10), transparent 62%);
+  --rdt-mascot-led: #10b981;
 }
 
 /* 紫罗兰 violet */
@@ -569,6 +586,7 @@
   --rdt-selection-bg: rgba(139, 92, 246, 0.28);
   --rdt-launcher-border-hover: rgba(167, 139, 250, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(167, 139, 250, 0.26), transparent 62%);
+  --rdt-mascot-led: #c084fc;
 }
 
 .rdt-root[data-theme='violet'][data-theme-base='light'] {
@@ -583,6 +601,7 @@
   --rdt-selection-bg: rgba(124, 58, 237, 0.18);
   --rdt-launcher-border-hover: rgba(124, 58, 237, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(124, 58, 237, 0.10), transparent 62%);
+  --rdt-mascot-led: #8b5cf6;
 }
 
 /* 琥珀 amber：on-accent 两套都用深色文字（琥珀底明度高，白字不可读） */
@@ -594,10 +613,11 @@
   --rdt-accent-soft-hover: rgba(245, 158, 11, 0.22);
   --rdt-accent-border: rgba(245, 158, 11, 0.48);
   --rdt-accent-text: #fbbf24;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(245, 158, 11, 0.28);
   --rdt-launcher-border-hover: rgba(251, 191, 36, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(251, 191, 36, 0.26), transparent 62%);
+  --rdt-mascot-led: #fcd34d;
 }
 
 .rdt-root[data-theme='amber'][data-theme-base='light'] {
@@ -608,10 +628,11 @@
   --rdt-accent-soft-hover: rgba(217, 119, 6, 0.16);
   --rdt-accent-border: rgba(217, 119, 6, 0.36);
   --rdt-accent-text: #b45309;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(217, 119, 6, 0.18);
   --rdt-launcher-border-hover: rgba(217, 119, 6, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(217, 119, 6, 0.10), transparent 62%);
+  --rdt-mascot-led: #f59e0b;
 }
 
 /* 岩灰 slate */
@@ -623,10 +644,11 @@
   --rdt-accent-soft-hover: rgba(148, 163, 184, 0.22);
   --rdt-accent-border: rgba(148, 163, 184, 0.48);
   --rdt-accent-text: #b0bcc9;
-  --rdt-on-accent: #11161c;
+  --rdt-on-accent: #0e1117;
   --rdt-selection-bg: rgba(148, 163, 184, 0.28);
   --rdt-launcher-border-hover: rgba(176, 188, 201, 0.55);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(176, 188, 201, 0.26), transparent 62%);
+  --rdt-mascot-led: #e2e8f0;
 }
 
 .rdt-root[data-theme='slate'][data-theme-base='light'] {
@@ -641,4 +663,5 @@
   --rdt-selection-bg: rgba(71, 85, 105, 0.18);
   --rdt-launcher-border-hover: rgba(71, 85, 105, 0.45);
   --rdt-launcher-glow: radial-gradient(120% 70% at 30% 0%, rgba(71, 85, 105, 0.10), transparent 62%);
+  --rdt-mascot-led: #64748b;
 }

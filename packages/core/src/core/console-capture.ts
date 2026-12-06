@@ -20,6 +20,94 @@ function serialize(args: unknown[]): string {
   return args.map(serializeArg).join(' ')
 }
 
+const MAX_SNAPSHOT_DEPTH = 4
+const MAX_SNAPSHOT_KEYS = 60
+
+function isStructuredValue(arg: unknown): arg is object {
+  if (arg === null || typeof arg !== 'object') return false
+  try {
+    if (arg instanceof Error || arg instanceof Element || arg instanceof Date || arg instanceof RegExp) return false
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** 对对象 / 数组参数做浅防环与深度限流快照，避免后续修改污染或抛错 */
+function snapshotValue(val: unknown, depth: number, seen: WeakSet<object>): unknown {
+  if (val === null || val === undefined) return val
+  if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') return val
+  if (typeof val === 'bigint') return `${val}n`
+  if (typeof val === 'symbol') return val.toString()
+  if (typeof val === 'function') return `[Function ${val.name || 'anonymous'}]`
+  const obj = val as object
+  if (seen.has(obj)) return '[Circular]'
+  try {
+    if (obj instanceof Date) return Number.isNaN(obj.getTime()) ? 'Invalid Date' : obj.toISOString()
+    if (obj instanceof RegExp) return String(obj)
+    if (obj instanceof Error) return `${obj.name}: ${obj.message}`
+    if (obj instanceof Element) return `<${obj.tagName.toLowerCase()}>`
+  } catch {
+    return '[Uninspectable]'
+  }
+  if (depth >= MAX_SNAPSHOT_DEPTH) return previewValue(obj, 120)
+  seen.add(obj)
+  try {
+    if (Array.isArray(obj)) {
+      const len = Math.min(obj.length, MAX_SNAPSHOT_KEYS)
+      const out: unknown[] = []
+      for (let i = 0; i < len; i++) out.push(snapshotValue(obj[i], depth + 1, seen))
+      if (obj.length > len) out.push(`… +${obj.length - len}`)
+      return out
+    }
+    const keys = Object.keys(obj)
+    const limit = Math.min(keys.length, MAX_SNAPSHOT_KEYS)
+    const out: Record<string, unknown> = {}
+    for (let i = 0; i < limit; i++) {
+      const k = keys[i]
+      try {
+        out[k] = snapshotValue((obj as Record<string, unknown>)[k], depth + 1, seen)
+      } catch {
+        out[k] = '[Getter error]'
+      }
+    }
+    if (keys.length > limit) out['…'] = `+${keys.length - limit} keys`
+    return out
+  } catch {
+    return previewValue(obj, 120)
+  }
+}
+
+function extractStructured(args: unknown[]): { source?: string; message?: string; payload?: unknown } {
+  let source: string | undefined
+  const textParts: string[] = []
+  const payloadItems: unknown[] = []
+
+  args.forEach((arg, idx) => {
+    if (isStructuredValue(arg)) {
+      payloadItems.push(snapshotValue(arg, 0, new WeakSet()))
+      return
+    }
+    if (idx === 0 && typeof arg === 'string') {
+      const match = /^\[([^\]]{1,32})\]\s*(.*)$/s.exec(arg)
+      if (match) {
+        source = match[1].trim()
+        if (match[2]) textParts.push(match[2])
+        return
+      }
+    }
+    textParts.push(serializeArg(arg))
+  })
+
+  const payload = payloadItems.length === 1
+    ? payloadItems[0]
+    : payloadItems.length > 1
+      ? payloadItems
+      : undefined
+  const message = source !== undefined || payload !== undefined ? textParts.join(' ') : undefined
+  return { source, message, payload }
+}
+
 /** console 采集：保留原 console 行为，只做旁路记录 */
 export class ConsoleCapture {
   private list: LogEntry[] = []
@@ -111,7 +199,17 @@ export class ConsoleCapture {
       this.notify(undefined, deferNotify)
       return
     }
-    const entry: LogEntry = { id: ++this.seq, level, at: Date.now(), args: text, count: 1 }
+    const meta = extractStructured(args)
+    const entry: LogEntry = {
+      id: ++this.seq,
+      level,
+      at: Date.now(),
+      args: text,
+      count: 1,
+      ...(meta.source ? { source: meta.source } : {}),
+      ...(meta.message !== undefined ? { message: meta.message } : {}),
+      ...(meta.payload !== undefined ? { payload: meta.payload } : {})
+    }
     this.list.unshift(entry)
     if (this.list.length > this.maxEntries) this.list.length = this.maxEntries
     this.notify(entry, deferNotify)

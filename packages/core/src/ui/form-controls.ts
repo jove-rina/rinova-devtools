@@ -43,12 +43,26 @@ export const Button = defineComponent<ButtonProps, { click: MouseEvent }, HTMLBu
         el.dataset.armed = String(confirming)
         return
       }
-      // 宽度随当前可见文案自适应，不按两段文案中较宽者预留
-      paintButton(el, confirming ? confirmation : props.label, {
-        ...props,
-        tone: confirming ? 'danger' : props.tone
-      })
-      el.dataset.armed = String(confirming)
+      if (confirmation !== undefined && Boolean(props.label)) {
+        // S2：CSS Grid 单格叠放原文案与确认文案，非当前项 visibility: hidden 占位锁宽防跳变
+        paintButton(el, '', {
+          ...props,
+          tone: confirming ? 'danger' : props.tone,
+          title: confirming ? confirmation : (props.title ?? props.label),
+          ariaLabel: confirming ? confirmation : (props.ariaLabel ?? props.label)
+        })
+        el.classList.remove('rdt-btn--icon-only')
+        el.append(
+          h('span', { class: 'rdt-btn__confirm-stack' }, [
+            h('span', { class: 'rdt-btn__label', dataset: { confirmSlot: confirming ? 'confirm' : 'idle' }, text: confirming ? confirmation : props.label }),
+            h('span', { class: 'rdt-btn__label rdt-btn__confirm-spacer', dataset: { confirmSlot: confirming ? 'idle' : 'confirm' }, 'aria-hidden': 'true', text: confirming ? props.label : confirmation })
+          ])
+        )
+        el.dataset.armed = String(confirming)
+        return
+      }
+      paintButton(el, props.label, props)
+      el.dataset.armed = 'false'
     }
     const click = (event: MouseEvent) => {
       if (el.disabled) return
@@ -288,8 +302,30 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
   name: 'Segmented',
   create(props, emit) {
     const el = h('div', { class: 'rdt-segmented', role: 'radiogroup' })
+    const thumb = h('span', { class: 'rdt-segmented__thumb', 'aria-hidden': 'true' })
     let buttons: HTMLButtonElement[] = []
     let current = props.value ?? props.defaultValue ?? props.items[0]?.value ?? ''
+    let thumbReady = false
+    const placeThumb = () => {
+      const selected = buttons.find((item) => item.classList.contains('is-active')) ?? buttons[0]
+      if (!selected) {
+        thumb.hidden = true
+        return
+      }
+      const width = selected.offsetWidth
+      const height = selected.offsetHeight
+      if (!width || !height) return
+      thumb.hidden = false
+      thumb.style.width = `${width}px`
+      thumb.style.height = `${height}px`
+      thumb.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`
+      if (!thumbReady) {
+        thumbReady = true
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => thumb.classList.add('is-ready'))
+        else thumb.classList.add('is-ready')
+      }
+    }
+    const thumbObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => placeThumb()) : null
     const paint = () => {
       const selected = buttons.find((item) => item.dataset.value === current) ?? buttons[0]
       buttons.forEach((item) => {
@@ -300,6 +336,7 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
         item.disabled = Boolean(props.disabled)
         item.setAttribute('aria-readonly', String(Boolean(props.readonly)))
       })
+      placeThumb()
     }
     const activate = (value: string) => {
       if (props.disabled || props.readonly) return
@@ -342,7 +379,10 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
           },
           [item.icon ? icon(item.icon, 'sm', 2) : null, h('span', { text: item.label })]
         ))
-        el.replaceChildren(...buttons)
+        el.replaceChildren(thumb, ...buttons)
+        thumbObserver?.disconnect()
+        thumbObserver?.observe(el)
+        for (const button of buttons) thumbObserver?.observe(button)
       }
       if (props.ariaLabel) el.setAttribute('aria-label', props.ariaLabel)
       else el.removeAttribute('aria-label')
@@ -352,7 +392,14 @@ export const Segmented = defineComponent<SegmentedProps, { change: string }>({
       paint()
     }
     update(props)
-    return { el, update, dispose: () => el.removeEventListener('keydown', onKeydown) }
+    return {
+      el,
+      update,
+      dispose: () => {
+        thumbObserver?.disconnect()
+        el.removeEventListener('keydown', onKeydown)
+      }
+    }
   }
 })
 
@@ -502,8 +549,9 @@ function choice<P extends CheckboxProps>(type: 'checkbox' | 'radio', name: strin
     name,
     create(props, emit) {
       const control = h('input', { type, class: 'rdt-choice__control' })
+      const box = h('span', { class: 'rdt-choice__box', 'aria-hidden': 'true' })
       const label = h('span')
-      const el = h('label', { class: 'rdt-choice' }, [control, label])
+      const el = h('label', { class: 'rdt-choice' }, [control, box, label])
       control.checked = props.checked ?? props.defaultChecked ?? false
       const update = (next: P) => {
         props = next

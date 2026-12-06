@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Proposal 3: Quad-Gate Precision Aperture (Echoing 4-Gate Motion) -->
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10"/>
+  <!-- Four Precision Quadrant Gates with Crisp 4px Cross Seam -->
+  <path d="M14 18C14 15.7909 15.7909 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+  <path d="M35 14H46C48.2091 14 50 15.7909 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+  <path d="M14 35H24L29 40V50H18C15.7909 50 14 48.2091 14 46V35Z" fill="#94A3B8"/>
+  <path d="M40 35H50V46C50 48.2091 48.2091 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+  <!-- Center Rotated Reticle Core -->
+  <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+</svg>

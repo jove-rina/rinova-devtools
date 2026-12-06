@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="862" viewBox="0 0 960 862" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif" font-size="13">
+  <title>列表焦点行与当前行设计稿</title>
+  <rect width="960" height="862" fill="#0b0f14"/>
+  <text x="30" y="30" fill="#e8eef5" font-weight="600" font-size="15">列表焦点行与当前行（D3）设计定稿示意</text>
+  <text x="30" y="50" fill="#6e7d8f" font-size="12">适用：网络、日志、存储、快捷操作四个内置列表。行为与键位以 PRD §4.4 为准，本图只表达视觉规则。</text>
+
+  <!-- ===== 左上：分栏联动情境 ===== -->
+  <g>
+    <text x="30" y="80" fill="#e8eef5" font-weight="600">详情分栏打开：焦点行 = 当前行，详情跟随</text>
+    <rect x="30" y="92" width="560" height="210" rx="8" fill="#11161c" stroke="#27303c"/>
+    <!-- 列表区 -->
+    <rect x="31" y="93" width="349" height="26" fill="#1d242e"/>
+    <text x="42" y="110" fill="#9ba8b8" font-size="11" font-weight="600">方法</text>
+    <text x="100" y="110" fill="#9ba8b8" font-size="11" font-weight="600">状态</text>
+    <text x="150" y="110" fill="#9ba8b8" font-size="11" font-weight="600">路径</text>
+    <!-- 行 1 默认 -->
+    <line x1="31" y1="151" x2="380" y2="151" stroke="rgba(255,255,255,0.055)"/>
+    <text x="42" y="140" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="140" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="140" fill="#9ba8b8" font-family="monospace" font-size="12">/api/user</text>
+    <!-- 行 2 焦点+当前：fill + inset outline -->
+    <rect x="33" y="153" width="345" height="30" fill="rgba(59,130,246,0.14)"/>
+    <rect x="33" y="153" width="345" height="30" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <text x="42" y="172" fill="#3fb950" font-family="monospace" font-size="12" font-weight="600">POST</text>
+    <text x="100" y="172" fill="#f85149" font-family="monospace" font-size="12">500</text>
+    <text x="150" y="172" fill="#e8eef5" font-family="monospace" font-size="12">/api/order</text>
+    <line x1="31" y1="183" x2="380" y2="183" stroke="rgba(255,255,255,0.055)"/>
+    <!-- 行 3 悬停 -->
+    <rect x="33" y="185" width="345" height="30" fill="rgba(255,255,255,0.048)"/>
+    <text x="42" y="204" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="204" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="204" fill="#9ba8b8" font-family="monospace" font-size="12">/api/cart</text>
+    <line x1="31" y1="215" x2="380" y2="215" stroke="rgba(255,255,255,0.055)"/>
+    <!-- 行 4 error 行（未选中）：级别竖条；网络失败行无整行淡底 -->
+    <rect x="33" y="217" width="2" height="30" fill="#f85149"/>
+    <text x="42" y="236" fill="#e3a830" font-family="monospace" font-size="12" font-weight="600">PUT</text>
+    <text x="100" y="236" fill="#f85149" font-family="monospace" font-size="12">500</text>
+    <text x="150" y="236" fill="#9ba8b8" font-family="monospace" font-size="12">/api/stock</text>
+    <!-- 分隔与详情 -->
+    <rect x="380" y="93" width="6" height="208" fill="#1d242e"/>
+    <rect x="386" y="93" width="203" height="26" fill="#161c23"/>
+    <text x="396" y="110" fill="#e8eef5" font-size="12">‹ 详情</text>
+    <text x="396" y="140" fill="#6e7d8f" font-size="11">POST /api/order</text>
+    <text x="396" y="160" fill="#9ba8b8" font-size="11">状态 500 · 用时 212ms</text>
+    <rect x="396" y="172" width="180" height="1" fill="#27303c"/>
+    <text x="396" y="194" fill="#9ba8b8" font-size="11">响应体 …</text>
+    <!-- 联动箭头 -->
+    <path d="M378 168 q10 0 14 0" stroke="#60a5fa" fill="none" marker-end="url(#arrow)"/>
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0 0 L8 4 L0 8 z" fill="#60a5fa"/>
+      </marker>
+    </defs>
+    <text x="310" y="292" fill="#60a5fa" font-size="11" text-anchor="middle">底色 ⟺ 详情在展示此行；详情跟随焦点行即时替换，不重播滑入动效</text>
+  </g>
+
+  <!-- ===== 右上：关键口径 ===== -->
+  <g transform="translate(630,80)">
+    <text x="0" y="0" fill="#e8eef5" font-weight="600">关键口径（详见设计规范 §4.11）</text>
+    <g font-size="12" fill="#9ba8b8">
+      <text x="0" y="24">① 焦点行 = --rdt-selected 底</text>
+      <text x="14" y="42">+ 行内侧 2px --rdt-focus-outline</text>
+      <text x="14" y="60">（outline-offset: -2px，三档相同）</text>
+      <text x="0" y="84">② 当前行 = 只有 --rdt-selected 底，无环</text>
+      <text x="0" y="108">③ 焦点环走 :focus-visible：键盘出环，</text>
+      <text x="14" y="126">指针点击不出环</text>
+      <text x="0" y="150">④ 详情关闭 → 底色清除，不留残留行</text>
+      <text x="0" y="174">⑤ 级别竖条（warn / error）永远保留；</text>
+      <text x="14" y="192">选中 / 焦点底色替换级别淡底，不混色</text>
+      <text x="0" y="216">⑥ 移动即时切换，无位移 / 平滑滚动动画</text>
+    </g>
+  </g>
+
+  <!-- ===== 下方：状态色票 ===== -->
+  <text x="30" y="330" fill="#e8eef5" font-weight="600">行状态色票（网络列表为例，日志 / 存储 / 快捷操作同一套规则）</text>
+
+  <!-- 默认行 -->
+  <g>
+    <rect x="30" y="346" width="440" height="30" fill="#11161c" stroke="#27303c" stroke-width="0"/>
+    <line x1="30" y1="376" x2="470" y2="376" stroke="rgba(255,255,255,0.055)"/>
+    <text x="42" y="366" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="366" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="366" fill="#9ba8b8" font-family="monospace" font-size="12">/api/user</text>
+    <text x="30" y="392" fill="#6e7d8f" font-size="11">默认：透明底</text>
+  </g>
+  <!-- 悬停行 -->
+  <g>
+    <rect x="30" y="404" width="440" height="30" fill="rgba(255,255,255,0.048)"/>
+    <text x="42" y="424" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="424" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="424" fill="#9ba8b8" font-family="monospace" font-size="12">/api/user</text>
+    <text x="30" y="450" fill="#6e7d8f" font-size="11">悬停（未选中）：--rdt-hover</text>
+  </g>
+  <!-- 焦点行 -->
+  <g>
+    <rect x="30" y="462" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <rect x="30" y="462" width="440" height="30" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <text x="42" y="482" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="482" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="482" fill="#e8eef5" font-family="monospace" font-size="12">/api/user</text>
+    <text x="30" y="508" fill="#6e7d8f" font-size="11">焦点行（键盘）：--rdt-selected 底 + 行内侧 2px 焦点环</text>
+  </g>
+  <!-- 当前行 -->
+  <g>
+    <rect x="30" y="520" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <text x="42" y="540" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="600">GET</text>
+    <text x="100" y="540" fill="#3fb950" font-family="monospace" font-size="12">200</text>
+    <text x="150" y="540" fill="#e8eef5" font-family="monospace" font-size="12">/api/user</text>
+    <text x="30" y="566" fill="#6e7d8f" font-size="11">当前行（详情展示中、焦点在列表外）：只留底色，无环；与焦点行差一个环</text>
+  </g>
+
+  <!-- error 行两态：网络失败行无整行淡底 -->
+  <g>
+    <rect x="500" y="346" width="2" height="30" fill="#f85149"/>
+    <text x="512" y="366" fill="#e3a830" font-family="monospace" font-size="12" font-weight="600">PUT</text>
+    <text x="568" y="366" fill="#f85149" font-family="monospace" font-size="12">500</text>
+    <text x="618" y="366" fill="#9ba8b8" font-family="monospace" font-size="12">/api/stock</text>
+    <text x="500" y="392" fill="#6e7d8f" font-size="11">失败行默认：左侧 2px 级别竖条；无整行淡底（现状不变）</text>
+  </g>
+  <g>
+    <rect x="500" y="404" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <rect x="500" y="404" width="440" height="30" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <rect x="501" y="405" width="2" height="28" fill="#f85149"/>
+    <text x="512" y="424" fill="#e3a830" font-family="monospace" font-size="12" font-weight="600">PUT</text>
+    <text x="568" y="424" fill="#f85149" font-family="monospace" font-size="12">500</text>
+    <text x="618" y="424" fill="#e8eef5" font-family="monospace" font-size="12">/api/stock</text>
+    <text x="500" y="450" fill="#6e7d8f" font-size="11">失败行获焦点：级别竖条保留；无淡底混色，直接呈现选中底色</text>
+  </g>
+  <!-- 快捷操作行 -->
+  <g>
+    <rect x="500" y="462" width="440" height="30" rx="6" fill="rgba(59,130,246,0.14)"/>
+    <rect x="500" y="462" width="440" height="30" rx="6" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <rect x="512" y="471" width="12" height="12" rx="3" fill="#9ba8b8"/>
+    <text x="534" y="482" fill="#e8eef5" font-size="13">清空日志</text>
+    <text x="928" y="482" fill="#6e7d8f" font-size="11" text-anchor="end">Enter / Space 执行</text>
+    <text x="500" y="508" fill="#6e7d8f" font-size="11">快捷操作行（无详情）：只有焦点行，不出现「当前行」底色</text>
+  </g>
+  <!-- 日志 warn 行焦点 -->
+  <g>
+    <rect x="500" y="520" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <rect x="500" y="520" width="440" height="30" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <rect x="501" y="521" width="2" height="28" fill="#e3a830"/>
+    <text x="512" y="539" fill="#6e7d8f" font-family="monospace" font-size="11">12:03:41</text>
+    <text x="580" y="539" fill="#e3a830" font-family="monospace" font-size="11" font-weight="600">WARN</text>
+    <text x="630" y="539" fill="#e8eef5" font-family="monospace" font-size="12">token 即将过期</text>
+    <text x="500" y="566" fill="#6e7d8f" font-size="11">日志 warn 行焦点：同上——竖条保留、淡底替换（error 行同规则）</text>
+  </g>
+
+  <text x="30" y="600" fill="#6e7d8f" font-size="12">焦点行样式跟随行 key 不跟随位置：新数据插入、上方行删除不跳行。Tab 一站、roving、键位与搜索框往返均为行为口径，见 PRD §4.4。</text>
+  <text x="30" y="622" fill="#6e7d8f" font-size="12">跳转定位高亮（命令面板 → 配置 / 设置行）：行背景 --rdt-accent-soft 立即出现，900ms 后 280ms 淡出；减少动态效果时静态 2s。</text>
+
+  <!-- ===== 焦点去向补充：窄屏替换形态与行内按钮 ===== -->
+  <text x="30" y="658" fill="#e8eef5" font-weight="600">焦点去向补充（设计规范 §4.11 第 8、11 条）</text>
+
+  <!-- 左：窄屏替换形态，焦点进返回控件 -->
+  <g>
+    <rect x="30" y="672" width="300" height="128" rx="8" fill="#11161c" stroke="#27303c"/>
+    <!-- 详情顶栏 -->
+    <rect x="31" y="673" width="298" height="26" fill="#161c23"/>
+    <!-- 返回按钮 + 外侧焦点环 -->
+    <rect x="37" y="675" width="46" height="22" rx="5" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <rect x="38" y="676" width="44" height="20" rx="4" fill="#1d242e"/>
+    <text x="46" y="691" fill="#e8eef5" font-size="12">‹ 返回</text>
+    <text x="92" y="691" fill="#9ba8b8" font-size="12">详情</text>
+    <!-- 详情内容 -->
+    <text x="42" y="724" fill="#6e7d8f" font-size="11">POST /api/order</text>
+    <text x="42" y="744" fill="#9ba8b8" font-size="11">状态 500 · 用时 212ms</text>
+    <rect x="42" y="754" width="276" height="1" fill="#27303c"/>
+    <text x="42" y="774" fill="#9ba8b8" font-size="11">响应体 …</text>
+    <!-- 列表被替换提示（斜纹区域省略，用文字表达） -->
+    <text x="30" y="816" fill="#6e7d8f" font-size="11">窄屏替换形态：Enter 打开详情 → 列表整区被替换，</text>
+    <text x="30" y="832" fill="#6e7d8f" font-size="11">焦点进「返回」控件（控件自身外侧环，无额外强调）</text>
+    <text x="30" y="848" fill="#6e7d8f" font-size="11">Esc / 返回 → 列表复现，焦点回原行，无残留指示</text>
+  </g>
+
+  <!-- 右：行内按钮焦点（存储行） -->
+  <g>
+    <!-- 行：当前行底色保留，无 roving 焦点环 -->
+    <rect x="500" y="672" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <text x="512" y="692" fill="#79c0ff" font-family="monospace" font-size="12">token</text>
+    <text x="580" y="692" fill="#6e7d8f" font-family="monospace" font-size="12">eyJhbGci••••••</text>
+    <!-- 复制按钮（未聚焦） -->
+    <rect x="884" y="676" width="22" height="22" rx="4" fill="#1d242e"/>
+    <rect x="890" y="681" width="8" height="8" rx="1.5" fill="none" stroke="#9ba8b8" stroke-width="1.4"/>
+    <rect x="893" y="684" width="8" height="8" rx="1.5" fill="#1d242e" stroke="#9ba8b8" stroke-width="1.4"/>
+    <!-- 删除按钮（聚焦：外侧焦点环） -->
+    <rect x="911" y="675" width="24" height="24" rx="5" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <rect x="912" y="676" width="22" height="22" rx="4" fill="#1d242e"/>
+    <line x1="918" y1="682" x2="928" y2="692" stroke="#9ba8b8" stroke-width="1.4"/>
+    <line x1="928" y1="682" x2="918" y2="692" stroke="#9ba8b8" stroke-width="1.4"/>
+    <text x="500" y="722" fill="#6e7d8f" font-size="11">行内按钮聚焦（删除）：按钮用自身外侧焦点环，行的 roving 焦点环褪去</text>
+    <text x="500" y="740" fill="#6e7d8f" font-size="11">该行是当前行时 --rdt-selected 底色保留（图示），位置感不丢；</text>
+    <text x="500" y="758" fill="#6e7d8f" font-size="11">非当前行不再补任何弱化行指示。方向键移动后焦点回行、行环恢复</text>
+    <!-- 对照：焦点行无按钮聚焦时 -->
+    <rect x="500" y="772" width="440" height="30" fill="rgba(59,130,246,0.14)"/>
+    <rect x="500" y="772" width="440" height="30" fill="none" stroke="rgba(59,130,246,0.48)" stroke-width="2"/>
+    <text x="512" y="792" fill="#79c0ff" font-family="monospace" font-size="12">token</text>
+    <text x="580" y="792" fill="#6e7d8f" font-family="monospace" font-size="12">eyJhbGci••••••</text>
+    <rect x="884" y="776" width="22" height="22" rx="4" fill="#1d242e"/>
+    <rect x="890" y="781" width="8" height="8" rx="1.5" fill="none" stroke="#9ba8b8" stroke-width="1.4"/>
+    <rect x="893" y="784" width="8" height="8" rx="1.5" fill="#1d242e" stroke="#9ba8b8" stroke-width="1.4"/>
+    <rect x="912" y="776" width="22" height="22" rx="4" fill="#1d242e"/>
+    <line x1="918" y1="782" x2="928" y2="792" stroke="#9ba8b8" stroke-width="1.4"/>
+    <line x1="928" y1="782" x2="918" y2="792" stroke="#9ba8b8" stroke-width="1.4"/>
+    <text x="500" y="822" fill="#6e7d8f" font-size="11">对照：焦点在行上（未进按钮）——行内侧 2px 环 + 底色，按钮无环</text>
+  </g>
+</svg>

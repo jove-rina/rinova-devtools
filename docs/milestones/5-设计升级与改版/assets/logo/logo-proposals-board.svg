@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" fill="none">
+  <rect width="1200" height="660" fill="#f8fafc"/>
+
+  <!-- Board Header -->
+  <text x="40" y="46" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#0f172a">Rinova DevTools · 品牌 LOGO 提案对比板（5 方案）</text>
+  <text x="40" y="70" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" fill="#475569">同步检验：64px 标准图标 · 浅色 / 深色顶栏锁标 · 20px 缩微 Favicon 清晰度</text>
+
+  <!-- Card 1 -->
+  <rect x="40" y="96" width="212" height="524" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="58" y="124" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#2563eb">01 · SWISS R GRID</text>
+  <text x="58" y="144" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">瑞士建筑网格 R</text>
+  <!-- 64px preview -->
+  <g transform="translate(114, 174)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#0A0C10"/>
+    <path d="M22 4V60M4 42H60" stroke="#1E293B" stroke-width="1"/>
+    <path d="M18 16H36C42.6 16 48 21.4 48 28C48 33.1 44.8 37.45 40.3 39.2L48.5 48H38.5L31.2 40H26V48H18V16ZM26 23.5V32.5H35.2C37.9 32.5 40 30.5 40 28C40 25.5 37.9 23.5 35.2 23.5H26Z" fill="#F8FAFC"/>
+    <rect x="42" y="42" width="8" height="8" rx="1.5" fill="#3B82F6"/>
+  </g>
+  <!-- Light Lockup -->
+  <rect x="56" y="268" width="180" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g transform="translate(68, 278) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#0A0C10"/>
+    <path d="M18 16H36C42.6 16 48 21.4 48 28C48 33.1 44.8 37.45 40.3 39.2L48.5 48H38.5L31.2 40H26V48H18V16ZM26 23.5V32.5H35.2C37.9 32.5 40 30.5 40 28C40 25.5 37.9 23.5 35.2 23.5H26Z" fill="#F8FAFC"/>
+    <rect x="42" y="42" width="8" height="8" rx="1.5" fill="#3B82F6"/>
+  </g>
+  <text x="102" y="295" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#0f172a">@rinova/devtools</text>
+  <!-- Dark Lockup -->
+  <rect x="56" y="324" width="180" height="44" rx="8" fill="#0e1117"/>
+  <g transform="translate(68, 334) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#181d26" stroke="#273142" stroke-width="2"/>
+    <path d="M18 16H36C42.6 16 48 21.4 48 28C48 33.1 44.8 37.45 40.3 39.2L48.5 48H38.5L31.2 40H26V48H18V16ZM26 23.5V32.5H35.2C37.9 32.5 40 30.5 40 28C40 25.5 37.9 23.5 35.2 23.5H26Z" fill="#F8FAFC"/>
+    <rect x="42" y="42" width="8" height="8" rx="1.5" fill="#3B82F6"/>
+  </g>
+  <text x="102" y="351" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#f1f5f9">@rinova/devtools</text>
+  <!-- Notes -->
+  <text x="58" y="410" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 极简几何 R + 蓝色锚点</text>
+  <text x="58" y="434" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 呼应瑞士网格与品牌方块</text>
+  <text x="58" y="458" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 经典稳重，适合长期品牌</text>
+  <text x="58" y="596" font-family="Menlo, monospace" font-size="10.5" fill="#94a3b8">logo-01-swiss-r-grid.svg</text>
+
+  <!-- Card 2 -->
+  <rect x="268" y="96" width="212" height="524" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="286" y="124" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#2563eb">02 · IN-APP PANEL</text>
+  <text x="286" y="144" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">嵌入式应用内调试窗</text>
+  <g transform="translate(342, 174)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#0F172A"/>
+    <rect x="12" y="14" width="40" height="36" rx="6" stroke="#475569" stroke-width="2.5"/>
+    <path d="M12 23H52" stroke="#475569" stroke-width="2"/>
+    <rect x="29" y="23" width="23" height="27" rx="4" fill="#2563EB"/>
+    <path d="M35.5 32.5L40 36.5L35.5 40.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="42" y1="40.5" x2="46.5" y2="40.5" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <rect x="284" y="268" width="180" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g transform="translate(296, 278) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#0F172A"/>
+    <rect x="12" y="14" width="40" height="36" rx="6" stroke="#475569" stroke-width="2.5"/>
+    <rect x="29" y="23" width="23" height="27" rx="4" fill="#2563EB"/>
+    <path d="M35.5 32.5L40 36.5L35.5 40.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="295" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#0f172a">@rinova/devtools</text>
+  <rect x="284" y="324" width="180" height="44" rx="8" fill="#0e1117"/>
+  <g transform="translate(296, 334) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#181d26"/>
+    <rect x="12" y="14" width="40" height="36" rx="6" stroke="#64748B" stroke-width="2.5"/>
+    <rect x="29" y="23" width="23" height="27" rx="4" fill="#3B82F6"/>
+    <path d="M35.5 32.5L40 36.5L35.5 40.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="351" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#f1f5f9">@rinova/devtools</text>
+  <text x="286" y="410" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 宿主窗口内嵌高亮调试抽屉</text>
+  <text x="286" y="434" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 直扣「把调试台装进应用」</text>
+  <text x="286" y="458" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 产品语义一眼秒懂</text>
+  <text x="286" y="596" font-family="Menlo, monospace" font-size="10.5" fill="#94a3b8">logo-02-inapp-panel.svg</text>
+
+  <!-- Card 3 -->
+  <rect x="496" y="96" width="212" height="524" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="514" y="124" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#2563eb">03 · QUAD APERTURE</text>
+  <text x="514" y="144" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">四象限切割准星</text>
+  <g transform="translate(570, 174)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10"/>
+    <path d="M14 18C14 15.8 15.8 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+    <path d="M35 14H46C48.2 14 50 15.8 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+    <path d="M14 35H24L29 40V50H18C15.8 50 14 48.2 14 46V35Z" fill="#94A3B8"/>
+    <path d="M40 35H50V46C50 48.2 48.2 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+    <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+  </g>
+  <rect x="512" y="268" width="180" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g transform="translate(524, 278) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10"/>
+    <path d="M14 18C14 15.8 15.8 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+    <path d="M35 14H46C48.2 14 50 15.8 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+    <path d="M14 35H24L29 40V50H18C15.8 50 14 48.2 14 46V35Z" fill="#94A3B8"/>
+    <path d="M40 35H50V46C50 48.2 48.2 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+    <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+  </g>
+  <text x="558" y="295" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#0f172a">@rinova/devtools</text>
+  <rect x="512" y="324" width="180" height="44" rx="8" fill="#0e1117"/>
+  <g transform="translate(524, 334) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#181d26"/>
+    <path d="M14 18C14 15.8 15.8 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+    <path d="M35 14H46C48.2 14 50 15.8 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+    <path d="M14 35H24L29 40V50H18C15.8 50 14 48.2 14 46V35Z" fill="#94A3B8"/>
+    <path d="M40 35H50V46C50 48.2 48.2 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+    <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+  </g>
+  <text x="558" y="351" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#f1f5f9">@rinova/devtools</text>
+  <text x="514" y="410" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 与四门切割 Motion 同源</text>
+  <text x="514" y="434" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 中心发光准星，极强精密感</text>
+  <text x="514" y="458" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 纯几何抽象，无语言依赖</text>
+  <text x="514" y="596" font-family="Menlo, monospace" font-size="10.5" fill="#94a3b8">logo-03-quad-aperture.svg</text>
+
+  <!-- Card 4 -->
+  <rect x="724" y="96" width="212" height="524" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="742" y="124" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#2563eb">04 · BOT VISOR</text>
+  <text x="742" y="144" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">几何化 BOT 探针面罩</text>
+  <g transform="translate(798, 174)">
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0E1117"/>
+    <rect x="30" y="10" width="4" height="4" rx="1" fill="#38E8FF"/>
+    <rect x="31" y="14" width="2" height="4" fill="#64748B"/>
+    <rect x="13" y="18" width="38" height="28" rx="9" fill="#EEF2F8"/>
+    <rect x="9" y="27" width="3" height="10" rx="1.5" fill="#38E8FF"/>
+    <rect x="52" y="27" width="3" height="10" rx="1.5" fill="#38E8FF"/>
+    <rect x="18" y="23" width="28" height="17" rx="5.5" fill="#090B10"/>
+    <rect x="23" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+    <rect x="35" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+    <rect x="24" y="49" width="16" height="3.5" rx="1.75" fill="#3B82F6"/>
+  </g>
+  <rect x="740" y="268" width="180" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g transform="translate(752, 278) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0E1117"/>
+    <rect x="13" y="18" width="38" height="28" rx="9" fill="#EEF2F8"/>
+    <rect x="18" y="23" width="28" height="17" rx="5.5" fill="#090B10"/>
+    <rect x="23" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+    <rect x="35" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+  </g>
+  <text x="786" y="295" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#0f172a">@rinova/devtools</text>
+  <rect x="740" y="324" width="180" height="44" rx="8" fill="#0e1117"/>
+  <g transform="translate(752, 334) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#181d26"/>
+    <rect x="13" y="18" width="38" height="28" rx="9" fill="#EEF2F8"/>
+    <rect x="18" y="23" width="28" height="17" rx="5.5" fill="#090B10"/>
+    <rect x="23" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+    <rect x="35" y="28.5" width="6" height="6" rx="1.5" fill="#38E8FF"/>
+  </g>
+  <text x="786" y="351" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#f1f5f9">@rinova/devtools</text>
+  <text x="742" y="410" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 提炼自新默认形象 BOT</text>
+  <text x="742" y="434" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 陶瓷护甲 + 双青色像素眼</text>
+  <text x="742" y="458" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• IP 记忆点与亲和力最强</text>
+  <text x="742" y="596" font-family="Menlo, monospace" font-size="10.5" fill="#94a3b8">logo-04-pixel-bot-visor.svg</text>
+
+  <!-- Card 5 -->
+  <rect x="952" y="96" width="208" height="524" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="970" y="124" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#2563eb">05 · TERMINAL R</text>
+  <text x="970" y="144" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">终端折角字母徽标</text>
+  <g transform="translate(1024, 174)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#2563EB"/>
+    <rect x="16" y="15" width="7" height="34" rx="2" fill="#FFFFFF"/>
+    <path d="M29 18L44 27L29 36" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 39L46 47" stroke="#93C5FD" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+  <rect x="968" y="268" width="176" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <g transform="translate(978, 278) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#2563EB"/>
+    <rect x="16" y="15" width="7" height="34" rx="2" fill="#FFFFFF"/>
+    <path d="M29 18L44 27L29 36" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 39L46 47" stroke="#93C5FD" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+  <text x="1012" y="295" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#0f172a">@rinova/devtools</text>
+  <rect x="968" y="324" width="176" height="44" rx="8" fill="#0e1117"/>
+  <g transform="translate(978, 334) scale(0.375)">
+    <rect x="4" y="4" width="56" height="56" rx="12" fill="#2563EB"/>
+    <rect x="16" y="15" width="7" height="34" rx="2" fill="#FFFFFF"/>
+    <path d="M29 18L44 27L29 36" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 39L46 47" stroke="#93C5FD" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+  <text x="1012" y="351" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#f1f5f9">@rinova/devtools</text>
+  <text x="970" y="410" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 竖柱 + 尖括号组合出 R</text>
+  <text x="970" y="434" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 极粗几何笔画，16px 极清晰</text>
+  <text x="970" y="458" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">• 适合开源库 README 与 npm</text>
+  <text x="970" y="596" font-family="Menlo, monospace" font-size="10.5" fill="#94a3b8">logo-05-terminal-monogram.svg</text>
+</svg>

@@ -30,7 +30,7 @@ export function configPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'sliders-horizontal',
     order: 10,
-    subtitle: () => rt.t('config.subtitle', { count: rt.config.fields.length }),
+    padding: false,
     render(container, ctx) {
       const handles: Array<{ dispose(): void }> = []
       const track = <T extends { dispose(): void }>(handle: T): T => {

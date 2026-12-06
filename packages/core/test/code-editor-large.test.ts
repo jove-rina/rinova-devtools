@@ -41,7 +41,7 @@ it('copies the full text even though only a preview is shown', async () => {
   const copied = vi.fn()
   const editor = mount(CodeEditor, { code: text, onCopy: copied })
   try {
-    const copy = [...editor.el.querySelectorAll('button')].find((button) => button.textContent?.includes('复制代码'))!
+    const copy = editor.el.querySelector<HTMLButtonElement>('button[aria-label="复制代码"]')!
     copy.click()
     await vi.waitFor(() => expect(copied).toHaveBeenCalled())
     expect(writeText).toHaveBeenCalledWith(text)

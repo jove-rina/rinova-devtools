@@ -140,7 +140,7 @@ export function button(label: string, opts: ButtonOptions = {}): HTMLButtonEleme
   return el
 }
 
-export const COPY_FEEDBACK_MS = 1200
+export const COPY_FEEDBACK_MS = 1400
 const copyLabelTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>()
 
 /** 复制反馈默认使用绿色对勾，也可以临时切换按钮中预留的文案。 */
