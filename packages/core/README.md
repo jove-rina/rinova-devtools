@@ -1,6 +1,12 @@
 # @rinova/devtools
 
-Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
+<p align="center">
+  <a href="https://www.npmjs.com/package/@rinova/devtools"><img alt="npm" src="https://img.shields.io/npm/v/@rinova/devtools.svg"></a>
+  <a href="https://github.com/jove-rina/rinova-devtools/blob/master/packages/core/LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-blue"></a>
+  <a href="https://devtools.jove-rina.top"><img alt="Docs" src="https://img.shields.io/badge/Docs-0969da"></a>
+</p>
+
+Documentation: [DevTools Document](https://devtools.jove-rina.top)
 
 ![Concept of the in-page debugging panel](https://devtools.jove-rina.top/panel-showcase.en-US.svg)
 

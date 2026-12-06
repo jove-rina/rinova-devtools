@@ -1,6 +1,13 @@
 # @rinova/devtools-vue
 
-Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
+<p align="center">
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="npm" src="https://img.shields.io/npm/v/@rinova/devtools-vue.svg"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="Vue" src="https://img.shields.io/badge/Vue-42b883?logo=vuedotjs&logoColor=white"></a>
+  <a href="https://github.com/jove-rina/rinova-devtools/blob/master/packages/vue/LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-blue"></a>
+  <a href="https://devtools.jove-rina.top"><img alt="Docs" src="https://img.shields.io/badge/Docs-0969da"></a>
+</p>
+
+Documentation: [DevTools Document](https://devtools.jove-rina.top)
 
 ![Concept of the in-page debugging panel](https://devtools.jove-rina.top/panel-showcase.en-US.svg)
 

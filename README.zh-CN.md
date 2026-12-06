@@ -1,8 +1,18 @@
 # Rinova DevTools
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/@rinova/devtools"><img alt="core" src="https://img.shields.io/npm/v/@rinova/devtools?label=core"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="vue" src="https://img.shields.io/npm/v/@rinova/devtools-vue?label=vue"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-react"><img alt="react" src="https://img.shields.io/npm/v/@rinova/devtools-react?label=react"></a>
+  <a href="https://github.com/jove-rina/rinova-devtools/blob/master/LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-blue"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="Vue" src="https://img.shields.io/badge/Vue-42b883?logo=vuedotjs&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-react"><img alt="React" src="https://img.shields.io/badge/React-149eca?logo=react&logoColor=white"></a>
+  <a href="https://devtools.jove-rina.top"><img alt="Docs" src="https://img.shields.io/badge/Docs-0969da"></a>
+</p>
+
 [English](./README.md) | 简体中文
 
-在线体验：[devtools.jove-rina.top](https://devtools.jove-rina.top)
+在线体验：[DevTools Document](https://devtools.jove-rina.top)
 
 **把调试台装进你的业务应用。** 框架无关的前端调试面板，一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
 

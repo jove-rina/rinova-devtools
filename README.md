@@ -1,8 +1,18 @@
 # Rinova DevTools
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/@rinova/devtools"><img alt="core" src="https://img.shields.io/npm/v/@rinova/devtools?label=core"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="vue" src="https://img.shields.io/npm/v/@rinova/devtools-vue?label=vue"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-react"><img alt="react" src="https://img.shields.io/npm/v/@rinova/devtools-react?label=react"></a>
+  <a href="https://github.com/jove-rina/rinova-devtools/blob/master/LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-blue"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-vue"><img alt="Vue" src="https://img.shields.io/badge/Vue-42b883?logo=vuedotjs&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/@rinova/devtools-react"><img alt="React" src="https://img.shields.io/badge/React-149eca"></a>
+  <a href="https://devtools.jove-rina.top"><img alt="Docs" src="https://img.shields.io/badge/Docs-0969da"></a>
+</p>
+
 English | [简体中文](./README.zh-CN.md)
 
-Live demo: [devtools.jove-rina.top](https://devtools.jove-rina.top)
+Live demo: [DevTools Document](https://devtools.jove-rina.top)
 
 **Precision DevTools, Built Right Into Your App.** A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
 storage, console and quick actions, and lets your app extend it with its own debugging plugins.
