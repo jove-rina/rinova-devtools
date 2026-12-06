@@ -225,7 +225,7 @@ export const RdtTooltip = wrap(Tooltip, [...overlayKeys, 'text', 'delay', 'maxWi
   booleans: ['open'],
   project: (props, target) => ({ ...props, trigger: target('trigger') ?? props.trigger })
 })
-export const RdtPopover = wrap(Popover, [...overlayKeys, 'title', 'content', 'ariaLabel', 'closeOnOutside'], {
+export const RdtPopover = wrap(Popover, [...overlayKeys, 'title', 'content', 'ariaLabel', 'maxWidth', 'closeOnOutside'], {
   booleans: ['closeOnOutside', 'open'],
   project: (props, target) => ({
     ...props,
@@ -240,9 +240,12 @@ export const RdtContextMenu = wrap(ContextMenu, [...overlayKeys, 'items', 'onSel
 export const RdtTable = wrap(Table, [
   'ariaLabel', 'columns', 'rows', 'rowKey', 'sort', 'defaultSort', 'selectable', 'selectedKeys', 'activeRowKey',
   'dense', 'maxHeight', 'empty', 'hiddenKeys', 'defaultHiddenKeys', 'columnWidths', 'defaultColumnWidths',
-  'columnSettings', 'virtual', 'rowClass', 'rowAriaLabel', 'onSortChange', 'onSelectionChange', 'onRowClick', 'onRowFocus', 'onColumnVisibilityChange', 'onColumnWidthChange'
+  'columnSettings', 'columnSettingsButton', 'filterable', 'filterPlaceholder', 'filter', 'defaultFilter', 'filterPredicate',
+  'densityToggle', 'batchActions', 'footer', 'virtual', 'rowClass', 'rowAriaLabel',
+  'onSortChange', 'onSelectionChange', 'onRowClick', 'onRowFocus', 'onColumnVisibilityChange', 'onColumnWidthChange',
+  'onFilterChange', 'onDenseChange'
 ], {
-  booleans: ['selectable', 'dense', 'columnSettings'],
+  booleans: ['selectable', 'dense', 'columnSettings', 'columnSettingsButton', 'filterable', 'densityToggle'],
   // `<RdtTable virtual>` 简写为 true，也可传 { rowHeight, overscan }
   propTypes: { virtual: { type: [Boolean, Object], default: undefined } },
   project: (props, target, slots) => ({

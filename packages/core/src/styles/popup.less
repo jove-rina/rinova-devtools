@@ -148,12 +148,15 @@
 }
 
 .rdt-popover {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--rdt-space-2);
   padding: var(--rdt-space-4) var(--rdt-space-5);
   overflow-wrap: anywhere;
+}
+
+.rdt-popover:not(.rdt-popup) {
+  position: relative;
 }
 
 .rdt-popover__head {

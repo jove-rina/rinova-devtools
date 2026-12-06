@@ -1,4 +1,6 @@
-import { isFocusInsideDevtools, openPanel } from '../devtools-host'
+import { VERSION } from '@rinova/devtools'
+import { ensureOrderInspectorPlugin, isFocusInsideDevtools, openPanel } from '../devtools-host'
+import { API_CATALOG, API_GROUPS, findApiMeta } from '../data/api-catalog'
 import {
   COMPONENTS_CATALOG,
   COMPONENT_GROUPS,
@@ -6,6 +8,7 @@ import {
   type ComponentGroupId
 } from '../data/components-catalog'
 import { GUIDES } from '../data/guides'
+import { findPluginMeta, PLUGIN_GROUPS, PLUGINS_CATALOG } from '../data/plugins-catalog'
 import { RECIPES } from '../data/recipes'
 import {
   getState,
@@ -15,6 +18,7 @@ import {
   updatePreferences,
   type PlaygroundRoute
 } from '../state'
+import { createBrandLogoSvg } from '../utils/logo'
 import { el } from '../utils/ui-helpers'
 
 function moveBar(container: HTMLElement | null, bar: HTMLElement | null, activeSel: string, instant = false): void {
@@ -49,17 +53,40 @@ function getSearchEntries(): SearchEntry[] {
       group: isEn ? 'Components' : '内置组件',
       title: isEn ? `${c.name} · ${c.adapterName}` : `${c.name} · ${c.zhName}`,
       badge: (isEn ? grp?.labelEn : grp?.labelZh) ?? '',
-      keywords: `${c.name} ${c.zhName} ${c.adapterName} ${c.id} ${c.summary}`,
+      keywords: `${c.name} ${c.zhName} ${c.adapterName} ${c.id} ${c.summary} ${c.summaryEn}`,
       action: () => navigate({ section: 'components', slug: c.id })
+    })
+  }
+
+  for (const p of PLUGINS_CATALOG) {
+    const grp = PLUGIN_GROUPS.find((g) => g.id === p.group)
+    entries.push({
+      group: isEn ? 'Plugins' : '插件',
+      title: isEn ? `${p.name} · ${p.tag}` : `${p.name} · ${p.zhName}`,
+      badge: (isEn ? grp?.labelEn : grp?.labelZh) ?? '',
+      keywords: `${p.name} ${p.zhName} ${p.tag} ${p.id} ${p.summary} ${p.summaryEn}`,
+      action: () => navigate({ section: 'plugins', slug: p.id })
+    })
+  }
+
+  for (const a of API_CATALOG) {
+    const grp = API_GROUPS.find((g) => g.id === a.group)
+    const memberNames = a.members.map((m) => m.name).join(' ')
+    entries.push({
+      group: isEn ? 'Consumer API' : '消费端 API',
+      title: isEn ? `${a.name} · ${a.pkg}` : `${a.name} · ${a.zhName}`,
+      badge: (isEn ? grp?.labelEn : grp?.labelZh) ?? '',
+      keywords: `${a.name} ${a.zhName} ${a.pkg} ${a.id} ${memberNames} ${a.summary} ${a.summaryEn}`,
+      action: () => navigate({ section: 'api', slug: a.id })
     })
   }
 
   for (const g of GUIDES) {
     entries.push({
       group: isEn ? 'Guides & Recipes' : '指南与案例',
-      title: isEn ? `Guide ${g.order} · ${g.shortTitle}` : `接入指南 · ${g.shortTitle}`,
+      title: isEn ? `Guide ${g.order} · ${g.shortTitleEn}` : `接入指南 · ${g.shortTitle}`,
       badge: `${isEn ? 'GUIDE' : '指南'} ${g.order}`,
-      keywords: `${g.title} ${g.shortTitle} ${g.slug}`,
+      keywords: `${g.title} ${g.titleEn} ${g.shortTitle} ${g.shortTitleEn} ${g.slug}`,
       action: () => navigate({ section: 'guide', slug: g.slug })
     })
   }
@@ -67,9 +94,9 @@ function getSearchEntries(): SearchEntry[] {
   for (const r of RECIPES) {
     entries.push({
       group: isEn ? 'Guides & Recipes' : '指南与案例',
-      title: isEn ? `Showcase · ${r.title}` : `实战案例 · ${r.title}`,
+      title: isEn ? `Showcase · ${r.titleEn}` : `实战案例 · ${r.title}`,
       badge: `${isEn ? 'CASE' : '案例'} ${r.tabNum}`,
-      keywords: `${r.title} ${r.tabLabel} ${r.slug}`,
+      keywords: `${r.title} ${r.titleEn} ${r.tabLabel} ${r.tabLabelEn} ${r.slug}`,
       action: () => navigate({ section: 'recipes', slug: r.slug })
     })
   }
@@ -266,6 +293,7 @@ export function initGlobalSearchShortcut(): () => void {
 export interface SwissShellHandle {
   topbar: HTMLElement
   compRuler: HTMLElement
+  subRuler: HTMLElement
   sync(instant?: boolean): void
   dispose(): void
 }
@@ -302,19 +330,21 @@ export function createSwissShell(): SwissShellHandle {
       className: 'strip-brand',
       onClick: () => navigate({ section: 'overview', slug: '' })
     },
-    [el('span', { className: 'brand-dot' }), el('span', { text: '@rinova/devtools' })]
+    [createBrandLogoSvg({ size: 20, className: 'brand-logo' }), el('span', { text: '@rinova/devtools' })]
   )
 
   const navConfig: ReadonlyArray<{
     section: PlaygroundRoute['section']
     slug: string
     idx: string
-    labelKey: 'navOverview' | 'navGuide' | 'navComponents' | 'navRecipes'
+    labelKey: 'navOverview' | 'navGuide' | 'navComponents' | 'navPlugins' | 'navApi' | 'navRecipes'
   }> = [
     { section: 'overview', slug: '', idx: '01', labelKey: 'navOverview' },
     { section: 'guide', slug: 'quickstart', idx: '02', labelKey: 'navGuide' },
     { section: 'components', slug: 'toggle', idx: '03', labelKey: 'navComponents' },
-    { section: 'recipes', slug: 'network-diagnostics', idx: '04', labelKey: 'navRecipes' }
+    { section: 'plugins', slug: 'config', idx: '04', labelKey: 'navPlugins' },
+    { section: 'api', slug: 'create-devtools', idx: '05', labelKey: 'navApi' },
+    { section: 'recipes', slug: 'network-diagnostics', idx: '06', labelKey: 'navRecipes' }
   ]
 
   const mainNavBar = el('div', { className: 'slide-bar' })
@@ -332,7 +362,7 @@ export function createSwissShell(): SwissShellHandle {
     return { btn, labelSpan, item }
   })
 
-  const mainNav = el('nav', { className: 'strip-nav', 'aria-label': '主导航' }, [
+  const mainNav = el('nav', { className: 'strip-nav', 'aria-label': uiText('navAriaLabel') }, [
     ...mainNavBtns.map((x) => x.btn),
     mainNavBar
   ])
@@ -347,6 +377,8 @@ export function createSwissShell(): SwissShellHandle {
       onClick: () => updatePreferences({ theme: t.id })
     })
   )
+
+  const themesGroup = el('div', { className: 'strip-cell', role: 'group', 'aria-label': uiText('themesAriaLabel') }, swatchBtns)
 
   const langBtn = el('button', {
     type: 'button',
@@ -364,8 +396,15 @@ export function createSwissShell(): SwissShellHandle {
     type: 'button',
     className: 'strip-btn',
     text: '⌘K',
-    'aria-label': 'Command Search',
+    'aria-label': uiText('cmdSearchAriaLabel'),
+    title: uiText('cmdSearchAriaLabel'),
     onClick: () => openSearchModal()
+  })
+
+  const versionBadge = el('span', {
+    className: 'strip-version',
+    text: `v${VERSION}`,
+    title: `@rinova/devtools v${VERSION}`
   })
 
   const githubSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
@@ -374,7 +413,7 @@ export function createSwissShell(): SwissShellHandle {
     href: 'https://github.com/jove-rina/rinova-devtools',
     target: '_blank',
     rel: 'noopener noreferrer',
-    'aria-label': 'GitHub Repository',
+    'aria-label': uiText('githubAriaLabel'),
     title: 'GitHub · jove-rina/rinova-devtools'
   })
   githubLink.innerHTML = `${githubSvg}<span>GitHub</span>`
@@ -382,10 +421,11 @@ export function createSwissShell(): SwissShellHandle {
   const topbar = el('header', { className: 'top-strip' }, [
     el('div', { className: 'strip-left' }, [brandBtn, mainNav]),
     el('div', { className: 'strip-right' }, [
-      el('div', { className: 'strip-cell', role: 'group', 'aria-label': 'Themes' }, swatchBtns),
-      langBtn,
+      themesGroup,
       modeBtn,
+      langBtn,
       cmdBtn,
+      versionBadge,
       githubLink
     ])
   ])
@@ -425,7 +465,7 @@ export function createSwissShell(): SwissShellHandle {
 
   let matrixOpen = false
   let matrixFilter = ''
-  const matrixToggleLabel = el('span', { text: `${uiText('all34')} ${COMPONENTS_CATALOG.length}` })
+  const matrixToggleLabel = el('span', { text: `${uiText('matrixIndex')} ${COMPONENTS_CATALOG.length}` })
   const matrixToggleBtn = el(
     'button',
     {
@@ -464,6 +504,135 @@ export function createSwissShell(): SwissShellHandle {
     el('div', { className: 'comp-nav-bar' }, [groupTabs, compTrackWrap, matrixToggleBtn]),
     matrixDrawer
   ])
+
+  /* --- 3. Secondary 36px Plugins / API Ruler --- */
+  const subGroupTabBar = el('div', { className: 'slide-bar' })
+  const subGroupTabs = el('div', { className: 'group-tabs' }, [subGroupTabBar])
+  const subStamp = el('div', { className: 'swiss-stamp' })
+  const subTrack = el('div', { className: 'comp-track' }, [subStamp])
+  const subTrackWrap = el('div', { className: 'comp-track-wrap' }, [subTrack])
+  const subActionBtn = el('button', {
+    type: 'button',
+    className: 'all-index-btn',
+    onClick: () => {
+      const s = getState()
+      if (s.route.section === 'plugins') {
+        const cur = findPluginMeta(s.route.slug)
+        if (cur.builtinId) {
+          openPanel(cur.builtinId)
+        } else {
+          ensureOrderInspectorPlugin()
+          openPanel('order-inspector')
+        }
+      } else if (s.route.section === 'api') {
+        openSearchModal()
+      }
+    }
+  })
+
+  const subRuler = el('div', { className: 'comp-nav-shell', hidden: true }, [
+    el('div', { className: 'comp-nav-bar' }, [subGroupTabs, subTrackWrap, subActionBtn])
+  ])
+
+  let renderedSubSection: 'plugins' | 'api' | null = null
+  let renderedSubGroup = ''
+  let renderedSubLocale = ''
+
+  const moveSubStamp = (instant = false) => {
+    const act = subTrack.querySelector<HTMLElement>('.c-pill.active')
+    if (!act || act.offsetWidth === 0) return
+    if (instant) subStamp.style.transition = 'none'
+    subStamp.style.width = `${act.offsetWidth}px`
+    subStamp.style.transform = `translateX(${act.offsetLeft}px)`
+    if (instant) {
+      void subStamp.offsetWidth
+      subStamp.style.transition = ''
+    }
+    act.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }
+
+  const renderSubRuler = (section: 'plugins' | 'api', slug: string, instant: boolean) => {
+    const isEn = getState().locale === 'en-US'
+    const localeKey = getState().locale
+    const groups =
+      section === 'plugins'
+        ? PLUGIN_GROUPS.map((g) => ({ id: g.id, label: isEn ? g.labelEn : g.labelZh, count: g.count }))
+        : API_GROUPS.map((g) => ({ id: g.id, label: isEn ? g.labelEn : g.labelZh, count: g.count }))
+
+    const activeMeta = section === 'plugins' ? findPluginMeta(slug) : findApiMeta(slug)
+    const activeGroup = activeMeta.group
+    const activeId = activeMeta.id
+    const items =
+      section === 'plugins'
+        ? PLUGINS_CATALOG.filter((p) => p.group === activeGroup)
+        : API_CATALOG.filter((a) => a.group === activeGroup)
+
+    const sectionOrLocaleChanged = renderedSubSection !== section || renderedSubLocale !== localeKey
+    const groupChanged = renderedSubGroup !== activeGroup || sectionOrLocaleChanged
+
+    if (sectionOrLocaleChanged) {
+      subGroupTabs.querySelectorAll('.g-tab').forEach((n) => n.remove())
+      for (const grp of groups) {
+        subGroupTabs.insertBefore(
+          el(
+            'button',
+            {
+              type: 'button',
+              className: grp.id === activeGroup ? 'g-tab active' : 'g-tab',
+              'data-group': grp.id,
+              onClick: () => {
+                if (section === 'plugins') {
+                  if (findPluginMeta(getState().route.slug).group === grp.id) return
+                  const first = PLUGINS_CATALOG.find((p) => p.group === grp.id)
+                  if (first) navigate({ section: 'plugins', slug: first.id })
+                } else {
+                  if (findApiMeta(getState().route.slug).group === grp.id) return
+                  const first = API_CATALOG.find((a) => a.group === grp.id)
+                  if (first) navigate({ section: 'api', slug: first.id })
+                }
+              }
+            },
+            [el('span', { text: grp.label }), el('span', { className: 'g-cnt', text: String(grp.count) })]
+          ),
+          subGroupTabBar
+        )
+      }
+    } else {
+      subGroupTabs.querySelectorAll<HTMLElement>('.g-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-group') === activeGroup)
+      })
+    }
+
+    if (groupChanged || subTrack.querySelectorAll('.c-pill').length !== items.length) {
+      subTrack.querySelectorAll('.c-pill').forEach((n) => n.remove())
+      for (const item of items) {
+        subTrack.appendChild(
+          el('button', {
+            type: 'button',
+            className: item.id === activeId ? 'c-pill active' : 'c-pill',
+            'data-id': item.id,
+            text: item.name,
+            onClick: () => {
+              if (getState().route.slug !== item.id) {
+                navigate({ section, slug: item.id })
+              }
+            }
+          })
+        )
+      }
+      requestAnimationFrame(() => moveSubStamp(true))
+    } else {
+      subTrack.querySelectorAll<HTMLElement>('.c-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-id') === activeId)
+      })
+      requestAnimationFrame(() => moveSubStamp(instant))
+    }
+
+    subActionBtn.textContent = section === 'plugins' ? uiText('pluginOpenBtn') : uiText('apiSearchBtn')
+    renderedSubSection = section
+    renderedSubGroup = activeGroup
+    renderedSubLocale = localeKey
+  }
 
   const closeMatrix = () => {
     if (!matrixOpen) return
@@ -554,7 +723,7 @@ export function createSwissShell(): SwissShellHandle {
                 type: 'button',
                 className: s.route.section === 'components' && c.id === curId ? 'm-link active' : 'm-link',
                 text: c.name,
-                title: `${c.name} · ${c.zhName}`,
+                title: isEn ? `${c.name} · ${c.adapterName}` : `${c.name} · ${c.zhName}`,
                 onClick: () => {
                   closeMatrix()
                   navigate({ section: 'components', slug: c.id })
@@ -576,6 +745,9 @@ export function createSwissShell(): SwissShellHandle {
     const s = getState()
     const isEn = s.locale === 'en-US'
 
+    mainNav.setAttribute('aria-label', uiText('navAriaLabel'))
+    themesGroup.setAttribute('aria-label', uiText('themesAriaLabel'))
+
     mainNavBtns.forEach(({ btn, labelSpan, item }) => {
       labelSpan.textContent = uiText(item.labelKey)
       btn.classList.toggle('active', s.route.section === item.section)
@@ -583,15 +755,26 @@ export function createSwissShell(): SwissShellHandle {
 
     swatchBtns.forEach((btn, i) => {
       const opt = THEME_OPTIONS[i]
+      const label = isEn ? opt.labelEn : opt.labelZh
       btn.classList.toggle('active', s.theme === opt.id)
-      btn.title = isEn ? opt.labelEn : opt.labelZh
+      btn.title = label
+      btn.setAttribute('aria-label', isEn ? `Theme: ${label}` : `主题：${label}`)
     })
 
     langBtn.textContent = isEn ? '中文' : 'EN'
+    langBtn.setAttribute('aria-label', uiText('langSwitchAriaLabel'))
+    langBtn.title = uiText('langSwitchAriaLabel')
     modeBtn.textContent = s.mode.toUpperCase()
+    modeBtn.setAttribute('aria-label', uiText('modeSwitchAriaLabel'))
+    modeBtn.title = uiText('modeSwitchAriaLabel')
+    cmdBtn.setAttribute('aria-label', uiText('cmdSearchAriaLabel'))
+    cmdBtn.title = uiText('cmdSearchAriaLabel')
+    githubLink.setAttribute('aria-label', uiText('githubAriaLabel'))
 
     const isComponents = s.route.section === 'components'
+    const isSubSection = s.route.section === 'plugins' || s.route.section === 'api'
     compRuler.hidden = !isComponents
+    subRuler.hidden = !isSubSection
 
     if (isComponents) {
       const curMeta = findComponentMeta(s.route.slug)
@@ -605,8 +788,9 @@ export function createSwissShell(): SwissShellHandle {
         labelSpan.textContent = uiText(groupKeys[grp.id])
         btn.classList.toggle('active', grp.id === curMeta.group)
       })
-      matrixToggleLabel.textContent = `${uiText('all34')} ${COMPONENTS_CATALOG.length}`
+      matrixToggleLabel.textContent = `${uiText('matrixIndex')} ${COMPONENTS_CATALOG.length}`
       matrixSearchInput.placeholder = uiText('matrixPlaceholder')
+      matrixSearchInput.setAttribute('aria-label', uiText('matrixPlaceholder'))
       matrixHintSpan.textContent = uiText('escHint')
 
       renderCompTrack(curMeta.group, curMeta.id, instant)
@@ -615,10 +799,17 @@ export function createSwissShell(): SwissShellHandle {
       closeMatrix()
     }
 
+    if (s.route.section === 'plugins' || s.route.section === 'api') {
+      renderSubRuler(s.route.section, s.route.slug, instant)
+    }
+
     requestAnimationFrame(() => {
       moveBar(mainNav, mainNavBar, 'button.active', instant)
       if (isComponents) {
         moveBar(groupTabs, groupTabBar, '.g-tab.active', instant)
+      }
+      if (isSubSection) {
+        moveBar(subGroupTabs, subGroupTabBar, '.g-tab.active', instant)
       }
     })
   }
@@ -631,6 +822,7 @@ export function createSwissShell(): SwissShellHandle {
   return {
     topbar,
     compRuler,
+    subRuler,
     sync,
     dispose() {
       document.removeEventListener('pointerdown', onOutsideClick)

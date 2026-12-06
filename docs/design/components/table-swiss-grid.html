@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RdtTable · 瑞士高密度工程网格</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-head: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --bg-active: #eef2ff;
+      --bg-err-tint: rgba(239, 68, 68, 0.045);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --green: #15803d;
+      --red: #dc2626;
+      --amber: #d97706;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --row-h: 34px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 28px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-shell {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .demo-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    /* Integrated Table Container */
+    .grid-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .grid-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-head);
+      gap: 12px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-inp {
+      height: 28px;
+      width: 230px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-size: 12px;
+      background: #fff;
+      outline: none;
+    }
+
+    .filter-inp:focus { border-color: var(--accent); }
+
+    .batch-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .batch-bar.visible { display: inline-flex; }
+
+    .mini-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 11.5px;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    .mini-btn:hover { background: var(--bg-head); }
+
+    .density-grp {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .density-btn {
+      border: none;
+      background: #fff;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-right: 1px solid var(--border);
+    }
+
+    .density-btn:last-child { border-right: none; }
+    .density-btn.active { background: var(--text-primary); color: #fff; }
+
+    .scroller {
+      overflow-x: auto;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .scroller::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroller::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 32px;
+      background: var(--bg-head);
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+      padding: 0 10px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:last-child { border-right: none; }
+
+    .th-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      height: 100%;
+    }
+
+    .sortable { cursor: pointer; }
+    .sortable:hover { color: var(--text-primary); }
+
+    .sort-arrows {
+      width: 14px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .sortable[data-dir="asc"] .sort-arrows,
+    .sortable[data-dir="desc"] .sort-arrows {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Resizer with live width badge */
+    .resizer {
+      position: absolute;
+      top: 0;
+      right: -5px;
+      width: 11px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 4;
+    }
+
+    .resizer:hover, .resizer.active {
+      border-left: 2px solid var(--accent);
+      left: auto;
+      right: -1px;
+      width: 6px;
+    }
+
+    .width-tip {
+      position: fixed;
+      background: var(--text-primary);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+      display: none;
+      z-index: 50;
+    }
+
+    .col-gear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .col-gear:hover { background: #fff; border-color: var(--border-strong); color: var(--text-primary); }
+
+    tbody tr {
+      height: var(--row-h);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    tbody tr.sev-err { background: var(--bg-err-tint); }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.is-active { background: var(--bg-active); }
+    tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    tbody tr.sev-err td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+    tbody tr.sev-warn td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+
+    tbody td {
+      padding: 0 10px;
+      border-right: 1px solid #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody td:last-child { border-right: none; }
+
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    .m-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #f1f5f9;
+    }
+    .m-POST { color: var(--green); background: #dcfce7; }
+    .m-GET { color: var(--accent); background: #dbeafe; }
+    .m-PUT { color: var(--amber); background: #fef3c7; }
+    .m-DELETE { color: var(--red); background: #fee2e2; }
+
+    /* Inline mini duration bar */
+    .dur-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .dur-track {
+      width: 48px;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .dur-fill { height: 100%; border-radius: 99px; }
+
+    .cb { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
+
+    .col-pop {
+      position: absolute;
+      top: 76px;
+      right: 8px;
+      width: 185px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      padding: 6px;
+      z-index: 30;
+      display: none;
+    }
+
+    .col-pop.open { display: block; }
+    .pop-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    .pop-row:hover { background: var(--bg-head); }
+
+    .grid-foot {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--bg-head);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="demo-shell">
+    <div class="demo-top">
+      <div class="demo-title">
+        <span>RdtTable · 瑞士高密度工程网格</span>
+        <span class="chip">内嵌耗时条 · 拖拽宽度标尺 · 批量操作栏</span>
+      </div>
+      <span style="font-size:12px; color:var(--text-secondary)">tabular-nums 等宽对齐 · 适合高频抓包对比</span>
+    </div>
+
+    <div class="grid-card">
+      <div class="grid-toolbar">
+        <div class="toolbar-left">
+          <input class="filter-inp" id="filter-inp" type="text" placeholder="过滤 Path / Status..." />
+          <div class="batch-bar" id="batch-bar">
+            <span id="batch-txt">已选 0 项</span>
+            <button class="mini-btn" id="btn-batch-copy">批量复制 URL</button>
+          </div>
+        </div>
+        <div class="density-grp">
+          <button class="density-btn active" data-h="34">标准 34px</button>
+          <button class="density-btn" data-h="28">高密 28px</button>
+        </div>
+      </div>
+
+      <div class="col-pop" id="col-pop"></div>
+
+      <div class="scroller">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px; text-align:center"><input type="checkbox" class="cb" id="cb-all" /></th>
+              <th data-col="method" style="width:88px; position:relative">
+                <div class="th-wrap sortable" data-k="method"><span>Method</span><span class="sort-arrows">⇅</span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="path" style="width:320px; position:relative">
+                <div class="th-wrap sortable" data-k="path"><span>Endpoint Path</span><span class="sort-arrows">⇅</span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="status" style="width:92px; position:relative">
+                <div class="th-wrap sortable" data-k="status"><span>Status</span><span class="sort-arrows">⇅</span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="duration" style="width:148px; text-align:right; position:relative">
+                <div class="th-wrap sortable" data-k="duration"><span>Duration</span><span class="sort-arrows">⇅</span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="size" style="width:92px; text-align:right; position:relative">
+                <div class="th-wrap sortable" data-k="size"><span>Size</span><span class="sort-arrows">⇅</span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="time" style="width:136px; position:relative">
+                <div class="th-wrap"><span>Timestamp</span></div>
+                <button class="col-gear" id="btn-gear" type="button" title="列设置">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-foot">
+        <span id="foot-stat">7 requests · 1 error · max 186 ms</span>
+        <span>Selected: <span id="foot-active">/api/orders/checkout</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="width-tip" id="width-tip">240px</div>
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const data = [
+      { id: 1, method: "POST", path: "/api/orders/checkout", status: 500, duration: 186, size: 312, time: "14:21:10.318", sev: "err" },
+      { id: 2, method: "GET", path: "/api/inventory/check?sku=LK-PRO-01", status: 429, duration: 142, size: 198, time: "14:21:09.840", sev: "warn" },
+      { id: 3, method: "PUT", path: "/api/cart/items/99182", status: 200, duration: 64, size: 840, time: "14:21:08.112", sev: "ok" },
+      { id: 4, method: "GET", path: "/api/user/profile", status: 200, duration: 38, size: 1420, time: "14:21:06.004", sev: "ok" },
+      { id: 5, method: "POST", path: "/api/auth/refresh", status: 200, duration: 51, size: 512, time: "14:21:04.559", sev: "ok" },
+      { id: 6, method: "GET", path: "/api/promotions/active?region=us-west", status: 200, duration: 79, size: 2340, time: "14:21:02.910", sev: "ok" },
+      { id: 7, method: "DELETE", path: "/api/sessions/legacy", status: 204, duration: 29, size: 0, time: "14:20:59.401", sev: "ok" }
+    ];
+
+    const cols = [
+      { key: "method", label: "Method" },
+      { key: "path", label: "Endpoint Path" },
+      { key: "status", label: "Status" },
+      { key: "duration", label: "Duration" },
+      { key: "size", label: "Size" },
+      { key: "time", label: "Timestamp" }
+    ];
+
+    let activeId = 1, sel = new Set(), hidden = new Set(), sort = { k: null, d: null }, q = "";
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function render() {
+      let list = data.filter(r => `${r.method} ${r.path} ${r.status}`.toLowerCase().includes(q));
+      if (sort.k && sort.d) {
+        const m = sort.d === "asc" ? 1 : -1;
+        list = [...list].sort((a, b) => (a[sort.k] > b[sort.k] ? 1 : -1) * m);
+      }
+
+      const maxDur = 186;
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+      list.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.tabIndex = 0;
+        tr.className = `${r.id === activeId ? "is-active" : ""} ${r.sev === "err" ? "sev-err" : r.sev === "warn" ? "sev-warn" : ""}`;
+        const pct = Math.max(6, Math.round((r.duration / maxDur) * 100));
+        const fillCol = r.duration > 150 ? "var(--red)" : r.duration > 100 ? "var(--amber)" : "var(--accent)";
+        const stCol = r.status >= 500 ? "var(--red)" : r.status >= 400 ? "var(--amber)" : "var(--green)";
+
+        tr.innerHTML = `
+          <td style="text-align:center"><input type="checkbox" class="cb row-cb" ${sel.has(r.id) ? "checked" : ""} /></td>
+          <td data-col="method"><span class="m-pill m-${r.method}">${r.method}</span></td>
+          <td data-col="path" class="mono" title="${r.path}">${r.path}</td>
+          <td data-col="status" class="mono" style="font-weight:700; color:${stCol}">${r.status}</td>
+          <td data-col="duration" style="text-align:right">
+            <div class="dur-cell">
+              <div class="dur-track"><div class="dur-fill" style="width:${pct}%; background:${fillCol}"></div></div>
+              <span>${r.duration} ms</span>
+            </div>
+          </td>
+          <td data-col="size" class="mono" style="text-align:right; color:var(--text-secondary)">${r.size} B</td>
+          <td data-col="time" class="mono" style="color:var(--text-muted)">${r.time}</td>
+        `;
+
+        tr.addEventListener("click", e => {
+          if (e.target.closest("input")) return;
+          activeId = r.id;
+          document.getElementById("foot-active").textContent = r.path;
+          render();
+        });
+        tr.querySelector(".row-cb").addEventListener("change", e => {
+          if (e.target.checked) sel.add(r.id); else sel.delete(r.id);
+          syncBatch();
+        });
+        tr.addEventListener("keydown", e => {
+          if (e.key === "ArrowDown" && tr.nextElementSibling) { e.preventDefault(); tr.nextElementSibling.focus(); }
+          else if (e.key === "ArrowUp" && tr.previousElementSibling) { e.preventDefault(); tr.previousElementSibling.focus(); }
+        });
+        tbody.appendChild(tr);
+      });
+      applyCols();
+      syncBatch();
+    }
+
+    function syncBatch() {
+      const bar = document.getElementById("batch-bar");
+      const all = document.getElementById("cb-all");
+      all.checked = sel.size === data.length;
+      all.indeterminate = sel.size > 0 && sel.size < data.length;
+      bar.classList.toggle("visible", sel.size > 0);
+      document.getElementById("batch-txt").textContent = `已选 ${sel.size} 项`;
+    }
+
+    function applyCols() {
+      cols.forEach(c => {
+        const show = !hidden.has(c.key);
+        document.querySelectorAll(`[data-col="${c.key}"]`).forEach(el => el.style.display = show ? "" : "none");
+      });
+    }
+
+    document.querySelectorAll(".sortable").forEach(el => {
+      el.addEventListener("click", () => {
+        const k = el.dataset.k;
+        if (sort.k !== k) sort = { k, d: "asc" };
+        else if (sort.d === "asc") sort.d = "desc";
+        else sort = { k: null, d: null };
+        document.querySelectorAll(".sortable").forEach(s => { s.dataset.dir = ""; s.querySelector(".sort-arrows").textContent = "⇅"; });
+        if (sort.d) { el.dataset.dir = sort.d; el.querySelector(".sort-arrows").textContent = sort.d === "asc" ? "↑" : "↓"; }
+        render();
+      });
+    });
+
+    const pop = document.getElementById("col-pop");
+    const gear = document.getElementById("btn-gear");
+    cols.forEach(c => {
+      const row = document.createElement("label");
+      row.className = "pop-row";
+      row.innerHTML = `<input type="checkbox" class="cb" checked /><span>${c.label}</span>`;
+      const inp = row.querySelector("input");
+      inp.addEventListener("change", () => {
+        if (!inp.checked && cols.length - hidden.size <= 1) { inp.checked = true; return toast("至少保留一列"); }
+        if (inp.checked) hidden.delete(c.key); else hidden.add(c.key);
+        applyCols();
+      });
+      pop.appendChild(row);
+    });
+    gear.addEventListener("click", e => { e.stopPropagation(); pop.classList.toggle("open"); });
+    document.addEventListener("click", e => { if (!pop.contains(e.target) && e.target !== gear) pop.classList.remove("open"); });
+
+    // Resizer with width ruler tooltip
+    const tip = document.getElementById("width-tip");
+    document.querySelectorAll(".resizer").forEach(r => {
+      r.addEventListener("mousedown", e => {
+        e.preventDefault();
+        const th = r.parentElement, sx = e.pageX, sw = th.offsetWidth;
+        r.classList.add("active");
+        tip.style.display = "block";
+        const move = ev => {
+          const w = Math.max(64, sw + (ev.pageX - sx));
+          th.style.width = w + "px";
+          tip.textContent = w + "px";
+          tip.style.left = (ev.pageX + 10) + "px";
+          tip.style.top = (ev.pageY - 24) + "px";
+        };
+        const up = () => {
+          r.classList.remove("active");
+          tip.style.display = "none";
+          document.removeEventListener("mousemove", move);
+          document.removeEventListener("mouseup", up);
+        };
+        document.addEventListener("mousemove", move);
+        document.addEventListener("mouseup", up);
+      });
+    });
+
+    document.getElementById("filter-inp").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+    document.getElementById("cb-all").addEventListener("change", e => { if (e.target.checked) data.forEach(r => sel.add(r.id)); else sel.clear(); render(); });
+    document.getElementById("btn-batch-copy").addEventListener("click", () => toast(`已批量复制 ${sel.size} 条请求 URL`));
+    document.querySelectorAll(".density-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".density-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.documentElement.style.setProperty("--row-h", b.dataset.h + "px");
+    }));
+
+    render();
+  </script>
+</body>
+</html>

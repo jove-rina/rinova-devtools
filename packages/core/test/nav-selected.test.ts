@@ -26,7 +26,7 @@ describe('侧栏选中态 Token 与样式', () => {
     const indicator = rule(css, '.rdt-rail__indicator')
     expect(indicator).toContain('width: 2px')
     expect(indicator).toContain('background: var(--rdt-nav-indicator)')
-    expect(indicator).not.toContain('spring')
+    expect(indicator).toContain('--rdt-ease-spring-snappy')
     const active = rule(css, '.rdt-rail__item.is-active,\n.rdt-rail__item.is-active:hover')
     expect(active).toContain('background: var(--rdt-nav-bg-selected)')
     expect(active).toContain('color: var(--rdt-nav-icon-selected)')

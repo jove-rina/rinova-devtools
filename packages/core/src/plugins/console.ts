@@ -20,6 +20,7 @@ export function consolePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'terminal',
     order: 50,
+    padding: false,
     badge: () => {
       const errors = rt.logs.entries().filter((entry) => entry.level === 'error').length
       return errors || null

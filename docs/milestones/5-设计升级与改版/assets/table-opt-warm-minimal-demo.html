@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table 优化方案 A：暖白纸感极简风 · RdtTable</title>
+  <style>
+    :root {
+      --bg-page: #f5f3ef;
+      --bg-canvas: #fcfbf9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #faf9f6;
+      --bg-hover: #f7f5f0;
+      --bg-selected: #fdf3ef;
+      --bg-selected-hover: #fbeae3;
+      --border: #e6e2da;
+      --border-soft: #f0ede7;
+      --border-strong: #d5d0c5;
+      --text-primary: #1f1e1b;
+      --text-secondary: #6e6a61;
+      --text-muted: #989389;
+      --accent: #df5228;
+      --accent-soft: rgba(223, 82, 40, 0.1);
+      --green: #16803c;
+      --green-bg: #edf7f0;
+      --red: #cf3626;
+      --red-bg: #fdf1ef;
+      --amber: #b45309;
+      --amber-bg: #fef6e7;
+      --blue: #0369a1;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --row-h: 40px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: 28px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .demo-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 32px;
+      width: 280px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 12.5px;
+      width: 100%;
+      color: var(--text-primary);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      padding: 2px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Table Card */
+    .table-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(28, 25, 23, 0.05);
+    }
+
+    .table-scroller {
+      overflow-x: auto;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .table-scroller::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .table-scroller::-webkit-scrollbar-thumb {
+      background: rgba(110, 106, 97, 0.28);
+      border-radius: 99px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      height: 36px;
+      padding: 0 12px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .th-sort {
+      cursor: pointer;
+    }
+
+    .th-sort:hover {
+      color: var(--text-primary);
+    }
+
+    .sort-slot {
+      display: inline-flex;
+      width: 14px;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .th-sort[data-sort="asc"] .sort-slot,
+    .th-sort[data-sort="desc"] .sort-slot {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Resizer: hidden until header hover, double vertical grip */
+    .resizer {
+      position: absolute;
+      top: 0;
+      right: -5px;
+      width: 11px;
+      height: 100%;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .resizer::before {
+      content: "";
+      width: 4px;
+      height: 50%;
+      border-left: 1px solid transparent;
+      border-right: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    thead th:hover .resizer::before {
+      border-left-color: var(--border-strong);
+      border-right-color: var(--border-strong);
+    }
+
+    .resizer:hover::before,
+    .resizer.dragging::before {
+      height: 100%;
+      width: 2px;
+      border-left: 2px solid var(--accent);
+      border-right: none;
+    }
+
+    /* Column Settings Button (S3) */
+    .col-settings-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .col-settings-btn:hover,
+    .col-settings-btn.open {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    /* Rows */
+    tbody tr {
+      height: var(--row-h);
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.1s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.is-active {
+      background: var(--bg-selected);
+    }
+
+    tbody tr.is-active:hover {
+      background: var(--bg-selected-hover);
+    }
+
+    tbody tr:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Left status bar */
+    tbody tr.sev-error td:first-child {
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+
+    tbody tr.sev-warn td:first-child {
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+
+    tbody td {
+      padding: 0 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .method-txt {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .m-POST { color: var(--green); }
+    .m-GET { color: var(--blue); }
+    .m-PUT { color: var(--amber); }
+    .m-DELETE { color: var(--red); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .s-ok { background: var(--green-bg); color: var(--green); }
+    .s-warn { background: var(--amber-bg); color: var(--amber); }
+    .s-err { background: var(--red-bg); color: var(--red); }
+
+    .path-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .path-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    tbody tr:hover .row-actions,
+    tbody tr:focus-within .row-actions {
+      opacity: 1;
+    }
+
+    .ghost-act {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ghost-act:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Checkbox */
+    .cb {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    /* Column Settings Popover */
+    .col-popover {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      width: 190px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+      padding: 6px;
+      z-index: 20;
+      display: none;
+    }
+
+    .col-popover.open {
+      display: block;
+    }
+
+    .pop-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 8px 6px;
+    }
+
+    .pop-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .pop-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1f1e1b;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="demo-shell">
+    <div class="demo-header">
+      <div class="demo-title">
+        <span>方案 A：暖白纸感极简列表风</span>
+        <span class="badge-tag">与 Light 详情页风格统一 · 零竖向网格线</span>
+      </div>
+      <span style="font-size:12px; color:var(--text-secondary)">支持 ↑↓ 键盘导航 · 拖拽列宽 · 右上角列设置</span>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="filter-input" type="text" placeholder="筛选 Path、Method 或状态码..." />
+      </div>
+      <div class="toolbar-right">
+        <span id="sel-info">未选中行</span>
+        <div class="pill-switch">
+          <button class="pill-btn active" data-density="40">标准行高</button>
+          <button class="pill-btn" data-density="32">紧凑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="col-popover" id="col-popover">
+        <div class="pop-title">显示列（至少保留一列）</div>
+        <div id="col-checks"></div>
+      </div>
+
+      <div class="table-scroller">
+        <table id="net-table">
+          <thead>
+            <tr>
+              <th style="width:42px; text-align:center;">
+                <input type="checkbox" class="cb" id="cb-all" aria-label="全选" />
+              </th>
+              <th data-col="method" style="width:86px; position:relative;">
+                <div class="th-inner th-sort" data-key="method"><span>Method</span><span class="sort-slot"></span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="path" style="width:320px; position:relative;">
+                <div class="th-inner th-sort" data-key="path"><span>Path</span><span class="sort-slot"></span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="status" style="width:110px; position:relative;">
+                <div class="th-inner th-sort" data-key="status"><span>Status</span><span class="sort-slot"></span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="duration" style="width:110px; position:relative;">
+                <div class="th-inner th-sort" data-key="duration"><span>Duration</span><span class="sort-slot"></span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="size" style="width:100px; position:relative;">
+                <div class="th-inner th-sort" data-key="size"><span>Size</span><span class="sort-slot"></span></div>
+                <div class="resizer"></div>
+              </th>
+              <th data-col="time" style="width:130px; position:relative;">
+                <div class="th-inner"><span>Timestamp</span></div>
+                <button class="col-settings-btn" id="btn-col-settings" type="button" title="列设置" aria-label="列设置">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="footer-bar">
+        <span id="row-count">共 7 条请求</span>
+        <span>当前详情：<strong id="active-label">/api/orders/checkout</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const rowsData = [
+      { id: 1, method: "POST", path: "/api/orders/checkout", status: 500, duration: 186, size: 312, time: "14:21:10.318", sev: "error" },
+      { id: 2, method: "GET", path: "/api/inventory/check?sku=LK-PRO-01", status: 429, duration: 142, size: 198, time: "14:21:09.840", sev: "warn" },
+      { id: 3, method: "PUT", path: "/api/cart/items/99182", status: 200, duration: 64, size: 840, time: "14:21:08.112", sev: "ok" },
+      { id: 4, method: "GET", path: "/api/user/profile", status: 200, duration: 38, size: 1420, time: "14:21:06.004", sev: "ok" },
+      { id: 5, method: "POST", path: "/api/auth/refresh", status: 200, duration: 51, size: 512, time: "14:21:04.559", sev: "ok" },
+      { id: 6, method: "GET", path: "/api/promotions/active?region=us-west", status: 200, duration: 79, size: 2340, time: "14:21:02.910", sev: "ok" },
+      { id: 7, method: "DELETE", path: "/api/sessions/legacy", status: 204, duration: 29, size: 0, time: "14:20:59.401", sev: "ok" }
+    ];
+
+    const colDefs = [
+      { key: "method", label: "Method" },
+      { key: "path", label: "Path" },
+      { key: "status", label: "Status" },
+      { key: "duration", label: "Duration" },
+      { key: "size", label: "Size" },
+      { key: "time", label: "Timestamp" }
+    ];
+
+    let activeId = 1;
+    let selected = new Set();
+    let hiddenCols = new Set();
+    let sortState = { key: null, dir: null };
+    let filterText = "";
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function render() {
+      let list = rowsData.filter(r =>
+        `${r.method} ${r.path} ${r.status}`.toLowerCase().includes(filterText)
+      );
+
+      if (sortState.key && sortState.dir) {
+        const k = sortState.key, m = sortState.dir === "asc" ? 1 : -1;
+        list = [...list].sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * m);
+      }
+
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+      list.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.tabIndex = 0;
+        tr.dataset.id = r.id;
+        tr.className = `${r.id === activeId ? "is-active" : ""} ${r.sev === "error" ? "sev-error" : r.sev === "warn" ? "sev-warn" : ""}`;
+
+        const stCls = r.status >= 500 ? "s-err" : r.status >= 400 ? "s-warn" : "s-ok";
+
+        tr.innerHTML = `
+          <td style="text-align:center"><input type="checkbox" class="cb row-cb" ${selected.has(r.id) ? "checked" : ""} aria-label="选择行 ${r.path}" /></td>
+          <td data-col="method"><span class="method-txt m-${r.method}">${r.method}</span></td>
+          <td data-col="path">
+            <div class="path-cell">
+              <span class="path-text mono" title="${r.path}">${r.path}</span>
+              <span class="row-actions">
+                <button class="ghost-act" data-act="copy">复制</button>
+                <button class="ghost-act" data-act="replay">重放</button>
+              </span>
+            </div>
+          </td>
+          <td data-col="status"><span class="status-pill ${stCls}">${r.status}</span></td>
+          <td data-col="duration" class="mono">${r.duration} ms</td>
+          <td data-col="size" class="mono">${r.size} B</td>
+          <td data-col="time" class="mono" style="color:var(--text-secondary)">${r.time}</td>
+        `;
+
+        tr.addEventListener("click", e => {
+          if (e.target.closest("input, button")) return;
+          activeId = r.id;
+          document.getElementById("active-label").textContent = r.path;
+          render();
+        });
+
+        tr.querySelector(".row-cb").addEventListener("change", e => {
+          if (e.target.checked) selected.add(r.id); else selected.delete(r.id);
+          updateSelectionUI();
+        });
+
+        tr.querySelectorAll(".ghost-act").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            if (btn.dataset.act === "copy") toast(`已复制路径：${r.path}`);
+            else toast(`已触发重放：${r.method} ${r.path}`);
+          });
+        });
+
+        tr.addEventListener("keydown", e => {
+          if (e.key === "ArrowDown" && tr.nextElementSibling) { e.preventDefault(); tr.nextElementSibling.focus(); }
+          else if (e.key === "ArrowUp" && tr.previousElementSibling) { e.preventDefault(); tr.previousElementSibling.focus(); }
+          else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tr.click(); }
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("row-count").textContent = `共 ${list.length} 条请求`;
+      applyHiddenCols();
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      const allCb = document.getElementById("cb-all");
+      allCb.checked = selected.size === rowsData.length && rowsData.length > 0;
+      allCb.indeterminate = selected.size > 0 && selected.size < rowsData.length;
+      document.getElementById("sel-info").textContent = selected.size ? `已选 ${selected.size} 项` : "未选中行";
+    }
+
+    function applyHiddenCols() {
+      colDefs.forEach(c => {
+        const show = !hiddenCols.has(c.key);
+        document.querySelectorAll(`[data-col="${c.key}"]`).forEach(el => {
+          el.style.display = show ? "" : "none";
+        });
+      });
+    }
+
+    // Sorting
+    document.querySelectorAll(".th-sort").forEach(el => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.key;
+        if (sortState.key !== key) sortState = { key, dir: "asc" };
+        else if (sortState.dir === "asc") sortState.dir = "desc";
+        else sortState = { key: null, dir: null };
+
+        document.querySelectorAll(".th-sort").forEach(s => {
+          s.dataset.sort = "";
+          s.querySelector(".sort-slot").textContent = "";
+        });
+        if (sortState.dir) {
+          el.dataset.sort = sortState.dir;
+          el.querySelector(".sort-slot").textContent = sortState.dir === "asc" ? "↑" : "↓";
+        }
+        render();
+      });
+    });
+
+    // Column Settings Popover
+    const pop = document.getElementById("col-popover");
+    const btnCol = document.getElementById("btn-col-settings");
+    const checksWrap = document.getElementById("col-checks");
+
+    colDefs.forEach(c => {
+      const label = document.createElement("label");
+      label.className = "pop-item";
+      label.innerHTML = `<input type="checkbox" class="cb" checked /> <span>${c.label}</span>`;
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        if (!input.checked && colDefs.length - hiddenCols.size <= 1) {
+          input.checked = true;
+          return toast("至少保留一列");
+        }
+        if (input.checked) hiddenCols.delete(c.key); else hiddenCols.add(c.key);
+        applyHiddenCols();
+      });
+      checksWrap.appendChild(label);
+    });
+
+    btnCol.addEventListener("click", e => {
+      e.stopPropagation();
+      pop.classList.toggle("open");
+      btnCol.classList.toggle("open");
+    });
+    document.addEventListener("click", e => {
+      if (!pop.contains(e.target) && e.target !== btnCol) {
+        pop.classList.remove("open");
+        btnCol.classList.remove("open");
+      }
+    });
+
+    // Column Resizing
+    document.querySelectorAll(".resizer").forEach(res => {
+      res.addEventListener("mousedown", e => {
+        e.preventDefault();
+        const th = res.parentElement;
+        const startX = e.pageX;
+        const startW = th.offsetWidth;
+        res.classList.add("dragging");
+
+        const onMove = ev => {
+          const nextW = Math.max(64, startW + (ev.pageX - startX));
+          th.style.width = nextW + "px";
+        };
+        const onUp = () => {
+          res.classList.remove("dragging");
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseup", onUp);
+        };
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+      });
+    });
+
+    // Filter & Density & Select All
+    document.getElementById("filter-input").addEventListener("input", e => {
+      filterText = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    document.getElementById("cb-all").addEventListener("change", e => {
+      if (e.target.checked) rowsData.forEach(r => selected.add(r.id));
+      else selected.clear();
+      render();
+    });
+
+    document.querySelectorAll("[data-density]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-density]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        document.documentElement.style.setProperty("--row-h", b.dataset.density + "px");
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

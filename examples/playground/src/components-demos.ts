@@ -5,6 +5,7 @@ import {
   CodeEditor,
   ContextMenu,
   DatePicker,
+  defineTable,
   Dialog,
   Empty,
   Field,
@@ -25,6 +26,7 @@ import {
   Popover,
   Radio,
   RadioGroup,
+  renderDurationBar,
   ScrollArea,
   Section,
   Segmented,
@@ -64,6 +66,7 @@ export interface ComponentDemoSpec {
     stage: HTMLElement
     inspector: HTMLElement
     eventBadge: HTMLElement
+    isEn: boolean
     onCodeUpdate: (codes: Record<FrameworkTab, string>) => void
     disposers: DisposerList
   }): void
@@ -170,32 +173,99 @@ function addHintControl(inspector: HTMLElement, text: string): void {
   )
 }
 
-const DEMO_SELECT_OPTIONS = [
-  { value: 'dev', label: 'DEV 开发环境', group: '常用环境' },
-  { value: 'gray', label: 'GRAY 灰度环境', group: '常用环境' },
-  { value: 'prod-mirror', label: 'PROD 只读镜像', group: '保护环境' },
-  { value: 'sandbox', label: 'Sandbox 沙箱（禁用）', group: '保护环境', disabled: true }
+function getDemoSelectOptions(isEn: boolean) {
+  return isEn
+    ? [
+        { value: 'dev', label: 'DEV Environment', group: 'Common Environments' },
+        { value: 'gray', label: 'GRAY Canary', group: 'Common Environments' },
+        { value: 'prod-mirror', label: 'PROD Read-Only Mirror', group: 'Protected Environments' },
+        { value: 'sandbox', label: 'Sandbox (Disabled)', group: 'Protected Environments', disabled: true }
+      ]
+    : [
+        { value: 'dev', label: 'DEV 开发环境', group: '常用环境' },
+        { value: 'gray', label: 'GRAY 灰度环境', group: '常用环境' },
+        { value: 'prod-mirror', label: 'PROD 只读镜像', group: '保护环境' },
+        { value: 'sandbox', label: 'Sandbox 沙箱（禁用）', group: '保护环境', disabled: true }
+      ]
+}
+
+interface DemoTableRow {
+  id: string
+  method: string
+  path: string
+  status: number
+  duration: number
+  size: string
+  time: string
+}
+
+const DEMO_TABLE_ROWS: DemoTableRow[] = [
+  { id: '1', method: 'POST', path: '/api/orders/checkout', status: 500, duration: 186, size: '312 B', time: '14:21:10.318' },
+  { id: '2', method: 'GET', path: '/api/inventory/check?sku=LK-PRO-01', status: 429, duration: 142, size: '198 B', time: '14:21:09.840' },
+  { id: '3', method: 'PUT', path: '/api/cart/items/99182', status: 200, duration: 64, size: '840 B', time: '14:21:08.112' },
+  { id: '4', method: 'GET', path: '/api/user/profile', status: 200, duration: 38, size: '1420 B', time: '14:21:06.004' },
+  { id: '5', method: 'DELETE', path: '/api/sessions/legacy', status: 204, duration: 29, size: '0 B', time: '14:20:59.401' }
 ]
 
-const DEMO_TABLE_ROWS = [
-  { id: '1', method: 'GET', status: 200, path: '/api/orders?page=1', cost: '38ms' },
-  { id: '2', method: 'POST', status: 500, path: '/api/orders/checkout', cost: '142ms' },
-  { id: '3', method: 'GET', status: 200, path: '/api/orders/slow-check', cost: '1200ms' },
-  { id: '4', method: 'PUT', status: 200, path: '/api/config/gateway', cost: '24ms' }
-]
+const DEMO_TABLE_MAX_DUR = Math.max(...DEMO_TABLE_ROWS.map((r) => r.duration))
 
-const DEMO_TABLE_COLUMNS = [
-  { key: 'method', title: '方法', width: '76px', sortable: true },
-  { key: 'status', title: '状态', width: '76px', sortable: true },
-  { key: 'path', title: '路径', width: '210px' },
-  { key: 'cost', title: '耗时', width: '84px', align: 'right' as const, sortable: true }
-]
+function getDemoTableColumns(isEn: boolean) {
+  return [
+    {
+      key: 'method',
+      title: isEn ? 'Method' : '方法',
+      width: '86px',
+      sortable: true,
+      render: (_v: unknown, row: DemoTableRow) =>
+        h('span', { class: 'rdt-net-method', text: row.method, dataset: { method: row.method } })
+    },
+    {
+      key: 'path',
+      title: isEn ? 'Endpoint Path' : '请求路径',
+      fill: true,
+      minWidth: 160,
+      render: (_v: unknown, row: DemoTableRow) => h('span', { class: 'rdt-net-url', text: row.path, title: row.path })
+    },
+    {
+      key: 'status',
+      title: isEn ? 'Status' : '状态',
+      width: '74px',
+      sortable: true,
+      render: (_v: unknown, row: DemoTableRow) =>
+        h('span', {
+          class: 'rdt-net-status',
+          text: String(row.status),
+          style: row.status >= 500
+            ? 'font-weight:700;color:var(--rdt-error);'
+            : row.status >= 400
+              ? 'font-weight:700;color:var(--rdt-warn);'
+              : 'font-weight:700;'
+        })
+    },
+    {
+      key: 'duration',
+      title: isEn ? 'Duration' : '耗时',
+      width: '132px',
+      align: 'right' as const,
+      sortable: true,
+      render: (_v: unknown, row: DemoTableRow) => renderDurationBar(row.duration, DEMO_TABLE_MAX_DUR, `${row.duration} ms`)
+    },
+    { key: 'size', title: isEn ? 'Size' : '大小', width: '76px', align: 'right' as const, sortable: true },
+    { key: 'time', title: isEn ? 'Timestamp' : '时间', width: '112px', sortable: false }
+  ]
+}
+
+function demoTableRowClass(row: DemoTableRow): string | undefined {
+  if (row.status >= 500) return 'is-failed'
+  if (row.status >= 400) return 'is-warn'
+  return undefined
+}
 
 export function getComponentDemo(id: string): ComponentDemoSpec {
   switch (id) {
     case 'button':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let tone: 'default' | 'primary' | 'danger' | 'ghost' = 'primary'
           let disabled = false
           let loading = false
@@ -209,12 +279,12 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             mount(
               Button,
               {
-                label: '提交变更',
+                label: isEn ? 'Submit Changes' : '提交变更',
                 tone,
                 confirm,
                 onClick: () => {
                   clicks += 1
-                  eventBadge.textContent = `onClick 触发 #${clicks}`
+                  eventBadge.textContent = isEn ? `onClick fired #${clicks}` : `onClick 触发 #${clicks}`
                 }
               },
               wrap
@@ -222,22 +292,23 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           // Neighbour button to showcase zero layout shift on confirm
-          trackHandle(mount(Button, { label: '取消', tone: 'default' }, wrap), disposers)
+          trackHandle(mount(Button, { label: isEn ? 'Cancel' : '取消', tone: 'default' }, wrap), disposers)
 
           const sync = () => {
-            const label = confirm ? '删除环境' : '提交变更'
+            const label = confirm ? (isEn ? 'Delete Env' : '删除环境') : (isEn ? 'Submit Changes' : '提交变更')
+            const confirmText = isEn ? 'Confirm delete?' : '确认删除？'
             btn.patchProps({ label, tone, disabled, loading, confirm })
             onCodeUpdate({
-              native: `mount(Button, { label: '${label}', tone: '${tone}'${confirm ? ", confirm: '确认删除？'" : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
-              vue: `<RdtButton label="${label}" tone="${tone}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
-              react: `<RdtButton label="${label}" tone="${tone}"${confirm ? ' confirm="确认删除？"' : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`
+              native: `mount(Button, { label: '${label}', tone: '${tone}'${confirm ? `, confirm: '${confirmText}'` : ''}${disabled ? ', disabled: true' : ''}${loading ? ', loading: true' : ''} })`,
+              vue: `<RdtButton label="${label}" tone="${tone}"${confirm ? ` confirm="${confirmText}"` : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`,
+              react: `<RdtButton label="${label}" tone="${tone}"${confirm ? ` confirm="${confirmText}"` : ''}${disabled ? ' disabled' : ''}${loading ? ' loading' : ''} />`
             })
           }
           addChoiceControl(inspector, 'tone', ['default', 'primary', 'danger', 'ghost'], tone, (v) => {
             tone = v
             sync()
           })
-          addBoolControl(inspector, 'confirm (二次确认防跳变)', confirm, (v) => {
+          addBoolControl(inspector, isEn ? 'confirm (Zero-shift confirm)' : 'confirm (二次确认防跳变)', confirm, (v) => {
             confirm = v
             if (v) tone = 'danger'
             sync()
@@ -278,18 +349,19 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'toggle':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let value = true
           let iconOnly = false
           let readonly = false
           let loading = false
           let disabled = false
+          const lbl = isEn ? 'Record Network' : '录制网络'
 
           const tgl = trackHandle(
             mount(
               Toggle,
               {
-                label: '录制网络',
+                label: lbl,
                 icon: 'activity',
                 value,
                 onChange: (next) => {
@@ -305,8 +377,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
           const sync = () => {
             tgl.patchProps({
-              label: iconOnly ? undefined : '录制网络',
-              ariaLabel: iconOnly ? '录制网络' : undefined,
+              label: iconOnly ? undefined : lbl,
+              ariaLabel: iconOnly ? lbl : undefined,
               icon: 'activity',
               value,
               readonly,
@@ -314,20 +386,20 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               disabled
             })
             onCodeUpdate({
-              native: `mount(Toggle, { ${iconOnly ? "ariaLabel: '录制网络'" : "label: '录制网络'"}, icon: 'activity', value: ${value}${readonly ? ', readonly: true' : ''}${loading ? ', loading: true' : ''}${disabled ? ', disabled: true' : ''} })`,
-              vue: `<RdtToggle ${iconOnly ? 'aria-label="录制网络"' : 'label="录制网络"'} icon="activity" v-model="recording"${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`,
-              react: `<RdtToggle ${iconOnly ? 'ariaLabel="录制网络"' : 'label="录制网络"'} icon="activity" value={${value}} onChange={setRecording}${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`
+              native: `mount(Toggle, { ${iconOnly ? `ariaLabel: '${lbl}'` : `label: '${lbl}'`}, icon: 'activity', value: ${value}${readonly ? ', readonly: true' : ''}${loading ? ', loading: true' : ''}${disabled ? ', disabled: true' : ''} })`,
+              vue: `<RdtToggle ${iconOnly ? `aria-label="${lbl}"` : `label="${lbl}"`} icon="activity" v-model="recording"${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`,
+              react: `<RdtToggle ${iconOnly ? `ariaLabel="${lbl}"` : `label="${lbl}"`} icon="activity" value={${value}} onChange={setRecording}${readonly ? ' readonly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''} />`
             })
           }
-          addBoolControl(inspector, '仅图标 LED 灯槽', iconOnly, (v) => {
+          addBoolControl(inspector, isEn ? 'icon-only (LED slot)' : '仅图标 LED 灯槽', iconOnly, (v) => {
             iconOnly = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读虚线框)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly (Dashed lock)' : 'readonly (只读虚线框)', readonly, (v) => {
             readonly = v
             sync()
           })
-          addBoolControl(inspector, 'loading (滑块锁位)', loading, (v) => {
+          addBoolControl(inspector, isEn ? 'loading (Locked thumb)' : 'loading (滑块锁位)', loading, (v) => {
             loading = v
             sync()
           })
@@ -361,13 +433,15 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'input':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let val = '/api/orders'
           let type: 'text' | 'search' | 'password' = 'search'
           let clearable = true
           let mono = true
           let readonly = false
           let disabled = false
+          const ph = isEn ? 'Filter URL / keyword…' : '过滤 URL / 关键字…'
+          const aria = isEn ? 'Sample input' : '示例输入框'
 
           const wrap = el('div', { style: 'width:min(320px, 100%);' })
           stage.appendChild(wrap)
@@ -381,8 +455,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 clearable,
                 mono,
                 prefixIcon: 'search',
-                placeholder: '过滤 URL / 关键字…',
-                ariaLabel: '示例输入框',
+                placeholder: ph,
+                ariaLabel: aria,
                 onInput: (v) => {
                   val = v
                   eventBadge.textContent = `onInput -> "${v}"`
@@ -402,8 +476,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               readonly,
               disabled,
               prefixIcon: type === 'search' ? 'search' : undefined,
-              placeholder: '过滤 URL / 关键字…',
-              ariaLabel: '示例输入框'
+              placeholder: ph,
+              ariaLabel: aria
             })
             onCodeUpdate({
               native: `mount(Input, { type: '${type}', value: '${val}', clearable: ${clearable}, mono: ${mono}${readonly ? ', readonly: true' : ''} })`,
@@ -423,7 +497,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             mono = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -450,10 +524,11 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'textarea':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let mono = true
           let readonly = false
           let disabled = false
+          const aria = isEn ? 'Request payload' : '请求载荷'
           const wrap = el('div', { style: 'width:min(340px, 100%);' })
           stage.appendChild(wrap)
 
@@ -464,9 +539,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 defaultValue: '{\n  "gateway": "gray",\n  "timeoutMs": 3000\n}',
                 rows: 4,
                 mono,
-                ariaLabel: '请求载荷',
+                ariaLabel: aria,
                 onInput: (v) => {
-                  eventBadge.textContent = `长度 ${v.length} 字符`
+                  eventBadge.textContent = isEn ? `${v.length} chars` : `长度 ${v.length} 字符`
                 }
               },
               wrap
@@ -481,7 +556,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               mono,
               readonly,
               disabled,
-              ariaLabel: '请求载荷'
+              ariaLabel: aria
             })
             onCodeUpdate({
               native: `mount(Textarea, { rows: 4, mono: ${mono}${readonly ? ', readonly: true' : ''} })`,
@@ -489,11 +564,11 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtTextarea value={body} rows={4}${mono ? ' mono' : ''}${readonly ? ' readonly' : ''} onInput={setBody} />`
             })
           }
-          addBoolControl(inspector, 'mono 等宽字体', mono, (v) => {
+          addBoolControl(inspector, isEn ? 'mono (Monospace)' : 'mono 等宽字体', mono, (v) => {
             mono = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -570,22 +645,29 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'segmented':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let val = 'all'
           let readonly = false
           let disabled = false
-          const items = [
-            { value: 'all', label: '全部' },
-            { value: 'fail', label: '失败' },
-            { value: 'slow', label: '慢请求' }
-          ]
+          const aria = isEn ? 'Request filter' : '请求过滤'
+          const items = isEn
+            ? [
+                { value: 'all', label: 'All' },
+                { value: 'fail', label: 'Failed' },
+                { value: 'slow', label: 'Slow' }
+              ]
+            : [
+                { value: 'all', label: '全部' },
+                { value: 'fail', label: '失败' },
+                { value: 'slow', label: '慢请求' }
+              ]
           const seg = trackHandle(
             mount(
               Segmented,
               {
                 items,
                 value: val,
-                ariaLabel: '请求过滤',
+                ariaLabel: aria,
                 onChange: (next) => {
                   val = next
                   eventBadge.textContent = `onChange -> "${next}"`
@@ -597,14 +679,14 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            seg.patchProps({ items, value: val, readonly, disabled, ariaLabel: '请求过滤' })
+            seg.patchProps({ items, value: val, readonly, disabled, ariaLabel: aria })
             onCodeUpdate({
               native: `mount(Segmented, { items, value: '${val}'${readonly ? ', readonly: true' : ''} })`,
               vue: `<RdtSegmented v-model="filter" :items="items"${readonly ? ' readonly' : ''} />`,
               react: `<RdtSegmented items={items} value="${val}" onChange={setFilter}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -648,15 +730,16 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'switch':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let val = true
           let readonly = false
           let disabled = false
+          const aria = isEn ? 'Enable mock response' : '启用 Mock 响应'
           const sw = trackHandle(
             mount(
               Switch,
               {
-                ariaLabel: '启用 Mock 响应',
+                ariaLabel: aria,
                 value: val,
                 onChange: (next) => {
                   val = next
@@ -669,14 +752,14 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            sw.patchProps({ ariaLabel: '启用 Mock 响应', value: val, readonly, disabled })
+            sw.patchProps({ ariaLabel: aria, value: val, readonly, disabled })
             onCodeUpdate({
-              native: `mount(Switch, { ariaLabel: '启用 Mock 响应', value: ${val}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtSwitch v-model="mock" aria-label="启用 Mock 响应"${readonly ? ' readonly' : ''} />`,
-              react: `<RdtSwitch ariaLabel="启用 Mock 响应" value={${val}} onChange={setMock}${readonly ? ' readonly' : ''} />`
+              native: `mount(Switch, { ariaLabel: '${aria}', value: ${val}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtSwitch v-model="mock" aria-label="${aria}"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtSwitch ariaLabel="${aria}" value={${val}} onChange={setMock}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -701,16 +784,18 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'checkbox':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let checked = true
           let indeterminate = false
           let readonly = false
           let disabled = false
+          const lbl = isEn ? 'Auto-redact Authorization headers' : '自动脱敏 Authorization 请求头'
+          const shortLbl = isEn ? 'Auto-redact headers' : '自动脱敏请求头'
           const cb = trackHandle(
             mount(
               Checkbox,
               {
-                label: '自动脱敏 Authorization 请求头',
+                label: lbl,
                 checked,
                 indeterminate,
                 onChange: (next) => {
@@ -725,18 +810,18 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            cb.patchProps({ label: '自动脱敏 Authorization 请求头', checked, indeterminate, readonly, disabled })
+            cb.patchProps({ label: lbl, checked, indeterminate, readonly, disabled })
             onCodeUpdate({
-              native: `mount(Checkbox, { label: '自动脱敏请求头', checked: ${checked}, indeterminate: ${indeterminate}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtCheckbox v-model="redact" label="自动脱敏请求头"${indeterminate ? ' indeterminate' : ''}${readonly ? ' readonly' : ''} />`,
-              react: `<RdtCheckbox label="自动脱敏请求头" checked={${checked}} indeterminate={${indeterminate}} onChange={setRedact}${readonly ? ' readonly' : ''} />`
+              native: `mount(Checkbox, { label: '${shortLbl}', checked: ${checked}, indeterminate: ${indeterminate}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtCheckbox v-model="redact" label="${shortLbl}"${indeterminate ? ' indeterminate' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtCheckbox label="${shortLbl}" checked={${checked}} indeterminate={${indeterminate}} onChange={setRedact}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'indeterminate (半选)', indeterminate, (v) => {
+          addBoolControl(inspector, isEn ? 'indeterminate' : 'indeterminate (半选)', indeterminate, (v) => {
             indeterminate = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -761,30 +846,32 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'radio':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let selected = 'right'
           let readonly = false
           let disabled = false
+          const lblRight = isEn ? 'Dock Right' : '右侧停靠'
+          const lblBottom = isEn ? 'Dock Bottom' : '底部停靠'
           const wrap = el('div', { style: 'display:flex;gap:14px;flex-wrap:wrap;' })
           stage.appendChild(wrap)
           const r1 = trackHandle(
-            mount(Radio, { name: 'live-dock', label: '右侧停靠', checked: selected === 'right', onChange: () => { selected = 'right'; eventBadge.textContent = '选中：right'; sync() } }, wrap),
+            mount(Radio, { name: 'live-position', label: lblRight, checked: selected === 'right', onChange: () => { selected = 'right'; eventBadge.textContent = isEn ? 'Selected: right' : '选中：right'; sync() } }, wrap),
             disposers
           )
           const r2 = trackHandle(
-            mount(Radio, { name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', onChange: () => { selected = 'bottom'; eventBadge.textContent = '选中：bottom'; sync() } }, wrap),
+            mount(Radio, { name: 'live-position', label: lblBottom, checked: selected === 'bottom', onChange: () => { selected = 'bottom'; eventBadge.textContent = isEn ? 'Selected: bottom' : '选中：bottom'; sync() } }, wrap),
             disposers
           )
           const sync = () => {
-            r1.patchProps({ name: 'live-dock', label: '右侧停靠', checked: selected === 'right', readonly, disabled })
-            r2.patchProps({ name: 'live-dock', label: '底部停靠', checked: selected === 'bottom', readonly, disabled })
+            r1.patchProps({ name: 'live-position', label: lblRight, checked: selected === 'right', readonly, disabled })
+            r2.patchProps({ name: 'live-position', label: lblBottom, checked: selected === 'bottom', readonly, disabled })
             onCodeUpdate({
-              native: `mount(Radio, { name: 'dock', label: '右侧停靠', checked: ${selected === 'right'}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtRadio name="dock" label="右侧停靠" :checked="dock === 'right'"${readonly ? ' readonly' : ''} />`,
-              react: `<RdtRadio name="dock" label="右侧停靠" checked={dock === 'right'}${readonly ? ' readonly' : ''} />`
+              native: `mount(Radio, { name: 'position', label: '${lblRight}', checked: ${selected === 'right'}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtRadio name="position" label="${lblRight}" :checked="position === 'right'"${readonly ? ' readonly' : ''} />`,
+              react: `<RdtRadio name="position" label="${lblRight}" checked={position === 'right'}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -808,11 +895,12 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'checkbox-group':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let orientation: 'horizontal' | 'vertical' = 'horizontal'
           let readonly = false
           let disabled = false
           let values = ['fetch', 'xhr']
+          const grpLbl = isEn ? 'Network Protocols' : '网络采集协议'
           const options = [
             { value: 'fetch', label: 'Fetch' },
             { value: 'xhr', label: 'XMLHttpRequest' },
@@ -822,13 +910,13 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             mount(
               CheckboxGroup,
               {
-                label: '网络采集协议',
+                label: grpLbl,
                 options,
                 value: values,
                 orientation,
                 onChange: (next) => {
                   values = [...next]
-                  eventBadge.textContent = `已选 [${values.join(', ')}]`
+                  eventBadge.textContent = isEn ? `Selected [${values.join(', ')}]` : `已选 [${values.join(', ')}]`
                   sync()
                 }
               },
@@ -837,22 +925,22 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            cg.patchProps({ label: '网络采集协议', options, value: values, orientation, readonly, disabled })
+            cg.patchProps({ label: grpLbl, options, value: values, orientation, readonly, disabled })
             onCodeUpdate({
-              native: `mount(CheckboxGroup, { label: '网络采集协议', orientation: '${orientation}', value: ${JSON.stringify(values)} })`,
-              vue: `<RdtCheckboxGroup v-model="protocols" label="网络采集协议" orientation="${orientation}" :options="options" />`,
-              react: `<RdtCheckboxGroup label="网络采集协议" orientation="${orientation}" options={options} value={protocols} onChange={setProtocols} />`
+              native: `mount(CheckboxGroup, { label: '${grpLbl}', orientation: '${orientation}', value: ${JSON.stringify(values)} })`,
+              vue: `<RdtCheckboxGroup v-model="protocols" label="${grpLbl}" orientation="${orientation}" :options="options" />`,
+              react: `<RdtCheckboxGroup label="${grpLbl}" orientation="${orientation}" options={options} value={protocols} onChange={setProtocols} />`
             })
           }
           addChoiceControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
             orientation = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (组只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly (Group)' : 'readonly (组只读)', readonly, (v) => {
             readonly = v
             sync()
           })
-          addBoolControl(inspector, 'disabled (组禁用)', disabled, (v) => {
+          addBoolControl(inspector, isEn ? 'disabled (Group)' : 'disabled (组禁用)', disabled, (v) => {
             disabled = v
             sync()
           })
@@ -883,28 +971,36 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'radio-group':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let orientation: 'horizontal' | 'vertical' = 'horizontal'
           let readonly = false
           let disabled = false
           let value: string | null = 'bot'
-          const options = [
-            { value: 'bot', label: '悬浮探针' },
-            { value: 'faye', label: 'Faye' },
-            { value: 'prince', label: '王子' },
-            { value: 'cat', label: '肥猫' }
-          ]
+          const grpLbl = isEn ? 'Launcher Pixel Mascot' : '悬浮球像素形象'
+          const options = isEn
+            ? [
+                { value: 'bot', label: 'BOT' },
+                { value: 'faye', label: 'Faye' },
+                { value: 'prince', label: 'Prince' },
+                { value: 'cat', label: 'Cat' }
+              ]
+            : [
+                { value: 'bot', label: '未来' },
+                { value: 'faye', label: 'Faye' },
+                { value: 'prince', label: '王子' },
+                { value: 'cat', label: '肥猫' }
+              ]
           const rg = trackHandle(
             mount(
               RadioGroup,
               {
-                label: '悬浮球像素形象',
+                label: grpLbl,
                 options,
                 value,
                 orientation,
                 onChange: (next) => {
                   value = next
-                  eventBadge.textContent = `选中 -> ${String(next)}`
+                  eventBadge.textContent = isEn ? `Selected -> ${String(next)}` : `选中 -> ${String(next)}`
                   sync()
                 }
               },
@@ -913,18 +1009,18 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            rg.patchProps({ label: '悬浮球像素形象', options, value, orientation, readonly, disabled })
+            rg.patchProps({ label: grpLbl, options, value, orientation, readonly, disabled })
             onCodeUpdate({
-              native: `mount(RadioGroup, { label: '悬浮球像素形象', orientation: '${orientation}', value: '${value}' })`,
-              vue: `<RdtRadioGroup v-model="avatar" label="悬浮球像素形象" orientation="${orientation}" :options="options" />`,
-              react: `<RdtRadioGroup label="悬浮球像素形象" orientation="${orientation}" options={options} value={avatar} onChange={setAvatar} />`
+              native: `mount(RadioGroup, { label: '${grpLbl}', orientation: '${orientation}', value: '${value}' })`,
+              vue: `<RdtRadioGroup v-model="avatar" label="${grpLbl}" orientation="${orientation}" :options="options" />`,
+              react: `<RdtRadioGroup label="${grpLbl}" orientation="${orientation}" options={options} value={avatar} onChange={setAvatar} />`
             })
           }
           addChoiceControl(inspector, 'orientation', ['horizontal', 'vertical'], orientation, (v) => {
             orientation = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -959,12 +1055,14 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'select':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let value: string | null = 'dev'
           let searchable = true
           let clearable = true
           let readonly = false
           let disabled = false
+          const aria = isEn ? 'Select debug gateway' : '选择联调网关'
+          const opts = getDemoSelectOptions(isEn)
           const wrap = el('div', { style: 'width:min(280px, 100%);' })
           stage.appendChild(wrap)
 
@@ -972,8 +1070,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             mount(
               Select,
               {
-                ariaLabel: '选择联调网关',
-                options: DEMO_SELECT_OPTIONS,
+                ariaLabel: aria,
+                options: opts,
                 value,
                 searchable,
                 clearable,
@@ -990,8 +1088,8 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
           const sync = () => {
             sel.patchProps({
-              ariaLabel: '选择联调网关',
-              options: DEMO_SELECT_OPTIONS,
+              ariaLabel: aria,
+              options: opts,
               value,
               searchable,
               clearable,
@@ -999,9 +1097,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               disabled
             })
             onCodeUpdate({
-              native: `mount(Select, { ariaLabel: '选择联调网关', options, value: ${JSON.stringify(value)}, searchable: ${searchable}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtSelect v-model="gateway" aria-label="选择联调网关" :options="options"${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`,
-              react: `<RdtSelect ariaLabel="选择联调网关" options={options} value={gateway} onChange={setGateway}${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`
+              native: `mount(Select, { ariaLabel: '${aria}', options, value: ${JSON.stringify(value)}, searchable: ${searchable}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtSelect v-model="gateway" aria-label="${aria}" :options="options"${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtSelect ariaLabel="${aria}" options={options} value={gateway} onChange={setGateway}${searchable ? ' searchable' : ''}${clearable ? ' clearable' : ''}${readonly ? ' readonly' : ''} />`
             })
           }
           addBoolControl(inspector, 'searchable', searchable, (v) => {
@@ -1012,7 +1110,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             clearable = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读可展开查看)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly (Inspectable)' : 'readonly (只读可展开查看)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -1030,7 +1128,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               const wrap = el('div', { style: 'width:260px;' })
               stage.appendChild(wrap)
               trackHandle(
-                mount(Select, { ariaLabel: '只读网关', options: DEMO_SELECT_OPTIONS, value: 'gray', readonly: true, clearable: true }, wrap),
+                mount(Select, { ariaLabel: '只读网关', options: getDemoSelectOptions(false), value: 'gray', readonly: true, clearable: true }, wrap),
                 disposers
               )
             }
@@ -1040,25 +1138,27 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'multi-select':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let value = ['dev', 'gray']
           let searchable = true
           let clearable = true
           let readonly = false
+          const aria = isEn ? 'Active environments' : '多选生效环境'
+          const opts = getDemoSelectOptions(isEn)
           const wrap = el('div', { style: 'width:min(300px, 100%);' })
           stage.appendChild(wrap)
           const ms = trackHandle(
             mount(
               MultiSelect,
               {
-                ariaLabel: '多选生效环境',
-                options: DEMO_SELECT_OPTIONS,
+                ariaLabel: aria,
+                options: opts,
                 value,
                 searchable,
                 clearable,
                 onChange: (next) => {
                   value = [...next]
-                  eventBadge.textContent = `已选 ${value.length} 项`
+                  eventBadge.textContent = isEn ? `${value.length} selected` : `已选 ${value.length} 项`
                   sync()
                 }
               },
@@ -1067,11 +1167,11 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            ms.patchProps({ ariaLabel: '多选生效环境', options: DEMO_SELECT_OPTIONS, value, searchable, clearable, readonly })
+            ms.patchProps({ ariaLabel: aria, options: opts, value, searchable, clearable, readonly })
             onCodeUpdate({
-              native: `mount(MultiSelect, { ariaLabel: '多选生效环境', options, value: ${JSON.stringify(value)}, searchable: ${searchable}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtMultiSelect v-model="envs" aria-label="多选生效环境" :options="options"${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`,
-              react: `<RdtMultiSelect ariaLabel="多选生效环境" options={options} value={envs} onChange={setEnvs}${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`
+              native: `mount(MultiSelect, { ariaLabel: '${aria}', options, value: ${JSON.stringify(value)}, searchable: ${searchable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtMultiSelect v-model="envs" aria-label="${aria}" :options="options"${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtMultiSelect ariaLabel="${aria}" options={options} value={envs} onChange={setEnvs}${searchable ? ' searchable' : ''}${readonly ? ' readonly' : ''} />`
             })
           }
           addBoolControl(inspector, 'searchable', searchable, (v) => {
@@ -1082,7 +1182,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             clearable = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -1096,7 +1196,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               const wrap = el('div', { style: 'width:260px;' })
               stage.appendChild(wrap)
               trackHandle(
-                mount(MultiSelect, { ariaLabel: '只读多选', options: DEMO_SELECT_OPTIONS, value: ['dev', 'gray', 'prod-mirror'], readonly: true }, wrap),
+                mount(MultiSelect, { ariaLabel: '只读多选', options: getDemoSelectOptions(false), value: ['dev', 'gray', 'prod-mirror'], readonly: true }, wrap),
                 disposers
               )
             }
@@ -1106,17 +1206,19 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'date-picker':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let range = false
           let readonly = false
           let clearable = true
+          const aria = isEn ? 'Log filter date' : '日志筛选日期'
+          const shortAria = isEn ? 'Filter date' : '筛选日期'
           const wrap = el('div', { style: 'width:min(280px, 100%);' })
           stage.appendChild(wrap)
           const dp = trackHandle(
             mount(
               DatePicker,
               {
-                ariaLabel: '日志筛选日期',
+                ariaLabel: aria,
                 defaultValue: '2026-12-05',
                 range,
                 clearable,
@@ -1130,19 +1232,19 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
           const sync = () => {
             dp.patchProps({
-              ariaLabel: '日志筛选日期',
+              ariaLabel: aria,
               defaultValue: range ? (['2026-12-01', '2026-12-05'] as const) : '2026-12-05',
               range,
               readonly,
               clearable
             })
             onCodeUpdate({
-              native: `mount(DatePicker, { ariaLabel: '筛选日期', range: ${range}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
-              vue: `<RdtDatePicker v-model="date" aria-label="筛选日期"${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`,
-              react: `<RdtDatePicker ariaLabel="筛选日期" value={date} onChange={setDate}${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`
+              native: `mount(DatePicker, { ariaLabel: '${shortAria}', range: ${range}, clearable: ${clearable}${readonly ? ', readonly: true' : ''} })`,
+              vue: `<RdtDatePicker v-model="date" aria-label="${shortAria}"${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`,
+              react: `<RdtDatePicker ariaLabel="${shortAria}" value={date} onChange={setDate}${range ? ' range' : ''}${readonly ? ' readonly' : ''} />`
             })
           }
-          addBoolControl(inspector, 'range (区间选择)', range, (v) => {
+          addBoolControl(inspector, isEn ? 'range (Date range)' : 'range (区间选择)', range, (v) => {
             range = v
             sync()
           })
@@ -1150,7 +1252,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             clearable = v
             sync()
           })
-          addBoolControl(inspector, 'readonly (只读)', readonly, (v) => {
+          addBoolControl(inspector, isEn ? 'readonly' : 'readonly (只读)', readonly, (v) => {
             readonly = v
             sync()
           })
@@ -1174,35 +1276,39 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'field':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           let layout: 'vertical' | 'horizontal' = 'vertical'
           let hasError = false
+          const lbl = isEn ? 'Gateway URL' : '网关地址'
+          const hint = isEn ? 'Supports local or canary domains' : '支持本地或灰度域名'
+          const errMsg = isEn ? 'Enter a valid URL starting with https://' : '请输入以 https:// 开头的有效地址'
+          const shortErr = isEn ? 'Invalid URL' : '地址无效'
           const wrap = el('div', { style: 'width:min(360px, 100%);' })
           stage.appendChild(wrap)
-          const ctrl = trackHandle(mount(Input, { defaultValue: 'https://dev.api.rinova.dev', mono: true, ariaLabel: '网关地址' }), disposers)
+          const ctrl = trackHandle(mount(Input, { defaultValue: 'https://dev.api.rinova.dev', mono: true, ariaLabel: lbl }), disposers)
           const fld = trackHandle(
-            mount(Field, { label: '网关地址', layout, hint: '支持本地或灰度域名', control: ctrl.el }, wrap),
+            mount(Field, { label: lbl, layout, hint, control: ctrl.el }, wrap),
             disposers
           )
           const sync = () => {
             fld.patchProps({
-              label: '网关地址',
+              label: lbl,
               layout,
-              hint: '支持本地或灰度域名',
-              error: hasError ? '请输入以 https:// 开头的有效地址' : undefined,
+              hint,
+              error: hasError ? errMsg : undefined,
               control: ctrl.el
             })
             onCodeUpdate({
-              native: `mount(Field, { label: '网关地址', layout: '${layout}', ${hasError ? "error: '地址无效'" : "hint: '支持本地或灰度域名'"}, control: input.el })`,
-              vue: `<RdtField label="网关地址" layout="${layout}"${hasError ? ' error="地址无效"' : ' hint="支持本地或灰度域名"'}>\n  <RdtInput v-model="url" />\n</RdtField>`,
-              react: `<RdtField label="网关地址" layout="${layout}"${hasError ? ' error="地址无效"' : ' hint="支持本地或灰度域名"'}>\n  <RdtInput value={url} onInput={setUrl} />\n</RdtField>`
+              native: `mount(Field, { label: '${lbl}', layout: '${layout}', ${hasError ? `error: '${shortErr}'` : `hint: '${hint}'`}, control: input.el })`,
+              vue: `<RdtField label="${lbl}" layout="${layout}"${hasError ? ` error="${shortErr}"` : ` hint="${hint}"`}>\n  <RdtInput v-model="url" />\n</RdtField>`,
+              react: `<RdtField label="${lbl}" layout="${layout}"${hasError ? ` error="${shortErr}"` : ` hint="${hint}"`}>\n  <RdtInput value={url} onInput={setUrl} />\n</RdtField>`
             })
           }
           addChoiceControl(inspector, 'layout', ['vertical', 'horizontal'], layout, (v) => {
             layout = v
             sync()
           })
-          addBoolControl(inspector, '显示校验错误 error', hasError, (v) => {
+          addBoolControl(inspector, isEn ? 'error (Validation)' : '显示校验错误 error', hasError, (v) => {
             hasError = v
             sync()
           })
@@ -1225,28 +1331,70 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     // ---------- 数据展示 (6) ----------
     case 'table':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let dense = false
           let columnSettings = true
-          let activeKey: string | null = '2'
+          let selectable = true
+          let filterable = true
+          let densityToggle = true
+          let activeKey: string | null = '3'
+          const cols = getDemoTableColumns(isEn)
+          const aria = isEn ? 'Network requests table' : '网络请求列表'
+          const filterPh = isEn ? 'Filter Path / Status...' : '过滤 Path / Status...'
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
+          const DemoTable = defineTable<DemoTableRow>()
+          const batchActions = [
+            {
+              key: 'copy-urls',
+              label: isEn ? 'Copy URLs' : '批量复制 URL',
+              onClick: (_keys: Array<string | number>, rows: DemoTableRow[]) => {
+                const text = rows.map((r) => r.path).join('\n')
+                void navigator.clipboard?.writeText(text).catch(() => {})
+                eventBadge.textContent = isEn
+                  ? `Copied ${rows.length} URLs`
+                  : `已批量复制 ${rows.length} 条请求 URL`
+              }
+            }
+          ]
           const tbl = trackHandle(
             mount(
-              Table,
+              DemoTable,
               {
-                ariaLabel: '网络请求列表',
-                columns: DEMO_TABLE_COLUMNS,
+                ariaLabel: aria,
+                columns: cols,
                 rows: DEMO_TABLE_ROWS,
                 rowKey: 'id',
                 activeRowKey: activeKey,
                 columnSettings,
+                selectable,
+                filterable,
+                filterPlaceholder: filterPh,
+                densityToggle,
+                batchActions,
                 dense,
-                maxHeight: 190,
+                maxHeight: 280,
+                rowClass: demoTableRowClass,
+                footer: (ctx) => ({
+                  left: isEn
+                    ? `${ctx.filtered} requests · ${DEMO_TABLE_ROWS.filter((r) => r.status >= 500).length} error · max ${DEMO_TABLE_MAX_DUR} ms`
+                    : `${ctx.filtered} 条请求 · ${DEMO_TABLE_ROWS.filter((r) => r.status >= 500).length} 个异常 · 最慢 ${DEMO_TABLE_MAX_DUR} ms`,
+                  right: ctx.activeRow ? (isEn ? `Selected: ${ctx.activeRow.path}` : `已选：${ctx.activeRow.path}`) : undefined
+                }),
+                onDenseChange: (next) => {
+                  dense = next
+                  eventBadge.textContent = isEn
+                    ? next
+                      ? 'Dense row 28px'
+                      : 'Default row 34px'
+                    : next
+                      ? '高密行高 28px'
+                      : '标准行高 34px'
+                  sync()
+                },
                 onRowClick: (_key, row) => {
-                  const r = row as { id: string; path: string }
-                  activeKey = r.id
-                  eventBadge.textContent = `激活行 ${r.path}`
+                  activeKey = row.id
+                  eventBadge.textContent = isEn ? `Active: ${row.path}` : `激活行 ${row.path}`
                   sync()
                 }
               },
@@ -1256,40 +1404,63 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
           const sync = () => {
             tbl.patchProps({
-              ariaLabel: '网络请求列表',
-              columns: DEMO_TABLE_COLUMNS,
+              ariaLabel: aria,
+              columns: cols,
               rows: DEMO_TABLE_ROWS,
               rowKey: 'id',
               activeRowKey: activeKey,
               columnSettings,
+              selectable,
+              filterable,
+              filterPlaceholder: filterPh,
+              densityToggle,
+              batchActions,
               dense,
-              maxHeight: 190
+              maxHeight: 280,
+              rowClass: demoTableRowClass
             })
             onCodeUpdate({
-              native: `mount(Table, { columns, rows, rowKey: 'id', columnSettings: ${columnSettings}, dense: ${dense}, maxHeight: 240 })`,
-              vue: `<RdtTable :columns="columns" :rows="rows" row-key="id" :column-settings="${columnSettings}"${dense ? ' dense' : ''} :max-height="240" />`,
-              react: `<RdtTable columns={columns} rows={rows} rowKey="id" columnSettings={${columnSettings}}${dense ? ' dense' : ''} maxHeight={240} />`
+              native: `mount(Table, { columns, rows, rowKey: 'id', selectable: ${selectable}, filterable: ${filterable}, densityToggle: ${densityToggle}, columnSettings: ${columnSettings}, dense: ${dense}, maxHeight: 280 })`,
+              vue: `<RdtTable :columns="columns" :rows="rows" row-key="id"${selectable ? ' selectable' : ''}${filterable ? ' filterable' : ''}${densityToggle ? ' density-toggle' : ''} :column-settings="${columnSettings}"${dense ? ' dense' : ''} :max-height="280" />`,
+              react: `<RdtTable columns={columns} rows={rows} rowKey="id"${selectable ? ' selectable' : ''}${filterable ? ' filterable' : ''}${densityToggle ? ' densityToggle' : ''} columnSettings={${columnSettings}}${dense ? ' dense' : ''} maxHeight={280} />`
             })
           }
-          addBoolControl(inspector, 'columnSettings (表头列设置)', columnSettings, (v) => {
-            columnSettings = v
+          addBoolControl(inspector, 'selectable', selectable, (v) => {
+            selectable = v
             sync()
           })
-          addBoolControl(inspector, 'dense 紧凑行高', dense, (v) => {
-            dense = v
+          addBoolControl(inspector, 'filterable', filterable, (v) => {
+            filterable = v
+            sync()
+          })
+          addBoolControl(inspector, 'densityToggle', densityToggle, (v) => {
+            densityToggle = v
+            sync()
+          })
+          addBoolControl(inspector, 'columnSettings', columnSettings, (v) => {
+            columnSettings = v
             sync()
           })
           sync()
         },
         scenarios: [
           {
-            title: '表头右侧可见列设置入口 + 细滚动条',
-            desc: '点击表头最右侧图标、右键表头或聚焦按 Shift+F10 均可切换列显隐（至少保留一列）。',
+            title: '拖拽宽度标尺 + 内嵌耗时条 + 3px 状态竖条',
+            desc: '拖动列边界实时显示像素标尺，点击表头齿轮/右键/Shift+F10 调整显隐列。',
             render(stage, disposers) {
               const wrap = el('div', { style: 'width:100%;' })
               stage.appendChild(wrap)
+              const DemoTable = defineTable<DemoTableRow>()
               trackHandle(
-                mount(Table, { ariaLabel: '列设置示例表', columns: DEMO_TABLE_COLUMNS, rows: DEMO_TABLE_ROWS, rowKey: 'id', columnSettings: true, maxHeight: 150 }, wrap),
+                mount(DemoTable, {
+                  ariaLabel: '列设置示例表',
+                  columns: getDemoTableColumns(false),
+                  rows: DEMO_TABLE_ROWS,
+                  rowKey: 'id',
+                  columnSettings: true,
+                  rowClass: demoTableRowClass,
+                  maxHeight: 190
+                }, wrap),
                 disposers
               )
             }
@@ -1299,7 +1470,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'json-view':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let depth = 1
           let large = false
           const wrap = el('div', { style: 'width:100%;' })
@@ -1318,7 +1489,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 value: smallData,
                 depth,
                 onCopy: (res) => {
-                  eventBadge.textContent = `已复制：${res.text.slice(0, 28)}`
+                  eventBadge.textContent = isEn ? `Copied: ${res.text.slice(0, 28)}` : `已复制：${res.text.slice(0, 28)}`
                 }
               },
               wrap
@@ -1333,7 +1504,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtJsonView value={data} depth={${depth}} />`
             })
           }
-          addBoolControl(inspector, '大数组自动分页定高 (105项)', large, (v) => {
+          addBoolControl(inspector, isEn ? 'Large array pagination (105 items)' : '大数组自动分页定高 (105项)', large, (v) => {
             large = v
             sync()
           })
@@ -1361,17 +1532,24 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'key-value':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let columns = 2
           let compact = false
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
-          const items = [
-            { key: '请求方法', value: 'POST' },
-            { key: '状态码', value: '500 Internal Error' },
-            { key: 'TraceId', value: 'tr-20261205-882a', copyable: true },
-            { key: '请求 URL', value: 'https://gray.api.rinova.dev/api/orders/checkout', copyable: true }
-          ]
+          const items = isEn
+            ? [
+                { key: 'Method', value: 'POST' },
+                { key: 'Status', value: '500 Internal Error' },
+                { key: 'TraceId', value: 'tr-20261205-882a', copyable: true },
+                { key: 'Request URL', value: 'https://gray.api.rinova.dev/api/orders/checkout', copyable: true }
+              ]
+            : [
+                { key: '请求方法', value: 'POST' },
+                { key: '状态码', value: '500 Internal Error' },
+                { key: 'TraceId', value: 'tr-20261205-882a', copyable: true },
+                { key: '请求 URL', value: 'https://gray.api.rinova.dev/api/orders/checkout', copyable: true }
+              ]
           const kv = trackHandle(
             mount(
               KeyValue,
@@ -1380,7 +1558,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 columns,
                 compact,
                 onCopy: (res) => {
-                  eventBadge.textContent = `已复制：${res.text}`
+                  eventBadge.textContent = isEn ? `Copied: ${res.text}` : `已复制：${res.text}`
                 }
               },
               wrap
@@ -1398,7 +1576,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           addChoiceControl(inspector, 'columns', ['1', '2'], String(columns), (v) => {
             columns = Number(v)
             sync()
-          }, (v) => `${v}列`)
+          }, (v) => (isEn ? `${v} col${v === '1' ? '' : 's'}` : `${v}列`))
           addBoolControl(inspector, 'compact', compact, (v) => {
             compact = v
             sync()
@@ -1427,7 +1605,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'code-editor':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let editable = false
           let lineNumbers = true
           const wrap = el('div', { style: 'width:100%;' })
@@ -1442,10 +1620,10 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 editable,
                 lineNumbers,
                 onChange: (next) => {
-                  eventBadge.textContent = `已编辑 (${next.length} 字符)`
+                  eventBadge.textContent = isEn ? `Edited (${next.length} chars)` : `已编辑 (${next.length} 字符)`
                 },
                 onCopy: () => {
-                  eventBadge.textContent = '已复制代码全文'
+                  eventBadge.textContent = isEn ? 'Copied full code' : '已复制代码全文'
                 }
               },
               wrap
@@ -1460,7 +1638,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               react: `<RdtCodeEditor code={code} language="json"${editable ? ' editable' : ''} />`
             })
           }
-          addBoolControl(inspector, 'editable (含格式化按钮)', editable, (v) => {
+          addBoolControl(inspector, isEn ? 'editable (Format JSON)' : 'editable (含格式化按钮)', editable, (v) => {
             editable = v
             sync()
           })
@@ -1488,15 +1666,21 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'tabs':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let placement: 'top' | 'left' = 'top'
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
-          const items = [
-            { key: 'headers', label: '请求头', badge: 6, content: h('div', { style: 'padding:10px;font-size:12px;', text: 'Content-Type: application/json' }) },
-            { key: 'body', label: '响应体', content: h('div', { style: 'padding:10px;font-size:12px;', text: '{ "code": "200", "ok": true }' }) },
-            { key: 'timing', label: '耗时（禁用）', disabled: true, content: '不可用' }
-          ]
+          const items = isEn
+            ? [
+                { key: 'headers', label: 'Headers', badge: 6, content: h('div', { style: 'padding:10px;font-size:12px;', text: 'Content-Type: application/json' }) },
+                { key: 'body', label: 'Response', content: h('div', { style: 'padding:10px;font-size:12px;', text: '{ "code": "200", "ok": true }' }) },
+                { key: 'timing', label: 'Timing (Disabled)', disabled: true, content: 'Unavailable' }
+              ]
+            : [
+                { key: 'headers', label: '请求头', badge: 6, content: h('div', { style: 'padding:10px;font-size:12px;', text: 'Content-Type: application/json' }) },
+                { key: 'body', label: '响应体', content: h('div', { style: 'padding:10px;font-size:12px;', text: '{ "code": "200", "ok": true }' }) },
+                { key: 'timing', label: '耗时（禁用）', disabled: true, content: '不可用' }
+              ]
           const tb = trackHandle(
             mount(
               Tabs,
@@ -1505,7 +1689,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 placement,
                 defaultActiveKey: 'headers',
                 onChange: (key) => {
-                  eventBadge.textContent = `切换至 ${key}`
+                  eventBadge.textContent = isEn ? `Switched to ${key}` : `切换至 ${key}`
                 }
               },
               wrap
@@ -1550,26 +1734,36 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'segmented-tabs':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let showBadge = true
+          const aria = isEn ? 'Detail tabs' : '详情页签'
           const wrap = el('div', { style: 'width:100%;max-width:480px;' })
           stage.appendChild(wrap)
-          const buildItems = () => [
-            { key: 'overview', label: '概览', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '请求地址、状态码与耗时分解概览' }) },
-            { key: 'headers', label: '头信息', badge: showBadge ? 5 : undefined, content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应头与请求头分组列表' }) },
-            { key: 'payload', label: '载荷', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '查询参数与请求体检查' }) },
-            { key: 'response', label: '响应', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应体语法高亮与检索' }) },
-            { key: 'replay', label: '重放', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '修改方法、路径与头重发请求' }) }
-          ]
+          const buildItems = () =>
+            isEn
+              ? [
+                  { key: 'overview', label: 'Overview', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: 'Request URL, status code, and duration summary' }) },
+                  { key: 'headers', label: 'Headers', badge: showBadge ? 5 : undefined, content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: 'Grouped response and request headers' }) },
+                  { key: 'payload', label: 'Payload', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: 'Query parameters and request body inspector' }) },
+                  { key: 'response', label: 'Response', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: 'Syntax-highlighted response body with search' }) },
+                  { key: 'replay', label: 'Replay', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: 'Edit method, URL, and headers to resend' }) }
+                ]
+              : [
+                  { key: 'overview', label: '概览', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '请求地址、状态码与耗时分解概览' }) },
+                  { key: 'headers', label: '头信息', badge: showBadge ? 5 : undefined, content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应头与请求头分组列表' }) },
+                  { key: 'payload', label: '载荷', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '查询参数与请求体检查' }) },
+                  { key: 'response', label: '响应', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '响应体语法高亮与检索' }) },
+                  { key: 'replay', label: '重放', content: h('div', { style: 'padding:10px 4px;font-size:12px;', text: '修改方法、路径与头重发请求' }) }
+                ]
           const st = trackHandle(
             mount(
               SegmentedTabs,
               {
-                ariaLabel: '详情页签',
+                ariaLabel: aria,
                 items: buildItems(),
                 defaultActiveKey: 'overview',
                 onChange: (key) => {
-                  eventBadge.textContent = `切换至 ${key}`
+                  eventBadge.textContent = isEn ? `Switched to ${key}` : `切换至 ${key}`
                 }
               },
               wrap
@@ -1577,14 +1771,14 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
-            st.patchProps({ ariaLabel: '详情页签', items: buildItems(), defaultActiveKey: 'overview' })
+            st.patchProps({ ariaLabel: aria, items: buildItems(), defaultActiveKey: 'overview' })
             onCodeUpdate({
               native: `mount(SegmentedTabs, { items, defaultActiveKey: 'overview' })`,
               vue: `<RdtSegmentedTabs :items="items" default-active-key="overview" />`,
               react: `<RdtSegmentedTabs items={items} defaultActiveKey="overview" />`
             })
           }
-          addBoolControl(inspector, '显示角标', showBadge, (v) => {
+          addBoolControl(inspector, isEn ? 'Show badge' : '显示角标', showBadge, (v) => {
             showBadge = v
             sync()
           })
@@ -1595,17 +1789,20 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'empty':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let compact = false
           let withAction = true
+          const emptyText = isEn ? 'No matching network requests' : '当前筛选条件下没有网络请求'
+          const shortEmpty = isEn ? 'No data' : '暂无数据'
+          const resetLbl = isEn ? 'Reset Filters' : '重置过滤'
           const em = trackHandle(
             mount(
               Empty,
               {
-                text: '当前筛选条件下没有网络请求',
+                text: emptyText,
                 icon: 'radar',
                 compact,
-                action: mount(Button, { label: '重置过滤', size: 'sm', onClick: () => { eventBadge.textContent = '触发重置动作' } }).el
+                action: mount(Button, { label: resetLbl, size: 'sm', onClick: () => { eventBadge.textContent = isEn ? 'Reset triggered' : '触发重置动作' } }).el
               },
               stage
             ),
@@ -1613,20 +1810,20 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
           const sync = () => {
             const act = withAction
-              ? trackHandle(mount(Button, { label: '重置过滤', size: 'sm', onClick: () => { eventBadge.textContent = '触发重置动作' } }), disposers).el
+              ? trackHandle(mount(Button, { label: resetLbl, size: 'sm', onClick: () => { eventBadge.textContent = isEn ? 'Reset triggered' : '触发重置动作' } }), disposers).el
               : undefined
-            em.patchProps({ text: '当前筛选条件下没有网络请求', icon: 'radar', compact, action: act })
+            em.patchProps({ text: emptyText, icon: 'radar', compact, action: act })
             onCodeUpdate({
-              native: `mount(Empty, { text: '暂无数据', icon: 'radar', compact: ${compact} })`,
-              vue: `<RdtEmpty text="暂无数据" icon="radar"${compact ? ' compact' : ''} />`,
-              react: `<RdtEmpty text="暂无数据" icon="radar"${compact ? ' compact' : ''} />`
+              native: `mount(Empty, { text: '${shortEmpty}', icon: 'radar', compact: ${compact} })`,
+              vue: `<RdtEmpty text="${shortEmpty}" icon="radar"${compact ? ' compact' : ''} />`,
+              react: `<RdtEmpty text="${shortEmpty}" icon="radar"${compact ? ' compact' : ''} />`
             })
           }
-          addBoolControl(inspector, 'compact 紧凑态', compact, (v) => {
+          addBoolControl(inspector, isEn ? 'compact' : 'compact 紧凑态', compact, (v) => {
             compact = v
             sync()
           })
-          addBoolControl(inspector, '显示恢复动作按钮', withAction, (v) => {
+          addBoolControl(inspector, isEn ? 'Show action button' : '显示恢复动作按钮', withAction, (v) => {
             withAction = v
             sync()
           })
@@ -1645,7 +1842,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'mascot':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let avatar: DevtoolsAvatar = 'bot'
           let mood: MascotMood = 'idle'
           let lastReaction: MascotReaction | null = null
@@ -1720,7 +1917,9 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               eventBadge.textContent =
                 avatar === 'bot' || avatar === 'faye'
                   ? `reaction -> enter`
-                  : `enter (仅 bot / faye 支持)`
+                  : isEn
+                    ? `enter (bot / faye only)`
+                    : `enter (仅 bot / faye 支持)`
             } else {
               inst?.react(r)
               eventBadge.textContent = `reaction -> ${r}`
@@ -1743,18 +1942,26 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     // ---------- 布局 (9) ----------
     case 'toolbar':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
-          const search = trackHandle(mount(Input, { type: 'search', placeholder: '过滤路径…', prefixIcon: 'search', ariaLabel: '过滤' }), disposers)
-          const tgl = trackHandle(mount(Toggle, { label: '录制', icon: 'activity', defaultValue: true, size: 'sm' }), disposers)
-          const clr = trackHandle(mount(Button, { label: '清空', icon: 'trash', size: 'sm' }), disposers)
+          const recLbl = isEn ? 'Record' : '录制'
+          const clrLbl = isEn ? 'Clear' : '清空'
+          const search = trackHandle(
+            mount(Input, { type: 'search', placeholder: isEn ? 'Filter path…' : '过滤路径…', prefixIcon: 'search', ariaLabel: isEn ? 'Filter' : '过滤' }),
+            disposers
+          )
+          const tgl = trackHandle(mount(Toggle, { label: recLbl, icon: 'activity', defaultValue: true, size: 'sm' }), disposers)
+          const clr = trackHandle(mount(Button, { label: clrLbl, icon: 'trash', size: 'sm' }), disposers)
           trackHandle(mount(Toolbar, { content: search.el, actions: [tgl.el, clr.el] }, wrap), disposers)
-          addHintControl(inspector, '单行 Toolbar：左侧筛选区 + 右对齐动作区')
+          addHintControl(
+            inspector,
+            isEn ? 'Single-row Toolbar: left filters + right-aligned actions' : '单行 Toolbar：左侧筛选区 + 右对齐动作区'
+          )
           onCodeUpdate({
             native: `mount(Toolbar, { content: search.el, actions: [recordToggle.el, clearBtn.el] })`,
-            vue: `<RdtToolbar>\n  <template #default><RdtInput type="search" /></template>\n  <template #actions><RdtToggle label="录制" /><RdtButton label="清空" /></template>\n</RdtToolbar>`,
-            react: `<RdtToolbar content={<RdtInput type="search" />} actions={<><RdtToggle label="录制" /><RdtButton label="清空" /></>} />`
+            vue: `<RdtToolbar>\n  <template #default><RdtInput type="search" /></template>\n  <template #actions><RdtToggle label="${recLbl}" /><RdtButton label="${clrLbl}" /></template>\n</RdtToolbar>`,
+            react: `<RdtToolbar content={<RdtInput type="search" />} actions={<><RdtToggle label="${recLbl}" /><RdtButton label="${clrLbl}" /></>} />`
           })
         },
         scenarios: [
@@ -1773,17 +1980,21 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'status-bar':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
-          const status = h('span', { text: '● 12 条请求 · 2 个异常' })
+          const statusText = isEn ? '12 requests · 2 errors' : '12 条请求 · 2 个异常'
+          const status = h('span', { text: `● ${statusText}` })
           const detail = h('span', { text: 'Search ⌘K' })
           trackHandle(mount(StatusBar, { status, detail }, wrap), disposers)
-          addHintControl(inspector, '面板底部轻薄信息栏：左侧实时计数，右侧快捷键提示')
+          addHintControl(
+            inspector,
+            isEn ? 'Slim bottom bar: live metrics left, shortcuts right' : '面板底部轻薄信息栏：左侧实时计数，右侧快捷键提示'
+          )
           onCodeUpdate({
-            native: `mount(StatusBar, { status: '12 条请求 · 2 异常', detail: 'Search ⌘K' })`,
-            vue: `<RdtStatusBar status="12 条请求 · 2 异常" detail="Search ⌘K" />`,
-            react: `<RdtStatusBar status="12 条请求 · 2 异常" detail="Search ⌘K" />`
+            native: `mount(StatusBar, { status: '${statusText}', detail: 'Search ⌘K' })`,
+            vue: `<RdtStatusBar status="${statusText}" detail="Search ⌘K" />`,
+            react: `<RdtStatusBar status="${statusText}" detail="Search ⌘K" />`
           })
         },
         scenarios: [
@@ -1802,23 +2013,24 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'title-bar':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           let avatar: DevtoolsAvatar = 'bot'
           let maximized = false
+          const pageTitle = isEn ? 'Network' : '网络 · Network'
           const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
           stage.appendChild(wrap)
           const wc = trackHandle(mount(WindowControls, { maximized }), disposers)
           const tb = trackHandle(
-            mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el }, wrap),
+            mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle, avatar, actions: wc.el }, wrap),
             disposers
           )
           const sync = () => {
             wc.patchProps({ maximized })
-            tb.patchProps({ appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle: '网络 · Network', avatar, actions: wc.el })
+            tb.patchProps({ appName: 'Rinova Store', envLabel: 'DEV', envLocal: true, pageTitle, avatar, actions: wc.el })
             onCodeUpdate({
-              native: `mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', pageTitle: '网络 · Network', avatar: '${avatar}' })`,
-              vue: `<RdtTitleBar app-name="Rinova Store" env-label="DEV" page-title="网络 · Network" avatar="${avatar}" />`,
-              react: `<RdtTitleBar appName="Rinova Store" envLabel="DEV" pageTitle="网络 · Network" avatar="${avatar}" />`
+              native: `mount(TitleBar, { appName: 'Rinova Store', envLabel: 'DEV', pageTitle: '${pageTitle}', avatar: '${avatar}' })`,
+              vue: `<RdtTitleBar app-name="Rinova Store" env-label="DEV" page-title="${pageTitle}" avatar="${avatar}" />`,
+              react: `<RdtTitleBar appName="Rinova Store" envLabel="DEV" pageTitle="${pageTitle}" avatar="${avatar}" />`
             })
           }
           addChoiceControl(inspector, 'avatar', ['bot', 'faye', 'prince', 'princess', 'cat'], avatar, (v) => {
@@ -1846,7 +2058,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'window-controls':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let maximized = false
           const wc = trackHandle(
             mount(
@@ -1855,11 +2067,17 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 maximized,
                 onToggleMaximize: () => {
                   maximized = !maximized
-                  eventBadge.textContent = maximized ? '切换为放大态' : '切换为还原态'
+                  eventBadge.textContent = isEn
+                    ? maximized
+                      ? 'Maximized'
+                      : 'Restored'
+                    : maximized
+                      ? '切换为放大态'
+                      : '切换为还原态'
                   sync()
                 },
                 onClose: () => {
-                  eventBadge.textContent = '触发关闭面板回调'
+                  eventBadge.textContent = isEn ? 'onClose triggered' : '触发关闭面板回调'
                 }
               },
               stage
@@ -1871,11 +2089,17 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
               maximized,
               onToggleMaximize: () => {
                 maximized = !maximized
-                eventBadge.textContent = maximized ? '切换为放大态' : '切换为还原态'
+                eventBadge.textContent = isEn
+                  ? maximized
+                    ? 'Maximized'
+                    : 'Restored'
+                  : maximized
+                    ? '切换为放大态'
+                    : '切换为还原态'
                 sync()
               },
               onClose: () => {
-                eventBadge.textContent = '触发关闭面板回调'
+                eventBadge.textContent = isEn ? 'onClose triggered' : '触发关闭面板回调'
               }
             })
             onCodeUpdate({
@@ -1892,7 +2116,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
         },
         scenarios: [
           {
-            title: '精简双按钮规范',
+            title: '窗口控制示例',
             desc: '仅保留「放大/还原」与「关闭」两枚按钮，关闭按钮悬停时切换警示红。',
             render(stage, disposers) {
               trackHandle(mount(WindowControls, { maximized: true }, stage), disposers)
@@ -1903,26 +2127,31 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'side-nav':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
+          const aria = isEn ? 'Sample sidebar' : '示例侧栏'
+          const codeAria = isEn ? 'Panel navigation' : '面板导航'
           const items = (['sliders-horizontal', 'globe', 'database', 'terminal'] as const).map((ic, idx) =>
             h('button', {
               type: 'button',
               className: idx === 1 ? 'rdt-rail__item is-active' : 'rdt-rail__item',
               'aria-label': ic,
               onclick: () => {
-                eventBadge.textContent = `激活导航项：${ic}`
+                eventBadge.textContent = isEn ? `Active item: ${ic}` : `激活导航项：${ic}`
               }
             }, icon(ic, 15, 1.8))
           )
           const footer = [
             h('button', { type: 'button', className: 'rdt-rail__item', 'aria-label': 'settings' }, icon('settings', 15, 1.8))
           ]
-          trackHandle(mount(SideNav, { ariaLabel: '示例侧栏', items, footer }, stage), disposers)
-          addHintControl(inspector, 'Icon Rail 结构：主导航区 + 吸底工具区')
+          trackHandle(mount(SideNav, { ariaLabel: aria, items, footer }, stage), disposers)
+          addHintControl(
+            inspector,
+            isEn ? 'Icon Rail: primary nav items + pinned footer utilities' : 'Icon Rail 结构：主导航区 + 吸底工具区'
+          )
           onCodeUpdate({
-            native: `mount(SideNav, { ariaLabel: '面板导航', items, footer })`,
-            vue: `<RdtSideNav aria-label="面板导航" :items="items" :footer="footer" />`,
-            react: `<RdtSideNav ariaLabel="面板导航" items={items} footer={footer} />`
+            native: `mount(SideNav, { ariaLabel: '${codeAria}', items, footer })`,
+            vue: `<RdtSideNav aria-label="${codeAria}" :items="items" :footer="footer" />`,
+            react: `<RdtSideNav ariaLabel="${codeAria}" items={items} footer={footer} />`
           })
         },
         scenarios: [
@@ -1942,19 +2171,23 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'section':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           let collapsible = true
           let defaultOpen = true
+          const secTitle = isEn ? 'Environment Config Group' : '环境配置分组'
+          const secBody = isEn
+            ? 'Hosts any form controls, KeyValue grids, or Table components.'
+            : '内部可容纳任意表单控件、KeyValue 或 Table 组件。'
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
           const sec = trackHandle(
             mount(
               Section,
               {
-                title: '环境配置分组',
+                title: secTitle,
                 collapsible,
                 defaultOpen,
-                content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: '内部可容纳任意表单控件、KeyValue 或 Table 组件。' })
+                content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: secBody })
               },
               wrap
             ),
@@ -1962,15 +2195,15 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           )
           const sync = () => {
             sec.patchProps({
-              title: '环境配置分组',
+              title: secTitle,
               collapsible,
               defaultOpen,
-              content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: '内部可容纳任意表单控件、KeyValue 或 Table 组件。' })
+              content: h('div', { style: 'font-size:12.5px;color:var(--rdt-text-secondary);', text: secBody })
             })
             onCodeUpdate({
-              native: `mount(Section, { title: '环境配置分组', collapsible: ${collapsible}, defaultOpen: ${defaultOpen}, content })`,
-              vue: `<RdtSection title="环境配置分组"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' default-open' : ''}>\n  ...\n</RdtSection>`,
-              react: `<RdtSection title="环境配置分组"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' defaultOpen' : ''}>\n  ...\n</RdtSection>`
+              native: `mount(Section, { title: '${secTitle}', collapsible: ${collapsible}, defaultOpen: ${defaultOpen}, content })`,
+              vue: `<RdtSection title="${secTitle}"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' default-open' : ''}>\n  ...\n</RdtSection>`,
+              react: `<RdtSection title="${secTitle}"${collapsible ? ' collapsible' : ''}${defaultOpen ? ' defaultOpen' : ''}>\n  ...\n</RdtSection>`
             })
           }
           addBoolControl(inspector, 'collapsible', collapsible, (v) => {
@@ -1998,20 +2231,26 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'scroll-area':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           const maxHeight = 140
           const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;background:var(--rdt-surface);padding:6px;' })
           stage.appendChild(wrap)
           const rows = Array.from({ length: 14 }, (_, i) =>
-            h('div', { style: 'padding:6px 10px;border-bottom:1px solid var(--rdt-border-subtle);font-size:12px;', text: `日志行 #${i + 1} · GET /api/orders -> 200 OK` })
+            h('div', {
+              style: 'padding:6px 10px;border-bottom:1px solid var(--rdt-border-subtle);font-size:12px;',
+              text: isEn ? `Log #${i + 1} · GET /api/orders -> 200 OK` : `日志行 #${i + 1} · GET /api/orders -> 200 OK`
+            })
           )
-          trackHandle(mount(ScrollArea, { content: rows, maxHeight, ariaLabel: '示例滚动区' }, wrap), disposers)
+          trackHandle(mount(ScrollArea, { content: rows, maxHeight, ariaLabel: isEn ? 'Sample scroll area' : '示例滚动区' }, wrap), disposers)
           onCodeUpdate({
             native: `mount(ScrollArea, { maxHeight: 140, content: rows })`,
             vue: `<RdtScrollArea :max-height="140">...</RdtScrollArea>`,
             react: `<RdtScrollArea maxHeight={140}>...</RdtScrollArea>`
           })
-          addHintControl(inspector, '6px 主题化细滑块（透明轨道 + 悬停提亮）')
+          addHintControl(
+            inspector,
+            isEn ? '6px themed thin thumb (transparent track + hover highlight)' : '6px 主题化细滑块（透明轨道 + 悬停提亮）'
+          )
         },
         scenarios: [
           {
@@ -2029,12 +2268,18 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'splitter':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let direction: 'horizontal' | 'vertical' = 'horizontal'
           const wrap = el('div', { style: 'width:100%;border:1px solid var(--rdt-border);border-radius:8px;overflow:hidden;' })
           stage.appendChild(wrap)
-          const first = h('div', { style: 'padding:12px;font-size:12px;', text: '主列表区（拖拽中间分割线或键盘方向键调整）' })
-          const second = h('div', { style: 'padding:12px;font-size:12px;color:var(--rdt-text-secondary);', text: '详情检视区（双击分割线复位）' })
+          const first = h('div', {
+            style: 'padding:12px;font-size:12px;',
+            text: isEn ? 'Primary pane (drag handle or use arrow keys)' : '主列表区（拖拽中间分割线或键盘方向键调整）'
+          })
+          const second = h('div', {
+            style: 'padding:12px;font-size:12px;color:var(--rdt-text-secondary);',
+            text: isEn ? 'Detail pane (double-click divider to reset)' : '详情检视区（双击分割线复位）'
+          })
           const sp = trackHandle(
             mount(
               Splitter,
@@ -2047,7 +2292,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 first,
                 second,
                 onResize: (sz) => {
-                  eventBadge.textContent = `当前尺寸 ${Math.round(sz)}px`
+                  eventBadge.textContent = isEn ? `Size ${Math.round(sz)}px` : `当前尺寸 ${Math.round(sz)}px`
                 }
               },
               wrap
@@ -2094,15 +2339,15 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'grid':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           let columns = 2
           const wrap = el('div', { style: 'width:100%;' })
           stage.appendChild(wrap)
           const card = (txt: string) =>
             h('div', { style: 'padding:10px;border-radius:6px;background:var(--rdt-surface);border:1px solid var(--rdt-border);font-size:12px;', text: txt })
-          const c1 = trackHandle(mount(GridItem, { content: card('动作 A · 刷新列表') }), disposers)
-          const c2 = trackHandle(mount(GridItem, { content: card('动作 B · 清空缓存') }), disposers)
-          const c3 = trackHandle(mount(GridItem, { colSpan: 'full', content: card('GridItem (colSpan: "full") · 跨满整行动作') }), disposers)
+          const c1 = trackHandle(mount(GridItem, { content: card(isEn ? 'Action A · Refresh List' : '动作 A · 刷新列表') }), disposers)
+          const c2 = trackHandle(mount(GridItem, { content: card(isEn ? 'Action B · Clear Cache' : '动作 B · 清空缓存') }), disposers)
+          const c3 = trackHandle(mount(GridItem, { colSpan: 'full', content: card(isEn ? 'GridItem (colSpan: "full") · Full-Width Action' : 'GridItem (colSpan: "full") · 跨满整行动作') }), disposers)
           const gr = trackHandle(mount(Grid, { columns, gap: 'sm', content: [c1.el, c2.el, c3.el] }, wrap), disposers)
           const sync = () => {
             gr.patchProps({ columns, gap: 'sm', content: [c1.el, c2.el, c3.el] })
@@ -2115,7 +2360,7 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
           addChoiceControl(inspector, 'columns', ['1', '2', '3'], String(columns), (v) => {
             columns = Number(v)
             sync()
-          }, (v) => `${v}列`)
+          }, (v) => (isEn ? `${v} col${v === '1' ? '' : 's'}` : `${v}列`))
           sync()
         },
         scenarios: [
@@ -2137,19 +2382,23 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     // ---------- 浮层 (4) ----------
     case 'tooltip':
       return {
-        mountLive({ stage, inspector, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, isEn, onCodeUpdate, disposers }) {
           let placement: 'top' | 'bottom' | 'left' | 'right' = 'top'
-          const trigger = trackHandle(mount(Button, { label: '悬停或聚焦查看 Tooltip', tone: 'default' }), disposers).el
+          const triggerLbl = isEn ? 'Hover or Focus for Tooltip' : '悬停或聚焦查看 Tooltip'
+          const tipText = isEn ? 'Open Command Palette · Shortcut ⌘K' : '打开命令面板 · 快捷键 ⌘K'
+          const shortTip = isEn ? 'Shortcut ⌘K' : '快捷键 ⌘K'
+          const shortBtn = isEn ? 'Hover me' : '悬停触发'
+          const trigger = trackHandle(mount(Button, { label: triggerLbl, tone: 'default' }), disposers).el
           const tip = trackHandle(
-            mount(Tooltip, { text: '打开命令面板 · 快捷键 ⌘K', placement, trigger }, stage),
+            mount(Tooltip, { text: tipText, placement, trigger }, stage),
             disposers
           )
           const sync = () => {
-            tip.patchProps({ text: '打开命令面板 · 快捷键 ⌘K', placement, trigger })
+            tip.patchProps({ text: tipText, placement, trigger })
             onCodeUpdate({
-              native: `mount(Tooltip, { text: '快捷键 ⌘K', placement: '${placement}', trigger })`,
-              vue: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`,
-              react: `<RdtTooltip text="快捷键 ⌘K" placement="${placement}">\n  <RdtButton label="悬停触发" />\n</RdtTooltip>`
+              native: `mount(Tooltip, { text: '${shortTip}', placement: '${placement}', trigger })`,
+              vue: `<RdtTooltip text="${shortTip}" placement="${placement}">\n  <RdtButton label="${shortBtn}" />\n</RdtTooltip>`,
+              react: `<RdtTooltip text="${shortTip}" placement="${placement}">\n  <RdtButton label="${shortBtn}" />\n</RdtTooltip>`
             })
           }
           addChoiceControl(inspector, 'placement', ['top', 'bottom', 'left', 'right'], placement, (v) => {
@@ -2174,34 +2423,40 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'popover':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let placement: 'bottom' | 'top' | 'right' = 'bottom'
-          const trigger = trackHandle(mount(Button, { label: '点击展开 Popover', tone: 'primary' }), disposers).el
+          const popTitle = isEn ? 'Quick Env Switcher' : '快捷环境切换'
+          const btnExpand = isEn ? 'Open Popover' : '点击展开 Popover'
+          const shortOpen = isEn ? 'Open' : '展开'
+          const shortBody = isEn ? 'Popover content' : '气泡内容'
+          const trigger = trackHandle(mount(Button, { label: btnExpand, tone: 'primary' }), disposers).el
           const body = h('div', {
-            style: 'font-size:12px;color:var(--rdt-text-secondary);min-width:200px;line-height:1.5;',
-            text: '支持内嵌表单、筛选条件或确认按钮，按 Esc 自动关闭并归还焦点。'
+            style: 'font-size:12px;color:var(--rdt-text-secondary);line-height:1.5;',
+            text: isEn
+              ? 'Supports embedded forms, filters, or actions; press Esc to close and restore focus.'
+              : '支持内嵌表单、筛选条件或确认按钮，按 Esc 自动关闭并归还焦点。'
           })
           const pop = trackHandle(
             mount(
               Popover,
               {
-                title: '快捷环境切换',
+                title: popTitle,
                 placement,
                 trigger,
                 content: body,
-                onOpen: () => { eventBadge.textContent = 'Popover 已打开' },
-                onClose: (r) => { eventBadge.textContent = `Popover 已关闭 (${r})` }
+                onOpen: () => { eventBadge.textContent = isEn ? 'Popover opened' : 'Popover 已打开' },
+                onClose: (r) => { eventBadge.textContent = isEn ? `Popover closed (${r})` : `Popover 已关闭 (${r})` }
               },
               stage
             ),
             disposers
           )
           const sync = () => {
-            pop.patchProps({ title: '快捷环境切换', placement, trigger, content: body })
+            pop.patchProps({ title: popTitle, placement, trigger, content: body })
             onCodeUpdate({
-              native: `mount(Popover, { title: '快捷环境切换', placement: '${placement}', trigger, content })`,
-              vue: `<RdtPopover title="快捷环境切换" placement="${placement}">\n  <template #trigger><RdtButton label="展开" /></template>\n  <div>气泡内容</div>\n</RdtPopover>`,
-              react: `<RdtPopover title="快捷环境切换" placement="${placement}" trigger={<RdtButton label="展开" />} content={<div>气泡内容</div>} />`
+              native: `mount(Popover, { title: '${popTitle}', placement: '${placement}', trigger, content })`,
+              vue: `<RdtPopover title="${popTitle}" placement="${placement}">\n  <template #trigger><RdtButton label="${shortOpen}" /></template>\n  <div>${shortBody}</div>\n</RdtPopover>`,
+              react: `<RdtPopover title="${popTitle}" placement="${placement}" trigger={<RdtButton label="${shortOpen}" />} content={<div>${shortBody}</div>} />`
             })
           }
           addChoiceControl(inspector, 'placement', ['bottom', 'top', 'right'], placement, (v) => {
@@ -2224,21 +2479,31 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
 
     case 'context-menu':
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           const area = h(
             'div',
             {
               tabIndex: 0,
               style: 'padding:18px 24px;border-radius:8px;border:1px dashed var(--rdt-border-strong);background:var(--rdt-surface);font-size:12.5px;cursor:context-menu;'
             },
-            '在此区域点击鼠标右键（或聚焦后按 Shift+F10）唤起菜单'
+            isEn
+              ? 'Right-click here (or focus and press Shift+F10) to open menu'
+              : '在此区域点击鼠标右键（或聚焦后按 Shift+F10）唤起菜单'
           )
-          const items = [
-            { value: 'replay', label: '重放请求', icon: 'refresh-cw' as const },
-            { value: 'copy-curl', label: '复制为 cURL', icon: 'copy' as const },
-            { divider: true as const },
-            { value: 'delete', label: '删除此记录', icon: 'trash' as const, danger: true }
-          ]
+          const items = isEn
+            ? [
+                { value: 'replay', label: 'Replay Request', icon: 'refresh-cw' as const },
+                { value: 'copy-curl', label: 'Copy as cURL', icon: 'copy' as const },
+                { divider: true as const },
+                { value: 'delete', label: 'Delete Entry', icon: 'trash' as const, danger: true }
+              ]
+            : [
+                { value: 'replay', label: '重放请求', icon: 'refresh-cw' as const },
+                { value: 'copy-curl', label: '复制为 cURL', icon: 'copy' as const },
+                { divider: true as const },
+                { value: 'delete', label: '删除此记录', icon: 'trash' as const, danger: true }
+              ]
+          const triggerZoneText = isEn ? 'Right-click target' : '右键触发区'
           trackHandle(
             mount(
               ContextMenu,
@@ -2246,18 +2511,21 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
                 items,
                 trigger: area,
                 onSelect: (val) => {
-                  eventBadge.textContent = `选中菜单项：${val}`
+                  eventBadge.textContent = isEn ? `Selected: ${val}` : `选中菜单项：${val}`
                 }
               },
               stage
             ),
             disposers
           )
-          addHintControl(inspector, '支持鼠标右键与键盘 Shift+F10 双入口')
+          addHintControl(
+            inspector,
+            isEn ? 'Supports mouse right-click and Shift+F10 keyboard trigger' : '支持鼠标右键与键盘 Shift+F10 双入口'
+          )
           onCodeUpdate({
             native: `mount(ContextMenu, { items, trigger, onSelect: (v) => console.log(v) })`,
-            vue: `<RdtContextMenu :items="items" @select="onSelect">\n  <div>右键触发区</div>\n</RdtContextMenu>`,
-            react: `<RdtContextMenu items={items} onSelect={onSelect} trigger={<div>右键触发区</div>} />`
+            vue: `<RdtContextMenu :items="items" @select="onSelect">\n  <div>${triggerZoneText}</div>\n</RdtContextMenu>`,
+            react: `<RdtContextMenu items={items} onSelect={onSelect} trigger={<div>${triggerZoneText}</div>} />`
           })
         },
         scenarios: [
@@ -2285,23 +2553,28 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
     case 'dialog':
     default:
       return {
-        mountLive({ stage, inspector, eventBadge, onCodeUpdate, disposers }) {
+        mountLive({ stage, inspector, eventBadge, isEn, onCodeUpdate, disposers }) {
           let confirmTone: 'primary' | 'danger' = 'primary'
           let modal: 'page' | 'panel' = 'page'
-          const trigger = trackHandle(mount(Button, { label: '打开模态对话框', tone: 'primary' }), disposers).el
+          const trigger = trackHandle(mount(Button, { label: isEn ? 'Open Modal Dialog' : '打开模态对话框', tone: 'primary' }), disposers).el
           const dlg = trackHandle(
             mount(
               Dialog,
               {
-                title: '确认导出环境配置预设',
-                content: h('div', { style: 'font-size:13px;color:var(--rdt-text-secondary);', text: '导出的 JSON 将自动剔除 persist: false 的敏感字段（如 debugToken）。' }),
-                confirmLabel: '确认导出',
-                cancelLabel: '取消',
+                title: isEn ? 'Export Environment Preset?' : '确认导出环境配置预设',
+                content: h('div', {
+                  style: 'font-size:13px;color:var(--rdt-text-secondary);',
+                  text: isEn
+                    ? 'Exported JSON automatically omits non-persistent secrets (e.g. debugToken).'
+                    : '导出的 JSON 将自动剔除 persist: false 的敏感字段（如 debugToken）。'
+                }),
+                confirmLabel: isEn ? 'Export' : '确认导出',
+                cancelLabel: isEn ? 'Cancel' : '取消',
                 confirmTone,
                 modal,
                 trigger,
                 onClose: (res) => {
-                  eventBadge.textContent = `Dialog 关闭结果：${JSON.stringify(res)}`
+                  eventBadge.textContent = isEn ? `Dialog result: ${JSON.stringify(res)}` : `Dialog 关闭结果：${JSON.stringify(res)}`
                 }
               },
               stage
@@ -2309,19 +2582,39 @@ export function getComponentDemo(id: string): ComponentDemoSpec {
             disposers
           )
           const sync = () => {
+            const codeTitle = isEn ? 'Confirm Action' : '确认操作'
             dlg.patchProps({
-              title: confirmTone === 'danger' ? '确认清空全部本地调试数据？' : '确认导出环境配置预设',
-              content: h('div', { style: 'font-size:13px;color:var(--rdt-text-secondary);', text: '页脚主次按钮等宽同高对齐，按 Esc 自动关闭并归还触发焦点。' }),
-              confirmLabel: confirmTone === 'danger' ? '确认清空' : '确认导出',
-              cancelLabel: '取消',
+              title:
+                confirmTone === 'danger'
+                  ? isEn
+                    ? 'Clear all local debug data?'
+                    : '确认清空全部本地调试数据？'
+                  : isEn
+                    ? 'Export Environment Preset?'
+                    : '确认导出环境配置预设',
+              content: h('div', {
+                style: 'font-size:13px;color:var(--rdt-text-secondary);',
+                text: isEn
+                  ? 'Footer primary/cancel buttons match width and height; Esc closes and restores focus.'
+                  : '页脚主次按钮等宽同高对齐，按 Esc 自动关闭并归还触发焦点。'
+              }),
+              confirmLabel:
+                confirmTone === 'danger'
+                  ? isEn
+                    ? 'Clear All'
+                    : '确认清空'
+                  : isEn
+                    ? 'Export'
+                    : '确认导出',
+              cancelLabel: isEn ? 'Cancel' : '取消',
               confirmTone,
               modal,
               trigger
             })
             onCodeUpdate({
-              native: `mount(Dialog, { title: '确认操作', confirmTone: '${confirmTone}', modal: '${modal}', trigger })`,
-              vue: `<RdtDialog title="确认操作" confirm-tone="${confirmTone}" modal="${modal}" v-model:open="open">...</RdtDialog>`,
-              react: `<RdtDialog title="确认操作" confirmTone="${confirmTone}" modal="${modal}" open={open} onOpenChange={setOpen}>...</RdtDialog>`
+              native: `mount(Dialog, { title: '${codeTitle}', confirmTone: '${confirmTone}', modal: '${modal}', trigger })`,
+              vue: `<RdtDialog title="${codeTitle}" confirm-tone="${confirmTone}" modal="${modal}" v-model:open="open">...</RdtDialog>`,
+              react: `<RdtDialog title="${codeTitle}" confirmTone="${confirmTone}" modal="${modal}" open={open} onOpenChange={setOpen}>...</RdtDialog>`
             })
           }
           addChoiceControl(inspector, 'confirmTone', ['primary', 'danger'], confirmTone, (v) => {

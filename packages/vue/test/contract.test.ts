@@ -165,7 +165,7 @@ it('N-B JsonView 复制反馈与 N-A 禁用 Switch 状态随 Vue 包装透传', 
   }
 })
 
-it('Table 无齿轮按钮，右键与表头 Shift+F10 随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
+it('Table 表头可见列设置按钮、右键与表头 Shift+F10 随 Vue 包装透传，columnSettings=false 关闭全部入口', async () => {
   const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   const rows = [{ id: 1, a: 1, b: 2 }]
   const container = mount(() => h('div', { class: 'rdt-root' }, [
@@ -179,7 +179,8 @@ it('Table 无齿轮按钮，右键与表头 Shift+F10 随 Vue 包装透传，col
   ;(enabled as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 200, 60)] as unknown as DOMRectList
   const menu = () => container.querySelector<HTMLElement>('.rdt-table__column-menu')
   const escape = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
-  expect(container.querySelector('.rdt-table__settings, button[aria-label="列设置"]')).toBeNull()
+  expect(enabled.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(false)
+  expect(off.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(true)
   // 右键入口
   const contextOpen = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })
   enabled.querySelector('th[data-key="b"]')!.dispatchEvent(contextOpen)

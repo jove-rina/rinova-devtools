@@ -628,8 +628,7 @@
 .rdt-root[data-size='sm'] .rdt-rail__version,
 .rdt-root[data-size='sm'] .rdt-rail__spacer,
 .rdt-root[data-size='sm'] .rdt-brand__env,
-.rdt-root[data-size='sm'] .rdt-content__subtitle,
-.rdt-root[data-size='sm'] .rdt-header__theme-btn {
+.rdt-root[data-size='sm'] .rdt-content__subtitle {
   display: none !important;
 }
 
@@ -691,7 +690,13 @@
   display: none;
   flex-direction: column;
   min-height: 0;
+  box-sizing: border-box;
+  padding: var(--rdt-panel-pad-y) var(--rdt-panel-pad-x);
   overflow: auto;
+}
+
+.rdt-plugin-view[data-padding='false'] {
+  padding: 0;
 }
 
 .rdt-plugin-view.is-active {
@@ -734,7 +739,12 @@
 }
 
 .rdt-plugin-view[data-plugin='settings'] .rdt-settings,
-.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll,
+.rdt-plugin-view[data-plugin='settings'] .rdt-layout-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
 .rdt-plugin-view[data-plugin='config'] .rdt-config,
 .rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll,
 .rdt-plugin-view[data-plugin='config'] .rdt-scroll-body {
@@ -747,20 +757,6 @@
 .rdt-settings .rdt-layout-scroll__content,
 .rdt-plugin-view[data-plugin='config'] .rdt-layout-scroll__content {
   padding-bottom: var(--rdt-space-4);
-}
-
-/* Default 420×460 first screen: keep the auto-tuck hint fully visible and
-   let the next "本地数据" row peek as a scroll cue, instead of mid-sentence clip. */
-.rdt-plugin-view[data-plugin='settings'] .rdt-settings,
-.rdt-settings {
-  padding: 0 0 var(--rdt-space-3);
-}
-
-.rdt-plugin-view[data-plugin='settings'] .rdt-setting,
-.rdt-settings .rdt-setting,
-.rdt-plugin-view[data-plugin='settings'] .rdt-field--row {
-  padding-top: 2px;
-  padding-bottom: 2px;
 }
 
 /* 极简底部状态栏 */

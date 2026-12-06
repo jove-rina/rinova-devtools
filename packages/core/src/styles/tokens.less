@@ -171,7 +171,7 @@
   --rdt-dialog-action-max-w: 128px;
   --rdt-tag-h: 20px;
   --rdt-panel-gap: 12px;
-  --rdt-panel-pad-x: 11px;
+  --rdt-panel-pad-x: 8px;
   --rdt-panel-pad-y: 8px;
   --rdt-net-cols: 46px 38px minmax(0, 1fr) 52px;
   --rdt-log-cols: 19.5ch 64px minmax(0, 1fr) auto;
@@ -288,10 +288,17 @@
   --rdt-rail-badge-bg: var(--rdt-error);
   --rdt-rail-badge-fg: var(--rdt-on-error);
 
-  /* Table 列宽把柄（里程碑 2 设计规范 5.1） */
+  /* Table 列宽把柄（里程碑 2 设计规范 5.1）& M5 方案 B 瑞士工程网格 */
   --rdt-table-grip: var(--rdt-text-tertiary);
   --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
+  --rdt-table-head-row-h: 32px;
+  --rdt-table-row-h: 34px;
+  --rdt-table-row-h-dense: 28px;
+  --rdt-table-ruler-bg: var(--rdt-surface-elevated);
+  --rdt-table-ruler-fg: var(--rdt-text);
+  --rdt-table-err-bg: rgba(248, 81, 73, 0.08);
+  --rdt-table-dur-track: rgba(148, 163, 184, 0.22);
 
   --rdt-switch-w: 32px;
   --rdt-switch-h: 18px;
@@ -440,6 +447,10 @@
   --rdt-table-grip: #64748b;
   --rdt-table-grip-hover: var(--rdt-accent);
   --rdt-table-grip-active: var(--rdt-accent);
+  --rdt-table-ruler-bg: #0f172a;
+  --rdt-table-ruler-fg: #ffffff;
+  --rdt-table-err-bg: rgba(239, 68, 68, 0.045);
+  --rdt-table-dur-track: var(--rdt-border);
 }
 
 /* 视图大小与基准字体三档联动：小 (sm = 12px) · 默认 (md = 14px) · 大 (lg = 16px) */
@@ -476,7 +487,7 @@
   --rdt-switch-h: 16px;
   --rdt-switch-thumb-size: 10px;
   --rdt-switch-shift: 12px;
-  --rdt-panel-pad-x: 8px;
+  --rdt-panel-pad-x: 6px;
   --rdt-panel-pad-y: 6px;
   --rdt-net-cols: 40px 32px minmax(0, 1fr) 44px;
   --rdt-log-cols: 19.5ch 56px minmax(0, 1fr) auto;
@@ -517,8 +528,8 @@
   --rdt-switch-h: 20px;
   --rdt-switch-thumb-size: 14px;
   --rdt-switch-shift: 16px;
-  --rdt-panel-pad-x: 14px;
-  --rdt-panel-pad-y: 11px;
+  --rdt-panel-pad-x: 10px;
+  --rdt-panel-pad-y: 10px;
   --rdt-net-cols: 54px 44px minmax(0, 1fr) 60px;
   --rdt-log-cols: 19.5ch 72px minmax(0, 1fr) auto;
   --rdt-kv-key-w: 90px;

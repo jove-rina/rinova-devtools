@@ -4,7 +4,7 @@ import { getState, navigate, uiText, type FrameworkTab } from '../state'
 import { createCodePane } from '../utils/code-pane'
 import { el } from '../utils/ui-helpers'
 
-function buildGuideCombinedCode(guide: GuideArticle): {
+function buildGuideCombinedCode(guide: GuideArticle, isEn: boolean): {
   code: Record<FrameworkTab, string>
   filenames: Record<FrameworkTab, string>
   stepRanges: Record<FrameworkTab, Array<{ start: number; end: number }>>
@@ -19,17 +19,26 @@ function buildGuideCombinedCode(guide: GuideArticle): {
     const ranges: Array<{ start: number; end: number }> = []
     guide.steps.forEach((step, idx) => {
       if (idx > 0) lines.push('')
-      const headerLine = `# Step ${String(idx + 1).padStart(2, '0')} · ${step.title}`
-      const commentLine = idx === 0 && step.code[fw].startsWith('pnpm ') ? headerLine : `// Step ${String(idx + 1).padStart(2, '0')} · ${step.title}`
+      const stepTitle = isEn ? step.titleEn : step.title
+      const stepCode = isEn ? (step.codeEn?.[fw] ?? step.code[fw]) : step.code[fw]
+      const stepPrefix = isEn ? 'Step' : '步骤'
+      const headerLine = `# ${stepPrefix} ${String(idx + 1).padStart(2, '0')} · ${stepTitle}`
+      const commentLine =
+        idx === 0 && stepCode.startsWith('pnpm ')
+          ? headerLine
+          : `// ${stepPrefix} ${String(idx + 1).padStart(2, '0')} · ${stepTitle}`
       lines.push(commentLine)
-      const stepLines = step.code[fw].replace(/\n$/, '').split('\n')
+      const stepLines = stepCode.replace(/\n$/, '').split('\n')
       const start = lines.length + 1
       lines.push(...stepLines)
       const end = lines.length
       ranges.push({ start, end })
     })
     code[fw] = lines.join('\n')
-    filenames[fw] = guide.steps[1]?.codeTitle[fw] ?? guide.steps[0]?.codeTitle[fw] ?? (fw === 'vue' ? 'App.vue' : fw === 'react' ? 'App.tsx' : 'main.ts')
+    const titleObj1 = isEn ? (guide.steps[1]?.codeTitleEn ?? guide.steps[1]?.codeTitle) : guide.steps[1]?.codeTitle
+    const titleObj0 = isEn ? (guide.steps[0]?.codeTitleEn ?? guide.steps[0]?.codeTitle) : guide.steps[0]?.codeTitle
+    filenames[fw] =
+      titleObj1?.[fw] ?? titleObj0?.[fw] ?? (fw === 'vue' ? 'App.vue' : fw === 'react' ? 'App.tsx' : 'main.ts')
     stepRanges[fw] = ranges
   }
 
@@ -44,11 +53,12 @@ function rangeToLines(start: number, end: number): number[] {
 
 export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
   const s = getState()
+  const isEn = s.locale === 'en-US'
   const idx = Math.max(0, GUIDES.findIndex((g) => g.slug === s.route.slug))
   const guide = GUIDES[idx]
   let activeStepIdx = 0
 
-  const combined = buildGuideCombinedCode(guide)
+  const combined = buildGuideCombinedCode(guide, isEn)
   const getStepHighlight = (stepIdx: number): Record<FrameworkTab, number[]> => {
     const fwList: FrameworkTab[] = ['native', 'vue', 'react']
     const map = {} as Record<FrameworkTab, number[]>
@@ -59,9 +69,10 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
     return map
   }
 
+  const firstStepTitle = isEn ? (guide.steps[0]?.titleEn ?? '') : (guide.steps[0]?.title ?? '')
   const stepBadge = el('span', {
     className: 'stage-bar__badge',
-    text: `STEP 01 · ${guide.steps[0]?.title ?? ''}`
+    text: `${uiText('stageStepPrefix')} 01 · ${firstStepTitle}`
   })
 
   const initialHl = getStepHighlight(0)
@@ -78,7 +89,9 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
     activeStepIdx = stepIdx
     stepCards.forEach((c, i) => c.classList.toggle('active', i === stepIdx))
     const num = String(stepIdx + 1).padStart(2, '0')
-    stepBadge.textContent = `STEP ${num} · ${guide.steps[stepIdx]?.title ?? ''}`
+    const curStep = guide.steps[stepIdx]
+    const curTitle = isEn ? (curStep?.titleEn ?? '') : (curStep?.title ?? '')
+    stepBadge.textContent = `${uiText('stageStepPrefix')} ${num} · ${curTitle}`
     const hl = getStepHighlight(stepIdx)
     codePane.update({
       highlightLines: hl,
@@ -89,6 +102,8 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
 
   guide.steps.forEach((step, i) => {
     const num = String(i + 1).padStart(2, '0')
+    const stepTitle = isEn ? step.titleEn : step.title
+    const stepDesc = isEn ? step.descEn : step.desc
     const card = el(
       'button',
       {
@@ -97,14 +112,13 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
         onClick: () => selectStep(i)
       },
       [
-        el('div', { className: 'spec-h2', style: 'margin-bottom:6px;', text: `Step ${num} · ${step.title}` }),
-        el('div', { className: 'prop-desc', text: step.desc })
+        el('div', { className: 'spec-h2', style: 'margin-bottom:6px;', text: `${uiText('guideStepPrefix')} ${num} · ${stepTitle}` }),
+        el('div', { className: 'prop-desc', text: stepDesc })
       ]
     )
     stepCards.push(card)
   })
 
-  const isEn = s.locale === 'en-US'
   const chaptersBar = el(
     'div',
     { className: 'guide-chapters' },
@@ -113,7 +127,7 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
         type: 'button',
         className: g.slug === guide.slug ? 'guide-ch-btn active' : 'guide-ch-btn',
         text: isEn ? g.tabLabelEn : g.tabLabel,
-        title: `${g.order} ${g.shortTitle}`,
+        title: `${g.order} ${isEn ? g.shortTitleEn : g.shortTitle}`,
         onClick: () => navigate({ section: 'guide', slug: g.slug })
       })
     )
@@ -126,7 +140,7 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
       ? el('button', {
           type: 'button',
           className: 'doc-pager__btn',
-          text: `← ${prevGuide.order} ${prevGuide.shortTitle}`,
+          text: `← ${prevGuide.order} ${isEn ? prevGuide.shortTitleEn : prevGuide.shortTitle}`,
           onClick: () => navigate({ section: 'guide', slug: prevGuide.slug })
         })
       : el('button', {
@@ -140,7 +154,7 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
           type: 'button',
           className: 'doc-pager__btn',
           style: 'color:var(--text);',
-          text: `${nextGuide.order} ${nextGuide.shortTitle} →`,
+          text: `${nextGuide.order} ${isEn ? nextGuide.shortTitleEn : nextGuide.shortTitle} →`,
           onClick: () => navigate({ section: 'guide', slug: nextGuide.slug })
         })
       : el('span')
@@ -149,17 +163,17 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
   const docCol = el('div', { className: 'doc-col' }, [
     el('div', { className: 'eyebrow', text: `${uiText('guideEyebrow')} · ${guide.order}` }),
     chaptersBar,
-    el('h1', { className: 'doc-h1', text: guide.title }),
-    el('p', { className: 'doc-p', text: guide.summary }),
+    el('h1', { className: 'doc-h1', text: isEn ? guide.titleEn : guide.title }),
+    el('p', { className: 'doc-p', text: isEn ? guide.summaryEn : guide.summary }),
     ...stepCards,
     el('div', { className: 'guide-verify' }, [
       el('div', { className: 'spec-h2', style: 'margin-bottom:6px;', text: uiText('verifyTitle') }),
-      el('div', { text: guide.verifyNote }),
+      el('div', { text: isEn ? guide.verifyNoteEn : guide.verifyNote }),
       guide.verifyAction
         ? el('button', {
             type: 'button',
             className: 'guide-verify__btn',
-            text: guide.verifyAction.label,
+            text: isEn ? guide.verifyAction.labelEn : guide.verifyAction.label,
             onClick: () => openPanel(guide.verifyAction?.pluginId)
           })
         : null
@@ -169,7 +183,7 @@ export function renderGuidePage(disposers: Array<() => void>): HTMLElement {
 
   const stageCol = el('div', { className: 'stage-col' }, [
     el('div', { className: 'stage-bar' }, [
-      el('span', { text: 'INTEGRATION CODE' }),
+      el('span', { text: uiText('stageIntegrationCode') }),
       stepBadge
     ]),
     codePane.el

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>组件设计稿 · Tabs（选项卡） — Rinova DevTools 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="580" fill="#07090d"/>
+  <rect width="1080" height="580" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">组件设计稿 · Tabs（选项卡）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">数据展示 · 内核 Tabs · 适配器 RdtTabs · top/left 双方位与平滑指示条</text>
+  <rect x="932" y="22" width="120" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="992.0" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">COMPONENT · DATA</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">DARK MODE · 改版视觉与状态细节</text>
+  <text x="696" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">LIGHT MODE · 浅色对照与规格</text>
+  <rect x="28" y="106" width="650" height="430" rx="10" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="38" y1="106.7" x2="668" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="46" y="134" fill="#94a3b8" font-size="11" font-weight="600">1. 横向页签（placement=&#x27;top&#x27; · 2px 平滑指示条 · 计数徽章 · 禁用跳过）</text>
+  <rect x="46" y="148" width="590" height="122" rx="8" fill="#0e1117" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="47" y="149" width="588" height="34" rx="7" fill="#141820"/>
+  <line x1="47" y1="183" x2="635" y2="183" stroke="rgba(255,255,255,0.095)"/>
+  <text x="66" y="170" fill="#edf2f7" font-size="11" font-weight="600">标头 Headers</text>
+  <rect x="136" y="158" width="24" height="16" rx="4" fill="rgba(59,130,246,0.14)"/><text x="148.0" y="169.24" fill="#60a5fa" font-size="9" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">12</text>
+  <rect x="62" y="181" width="114" height="2" rx="1" fill="#3b82f6"/>
+  <text x="206" y="170" fill="#94a3b8" font-size="11">载荷 Payload</text>
+  <text x="330" y="170" fill="#94a3b8" font-size="11">预览 Preview</text>
+  <text x="454" y="170" fill="#475569" font-size="11">Cookie (禁用)</text>
+  <text x="62" y="224" fill="#64748b" font-size="11">TabPanel 内容区（可聚焦 tabIndex=0，方向键在 tablist 内切换）</text>
+  <text x="46" y="298" fill="#94a3b8" font-size="11" font-weight="600">2. 纵向页签（placement=&#x27;left&#x27; · 左栏等宽容纳文案不裁切）</text>
+  <rect x="46" y="312" width="590" height="160" rx="8" fill="#0e1117" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="47" y="313" width="136" height="158" rx="7" fill="#141820"/>
+  <line x1="183" y1="313" x2="183" y2="471" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="49" y="328" width="2.5" height="20" rx="1" fill="#3b82f6"/>
+  <rect x="55" y="324" width="120" height="28" rx="5" fill="rgba(59,130,246,0.14)"/>
+  <text x="66" y="342" fill="#60a5fa" font-size="11" font-weight="600">请求信息</text>
+  <text x="66" y="376" fill="#94a3b8" font-size="11">请求头</text>
+  <text x="66" y="410" fill="#94a3b8" font-size="11">响应体</text>
+  <text x="66" y="444" fill="#94a3b8" font-size="11">耗时瀑布</text>
+  <text x="204" y="344" fill="#edf2f7" font-size="11.5" font-weight="600">Vertical TabPanel Content</text>
+  <text x="204" y="366" fill="#64748b" font-size="10.5">aria-orientation=&#x27;vertical&#x27; · 上下方向键切换</text>
+  <rect x="696" y="106" width="356" height="430" rx="10" fill="#eef1f6" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="708" y="118" width="332" height="406" rx="8" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="724" y="144" fill="#111827" font-size="12" font-weight="600">Light Mode Tabs</text>
+  <rect x="724" y="166" width="300" height="34" rx="6" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="742" y="187" fill="#1d4ed8" font-size="11" font-weight="600">Local</text>
+  <rect x="738" y="198" width="36" height="2" rx="1" fill="#2563eb"/>
+  <text x="798" y="187" fill="#4b5563" font-size="11">Session</text>
+  <text x="862" y="187" fill="#4b5563" font-size="11">Cookie</text>
+  <!-- Footer -->
+  <line x1="28" y1="546" x2="1052" y2="546" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="566" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="566" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

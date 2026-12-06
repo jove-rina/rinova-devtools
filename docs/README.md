@@ -35,11 +35,7 @@ docs/
   README.md                 # 本文件：基线原则、目录、归属、阅读顺序
   PRD.md                    # 现行产品需求，产品经理维护
   设计规范.md               # 现行视觉规范、Design Tokens 和主题，设计师维护
-  design/                   # 动效、文案膨胀和设计稿
-  demos/                    # 可运行 Demo。目前尚无
-  components/               # 官方内置组件的交互与设计说明，设计师维护
-  pages/                    # 页面设计说明
-  frameworks/               # 壳层、悬浮球、命令面板和列表导航
+  design/                   # 主题、组件级 Token、品牌、动效、文案膨胀、Playground、组件（components/）、框架（frameworks/）、页面（pages/）、全量设计稿与可运行 Demo
   架构设计.md               # 选型、架构、性能、风险，不含具体代码
   API与使用说明.md          # 现行 API 与使用说明，开发工程师维护
   测试用例.md               # 长期回归用例。执行结论不写在这里
@@ -64,7 +60,7 @@ changelog 在仓库根目录的 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md`。
 | 文档 | 负责人 |
 | --- | --- |
 | `PRD.md`、里程碑 `PRD.md` | 产品经理 |
-| `设计规范.md`、`design/`、`demos/`、`components/`、`pages/`、`frameworks/`、里程碑设计文档与 `assets/` | 设计师 |
+| `设计规范.md`、`design/`、里程碑设计文档与 `assets/` | 设计师 |
 | `架构设计.md`、`API与使用说明.md`、里程碑 `开发任务.md`、changelog | 开发工程师 |
 | `测试报告.md`、`测试用例.md`、`验收规范.md`、里程碑 `测试报告.md` | 测试工程师 |
 | 里程碑归档记录 | 仓库所有者 |
@@ -77,11 +73,10 @@ changelog 在仓库根目录的 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md`。
 | --- | --- |
 | [PRD](./PRD.md) | 现行产品需求与交互 |
 | [设计规范](./设计规范.md) | Design Tokens 和主题 |
-| [设计稿与动效](./design/README.md) | 动效、文案膨胀和设计稿 |
-| [组件](./components/README.md) | 官方内置组件的交互与设计 |
-| [框架](./frameworks/README.md) | 壳层、悬浮球、命令面板和列表导航 |
-| [页面](./pages/README.md) | 页面设计说明 |
-| [Demo](./demos/README.md) | 定稿 Demo。目前尚无 |
+| [设计稿、Demo 与规则](./design/README.md) | 主题、组件级 Token、品牌、动效、文案膨胀、Playground、全量设计稿与可运行 Demo |
+| [组件](./design/components/README.md) | 官方内置组件的交互与设计 |
+| [框架](./design/frameworks/README.md) | 壳层、悬浮球、命令面板和列表导航 |
+| [页面](./design/pages/README.md) | 页面设计说明 |
 | [架构设计](./架构设计.md) | 选型、架构、性能、风险 |
 | [API 与使用说明](./API与使用说明.md) | 现行 API、配置、框架接入与使用说明 |
 | [测试用例](./测试用例.md) | 长期回归用例 |
@@ -96,7 +91,7 @@ changelog 在仓库根目录的 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md`。
 packages/core     @rinova/devtools       内核（无框架依赖）
 packages/vue      @rinova/devtools-vue   Vue 3 适配器
 packages/react    @rinova/devtools-react React 适配器
-examples/playground                     Vue 3 演示 + 纯 DOM（/vanilla.html）+ React（/react.html）
+examples/playground                     面向消费端的交互式文档与组件 / 插件 / API 演练场（/）
 docs                                    本目录
 ```
 

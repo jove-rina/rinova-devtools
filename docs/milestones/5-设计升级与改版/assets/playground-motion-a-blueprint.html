@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playground 入场 Motion 方案 A（精修版）：瑞士蓝图四门精密切割</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --pane-right: #f8fafc;
+      --surface: #f1f5f9;
+      --inset: #fafbfc;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-glow: #60a5fa;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --hatch: rgba(15, 23, 42, 0.035);
+      --speed: 1;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg: #0a0c10;
+      --pane-right: #0e1117;
+      --surface: #131720;
+      --inset: #07090c;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --hatch: rgba(255, 255, 255, 0.035);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Demo Bar */
+    .demo-bar {
+      height: 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-strong);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      position: relative;
+      z-index: 100;
+    }
+
+    .demo-controls { display: flex; gap: 8px; }
+    .ctrl-btn {
+      height: 26px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 4px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    /* Playground Stage Container */
+    .app-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transform: scale(1.032);
+      opacity: 0.35;
+      will-change: transform, opacity;
+    }
+
+    .topbar {
+      height: 44px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      transform: translateY(-6px);
+      opacity: 0;
+    }
+    .topbar-left { display: flex; align-items: stretch; }
+    .brand { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-right: 1px solid var(--line); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+    .brand-sq { width: 9px; height: 9px; background: var(--accent); }
+    .nav-item { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--line); font-size: 12.5px; color: var(--text-muted); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .topbar-right { display: flex; align-items: center; padding-right: 14px; }
+    .cta-pill { padding: 5px 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; border-radius: 3px; }
+
+    .split-doc { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .doc-col { padding: 40px 44px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 22px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }
+    h1 { font-size: 32px; line-height: 1.18; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+    .actions { display: flex; gap: 10px; }
+    .btn-a { height: 34px; padding: 0 14px; border-radius: 3px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); display: inline-flex; align-items: center; }
+    .btn-a.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mascot-squad { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
+    .m-card { padding: 12px 6px; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .m-card:last-child { border-right: none; }
+    .m-card.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+
+    .stage-col { background: var(--pane-right); display: flex; flex-direction: column; }
+    .stage-head { height: 36px; border-bottom: 1px solid var(--line); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .stage-canvas { flex: 1; background-image: repeating-linear-gradient(45deg, var(--hatch) 0, var(--hatch) 1px, transparent 1px, transparent 10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .bot-box { width: 76px; height: 76px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--bg); display: grid; place-items: center; font-size: 36px; }
+    .code-pane { height: 210px; border-top: 1px solid var(--line); background: var(--inset); padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+
+    /* ============================================================
+       REFINED QUAD-GATE SWISS BLUEPRINT MOTION
+       ============================================================ */
+    .motion-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .quad-gate {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      background: #080a0f;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    /* Fine architectural grid + soft radial vignette */
+    .quad-gate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0;
+    }
+
+    /* Crisp micro-ruler ticks along outer frame */
+    .quad-gate::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+      pointer-events: none;
+    }
+
+    .gate-tl {
+      top: 0; left: 0;
+      border-right: 1px solid rgba(96, 165, 250, 0.25);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.25);
+    }
+    .gate-tr {
+      top: 0; right: 0;
+      border-left: 1px solid rgba(96, 165, 250, 0.25);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.25);
+    }
+    .gate-bl {
+      bottom: 0; left: 0;
+      border-right: 1px solid rgba(96, 165, 250, 0.25);
+      border-top: 1px solid rgba(96, 165, 250, 0.25);
+    }
+    .gate-br {
+      bottom: 0; right: 0;
+      border-left: 1px solid rgba(96, 165, 250, 0.25);
+      border-top: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .gate-tag {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(148, 163, 184, 0.72);
+      letter-spacing: 0.1em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+    }
+    .gate-tl .gate-tag { top: 24px; left: 26px; }
+    .gate-tr .gate-tag { top: 24px; right: 26px; font-variant-numeric: tabular-nums; }
+    .gate-bl .gate-tag { bottom: 24px; left: 26px; }
+    .gate-br .gate-tag { bottom: 24px; right: 26px; }
+
+    .live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #38e8ff;
+      box-shadow: 0 0 8px #38e8ff;
+    }
+
+    /* Hairline Axes + Seam Flash */
+    .axis-h, .axis-v {
+      position: absolute;
+      opacity: 0;
+    }
+    .axis-h {
+      left: 0; right: 0; top: 50%; height: 1px;
+      background: linear-gradient(90deg, transparent 4%, rgba(96, 165, 250, 0.9) 50%, transparent 96%);
+      transform: scaleX(0);
+    }
+    .axis-v {
+      top: 0; bottom: 0; left: 50%; width: 1px;
+      background: linear-gradient(180deg, transparent 4%, rgba(96, 165, 250, 0.95) 50%, transparent 96%);
+      transform: scaleY(0);
+    }
+
+    /* Seam unlock laser flash right before 4-gate crack */
+    .seam-flash-h, .seam-flash-v {
+      position: absolute;
+      opacity: 0;
+    }
+    .seam-flash-h {
+      left: 0; right: 0; top: calc(50% - 1px); height: 2px;
+      background: linear-gradient(90deg, transparent, #93c5fd, #ffffff, #93c5fd, transparent);
+      transform: scaleX(0);
+    }
+    .seam-flash-v {
+      top: 0; bottom: 0; left: calc(50% - 1px); width: 2px;
+      background: linear-gradient(180deg, transparent, #93c5fd, #ffffff, #93c5fd, transparent);
+      transform: scaleY(0);
+    }
+
+    /* Precision Crosshair Reticle */
+    .reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      border: 1px solid rgba(96, 165, 250, 0.7);
+      transform: scale(0.3) rotate(0deg);
+      opacity: 0;
+    }
+
+    /* Center Typography Stage */
+    .intro-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #f8fafc;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+      padding: 6px 10px;
+    }
+
+    .kinetic-sq {
+      width: 15px;
+      height: 15px;
+      background: #3b82f6;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.55);
+      transform: scale(0) rotate(-135deg);
+    }
+
+    .kinetic-title {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      display: inline-flex;
+    }
+
+    .kinetic-title .ch {
+      display: inline-block;
+      transform: translateY(120%);
+      opacity: 0;
+    }
+
+    .sub-mask { overflow: hidden; }
+    .kinetic-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      color: #93c5fd;
+      transform: translateY(120%);
+      opacity: 0;
+    }
+
+    .progress-bar-wrap {
+      width: 220px;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 6px;
+      opacity: 0;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #38e8ff);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    /* ============================================================
+       TIMELINE CHOREOGRAPHY (~2.05s total)
+       0.00s - 0.35s : Grid breath + crosshair + axes draw
+       0.18s - 0.85s : Per-char kinetic title + letter-spacing settle + counter
+       0.98s - 1.18s : Title exhale + seam laser unlock flash
+       1.16s - 1.92s : 4-Gate Micro-Crack (10px) -> Acceleration Diagonal Split
+       1.28s - 1.98s : Seamless Workspace Depth Handover
+       ============================================================ */
+    .playing .quad-gate::before {
+      animation: fadeIn calc(500ms * var(--speed)) ease calc(40ms * var(--speed)) forwards;
+    }
+    .playing .axis-h {
+      animation: axisDrawX calc(480ms * var(--speed)) var(--ease-expo) calc(50ms * var(--speed)) forwards,
+                 fadeOut calc(160ms * var(--speed)) ease calc(1140ms * var(--speed)) forwards;
+    }
+    .playing .axis-v {
+      animation: axisDrawY calc(520ms * var(--speed)) var(--ease-expo) calc(100ms * var(--speed)) forwards,
+                 fadeOut calc(160ms * var(--speed)) ease calc(1140ms * var(--speed)) forwards;
+    }
+    .playing .reticle {
+      animation: reticleLock calc(960ms * var(--speed)) var(--ease-expo) calc(120ms * var(--speed)) forwards;
+    }
+    .playing .gate-tag {
+      animation: fadeIn calc(320ms * var(--speed)) ease calc(180ms * var(--speed)) forwards;
+    }
+    .playing .kinetic-sq {
+      animation: sqPop calc(480ms * var(--speed)) var(--ease-spring) calc(160ms * var(--speed)) forwards;
+    }
+    .playing .kinetic-title {
+      animation: trackSettle calc(760ms * var(--speed)) var(--ease-expo) calc(220ms * var(--speed)) forwards;
+    }
+    .playing .kinetic-title .ch {
+      animation: charRise calc(460ms * var(--speed)) var(--ease-expo) calc((190ms + var(--i) * 18ms) * var(--speed)) forwards;
+    }
+    .playing .kinetic-sub {
+      animation: charRise calc(460ms * var(--speed)) var(--ease-expo) calc(420ms * var(--speed)) forwards;
+    }
+    .playing .progress-bar-wrap {
+      animation: fadeIn calc(220ms * var(--speed)) ease calc(240ms * var(--speed)) forwards;
+    }
+    .playing .progress-fill {
+      animation: drawX calc(740ms * var(--speed)) cubic-bezier(0.65, 0, 0.35, 1) calc(260ms * var(--speed)) forwards;
+    }
+    .playing .intro-center {
+      animation: titleExhale calc(280ms * var(--speed)) cubic-bezier(0.4, 0, 1, 1) calc(980ms * var(--speed)) forwards;
+    }
+
+    /* Unlock laser flash across all 4 seams */
+    .playing .seam-flash-h {
+      animation: seamFlashX calc(300ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards;
+    }
+    .playing .seam-flash-v {
+      animation: seamFlashY calc(300ms * var(--speed)) var(--ease-expo) calc(1060ms * var(--speed)) forwards;
+    }
+
+    /* 4-Gate Micro-Crack (0->20%) then smooth diagonal glide (20->100%) */
+    .playing .gate-tl {
+      animation: splitTL calc(780ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1140ms * var(--speed)) forwards;
+    }
+    .playing .gate-br {
+      animation: splitBR calc(780ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1140ms * var(--speed)) forwards;
+    }
+    .playing .gate-tr {
+      animation: splitTR calc(780ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1175ms * var(--speed)) forwards;
+    }
+    .playing .gate-bl {
+      animation: splitBL calc(780ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1175ms * var(--speed)) forwards;
+    }
+
+    /* Seamless Workspace Handover */
+    .playing .app-content {
+      animation: stageReveal calc(760ms * var(--speed)) var(--ease-expo) calc(1220ms * var(--speed)) forwards;
+    }
+    .playing .topbar {
+      animation: barSettle calc(460ms * var(--speed)) var(--ease-expo) calc(1360ms * var(--speed)) forwards;
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes fadeOut { to { opacity: 0; } }
+    @keyframes drawX { to { transform: scaleX(1); } }
+    @keyframes axisDrawX {
+      0% { transform: scaleX(0); opacity: 0.9; }
+      100% { transform: scaleX(1); opacity: 0.55; }
+    }
+    @keyframes axisDrawY {
+      0% { transform: scaleY(0); opacity: 0.9; }
+      100% { transform: scaleY(1); opacity: 0.55; }
+    }
+    @keyframes reticleLock {
+      0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+      25% { transform: scale(1) rotate(45deg); opacity: 0.85; }
+      82% { transform: scale(0.92) rotate(45deg); opacity: 0.85; }
+      92% { transform: scale(1.2) rotate(135deg); opacity: 1; border-color: #ffffff; }
+      100% { transform: scale(0.2) rotate(135deg); opacity: 0; }
+    }
+    @keyframes sqPop { to { transform: scale(1) rotate(0deg); } }
+    @keyframes charRise { to { transform: translateY(0); opacity: 1; } }
+    @keyframes trackSettle { to { letter-spacing: 0.14em; } }
+    @keyframes titleExhale {
+      to { opacity: 0; transform: translateY(-10px) scale(0.975); letter-spacing: 0.2em; }
+    }
+    @keyframes seamFlashX {
+      0% { transform: scaleX(0); opacity: 0; }
+      40% { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes seamFlashY {
+      0% { transform: scaleY(0); opacity: 0; }
+      40% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 0; }
+    }
+
+    /* Two-phase mechanical crack -> diagonal sweep */
+    @keyframes splitTL {
+      0%   { transform: translate(0, 0); }
+      18%  { transform: translate(-10px, -10px); }
+      100% { transform: translate(-103%, -103%); }
+    }
+    @keyframes splitTR {
+      0%   { transform: translate(0, 0); }
+      18%  { transform: translate(10px, -10px); }
+      100% { transform: translate(103%, -103%); }
+    }
+    @keyframes splitBL {
+      0%   { transform: translate(0, 0); }
+      18%  { transform: translate(-10px, 10px); }
+      100% { transform: translate(-103%, 103%); }
+    }
+    @keyframes splitBR {
+      0%   { transform: translate(0, 0); }
+      18%  { transform: translate(10px, 10px); }
+      100% { transform: translate(103%, 103%); }
+    }
+
+    @keyframes stageReveal {
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes barSettle {
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Reduced motion fallback */
+    @media (prefers-reduced-motion: reduce) {
+      .motion-overlay { display: none !important; }
+      .app-content, .topbar { transform: none !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body class="playing">
+  <div class="demo-bar">
+    <span><strong>Motion 方案 A（精修版）：瑞士蓝图四门精密切割</strong>（逐字浮现 + 准星解锁脉冲 + 10px 微缝蓄力 → 四象限丝滑对角退场）</span>
+    <div class="demo-controls">
+      <button class="ctrl-btn" id="btn-slow">慢放 0.5x：关</button>
+      <button class="ctrl-btn" id="btn-theme">切换 Dark / Light</button>
+      <button class="ctrl-btn primary" id="btn-replay">↻ 重播精修 Motion</button>
+    </div>
+  </div>
+
+  <div class="app-viewport">
+    <!-- Main Playground Underneath -->
+    <div class="app-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand"><span class="brand-sq"></span><span>@rinova/devtools</span></div>
+          <div class="nav-item active">01 总览</div>
+          <div class="nav-item">02 接入指南</div>
+          <div class="nav-item">03 内置组件</div>
+          <div class="nav-item">04 实战案例</div>
+        </div>
+        <div class="topbar-right"><span class="cta-pill">体验面板</span></div>
+      </header>
+      <main class="split-doc">
+        <section class="doc-col">
+          <div class="eyebrow">FRAMEWORK-AGNOSTIC DEVTOOLS · V0.5</div>
+          <h1>把调试台装进你的业务应用</h1>
+          <p class="subtitle">内置 34 个精密组件与网络/存储/日志插件，一套内核同时支持 Native DOM、Vue 3 与 React 18+。</p>
+          <div class="actions">
+            <span class="btn-a solid">3 分钟快速接入 →</span>
+            <span class="btn-a">浏览 34 个组件</span>
+          </div>
+          <div class="mascot-squad">
+            <div class="m-card active"><span>🤖</span><span>bot</span></div>
+            <div class="m-card"><span>👩🏻‍💻</span><span>faye</span></div>
+            <div class="m-card"><span>🗡️</span><span>prince</span></div>
+            <div class="m-card"><span>👑</span><span>princess</span></div>
+            <div class="m-card"><span>🐱</span><span>cat</span></div>
+          </div>
+        </section>
+        <section class="stage-col">
+          <div class="stage-head"><span>LIVE MASCOT TELEMETRY</span><span>AVATAR: BOT · ONLINE</span></div>
+          <div class="stage-canvas">
+            <div class="bot-box">🤖</div>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted)">BOT · 精密悬浮探针</span>
+          </div>
+          <pre class="code-pane">import { createDevtools } from '@rinova/devtools'
+
+createDevtools({
+  avatar: 'bot',
+  theme: 'default',
+  mode: 'light'
+})</pre>
+        </section>
+      </main>
+    </div>
+
+    <!-- Fullscreen Refined 4-Gate Quad Motion Curtain -->
+    <div class="motion-overlay" id="overlay">
+      <div class="quad-gate gate-tl"><span class="gate-tag"><span class="live-dot"></span>SYS // RINOVA-KERNEL</span></div>
+      <div class="quad-gate gate-tr"><span class="gate-tag" id="pct-counter">00.0%</span></div>
+      <div class="quad-gate gate-bl"><span class="gate-tag">GRID 50:50 · SHADOW ISOLATED</span></div>
+      <div class="quad-gate gate-br"><span class="gate-tag">34 COMPONENTS READY</span></div>
+
+      <div class="axis-h"></div>
+      <div class="axis-v"></div>
+      <div class="seam-flash-h"></div>
+      <div class="seam-flash-v"></div>
+      <div class="reticle"></div>
+
+      <div class="intro-center">
+        <div class="brand-row">
+          <div class="kinetic-sq"></div>
+          <div class="kinetic-title" id="kinetic-title">RINOVA DEVTOOLS</div>
+        </div>
+        <div class="sub-mask">
+          <div class="kinetic-sub">SWISS ARCHITECTURAL PLAYGROUND</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Split title into per-character kinetic spans
+    const titleEl = document.getElementById("kinetic-title");
+    const rawText = titleEl.textContent;
+    titleEl.innerHTML = [...rawText]
+      .map((ch, i) => `<span class="ch" style="--i:${i}">${ch === " " ? "&nbsp;" : ch}</span>`)
+      .join("");
+
+    let slow = false;
+    let rafId = null;
+
+    function runCounter() {
+      cancelAnimationFrame(rafId);
+      const el = document.getElementById("pct-counter");
+      const dur = slow ? 1480 : 740;
+      const delay = slow ? 520 : 260;
+      const start = performance.now() + delay;
+      el.textContent = "00.0%";
+
+      function tick(now) {
+        if (now < start) { rafId = requestAnimationFrame(tick); return; }
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 4);
+        const val = (eased * 100).toFixed(1).padStart(5, "0");
+        el.textContent = val + "%";
+        if (p < 1) rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function replay() {
+      document.body.classList.remove("playing");
+      void document.body.offsetWidth;
+      document.body.classList.add("playing");
+      runCounter();
+    }
+
+    document.getElementById("btn-replay").addEventListener("click", replay);
+    document.getElementById("btn-slow").addEventListener("click", function () {
+      slow = !slow;
+      document.documentElement.style.setProperty("--speed", slow ? "2" : "1");
+      this.textContent = `慢放 0.5x：${slow ? "开" : "关"}`;
+      replay();
+    });
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    runCounter();
+  </script>
+</body>
+</html>

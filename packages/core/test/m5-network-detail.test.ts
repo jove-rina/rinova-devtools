@@ -6,12 +6,15 @@ const realFetch = window.fetch
 
 function mockResponse(opts: { status?: number; statusText?: string; headers?: Record<string, string>; body?: string } = {}) {
   const { status = 200, statusText = 'OK', headers = { 'content-type': 'application/json' }, body = '{"ok":true}' } = opts
-  const map = new Map(Object.entries(headers))
+  const map = new Map(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]))
   return {
     ok: status >= 200 && status < 300,
     status,
     statusText,
-    headers: { forEach: (cb: (val: string, key: string) => void) => map.forEach(cb) },
+    headers: {
+      get: (key: string) => map.get(key.toLowerCase()) ?? null,
+      forEach: (cb: (val: string, key: string) => void) => map.forEach(cb)
+    },
     clone() { return this },
     text: async () => body
   }

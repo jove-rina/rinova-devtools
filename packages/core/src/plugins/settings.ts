@@ -3,16 +3,23 @@ import type { DevtoolsThemeDefinition, DevtoolsThemeMode } from '../types'
 import { BUILTIN_THEMES, themeSwatchAccent } from '../themes'
 import { button, h } from '../ui/dom'
 import { mount } from '../ui/component'
-import { Button, Segmented, Switch } from '../ui/form-controls'
-import { Field, ScrollArea } from '../ui/layout'
+import { Button, Input, Segmented, Switch } from '../ui/form-controls'
+import { Empty, Field, ScrollArea } from '../ui/layout'
 import { Select } from '../ui/select'
 import { createMascot } from '../ui/mascot'
 import { AVATAR_ART } from '../ui/mascot-avatars'
 import { tr } from '../i18n/active'
 
-/** 语言行标签固定双语，不随当前语言变化（设计规范 §3.1 第 2 条） */
-const LANGUAGE_LABEL = '语言 · Language'
-const LANGUAGE_LABEL_ARIA = '语言 / Language'
+interface SettingRowMeta {
+  el: HTMLElement
+  keywords: string
+}
+
+interface SettingGroupMeta {
+  root: HTMLElement
+  countEl: HTMLElement
+  items: SettingRowMeta[]
+}
 
 export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
   return {
@@ -22,6 +29,7 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'settings',
     order: 90,
+    padding: false,
     render(container, ctx) {
       const handles: Array<{ dispose(): void }> = []
       const track = <T extends { dispose(): void }>(handle: T): T => {
@@ -32,9 +40,50 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         for (const handle of handles.splice(0)) handle.dispose()
       }
 
+      let searchQuery = ''
+      let groups: SettingGroupMeta[] = []
+
+      const emptyState = mount(Empty, {
+        text: tr('settings.emptySearch'),
+        icon: 'search',
+        compact: true
+      })
+      emptyState.el.hidden = true
+
+      const applyFilter = () => {
+        const query = searchQuery.trim().toLowerCase()
+        let totalMatched = 0
+        for (const group of groups) {
+          let matched = 0
+          for (const item of group.items) {
+            const hit = !query || item.keywords.includes(query)
+            item.el.hidden = !hit
+            if (hit) matched += 1
+          }
+          group.root.hidden = matched === 0
+          group.countEl.textContent = tr('settings.groupCount', { count: matched })
+          totalMatched += matched
+        }
+        emptyState.el.hidden = totalMatched > 0
+      }
+
+      const searchInput = mount(Input, {
+        type: 'search',
+        size: 'sm',
+        prefixIcon: 'search',
+        clearable: true,
+        placeholder: tr('settings.searchPlaceholder'),
+        ariaLabel: tr('settings.searchLabel'),
+        onInput: (value) => {
+          searchQuery = value
+          applyFilter()
+        }
+      })
+      const searchBar = h('div', { class: 'rdt-settings-top' }, [searchInput.el])
+
       const scroll = mount(ScrollArea, { ariaLabel: tr('settings.title') })
       scroll.el.classList.add('rdt-settings')
-      container.appendChild(scroll.el)
+      container.append(searchBar, scroll.el)
 
       const focusedItem = () => {
         const root = scroll.el.getRootNode()
@@ -57,16 +106,40 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ?.focus()
       }
 
-      const setting = (id: string, label: string, desc: string, control: Node) => {
+      const setting = (id: string, label: string, desc: string, control: Node, extraKeywords = ''): SettingRowMeta => {
         const field = track(mount(Field, { label, hint: desc, layout: 'horizontal', control }))
         field.el.classList.add('rdt-setting')
         field.el.dataset.setting = id
-        return field.el
+        return {
+          el: field.el,
+          keywords: `${id} ${label} ${desc} ${extraKeywords}`.toLowerCase()
+        }
+      }
+
+      const makeGroup = (id: string, title: string, items: SettingRowMeta[]): SettingGroupMeta => {
+        const countEl = h('span', { class: 'rdt-settings-group__count', text: tr('settings.groupCount', { count: items.length }) })
+        const head = h('div', { class: 'rdt-settings-group__head' }, [
+          h('span', { class: 'rdt-settings-group__title', text: title }),
+          countEl
+        ])
+        const card = h('div', { class: 'rdt-settings-card' }, items.map((item) => item.el))
+        const root = h('section', { class: 'rdt-settings-group', dataset: { group: id }, 'aria-label': title }, [head, card])
+        return { root, countEl, items }
       }
 
       const render = () => {
         const restore = focusedItem()
         disposeRows()
+
+        searchInput.patchProps({
+          placeholder: tr('settings.searchPlaceholder'),
+          ariaLabel: tr('settings.searchLabel')
+        })
+        emptyState.patchProps({
+          text: tr('settings.emptySearch'),
+          icon: 'search',
+          compact: true
+        })
 
         const size = rt.ui.getSize()
         const theme = rt.ui.getTheme()
@@ -76,14 +149,15 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         const autoTuck = rt.ui.getAutoTuck()
         const avatar = rt.ui.getAvatar()
 
-        // 语言（里程碑 4 设计规范 §3.1）：外观组第一行；标签固定双语，选项用母语名；≤ 3 种用 Segmented，否则 Select
+        // 语言（外观与主题组第一行）：标签随当前语言切换，选项用母语名；≤ 3 种用 Segmented，否则 Select
         const locales = rt.ui.getLocales()
+        const languageLabel = tr('settings.language')
         const languageControl = locales.length <= 3
           ? track(
               mount(Segmented, {
                 items: locales.map((def) => ({ value: def.code, label: def.label })),
                 value: rt.ui.getLocale(),
-                ariaLabel: LANGUAGE_LABEL_ARIA,
+                ariaLabel: languageLabel,
                 onChange: (value) => rt.ui.setLocale(String(value))
               })
             ).el
@@ -91,28 +165,35 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               mount(Select, {
                 options: locales.map((def) => ({ value: def.code, label: def.label })),
                 value: rt.ui.getLocale(),
-                ariaLabel: LANGUAGE_LABEL_ARIA,
+                ariaLabel: languageLabel,
                 onChange: (value: unknown) => rt.ui.setLocale(String(value))
               })
             ).el
-        const languageField = setting('locale', LANGUAGE_LABEL, tr('settings.languageHint'), languageControl)
+        const languageItem = setting(
+          'locale',
+          languageLabel,
+          tr('settings.languageHint'),
+          languageControl,
+          `language locale 语言 中文 english ${locales.map((d) => `${d.code} ${d.label}`).join(' ')}`
+        )
 
-        const sizeField = setting(
-          'size',
-          tr('settings.size'),
-          tr('settings.sizeHint'),
+        const modeItem = setting(
+          'theme-mode',
+          tr('settings.mode'),
+          tr('settings.modeHint'),
           track(
             mount(Segmented, {
               items: [
-                { value: 'sm', label: tr('settings.sizeSm') },
-                { value: 'md', label: tr('settings.sizeMd') },
-                { value: 'lg', label: tr('settings.sizeLg') }
+                { value: 'dark', label: tr('common.dark'), icon: 'moon' },
+                { value: 'light', label: tr('common.light'), icon: 'sun' },
+                { value: 'auto', label: tr('common.system') }
               ],
-              value: size,
-              ariaLabel: tr('settings.size'),
-              onChange: (value) => rt.ui.setSize(value as typeof size)
+              value: themeMode,
+              ariaLabel: tr('settings.mode'),
+              onChange: (value) => rt.ui.setThemeMode(value as DevtoolsThemeMode)
             })
-          ).el
+          ).el,
+          'appearance mode dark light auto 深色 浅色 跟随系统 外观模式'
         )
 
         // 主题色板组：内置 5 种 + 已注册自定义主题（同 id 自定义覆盖内置条目），role=radiogroup（交互设计 §3）
@@ -141,24 +222,31 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             )
           )
         }
-        const themeField = setting('theme', tr('settings.theme'), tr('settings.themeHint'), swatchGroup)
+        const themeItem = setting(
+          'theme',
+          tr('settings.theme'),
+          tr('settings.themeHint'),
+          swatchGroup,
+          `theme accent palette color 主题色板 ${[...themeDefs.values()].map((t) => `${t.id} ${t.label}`).join(' ')}`
+        )
 
-        const modeField = setting(
-          'theme-mode',
-          tr('settings.mode'),
-          tr('settings.modeHint'),
+        const sizeItem = setting(
+          'size',
+          tr('settings.size'),
+          tr('settings.sizeHint'),
           track(
             mount(Segmented, {
               items: [
-                { value: 'dark', label: tr('common.dark'), icon: 'moon' },
-                { value: 'light', label: tr('common.light'), icon: 'sun' },
-                { value: 'auto', label: tr('common.system') }
+                { value: 'sm', label: tr('settings.sizeSm') },
+                { value: 'md', label: tr('settings.sizeMd') },
+                { value: 'lg', label: tr('settings.sizeLg') }
               ],
-              value: themeMode,
-              ariaLabel: tr('settings.mode'),
-              onChange: (value) => rt.ui.setThemeMode(value as DevtoolsThemeMode)
+              value: size,
+              ariaLabel: tr('settings.size'),
+              onChange: (value) => rt.ui.setSize(value as typeof size)
             })
-          ).el
+          ).el,
+          'panel size sm md lg 面板尺寸'
         )
 
         // 形象：悬浮球与面板品牌标共用，每个选项带一个会呼吸眨眼的小预览，role=radiogroup
@@ -182,10 +270,30 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           )
           handles.push(preview)
         }
-        const avatarField = setting('avatar', tr('settings.avatar'), tr('settings.avatarHint'), avatarGroup)
+        const avatarItem = setting(
+          'avatar',
+          tr('settings.avatar'),
+          tr('settings.avatarHint'),
+          avatarGroup,
+          `avatar mascot launcher 悬浮球 像素角色 ${Object.values(AVATAR_ART).map((a) => `${a.id} ${a.label}`).join(' ')}`
+        )
+
+        const autoTuckItem = setting(
+          'autotuck',
+          tr('settings.autoTuck'),
+          tr('settings.autoTuckHint'),
+          track(
+            mount(Switch, {
+              ariaLabel: tr('settings.autoTuck'),
+              value: autoTuck,
+              onChange: (next) => rt.ui.setAutoTuck(next)
+            })
+          ).el,
+          'autotuck tuck launcher edge 贴边 自动收起 悬浮球'
+        )
 
         // 面板顺序行：无排序记忆时「恢复默认顺序」禁用（交互设计 1.4）
-        const orderField = setting(
+        const orderItem = setting(
           'plugin-order',
           tr('settings.order'),
           tr('settings.orderHint'),
@@ -198,39 +306,25 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
               rt.ui.resetPluginOrder()
               ctx.toast(tr('shell.orderReset'), 'success')
             }
-          })
+          }),
+          'panel order reset 面板顺序'
         )
 
-        const rows: Node[] = [languageField, sizeField, themeField, modeField, avatarField, orderField]
-
-        rows.push(
-          setting(
-            'position',
-            tr('settings.position'),
-            tr('settings.positionHint'),
-            button(tr('settings.positionReset'), {
-              ariaLabel: tr('settings.positionResetLabel'),
-              icon: 'rotate-ccw',
-              onClick: () => {
-                rt.ui.setMaximized(false)
-                rt.ui.setPanelPos(null)
-                rt.ui.resetLauncher()
-                ctx.toast(tr('settings.positionDone'), 'success')
-              }
-            })
-          ),
-          setting(
-            'autotuck',
-            tr('settings.autoTuck'),
-            tr('settings.autoTuckHint'),
-            track(
-              mount(Switch, {
-                ariaLabel: tr('settings.autoTuck'),
-                value: autoTuck,
-                onChange: (next) => rt.ui.setAutoTuck(next)
-              })
-            ).el
-          )
+        const positionItem = setting(
+          'position',
+          tr('settings.position'),
+          tr('settings.positionHint'),
+          button(tr('settings.positionReset'), {
+            ariaLabel: tr('settings.positionResetLabel'),
+            icon: 'rotate-ccw',
+            onClick: () => {
+              rt.ui.setMaximized(false)
+              rt.ui.setPanelPos(null)
+              rt.ui.resetLauncher()
+              ctx.toast(tr('settings.positionDone'), 'success')
+            }
+          }),
+          'window position launcher reset 窗口位置 复位'
         )
 
         // 两段式确认统一走官方 Button.confirm（倒计时 BUTTON_CONFIRM_MS，Escape 复原）
@@ -246,16 +340,30 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             }
           })
         ).el
-
-        rows.push(setting('data', tr('settings.data'), tr('settings.dataHint'), resetButton))
-        rows.push(
-          h('div', { class: 'rdt-about' }, [
-            h('div', { text: `Rinova DevTools v${rt.options.version}` }),
-            h('div', { text: tr('settings.namespace', { prefix: rt.options.storagePrefix }) })
-          ])
+        const dataItem = setting(
+          'data',
+          tr('settings.data'),
+          tr('settings.dataHint'),
+          resetButton,
+          'local data storage clear reset 本地数据 清除'
         )
 
-        scroll.setProps({ ariaLabel: tr('settings.title'), content: rows })
+        groups = [
+          makeGroup('appearance', tr('settings.groupAppearance'), [languageItem, modeItem, themeItem, sizeItem]),
+          makeGroup('mascot', tr('settings.groupMascot'), [avatarItem, autoTuckItem]),
+          makeGroup('layout', tr('settings.groupLayout'), [orderItem, positionItem, dataItem])
+        ]
+
+        const about = h('div', { class: 'rdt-about' }, [
+          h('div', { text: `Rinova DevTools v${rt.options.version}` }),
+          h('div', { text: tr('settings.namespace', { prefix: rt.options.storagePrefix }) })
+        ])
+
+        scroll.setProps({
+          ariaLabel: tr('settings.title'),
+          content: [...groups.map((g) => g.root), emptyState.el, about]
+        })
+        applyFilter()
         restoreFocus(restore)
       }
 
@@ -271,6 +379,8 @@ export function settingsPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       ctx.on('ui:avatar', () => render())
       ctx.onDispose(() => {
         disposeRows()
+        searchInput.dispose()
+        emptyState.dispose()
         scroll.dispose()
       })
     }

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rinova DevTools Logo · 独立 Motion 交互展示台</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #11151e;
+      --border: #232a38;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --core: #38e8ff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    .theme-pills { display: flex; gap: 8px; }
+    .t-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .t-btn.active { border-color: var(--accent); color: #fff; background: rgba(59,130,246,0.16); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stage {
+      height: 190px;
+      border-radius: 10px;
+      background: #07090d;
+      border: 1px solid #1b2230;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .replay-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #171d29;
+      color: var(--text);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* Shared Logo Parts */
+    .logo-svg { width: 108px; height: 108px; overflow: visible; }
+    .q-tl, .q-tr, .q-bl, .q-br, .q-core { transform-box: fill-box; transform-origin: center; }
+
+    /* 1. Assemble Entrance */
+    .anim-assemble .q-tl { animation: inTL 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-assemble .q-tr { animation: inTR 620ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards; opacity: 0; }
+    .anim-assemble .q-bl { animation: inBL 620ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards; opacity: 0; }
+    .anim-assemble .q-br { animation: inBR 620ms cubic-bezier(0.16, 1, 0.3, 1) 90ms forwards; opacity: 0; }
+    .anim-assemble .q-core { animation: corePop 520ms cubic-bezier(0.22, 1.28, 0.36, 1) 260ms forwards; opacity: 0; }
+
+    @keyframes inTL { from { transform: translate(-12px,-12px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes inTR { from { transform: translate(12px,-12px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes inBL { from { transform: translate(-12px,12px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes inBR { from { transform: translate(12px,12px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes corePop { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+    /* 2. Hover Micro-Aperture */
+    .hover-logo { cursor: pointer; }
+    .hover-logo .q-tl, .hover-logo .q-tr, .hover-logo .q-bl, .hover-logo .q-br, .hover-logo .q-core {
+      transition: transform 280ms cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    .hover-logo:hover .q-tl { transform: translate(-2.6px, -2.6px); }
+    .hover-logo:hover .q-tr { transform: translate(2.6px, -2.6px); }
+    .hover-logo:hover .q-bl { transform: translate(-2.6px, 2.6px); }
+    .hover-logo:hover .q-br { transform: translate(2.6px, 2.6px); }
+    .hover-logo:hover .q-core { transform: rotate(90deg) scale(1.18); }
+
+    /* 3. Loading Telemetry Cycle */
+    .loading-logo .q-tl { animation: seqPulse 1.4s ease-in-out infinite 0s; }
+    .loading-logo .q-tr { animation: seqPulse 1.4s ease-in-out infinite 0.2s; }
+    .loading-logo .q-br { animation: seqPulse 1.4s ease-in-out infinite 0.4s; }
+    .loading-logo .q-bl { animation: seqPulse 1.4s ease-in-out infinite 0.6s; }
+    .loading-logo .q-core { animation: coreSpin 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+
+    @keyframes seqPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      35% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes coreSpin {
+      0% { transform: rotate(0deg) scale(0.92); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(0.92); }
+    }
+
+    /* 4. Click Unlock Impulse */
+    .click-logo { cursor: pointer; }
+    .click-logo.burst .q-tl { animation: kickTL 480ms cubic-bezier(0.22, 1.28, 0.36, 1); }
+    .click-logo.burst .q-tr { animation: kickTR 480ms cubic-bezier(0.22, 1.28, 0.36, 1); }
+    .click-logo.burst .q-bl { animation: kickBL 480ms cubic-bezier(0.22, 1.28, 0.36, 1); }
+    .click-logo.burst .q-br { animation: kickBR 480ms cubic-bezier(0.22, 1.28, 0.36, 1); }
+    .click-logo.burst .q-core { animation: coreKick 480ms cubic-bezier(0.22, 1.28, 0.36, 1); }
+
+    @keyframes kickTL { 0%,100% { transform: translate(0,0); } 38% { transform: translate(-4.5px,-4.5px); } }
+    @keyframes kickTR { 0%,100% { transform: translate(0,0); } 38% { transform: translate(4.5px,-4.5px); } }
+    @keyframes kickBL { 0%,100% { transform: translate(0,0); } 38% { transform: translate(-4.5px,4.5px); } }
+    @keyframes kickBR { 0%,100% { transform: translate(0,0); } 38% { transform: translate(4.5px,4.5px); } }
+    @keyframes coreKick { 0% { transform: rotate(0deg) scale(1); } 45% { transform: rotate(90deg) scale(1.35); } 100% { transform: rotate(180deg) scale(1); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Rinova DevTools Logo（四象限切割准星）· 独立 Motion 动效库</h1>
+        <p class="sub">展示该 Logo 在组装入场、顶栏悬停、加载巡检、点击激活四种状态下的统一物理语言</p>
+      </div>
+      <div class="theme-pills">
+        <button class="t-btn active" data-a="#3B82F6" data-c="#38E8FF">Default</button>
+        <button class="t-btn" data-a="#10B981" data-c="#34F5B5">Emerald</button>
+        <button class="t-btn" data-a="#8B5CF6" data-c="#C084FC">Violet</button>
+        <button class="t-btn" data-a="#F59E0B" data-c="#FCD34D">Amber</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <span>01 · 四象限聚合入场（Assemble）</span>
+          <button class="replay-btn" id="btn-assemble">↻ 重播</button>
+        </div>
+        <div class="stage">
+          <svg class="logo-svg anim-assemble" id="svg-assemble" viewBox="0 0 64 64" fill="none"></svg>
+        </div>
+        <p class="desc">四个象限叶片从四角向心归位，中心青色菱形准星随后旋转弹入锁定，用于启动页或品牌揭示。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>02 · 悬停微张光圈（Hover Aperture）</span>
+          <span style="font-size:11px; color:var(--muted)">鼠标移入图标体验</span>
+        </div>
+        <div class="stage">
+          <svg class="logo-svg hover-logo" id="svg-hover" viewBox="0 0 64 64" fill="none"></svg>
+        </div>
+        <p class="desc">悬停时四叶微张 2.6px 露出更清晰的十字光缝，中心准星顺时针旋转 90° 并轻度放大，适合顶栏品牌锚点。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>03 · 加载巡检脉冲（Loading Telemetry）</span>
+          <span style="font-size:11px; color:var(--muted)">循环运行</span>
+        </div>
+        <div class="stage">
+          <svg class="logo-svg loading-logo" id="svg-loading" viewBox="0 0 64 64" fill="none"></svg>
+        </div>
+        <p class="desc">四象限按顺时针依次明暗呼吸，中心准星匀速 180° 间歇旋锁，适合面板初始化或长任务等待态。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>04 · 点击解锁脉冲（Click Trigger）</span>
+          <span style="font-size:11px; color:var(--muted)">点击图标触发</span>
+        </div>
+        <div class="stage">
+          <svg class="logo-svg click-logo" id="svg-click" viewBox="0 0 64 64" fill="none"></svg>
+        </div>
+        <p class="desc">点击瞬间四叶向外弹开 4.5px 并回弹归位，中心准星完成 180° 翻转脉冲，适合悬浮球或唤醒按钮反馈。</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logoMarkup = `
+      <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10" stroke="#1E293B" stroke-width="1"/>
+      <path class="q-tl" d="M14 18C14 15.7909 15.7909 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+      <path class="q-tr" d="M35 14H46C48.2091 14 50 15.7909 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+      <path class="q-bl" d="M14 35H24L29 40V50H18C15.7909 50 14 48.2091 14 46V35Z" fill="#94A3B8"/>
+      <path class="q-br" d="M40 35H50V46C50 48.2091 48.2091 50 46 50H35V40L40 35Z" fill="var(--accent)"/>
+      <g class="q-core">
+        <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="var(--core)"/>
+      </g>
+    `;
+
+    ["svg-assemble", "svg-hover", "svg-loading", "svg-click"].forEach(id => {
+      document.getElementById(id).innerHTML = logoMarkup;
+    });
+
+    document.getElementById("btn-assemble").addEventListener("click", () => {
+      const el = document.getElementById("svg-assemble");
+      el.classList.remove("anim-assemble");
+      void el.getBoundingClientRect();
+      el.classList.add("anim-assemble");
+    });
+
+    document.getElementById("svg-click").addEventListener("click", function () {
+      this.classList.remove("burst");
+      void this.getBoundingClientRect();
+      this.classList.add("burst");
+    });
+
+    document.querySelectorAll(".t-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".t-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.documentElement.style.setProperty("--accent", btn.dataset.a);
+        document.documentElement.style.setProperty("--core", btn.dataset.c);
+      });
+    });
+  </script>
+</body>
+</html>

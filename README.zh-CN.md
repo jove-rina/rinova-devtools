@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-框架无关的前端调试面板。一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
+**把调试台装进你的业务应用。** 框架无关的前端调试面板，一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
 
 - 内核只依赖 DOM，**Vue / React / Svelte / 原生页面同一套能力**
 - UI 运行在 Shadow DOM，宿主样式与组件库互不污染
@@ -34,7 +34,8 @@ import { createDevtools } from '@rinova/devtools'
 createDevtools({
   appName: 'My App',
   enabled: import.meta.env.DEV,
-  theme: 'auto',
+  theme: 'default',
+  themeMode: 'auto',
   storagePrefix: 'my-app-devtools',
   config: [
     {
@@ -91,14 +92,14 @@ function App() {
 createDevtools({
   themes: [
     {
-      id: 'emerald-dark',
+      id: 'brand-emerald',
       label: '极客翠绿',
-      base: 'dark', // 未声明的 token 回退到 dark 主题
       preview: ['#0f1714', '#10b981'],
-      tokens: { '--rdt-accent': '#10b981' }
+      dark: { '--rdt-accent': '#10b981' },
+      light: { '--rdt-accent': '#059669' }
     }
   ],
-  theme: 'emerald-dark'
+  theme: 'brand-emerald'
 })
 ```
 
@@ -111,7 +112,7 @@ createDevtools({
 | `packages/core` → `@rinova/devtools` | 框架无关内核：Shell、配置、网络、日志、内置面板、插件系统 |
 | `packages/vue` → `@rinova/devtools-vue` | Vue 3 插件、`useDevtools()`、`<RinovaDevtools>` 组件 |
 | `packages/react` → `@rinova/devtools-react` | React Provider、`useDevtools()`、`<RinovaDevtools>` 组件 |
-| `examples/playground` | Vue 3 演示（`/`）、纯 DOM 演示（`/vanilla.html`）、React 演示（`/react.html`） |
+| `examples/playground` | 面向消费端的交互式文档与组件 / 插件 / API 演练场（`/`） |
 
 ## 本地开发
 
@@ -119,12 +120,12 @@ createDevtools({
 pnpm install
 pnpm dev          # http://localhost:5178
 pnpm typecheck
-pnpm test         # core 172 + vue 5 + react 11
+pnpm test
 pnpm test:coverage
 pnpm test:isolation  # 生产摇树
 pnpm test:pack       # tarball / node16 类型消费者 / ESM 导入
 pnpm test:csp        # 严格 CSP nonce 实机检查（需本机 Chrome）
-pnpm test:e2e        # 真实 Chrome 跑三个示例（19 项断言）
+pnpm test:e2e        # 真实 Chrome 浏览器端到端检查
 pnpm build
 pnpm verify       # build + typecheck + test
 pnpm release      # verify + 全部发布前检查
@@ -136,22 +137,23 @@ pnpm release      # verify + 全部发布前检查
 
 从 [docs/README.md](./docs/README.md) 开始：
 
-- [产品定义](./docs/产品需求.md)
+- [产品定义](./docs/PRD.md)
 - [架构设计](./docs/架构设计.md)
 - [配置与状态](./docs/API与使用说明.md)
 - [插件开发](./docs/API与使用说明.md)
 - [框架接入](./docs/API与使用说明.md)
 - [内置面板](./docs/API与使用说明.md)
-- [决策与路线图](./docs/产品需求.md)
+- [决策与路线图](./docs/PRD.md)
 - [测试计划与用例](./docs/测试用例.md)
-- [Design Tokens 与主题规范](./docs/设计规范.md)
+- [设计系统与 Design Tokens](./docs/设计规范.md)
+- [设计稿、Demo 与跨组件规则](./docs/design/README.md)
 
 ## 浏览器支持
 
 只支持 **Chromium 内核 111+**（Chrome、Edge 及同内核浏览器）：
 
 - 构建目标固定为 `chrome111`；CSS 使用 `color-mix()`（Chrome 111 起）与 `dvh`（108 起）。
-- 测试基线是真实 Chrome 158：`pnpm test:e2e` 跑 19 项 UI 断言，`pnpm test:csp` 跑严格 CSP。
+- 测试基线是真实 Chrome：`pnpm test:e2e` 跑浏览器端到端 UI 断言，`pnpm test:csp` 跑严格 CSP。
 - 不承诺 Firefox / Safari；这两者的问题不作为发布门槛。
 
 ## 技术栈

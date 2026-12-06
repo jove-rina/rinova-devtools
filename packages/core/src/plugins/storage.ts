@@ -112,10 +112,12 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'database',
     order: 60,
+    padding: false,
     render(container, ctx) {
       let kind: StoreKind = 'local'
       let query = ''
       let editing: StoreItem | null = null
+      let activeDraft: { key: string; value: string } | null = null
       let creating = false
       /** 关闭详情后仍高亮的「刚看过的行」 */
       let lastViewedKey: string | null = null
@@ -231,11 +233,11 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           render: (_value, row) => h('span', { class: 'rdt-store-value', text: row.value || '—', dataset: { tip: row.value } })
         },
         {
-          key: 'size', title: tr('common.size'), width: '72px', align: 'right', sortable: true,
+          key: 'size', get title() { return tr('common.size') }, width: '72px', align: 'right', sortable: true,
           render: (_value, row) => h('span', { class: 'rdt-store-size', text: formatBytes(row.size) })
         },
         {
-          key: 'actions', title: tr('storage.actions'), width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
+          key: 'actions', get title() { return tr('storage.actions') }, width: '82px', align: 'center', sortable: false, resizable: false, hideable: false,
           render: (_value, row) => renderActions(row)
         }
       ]
@@ -247,6 +249,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         rows,
         rowKey: 'key',
         dense: true,
+        columnSettingsButton: false,
         ...persisted,
         // 当前行底色只表示详情正在展示该行；新增与详情关闭后都不保留高亮
         activeRowKey: creating || !editing ? null : editing.key,
@@ -310,6 +313,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       }
 
       const disposeEditor = () => {
+        activeDraft = null
         for (const handle of editorHandles.splice(0)) handle.dispose()
         clear(master.content)
         clear(master.title)
@@ -441,11 +445,15 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           placeholder: 'key',
           value: current.key,
           readonly: !creating,
-          ariaLabel: 'Key'
+          ariaLabel: 'Key',
+          onInput: (val) => {
+            if (activeDraft) activeDraft.key = val
+          }
         })
         editorHandles.push(keyView)
         const keyInput = keyView.el.querySelector('input') as HTMLInputElement
         let draft = current.value
+        activeDraft = { key: current.key, value: draft }
         const valueView = mount(CodeEditor, {
           code: draft,
           language: isProbablyJSON(draft) ? 'json' : 'text',
@@ -453,6 +461,7 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           ariaLabel: 'Value',
           onChange: (value) => {
             draft = value
+            if (activeDraft) activeDraft.value = value
             valueView.patchProps({ code: value, language: isProbablyJSON(value) ? 'json' : 'text' })
           }
         })
@@ -556,14 +565,19 @@ export function storagePlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (!editing) renderAll()
         master.relayout()
       })
-      // 语言切换：原地改写工具栏文案并重绘；正在编辑时只刷新外围，不丢输入
+      // 语言切换：原地改写工具栏、列表表头与已打开的详情文案（保留正在编辑的草稿）
       ctx.on('ui:locale', () => {
+        tabsEl.setAttribute('aria-label', tr('storage.kind'))
         searchView.patchProps({ placeholder: tr('storage.filterPlaceholder'), ariaLabel: tr('storage.filterLabel') })
         addButton.querySelector('.rdt-btn__label')?.replaceChildren(tr('storage.add'))
         refreshButton.title = tr('storage.refresh')
         clearButton.patchProps(clearProps())
-        if (editing) renderList()
-        else renderAll()
+        master.setDetailLabel(tr('storage.detail'))
+        if (editing && activeDraft) {
+          editing = { ...editing, key: activeDraft.key, value: activeDraft.value, size: byteSize(activeDraft.value) }
+        }
+        renderAll()
+        if (editing) renderEditor()
       })
       ctx.on('ui:size', () => master.relayout())
       ctx.onDispose(() => {

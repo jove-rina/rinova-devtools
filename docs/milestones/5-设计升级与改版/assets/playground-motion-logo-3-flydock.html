@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>融合 Motion 方案 3：Logo 飞跃落位顶栏 + 四门切割</title>
+  <style>
+    :root {
+      --bg: #ffffff; --pane-right: #f8fafc; --surface: #f1f5f9; --inset: #fafbfc;
+      --line: #e2e8f0; --line-strong: #cbd5e1; --text: #0f172a; --text-muted: #475569;
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.1); --hatch: rgba(15, 23, 42, 0.035);
+      --speed: 1; --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg: #0a0c10; --pane-right: #0e1117; --surface: #131720; --inset: #07090c;
+      --line: rgba(255,255,255,0.09); --line-strong: rgba(255,255,255,0.17);
+      --text: #f1f5f9; --text-muted: #94a3b8; --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.14); --hatch: rgba(255,255,255,0.035);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    .demo-bar { height: 40px; background: var(--surface); border-bottom: 1px solid var(--line-strong); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; z-index: 100; }
+    .demo-controls { display: flex; gap: 8px; }
+    .ctrl-btn { height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); border-radius: 4px; font-size: 11.5px; cursor: pointer; }
+    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    .app-viewport { flex: 1; position: relative; overflow: hidden; }
+    .app-content { height: 100%; display: flex; flex-direction: column; transform: scale(1.028); opacity: 0.35; }
+
+    .topbar { height: 44px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: stretch; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: stretch; }
+    .brand { display: flex; align-items: center; gap: 9px; padding: 0 16px; border-right: 1px solid var(--line); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+    .brand-slot { width: 22px; height: 22px; display: grid; place-items: center; }
+    .nav-item { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--line); font-size: 12.5px; color: var(--text-muted); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .topbar-right { display: flex; align-items: center; padding-right: 14px; }
+    .cta-pill { padding: 5px 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; border-radius: 3px; }
+
+    .split-doc { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .doc-col { padding: 40px 44px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }
+    h1 { font-size: 32px; line-height: 1.2; font-weight: 700; }
+    .subtitle { font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+    .actions { display: flex; gap: 10px; }
+    .btn-a { height: 34px; padding: 0 14px; border-radius: 3px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); display: inline-flex; align-items: center; }
+    .btn-a.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .stage-col { background: var(--pane-right); display: flex; flex-direction: column; }
+    .stage-head { height: 36px; border-bottom: 1px solid var(--line); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .stage-canvas { flex: 1; background-image: repeating-linear-gradient(45deg, var(--hatch) 0, var(--hatch) 1px, transparent 1px, transparent 10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .code-pane { height: 210px; border-top: 1px solid var(--line); background: var(--inset); padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+
+    /* ============================================================
+       FUSION 3: LOGO FLIES & DOCKS TO TOPBAR -> TRIGGERS 4-GATE SPLIT
+       ============================================================ */
+    .fly-overlay { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+    .f-gate { position: absolute; width: 50%; height: 50%; background: #080a0f; will-change: transform; }
+    .f-gate::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .f-tl { top: 0; left: 0; border-right: 1px solid rgba(59,130,246,0.3); border-bottom: 1px solid rgba(59,130,246,0.3); }
+    .f-tr { top: 0; right: 0; border-left: 1px solid rgba(59,130,246,0.3); border-bottom: 1px solid rgba(59,130,246,0.3); }
+    .f-bl { bottom: 0; left: 0; border-right: 1px solid rgba(59,130,246,0.3); border-top: 1px solid rgba(59,130,246,0.3); }
+    .f-br { bottom: 0; right: 0; border-left: 1px solid rgba(59,130,246,0.3); border-top: 1px solid rgba(59,130,246,0.3); }
+
+    /* Flying Hero Logo (JS calculates exact transform from center -> topbar slot) */
+    .flying-logo {
+      position: absolute;
+      left: 16px;
+      top: 11px;
+      width: 22px;
+      height: 22px;
+      z-index: 60;
+      will-change: transform;
+      transform-origin: center;
+    }
+
+    .fly-caption {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + 66px);
+      transform: translate(-50%, 12px);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: #f8fafc;
+      opacity: 0;
+      z-index: 55;
+      white-space: nowrap;
+    }
+
+    .playing .fly-caption {
+      animation: capShow calc(380ms * var(--speed)) var(--ease-expo) calc(220ms * var(--speed)) forwards,
+                 capHide calc(220ms * var(--speed)) ease calc(860ms * var(--speed)) forwards;
+    }
+    .playing .f-tl { animation: fTL calc(720ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1220ms * var(--speed)) forwards; }
+    .playing .f-br { animation: fBR calc(720ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1220ms * var(--speed)) forwards; }
+    .playing .f-tr { animation: fTR calc(720ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1255ms * var(--speed)) forwards; }
+    .playing .f-bl { animation: fBL calc(720ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1255ms * var(--speed)) forwards; }
+    .playing .app-content { animation: appIn calc(680ms * var(--speed)) var(--ease-expo) calc(1280ms * var(--speed)) forwards; }
+
+    @keyframes capShow { to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes capHide { to { opacity: 0; transform: translate(-50%, -10px); } }
+    @keyframes fTL { 0% { transform: translate(0,0); } 16% { transform: translate(-10px,-10px); } 100% { transform: translate(-103%,-103%); } }
+    @keyframes fTR { 0% { transform: translate(0,0); } 16% { transform: translate(10px,-10px); } 100% { transform: translate(103%,-103%); } }
+    @keyframes fBL { 0% { transform: translate(0,0); } 16% { transform: translate(-10px,10px); } 100% { transform: translate(-103%,103%); } }
+    @keyframes fBR { 0% { transform: translate(0,0); } 16% { transform: translate(10px,10px); } 100% { transform: translate(103%,103%); } }
+    @keyframes appIn { to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="playing">
+  <div class="demo-bar">
+    <span><strong>融合方案 3：Logo 飞跃吸附顶栏 + 四门切割</strong>（中心大 Logo 登场 → 精准缩小飞跃至左上角顶栏品牌位 → 落定瞬间触发四门劈开）</span>
+    <div class="demo-controls">
+      <button class="ctrl-btn" id="btn-slow">慢放 0.5x：关</button>
+      <button class="ctrl-btn" id="btn-theme">切换 Dark / Light</button>
+      <button class="ctrl-btn primary" id="btn-replay">↻ 重播融合方案 3</button>
+    </div>
+  </div>
+
+  <div class="app-viewport" id="viewport">
+    <div class="app-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <div class="brand-slot" id="brand-slot"></div>
+            <span>@rinova/devtools</span>
+          </div>
+          <div class="nav-item active">01 总览</div>
+          <div class="nav-item">02 接入指南</div>
+          <div class="nav-item">03 内置组件</div>
+          <div class="nav-item">04 实战案例</div>
+        </div>
+        <div class="topbar-right"><span class="cta-pill">体验面板</span></div>
+      </header>
+      <main class="split-doc">
+        <section class="doc-col">
+          <div class="eyebrow">PRECISION DEVTOOLS · BUILT RIGHT INTO YOUR APP</div>
+          <h1>把调试台装进你的业务应用</h1>
+          <p class="subtitle">内置 34 个精密组件与网络/存储/日志插件，一套内核同时支持 Native DOM、Vue 3 与 React 18+。</p>
+          <div class="actions"><span class="btn-a solid">3 分钟快速接入 →</span><span class="btn-a">浏览 34 个组件</span></div>
+        </section>
+        <section class="stage-col">
+          <div class="stage-head"><span>LIVE MASCOT TELEMETRY</span><span>AVATAR: BOT · ONLINE</span></div>
+          <div class="stage-canvas"><span style="font-size:40px">🤖</span><span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted)">BOT · 精密悬浮探针</span></div>
+          <pre class="code-pane">import { createDevtools } from '@rinova/devtools'
+
+createDevtools({ avatar: 'bot', theme: 'default' })</pre>
+        </section>
+      </main>
+    </div>
+
+    <!-- Shared Element Flying Logo -->
+    <svg class="flying-logo" id="flying-logo" viewBox="0 0 64 64" fill="none">
+      <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10"/>
+      <path d="M14 18C14 15.7909 15.7909 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+      <path d="M35 14H46C48.2091 14 50 15.7909 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+      <path d="M14 35H24L29 40V50H18C15.7909 50 14 48.2091 14 46V35Z" fill="#94A3B8"/>
+      <path d="M40 35H50V46C50 48.2091 48.2091 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+      <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+    </svg>
+
+    <div class="fly-overlay">
+      <div class="f-gate f-tl"></div>
+      <div class="f-gate f-tr"></div>
+      <div class="f-gate f-bl"></div>
+      <div class="f-gate f-br"></div>
+      <div class="fly-caption">RINOVA DEVTOOLS · BUILT RIGHT INTO YOUR APP</div>
+    </div>
+  </div>
+
+  <script>
+    let slow = false;
+    let flyAnim = null;
+
+    function runFlyLogo() {
+      const vp = document.getElementById("viewport").getBoundingClientRect();
+      const logo = document.getElementById("flying-logo");
+      const dx = vp.width / 2 - 27;
+      const dy = vp.height / 2 - 22;
+      const spd = slow ? 2 : 1;
+
+      if (flyAnim) flyAnim.cancel();
+      flyAnim = logo.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(2.8) rotate(-45deg)`, opacity: 0, offset: 0 },
+        { transform: `translate(${dx}px, ${dy}px) scale(4.2) rotate(0deg)`, opacity: 1, offset: 0.24 },
+        { transform: `translate(${dx}px, ${dy}px) scale(4.2) rotate(0deg)`, opacity: 1, offset: 0.62 },
+        { transform: `translate(0px, 0px) scale(1) rotate(0deg)`, opacity: 1, offset: 1 }
+      ], {
+        duration: 1240 * spd,
+        easing: "cubic-bezier(0.74, 0, 0.22, 1)",
+        fill: "forwards"
+      });
+    }
+
+    function replay() {
+      document.body.classList.remove("playing");
+      void document.body.offsetWidth;
+      document.body.classList.add("playing");
+      runFlyLogo();
+    }
+
+    document.getElementById("btn-replay").addEventListener("click", replay);
+    document.getElementById("btn-slow").addEventListener("click", function () {
+      slow = !slow; document.documentElement.style.setProperty("--speed", slow ? "2" : "1");
+      this.textContent = `慢放 0.5x：${slow ? "开" : "关"}`; replay();
+    });
+    document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("dark"));
+
+    runFlyLogo();
+  </script>
+</body>
+</html>

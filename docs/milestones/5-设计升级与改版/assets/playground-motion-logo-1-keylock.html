@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>融合 Motion 方案 1：Logo 机械锁芯驱动四门切割</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --pane-right: #f8fafc;
+      --surface: #f1f5f9;
+      --inset: #fafbfc;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --hatch: rgba(15, 23, 42, 0.035);
+      --speed: 1;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg: #0a0c10; --pane-right: #0e1117; --surface: #131720; --inset: #07090c;
+      --line: rgba(255,255,255,0.09); --line-strong: rgba(255,255,255,0.17);
+      --text: #f1f5f9; --text-muted: #94a3b8; --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.14); --hatch: rgba(255,255,255,0.035);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    .demo-bar {
+      height: 40px; background: var(--surface); border-bottom: 1px solid var(--line-strong);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; z-index: 100;
+    }
+    .demo-controls { display: flex; gap: 8px; }
+    .ctrl-btn { height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); border-radius: 4px; font-size: 11.5px; cursor: pointer; }
+    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    .app-viewport { flex: 1; position: relative; overflow: hidden; }
+    .app-content { height: 100%; display: flex; flex-direction: column; transform: scale(1.032); opacity: 0.3; }
+
+    .topbar { height: 44px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: stretch; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: stretch; }
+    .brand { display: flex; align-items: center; gap: 9px; padding: 0 16px; border-right: 1px solid var(--line); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+    .nav-item { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--line); font-size: 12.5px; color: var(--text-muted); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .topbar-right { display: flex; align-items: center; padding-right: 14px; }
+    .cta-pill { padding: 5px 11px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; border-radius: 3px; }
+
+    .split-doc { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .doc-col { padding: 40px 44px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }
+    h1 { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+    .actions { display: flex; gap: 10px; }
+    .btn-a { height: 34px; padding: 0 14px; border-radius: 3px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); display: inline-flex; align-items: center; }
+    .btn-a.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .stage-col { background: var(--pane-right); display: flex; flex-direction: column; }
+    .stage-head { height: 36px; border-bottom: 1px solid var(--line); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .stage-canvas { flex: 1; background-image: repeating-linear-gradient(45deg, var(--hatch) 0, var(--hatch) 1px, transparent 1px, transparent 10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .code-pane { height: 210px; border-top: 1px solid var(--line); background: var(--inset); padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+
+    /* ============================================================
+       FUSION 1: LOGO AS PRECISION KEYLOCK DRIVING 4-GATE SPLIT
+       ============================================================ */
+    .motion-overlay { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+
+    .quad-gate { position: absolute; width: 50%; height: 50%; background: #080a0f; will-change: transform; }
+    .quad-gate::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .gate-tl { top: 0; left: 0; border-right: 1px solid rgba(59,130,246,0.3); border-bottom: 1px solid rgba(59,130,246,0.3); }
+    .gate-tr { top: 0; right: 0; border-left: 1px solid rgba(59,130,246,0.3); border-bottom: 1px solid rgba(59,130,246,0.3); }
+    .gate-bl { bottom: 0; left: 0; border-right: 1px solid rgba(59,130,246,0.3); border-top: 1px solid rgba(59,130,246,0.3); }
+    .gate-br { bottom: 0; right: 0; border-left: 1px solid rgba(59,130,246,0.3); border-top: 1px solid rgba(59,130,246,0.3); }
+
+    .gate-tag { position: absolute; font-family: var(--font-mono); font-size: 10.5px; color: rgba(148,163,184,0.75); letter-spacing: 0.1em; opacity: 0; }
+    .gate-tl .gate-tag { top: 24px; left: 26px; }
+    .gate-tr .gate-tag { top: 24px; right: 26px; font-variant-numeric: tabular-nums; }
+    .gate-bl .gate-tag { bottom: 24px; left: 26px; }
+    .gate-br .gate-tag { bottom: 24px; right: 26px; }
+
+    .seam-h, .seam-v { position: absolute; opacity: 0; }
+    .seam-h { left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: linear-gradient(90deg, transparent, #38e8ff, #fff, #38e8ff, transparent); transform: scaleX(0); }
+    .seam-v { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; background: linear-gradient(180deg, transparent, #38e8ff, #fff, #38e8ff, transparent); transform: scaleY(0); }
+
+    /* Center Keylock Stage */
+    .keylock-stage {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    }
+
+    .keylock-logo { width: 88px; height: 88px; overflow: visible; }
+    .kl-tl, .kl-tr, .kl-bl, .kl-br, .kl-core { transform-box: fill-box; transform-origin: center; }
+
+    .title-wrap { overflow: hidden; text-align: center; }
+    .kl-title { font-family: var(--font-mono); font-size: 24px; font-weight: 700; letter-spacing: 0.2em; color: #f8fafc; transform: translateY(115%); opacity: 0; }
+    .kl-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.24em; color: #93c5fd; margin-top: 6px; transform: translateY(115%); opacity: 0; }
+
+    /* Choreography */
+    .playing .gate-tag { animation: fadeIn calc(280ms * var(--speed)) ease calc(120ms * var(--speed)) forwards; }
+
+    /* Logo Keylock Assemble (0 - 520ms) -> Unlock Twist & Crack (960 - 1220ms) */
+    .playing .kl-tl { animation: klInTL calc(480ms * var(--speed)) var(--ease-expo) calc(80ms * var(--speed)) forwards, klKickTL calc(340ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards; opacity: 0; }
+    .playing .kl-tr { animation: klInTR calc(480ms * var(--speed)) var(--ease-expo) calc(110ms * var(--speed)) forwards, klKickTR calc(340ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards; opacity: 0; }
+    .playing .kl-bl { animation: klInBL calc(480ms * var(--speed)) var(--ease-expo) calc(110ms * var(--speed)) forwards, klKickBL calc(340ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards; opacity: 0; }
+    .playing .kl-br { animation: klInBR calc(480ms * var(--speed)) var(--ease-expo) calc(140ms * var(--speed)) forwards, klKickBR calc(340ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards; opacity: 0; }
+    .playing .kl-core { animation: coreLock calc(1200ms * var(--speed)) var(--ease-expo) calc(220ms * var(--speed)) forwards; opacity: 0; }
+
+    .playing .kl-title { animation: riseUp calc(440ms * var(--speed)) var(--ease-expo) calc(280ms * var(--speed)) forwards, fadeOutUp calc(240ms * var(--speed)) ease calc(960ms * var(--speed)) forwards; }
+    .playing .kl-sub { animation: riseUp calc(440ms * var(--speed)) var(--ease-expo) calc(380ms * var(--speed)) forwards, fadeOutUp calc(240ms * var(--speed)) ease calc(960ms * var(--speed)) forwards; }
+
+    .playing .seam-h { animation: flashX calc(320ms * var(--speed)) var(--ease-expo) calc(1020ms * var(--speed)) forwards; }
+    .playing .seam-v { animation: flashY calc(320ms * var(--speed)) var(--ease-expo) calc(1040ms * var(--speed)) forwards; }
+
+    .playing .gate-tl { animation: splitTL calc(760ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1100ms * var(--speed)) forwards; }
+    .playing .gate-br { animation: splitBR calc(760ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1100ms * var(--speed)) forwards; }
+    .playing .gate-tr { animation: splitTR calc(760ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1135ms * var(--speed)) forwards; }
+    .playing .gate-bl { animation: splitBL calc(760ms * var(--speed)) cubic-bezier(0.74, 0, 0.22, 1) calc(1135ms * var(--speed)) forwards; }
+    .playing .app-content { animation: revealStage calc(720ms * var(--speed)) var(--ease-expo) calc(1200ms * var(--speed)) forwards; }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes klInTL { from { transform: translate(-14px,-14px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes klInTR { from { transform: translate(14px,-14px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes klInBL { from { transform: translate(-14px,14px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes klInBR { from { transform: translate(14px,14px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+    @keyframes klKickTL { to { transform: translate(-28px,-28px) scale(1.1); opacity: 0; } }
+    @keyframes klKickTR { to { transform: translate(28px,-28px) scale(1.1); opacity: 0; } }
+    @keyframes klKickBL { to { transform: translate(-28px,28px) scale(1.1); opacity: 0; } }
+    @keyframes klKickBR { to { transform: translate(28px,28px) scale(1.1); opacity: 0; } }
+    @keyframes coreLock {
+      0% { transform: scale(0) rotate(-90deg); opacity: 0; }
+      30% { transform: scale(1) rotate(0deg); opacity: 1; }
+      72% { transform: scale(1) rotate(0deg); opacity: 1; }
+      85% { transform: scale(1.35) rotate(135deg); opacity: 1; filter: brightness(1.6); }
+      100% { transform: scale(0) rotate(180deg); opacity: 0; }
+    }
+    @keyframes riseUp { to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeOutUp { to { transform: translateY(-10px); opacity: 0; } }
+    @keyframes flashX { 0% { transform: scaleX(0); opacity: 0; } 40% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+    @keyframes flashY { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+    @keyframes splitTL { 0% { transform: translate(0,0); } 16% { transform: translate(-10px,-10px); } 100% { transform: translate(-103%,-103%); } }
+    @keyframes splitTR { 0% { transform: translate(0,0); } 16% { transform: translate(10px,-10px); } 100% { transform: translate(103%,-103%); } }
+    @keyframes splitBL { 0% { transform: translate(0,0); } 16% { transform: translate(-10px,10px); } 100% { transform: translate(-103%,103%); } }
+    @keyframes splitBR { 0% { transform: translate(0,0); } 16% { transform: translate(10px,10px); } 100% { transform: translate(103%,103%); } }
+    @keyframes revealStage { to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body class="playing">
+  <div class="demo-bar">
+    <span><strong>融合方案 1：Logo 机械锁芯驱动四门</strong>（Logo 居于十字中心担任锁芯 → 准星 135° 旋锁 + 四叶弹开驱动外围四门同步劈开）</span>
+    <div class="demo-controls">
+      <button class="ctrl-btn" id="btn-slow">慢放 0.5x：关</button>
+      <button class="ctrl-btn" id="btn-theme">切换 Dark / Light</button>
+      <button class="ctrl-btn primary" id="btn-replay">↻ 重播融合方案 1</button>
+    </div>
+  </div>
+
+  <div class="app-viewport">
+    <div class="app-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10"/>
+              <path d="M14 18C14 15.8 15.8 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+              <path d="M35 14H46C48.2 14 50 15.8 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+              <path d="M14 35H24L29 40V50H18C15.8 50 14 48.2 14 46V35Z" fill="#94A3B8"/>
+              <path d="M40 35H50V46C50 48.2 48.2 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+              <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+            </svg>
+            <span>@rinova/devtools</span>
+          </div>
+          <div class="nav-item active">01 总览</div>
+          <div class="nav-item">02 接入指南</div>
+          <div class="nav-item">03 内置组件</div>
+          <div class="nav-item">04 实战案例</div>
+        </div>
+        <div class="topbar-right"><span class="cta-pill">体验面板</span></div>
+      </header>
+      <main class="split-doc">
+        <section class="doc-col">
+          <div class="eyebrow">PRECISION DEVTOOLS · BUILT RIGHT INTO YOUR APP</div>
+          <h1>把调试台装进你的业务应用</h1>
+          <p class="subtitle">内置 34 个精密组件与网络/存储/日志插件，一套内核同时支持 Native DOM、Vue 3 与 React 18+。</p>
+          <div class="actions"><span class="btn-a solid">3 分钟快速接入 →</span><span class="btn-a">浏览 34 个组件</span></div>
+        </section>
+        <section class="stage-col">
+          <div class="stage-head"><span>LIVE MASCOT TELEMETRY</span><span>AVATAR: BOT · ONLINE</span></div>
+          <div class="stage-canvas"><span style="font-size:40px">🤖</span><span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted)">BOT · 精密悬浮探针</span></div>
+          <pre class="code-pane">import { createDevtools } from '@rinova/devtools'
+
+createDevtools({ avatar: 'bot', theme: 'default' })</pre>
+        </section>
+      </main>
+    </div>
+
+    <div class="motion-overlay">
+      <div class="quad-gate gate-tl"><span class="gate-tag">SYS // RINOVA-KERNEL</span></div>
+      <div class="quad-gate gate-tr"><span class="gate-tag" id="pct">00.0%</span></div>
+      <div class="quad-gate gate-bl"><span class="gate-tag">QUAD APERTURE LOCK</span></div>
+      <div class="quad-gate gate-br"><span class="gate-tag">34 COMPONENTS READY</span></div>
+
+      <div class="seam-h"></div>
+      <div class="seam-v"></div>
+
+      <div class="keylock-stage">
+        <svg class="keylock-logo" viewBox="0 0 64 64" fill="none">
+          <path class="kl-tl" d="M14 18C14 15.7909 15.7909 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+          <path class="kl-tr" d="M35 14H46C48.2091 14 50 15.7909 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+          <path class="kl-bl" d="M14 35H24L29 40V50H18C15.7909 50 14 48.2091 14 46V35Z" fill="#94A3B8"/>
+          <path class="kl-br" d="M40 35H50V46C50 48.2091 48.2091 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+          <g class="kl-core"><rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/></g>
+        </svg>
+        <div class="title-wrap">
+          <div class="kl-title">RINOVA DEVTOOLS</div>
+          <div class="kl-sub">BUILT RIGHT INTO YOUR APP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let slow = false, rafId = null;
+    function counter() {
+      cancelAnimationFrame(rafId);
+      const el = document.getElementById("pct");
+      const dur = slow ? 1400 : 700, start = performance.now() + (slow ? 400 : 200);
+      el.textContent = "00.0%";
+      function tick(now) {
+        if (now < start) { rafId = requestAnimationFrame(tick); return; }
+        const p = Math.min(1, (now - start) / dur);
+        el.textContent = ((1 - Math.pow(1 - p, 4)) * 100).toFixed(1).padStart(5, "0") + "%";
+        if (p < 1) rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    function replay() {
+      document.body.classList.remove("playing");
+      void document.body.offsetWidth;
+      document.body.classList.add("playing");
+      counter();
+    }
+    document.getElementById("btn-replay").addEventListener("click", replay);
+    document.getElementById("btn-slow").addEventListener("click", function () {
+      slow = !slow; document.documentElement.style.setProperty("--speed", slow ? "2" : "1");
+      this.textContent = `慢放 0.5x：${slow ? "开" : "关"}`; replay();
+    });
+    document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("dark"));
+    counter();
+  </script>
+</body>
+</html>

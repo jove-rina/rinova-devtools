@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', sans-serif">
+  <title>组件设计稿 · Field（表单项外壳） — Rinova DevTools 设计稿</title>
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="shadow-lg" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.52"/>
+    </filter>
+    <filter id="shadow-light" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <filter id="led-glow" x="-40%" y="-80%" width="180%" height="260%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#3b82f6" flood-opacity="0.65"/>
+    </filter>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.045)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="580" fill="#07090d"/>
+  <rect width="1080" height="580" fill="url(#dotgrid)"/>
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="68" fill="#0e1117"/>
+  <line x1="0" y1="68" x2="1080" y2="68" stroke="rgba(255,255,255,0.095)"/>
+  <text x="28" y="30" fill="#edf2f7" font-size="16" font-weight="600">组件设计稿 · Field（表单项外壳）</text>
+  <text x="28" y="50" fill="#64748b" font-size="12">表单控件 · 内核 Field / field() · 适配器 RdtField · 垂直/水平布局与命令面板跳转脉冲</text>
+  <rect x="932" y="22" width="120" height="22" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/><text x="992.0" y="36.6" fill="#60a5fa" font-size="10" font-weight="600" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">COMPONENT · FORM</text>
+  <!-- Body -->
+  <text x="28" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">DARK MODE · 全状态与变体矩阵</text>
+  <text x="696" y="94" fill="#64748b" font-size="10" font-weight="600" letter-spacing="0.8">LIGHT MODE · 浅色对照与焦点</text>
+  <rect x="28" y="106" width="650" height="430" rx="10" fill="#141820" stroke="rgba(255,255,255,0.095)"/>
+  <line x1="38" y1="106.7" x2="668" y2="106.7" stroke="rgba(255,255,255,0.09)"/>
+  <text x="46" y="134" fill="#94a3b8" font-size="11" font-weight="600">1. 垂直布局（Vertical · 标签 + 必填星号 + 控件 + 辅助说明 / 错误校验）</text>
+  <text x="46" y="162" fill="#edf2f7" font-size="11.5" font-weight="500">API 网关地址</text>
+  <text x="120" y="162" fill="#f85149" font-size="12" font-weight="600">*</text>
+  <rect x="46" y="172" width="320" height="30" rx="6" fill="#090b0f" stroke="rgba(255,255,255,0.095)"/>
+  <text x="58" y="191" fill="#edf2f7" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">https://api.rinova.dev/v2</text>
+  <text x="46" y="218" fill="#64748b" font-size="10.5">用于覆盖当前会话的默认接口前缀，即时生效。</text>
+  <text x="46" y="254" fill="#edf2f7" font-size="11.5" font-weight="500">请求超时 (ms)</text>
+  <rect x="46" y="264" width="320" height="30" rx="6" fill="#090b0f" stroke="rgba(248,81,73,0.42)"/>
+  <text x="58" y="283" fill="#edf2f7" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">-500</text>
+  <text x="46" y="310" fill="#f85149" font-size="10.5">超时时间必须大于等于 100 ms（aria-invalid=&quot;true&quot;）。</text>
+  <text x="46" y="352" fill="#60a5fa" font-size="11" font-weight="600">2. 水平布局（设置页标准）+ 命令面板跳转定位脉冲高亮</text>
+  <rect x="46" y="368" width="590" height="56" rx="8" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.52)"/>
+  <text x="62" y="392" fill="#edf2f7" font-size="12" font-weight="500">开启 Mock 拦截</text>
+  <text x="62" y="410" fill="#60a5fa" font-size="10">命中命令面板跳转时背景 900ms 高亮脉冲，不动布局</text>
+  <rect x="584" y="386" width="36" height="20" rx="10" fill="#3b82f6"/>
+  <circle cx="610" cy="396" r="7" fill="#fff"/>
+  <rect x="696" y="106" width="356" height="430" rx="10" fill="#eef1f6" stroke="rgba(255,255,255,0.095)"/>
+  <rect x="708" y="118" width="332" height="406" rx="8" fill="#ffffff" stroke="#e2e6ee"/>
+  <text x="724" y="144" fill="#111827" font-size="12" font-weight="600">Light Mode Field</text>
+  <text x="724" y="174" fill="#111827" font-size="11.5" font-weight="500">调试身份 Token</text>
+  <rect x="724" y="184" width="300" height="30" rx="6" fill="#f1f3f7" stroke="#e2e6ee"/>
+  <text x="736" y="203" fill="#4b5563" font-size="11" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Bearer ********</text>
+  <text x="724" y="230" fill="#7c8696" font-size="10.5">点击标签自动聚焦内部关联控件</text>
+  <!-- Footer -->
+  <line x1="28" y1="546" x2="1052" y2="546" stroke="rgba(255,255,255,0.048)"/>
+  <text x="28" y="566" fill="#64748b" font-size="11">Rinova DevTools · Milestone 5 Design Upgrade (v2 Proposal · Linear/Raycast Direction)</text>
+  <text x="1052" y="566" fill="#64748b" font-size="10" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace">Dark + Light Dual-Mode · Token-Driven · Zero Hardcode</text>
+</svg>

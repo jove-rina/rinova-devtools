@@ -10,7 +10,7 @@
 packages/core     @rinova/devtools        内核（无框架依赖）
 packages/vue      @rinova/devtools-vue    Vue 3 适配器
 packages/react    @rinova/devtools-react  React 18+ 适配器
-examples/playground                       Vue 演示 + 纯 DOM（/vanilla.html）+ React（/react.html）
+examples/playground                       面向消费端的交互式文档与组件 / 插件 / API 演练场（/）
 docs                                      文档（见下）
 scripts                                   发布前检查与 e2e 脚本
 ```
@@ -41,7 +41,7 @@ pnpm release          # verify + 全部发布前检查
 | 角色 | 写入范围 | 不写 |
 | --- | --- | --- |
 | 产品经理 | 里程碑 `PRD.md`，`docs/logs/product/`。归档时才把 PRD 同步到 `docs/PRD.md` | 实现代码、设计稿、交互和 Demo、测试脚本 |
-| 设计师 | 里程碑阶段设计文档，`assets/` 中的设计稿和 Demo，`docs/logs/designer/`。归档时才把定稿同步到设计基线 | PRD、实现代码、测试脚本。归档前不改基线设计文档 |
+| 设计师 | 里程碑阶段设计文档，`assets/` 中的设计稿和 Demo，`docs/logs/designer/`。归档时才把定稿同步到设计基线（`docs/设计规范.md` 与 `docs/design/`） | PRD、实现代码、测试脚本。归档前不改基线设计文档 |
 | 开发工程师 | 代码，里程碑 `开发任务.md`，`docs/架构设计.md`，`docs/API与使用说明.md`，`CHANGELOG.md`，`docs/logs/developer/`。测试工程师也参与时，另写单元测试、功能测试和 E2E 脚本 | PRD、设计稿、交互和 Demo。不执行三套测试，不写测试报告 |
 | 测试工程师 | 里程碑 `测试报告.md`，`docs/logs/tester/`。归档时把测试报告覆盖到 `docs/测试报告.md` | PRD、设计稿、实现代码和测试脚本。不跳过单元测试和功能测试 |
 | 仓库所有者 | 里程碑 README 中的归档记录，`docs/logs/owner/` | 不默认改写各角色的正式文档 |

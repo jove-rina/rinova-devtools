@@ -237,10 +237,10 @@ describe('M4 D3：网络与存储详情联动', () => {
     expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('detail')
     expect(shadow().activeElement).toBe(q('.rdt-net [data-detail-close]'))
 
-    // 搜索框内 Esc 不被面板拦截，沿详情关闭链路关详情、焦点还原到原行
-    const search = q<HTMLInputElement>('.rdt-net .rdt-input')
-    search.focus()
-    press('Escape', {}, search)
+    // 详情内 Esc 沿详情关闭链路关详情、焦点还原到原行
+    const closeBtn = q<HTMLButtonElement>('.rdt-net [data-detail-close]')
+    closeBtn.focus()
+    press('Escape', {}, closeBtn)
     expect(q('.rdt-net .rdt-master-detail').dataset.layout).toBe('list')
     expect(activeRowKey()).toBe(key)
   })

@@ -10,7 +10,7 @@ import { CodeEditor } from '../ui/code-editor'
 import { Toolbar } from '../ui/layout'
 import { SegmentedTabs, type SegmentedTabItem } from '../ui/tabs'
 import { PANEL_SIZE_SPECS } from '../ui/shell'
-import { defineTable, tableNav, type TableColumn, type TableProps } from '../ui/table'
+import { defineTable, renderDurationBar, tableNav, type TableColumn, type TableProps } from '../ui/table'
 import { createCellTooltip, createMasterDetail } from './master-detail'
 import { mountReplayEditor } from './replay-edit'
 import { persistTableState } from './table-state'
@@ -25,6 +25,7 @@ interface NetRow {
   status: number
   url: string
   duration: number
+  maxDuration: number
   size: number
   kind: string
   startAt: number
@@ -44,6 +45,7 @@ function statusTone(entry: NetworkEntry): 'ok' | 'error' | 'neutral' {
 }
 
 const isFailed = (entry: NetworkEntry) => !entry.pending && (!entry.ok || Boolean(entry.error))
+const isWarnStatus = (entry: NetworkEntry) => !entry.pending && !entry.error && entry.status >= 400 && entry.status < 500
 
 /** URL 路径解析结果缓存：虚拟滚动反复建行时不必每次 new URL（有上限，超出即清空） */
 const pathCache = new Map<string, string>()
@@ -79,13 +81,13 @@ const statusRank = (row: NetRow) => (row.entry.pending ? 1e6 : row.entry.error ?
 
 /** 交互设计 6.4「网络列表」 */
 const COLUMNS: TableColumn<NetRow>[] = [
-  { key: 'url', get title() { return tr('network.path') }, fill: true, minWidth: 120, render: (_value, row) => pathLabel(row.url) },
+  { key: 'url', get title() { return tr('network.path') }, fill: true, minWidth: 114, render: (_value, row) => pathLabel(row.url) },
   {
-    key: 'method', title: tr('common.method'), width: '72px',
+    key: 'method', get title() { return tr('common.method') }, width: '78px',
     render: (_value, row) => h('span', { class: 'rdt-net-method', text: row.method, dataset: { method: row.method } })
   },
   {
-    key: 'status', title: tr('common.status'), width: '72px', sortable: true,
+    key: 'status', get title() { return tr('common.status') }, width: '64px', sortable: true,
     compare: (a, b) => statusRank(a) - statusRank(b),
     render: (_value, row) => h('span', {
       class: 'rdt-net-status',
@@ -94,17 +96,19 @@ const COLUMNS: TableColumn<NetRow>[] = [
     })
   },
   {
-    key: 'duration', title: tr('common.duration'), width: '76px', align: 'right', sortable: true,
+    key: 'duration', get title() { return tr('common.duration') }, width: '126px', align: 'right', sortable: true,
     compare: (a, b) => (a.entry.pending ? Infinity : a.duration) - (b.entry.pending ? Infinity : b.duration),
-    render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.entry.pending ? '…' : formatDuration(row.duration) })
+    render: (_value, row) => row.entry.pending
+      ? h('span', { class: 'rdt-net-num', text: '…' })
+      : renderDurationBar(row.duration, row.maxDuration, formatDuration(row.duration))
   },
   {
-    key: 'size', title: tr('common.size'), width: '76px', align: 'right', sortable: true,
+    key: 'size', get title() { return tr('common.size') }, width: '76px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.size ? formatBytes(row.size) : '—' })
   },
   { key: 'kind', get title() { return tr('common.type') }, width: '72px', render: (_value, row) => h('span', { class: 'rdt-net-num', text: row.kind }) },
   {
-    key: 'startAt', title: tr('network.startTime'), width: '120px', align: 'right', sortable: true,
+    key: 'startAt', get title() { return tr('network.startTime') }, width: '120px', align: 'right', sortable: true,
     render: (_value, row) => h('span', { class: 'rdt-net-num', text: formatDateTime(row.startAt) })
   }
 ]
@@ -117,6 +121,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
     },
     icon: 'activity',
     order: 40,
+    padding: false,
     badge: () => {
       const failed = rt.network.entries().filter(isFailed).length
       return failed || null
@@ -158,7 +163,8 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
       const freshTimers = new Set<ReturnType<typeof setTimeout>>()
       const netRowClass = (row: NetRow) => {
         const names: string[] = []
-        if (isFailed(row.entry)) names.push('is-failed')
+        if (isWarnStatus(row.entry)) names.push('is-warn')
+        else if (isFailed(row.entry)) names.push('is-failed')
         if (freshIds.has(row.id)) names.push('is-fresh')
         return names.length ? names.join(' ') : undefined
       }
@@ -205,6 +211,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         rows,
         rowKey: 'id',
         dense: true,
+        columnSettingsButton: false,
         ...persisted,
         virtual: { rowHeight: rowHeight(), overscan: 6 },
         defaultHiddenKeys: persisted.defaultHiddenKeys ?? ['size', 'kind'],
@@ -312,13 +319,13 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         filterOverflow.sync()
       }
 
-      const viewRow = (entry: NetworkEntry): NetRow => {
+      const viewRow = (entry: NetworkEntry, maxDuration: number): NetRow => {
         const cached = rowCache.get(entry.id)
         // 逐字段比较，避免每次刷新为千条记录拼接签名字符串
         if (
           cached && cached.row.entry === entry && cached.pending === entry.pending && cached.row.status === entry.status &&
-          cached.error === entry.error && cached.row.duration === entry.duration && cached.row.size === (entry.responseSize ?? 0) &&
-          cached.ok === entry.ok
+          cached.error === entry.error && cached.row.duration === entry.duration && cached.row.maxDuration === maxDuration &&
+          cached.row.size === (entry.responseSize ?? 0) && cached.ok === entry.ok
         ) return cached.row
         const row: NetRow = {
           id: entry.id,
@@ -326,6 +333,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           status: entry.status,
           url: entry.url,
           duration: entry.duration,
+          maxDuration,
           size: entry.responseSize ?? 0,
           kind: entry.kind,
           startAt: entry.startAt,
@@ -369,10 +377,17 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         for (const id of rowCache.keys()) if (!alive.has(id)) rowCache.delete(id)
         if (lastViewedId && !alive.has(lastViewedId)) lastViewedId = null
         // 捕获顺序：新请求在下
-        const rows: NetRow[] = []
+        const filtered: NetworkEntry[] = []
+        let maxDuration = 1
         for (let index = entries.length - 1; index >= 0; index--) {
-          if (matches(entries[index])) rows.push(viewRow(entries[index]))
+          const entry = entries[index]
+          if (!matches(entry)) continue
+          filtered.push(entry)
+          if (!entry.pending && Number.isFinite(entry.duration) && entry.duration > maxDuration) {
+            maxDuration = entry.duration
+          }
         }
+        const rows = filtered.map((entry) => viewRow(entry, maxDuration))
         renderFilterbar(entries)
         table.setProps(tableProps(rows))
         if (!entries.length) setEmpty(empty(tr('network.empty'), 'activity'))
@@ -392,7 +407,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
           type: 'button',
           class: 'rdt-net-kv__copy',
           text: tr('common.copy'),
-          ariaLabel: `${tr('common.copy')} ${label}`
+          'aria-label': `${tr('common.copy')} ${label}`
         }) as HTMLButtonElement
         copyBtn.addEventListener('click', () => performCopy(copyBtn, copyValue))
         return h('div', { class: 'rdt-net-kv__row' }, [
@@ -553,7 +568,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
             const toggleBtn = h('button', {
               type: 'button',
               class: 'rdt-net-group__toggle',
-              ariaExpanded: String(currentOpen)
+              'aria-expanded': String(currentOpen)
             }, [
               chevron,
               h('span', { text: `${title} (${pairs.length})` })
@@ -704,6 +719,7 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         if (!replayable && activeTab === 'replay') activeTab = 'overview'
 
         const signature = [
+          rt.ui.getLocale(),
           entry.id,
           activeTab,
           String(entry.pending),
@@ -826,6 +842,9 @@ export function networkPlugin(rt: Runtime): import('../types').DevtoolsPlugin {
         captureSwitch.patchProps({ ariaLabel: tr('network.captureLabel') })
         captureSwitch.el.title = tr('network.toggleCapture')
         clearButton.patchProps({ title: tr('network.clear'), ariaLabel: tr('network.clear'), confirm: tr('common.clickAgainToClear') })
+        master.setDetailLabel(tr('network.detail'))
+        editingId = null
+        detailSignature = ''
         renderAll()
       })
       ctx.on('open', () => {

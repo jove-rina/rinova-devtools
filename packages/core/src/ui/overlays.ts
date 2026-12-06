@@ -238,6 +238,7 @@ export interface PopoverProps extends OverlayProps {
   title?: string
   content?: string | Node
   ariaLabel?: string
+  maxWidth?: number
   closeOnOutside?: boolean
 }
 
@@ -255,6 +256,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
     let disposed = false
     const options = {
       placement: props.placement,
+      maxWidth: props.maxWidth ?? 280,
       closeOnOutside: props.closeOnOutside,
       onClose(reason: PopupCloseReason) {
         showState(trigger, id, false)
@@ -298,6 +300,7 @@ export const Popover = defineComponent<PopoverProps, PopupEvents, HTMLElement>({
       titleEl.hidden = !hasTitle
       content.classList.toggle('has-title', hasTitle)
       options.placement = props.placement
+      options.maxWidth = props.maxWidth ?? 280
       options.closeOnOutside = props.closeOnOutside
       paintTrigger(trigger, defaultTrigger, props.label)
       content.setAttribute('aria-label', props.ariaLabel ?? props.title ?? props.label ?? tr('component.overlay.label'))

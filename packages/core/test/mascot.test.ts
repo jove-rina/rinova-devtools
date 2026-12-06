@@ -405,7 +405,7 @@ describe('设置：形象', () => {
     devtools.open('settings')
     const options = () => qa<HTMLButtonElement>('.rdt-avatar-option')
     expect(options().map((b) => b.dataset.avatar)).toEqual(['bot', 'faye', 'prince', 'princess', 'cat'])
-    expect(options().map((b) => b.textContent)).toEqual(['悬浮探针', 'Faye', '王子', '公主', '肥猫'])
+    expect(options().map((b) => b.textContent)).toEqual(['未来', 'Faye', '王子', '公主', '肥猫'])
     expect(q('.rdt-avatar-presets').getAttribute('role')).toBe('radiogroup')
     expect(options()[0].getAttribute('aria-checked')).toBe('true')
 

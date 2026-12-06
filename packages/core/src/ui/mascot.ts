@@ -380,9 +380,11 @@ export function createMascot(options: MascotOptions = {}): MascotInstance {
     const over = reaction ? art.reactions?.[reaction] : undefined
     const face = FACES[over?.face ?? spec?.face ?? current]
     for (const kind of EYES) setShown(eyes[kind], kind === face.eyes)
-    // 说话时额外叠上张嘴层，由 CSS 闪动成开合
+    // 说话时额外叠上张嘴层，由 CSS 闪动成开合；无嘴部原画（如 bot）保持全部隐藏
     const mouthKind = over?.mouth ?? face.mouth
-    for (const kind of MOUTHS) setShown(mouth[kind], kind === mouthKind || (!over?.mouth && kind === 'o' && reaction === 'talk'))
+    for (const kind of MOUTHS) {
+      setShown(mouth[kind], Boolean(art.mouth) && (kind === mouthKind || (!over?.mouth && kind === 'o' && reaction === 'talk')))
+    }
     setShown(lid, face.lid !== 'none')
     lid.dataset.lid = face.lid
     if (wink) setShown(wink, face.eyes === 'open' && face.lid === 'blink')

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@rinova/devtools · Playground（瑞士建筑网格）</title>
+  <style>
+    /* ================= Swiss Blueprint Tokens ================= */
+    :root {
+      --dur-instant: 80ms;
+      --dur-fast: 140ms;
+      --dur-normal: 180ms;
+      --dur-slow: 260ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-mode="dark"] {
+      --bg: #0A0C10;
+      --pane-right: #0E1117;
+      --surface: #131720;
+      --surface-2: #1A202C;
+      --inset: #07090C;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --hatch: rgba(255, 255, 255, 0.036);
+      --scroll-thumb: rgba(148, 163, 184, 0.22);
+      --scroll-thumb-hover: rgba(148, 163, 184, 0.42);
+      --shadow: 0 24px 54px rgba(0, 0, 0, 0.62);
+      --syn-kw: #C084FC; --syn-tag: #60A5FA; --syn-attr: #93C5FD;
+      --syn-str: #34D399; --syn-fn: #FBBF24; --syn-punc: #64748B; --syn-cm: #475569;
+    }
+
+    html[data-mode="light"] {
+      --bg: #FFFFFF;
+      --pane-right: #F8FAFC;
+      --surface: #F1F5F9;
+      --surface-2: #E2E8F0;
+      --inset: #FAFBFC;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #94A3B8;
+      --hatch: rgba(15, 23, 42, 0.035);
+      --scroll-thumb: rgba(15, 23, 42, 0.16);
+      --scroll-thumb-hover: rgba(15, 23, 42, 0.32);
+      --shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
+      --syn-kw: #7C3AED; --syn-tag: #2563EB; --syn-attr: #0369A1;
+      --syn-str: #059669; --syn-fn: #B45309; --syn-punc: #94A3B8; --syn-cm: #94A3B8;
+    }
+
+    /* 5 Built-in Themes × Dark / Light Mode-Adaptive Selection Tokens */
+    html[data-theme="default"] {
+      --accent: #3B82F6; --accent-text: #60A5FA; --accent-soft: rgba(59,130,246,0.12); --accent-border: rgba(59,130,246,0.42); --accent-fg: #FFFFFF;
+      --stamp-bg: rgba(59,130,246,0.22); --stamp-border: rgba(96,165,250,0.55); --stamp-fg: #DBEAFE;
+    }
+    html[data-mode="light"][data-theme="default"] {
+      --accent: #2563EB; --accent-text: #1D4ED8; --accent-soft: rgba(37,99,235,0.09); --accent-border: rgba(37,99,235,0.34); --accent-fg: #FFFFFF;
+      --stamp-bg: #2563EB; --stamp-border: #1D4ED8; --stamp-fg: #FFFFFF;
+    }
+    html[data-theme="emerald"] {
+      --accent: #10B981; --accent-text: #34D399; --accent-soft: rgba(16,185,129,0.12); --accent-border: rgba(16,185,129,0.42); --accent-fg: #04130E;
+      --stamp-bg: rgba(16,185,129,0.20); --stamp-border: rgba(52,211,153,0.52); --stamp-fg: #D1FAE5;
+    }
+    html[data-mode="light"][data-theme="emerald"] {
+      --accent: #059669; --accent-text: #047857; --accent-soft: rgba(5,150,105,0.09); --accent-border: rgba(5,150,105,0.34); --accent-fg: #FFFFFF;
+      --stamp-bg: #059669; --stamp-border: #047857; --stamp-fg: #FFFFFF;
+    }
+    html[data-theme="violet"] {
+      --accent: #8B5CF6; --accent-text: #A78BFA; --accent-soft: rgba(139,92,246,0.13); --accent-border: rgba(139,92,246,0.44); --accent-fg: #FFFFFF;
+      --stamp-bg: rgba(139,92,246,0.22); --stamp-border: rgba(167,139,250,0.55); --stamp-fg: #EDE9FE;
+    }
+    html[data-mode="light"][data-theme="violet"] {
+      --accent: #7C3AED; --accent-text: #6D28D9; --accent-soft: rgba(124,58,237,0.09); --accent-border: rgba(124,58,237,0.34); --accent-fg: #FFFFFF;
+      --stamp-bg: #7C3AED; --stamp-border: #6D28D9; --stamp-fg: #FFFFFF;
+    }
+    html[data-theme="amber"] {
+      --accent: #F59E0B; --accent-text: #FBBF24; --accent-soft: rgba(245,158,11,0.13); --accent-border: rgba(245,158,11,0.44); --accent-fg: #0A0C10;
+      --stamp-bg: rgba(245,158,11,0.20); --stamp-border: rgba(251,191,36,0.52); --stamp-fg: #FEF3C7;
+    }
+    html[data-mode="light"][data-theme="amber"] {
+      --accent: #D97706; --accent-text: #B45309; --accent-soft: rgba(217,119,6,0.10); --accent-border: rgba(217,119,6,0.36); --accent-fg: #FFFFFF;
+      --stamp-bg: #D97706; --stamp-border: #B45309; --stamp-fg: #FFFFFF;
+    }
+    html[data-theme="slate"] {
+      --accent: #94A3B8; --accent-text: #CBD5E1; --accent-soft: rgba(148,163,184,0.14); --accent-border: rgba(148,163,184,0.42); --accent-fg: #0A0C10;
+      --stamp-bg: rgba(148,163,184,0.22); --stamp-border: rgba(203,213,225,0.48); --stamp-fg: #F1F5F9;
+    }
+    html[data-mode="light"][data-theme="slate"] {
+      --accent: #475569; --accent-text: #334155; --accent-soft: rgba(71,85,105,0.09); --accent-border: rgba(71,85,105,0.34); --accent-fg: #FFFFFF;
+      --stamp-bg: #334155; --stamp-border: #1E293B; --stamp-fg: #FFFFFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      transition: background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= 1. PRIMARY TOPBAR (44px · Accent Underline Hierarchy) ================= */
+    .top-strip {
+      flex-shrink: 0; z-index: 50; height: 44px; background: var(--bg);
+      border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between;
+    }
+    .strip-left { display: flex; align-items: stretch; }
+    .strip-brand {
+      padding: 0 20px; border: none; border-right: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px; background: none;
+      color: var(--text); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .brand-dot {
+      width: 8px; height: 8px; background: var(--accent); display: inline-block;
+      transition: transform var(--dur-fast) var(--ease-pop), background-color var(--dur-fast);
+    }
+    .strip-brand:hover .brand-dot { transform: rotate(45deg) scale(1.15); }
+
+    .strip-nav { position: relative; display: flex; align-items: stretch; }
+    .strip-nav button {
+      padding: 0 18px; background: none; border: none; border-right: 1px solid var(--line);
+      color: var(--text-muted); font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color var(--dur-fast), color var(--dur-fast);
+    }
+    .strip-nav button:hover { background: var(--surface); color: var(--text); }
+    .strip-nav button.active { color: var(--accent-text); font-weight: 600; background: var(--accent-soft); }
+    .nav-idx { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.6; }
+
+    .slide-bar {
+      position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent); pointer-events: none;
+      transition: transform var(--dur-normal) var(--ease-spring), width var(--dur-normal) var(--ease-spring);
+    }
+
+    .strip-right { display: flex; align-items: stretch; }
+    .strip-cell { padding: 0 14px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .swatch:hover { transform: scale(1.3); }
+    .swatch.active { outline: 1px solid var(--text); outline-offset: 2px; }
+    .strip-btn {
+      padding: 0 13px; border: none; border-left: 1px solid var(--line);
+      background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+      transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-instant);
+    }
+    .strip-btn:hover { background: var(--surface); color: var(--text); }
+    .strip-btn:active { transform: scale(0.95); }
+    .strip-btn-accent { background: var(--accent); color: var(--accent-fg); font-weight: 600; font-family: var(--font-sans); font-size: 12px; }
+    .strip-btn-accent:hover { opacity: 0.92; background: var(--accent); color: var(--accent-fg); }
+
+    /* ================= 2. SWISS SECONDARY INDEX RULER (36px · Theme-Synced Solid Stamp) ================= */
+    .comp-nav-shell {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 45;
+      background: var(--pane-right);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .comp-nav-bar {
+      height: 36px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    /* Left Category Index (Matches Primary Topbar: Full-Height Cells + Soft Fill + Sliding 2px Accent Bar) */
+    .group-tabs {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+    .g-tab {
+      padding: 0 13px;
+      border: none;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color var(--dur-fast), color var(--dur-fast);
+    }
+    .g-tab:hover { background: var(--surface); color: var(--text); }
+    .g-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .g-cnt { font-family: var(--font-mono); font-size: 10px; opacity: 0.6; }
+
+    /* Center Swiss Theme + Mode-Adaptive Stamp Slider Track */
+    .comp-track-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 12px;
+    }
+    .comp-track-wrap::-webkit-scrollbar { display: none; }
+    .comp-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    /* Mode-Adaptive Swiss Stamp (Dark: Calm Deep Tint + Rim; Light: Crisp Solid Print Ink) */
+    .swiss-stamp {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 0;
+      border-radius: 2px;
+      background: var(--stamp-bg);
+      border: 1px solid var(--stamp-border);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, width;
+      transition:
+        transform 185ms cubic-bezier(0.2, 0.9, 0.2, 1),
+        width 185ms cubic-bezier(0.2, 0.9, 0.2, 1),
+        background-color var(--dur-fast),
+        border-color var(--dur-fast);
+    }
+
+    .c-pill {
+      position: relative;
+      z-index: 1;
+      height: 22px;
+      padding: 0 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms var(--ease-std);
+    }
+    .c-pill:hover:not(.active) {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--accent-border);
+    }
+    .c-pill.active {
+      color: var(--stamp-fg);
+      font-weight: 700;
+    }
+
+    /* Right Index Matrix Trigger */
+    .all-index-btn {
+      flex-shrink: 0;
+      padding: 0 14px;
+      border: none;
+      border-left: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color var(--dur-fast), color var(--dur-fast);
+    }
+    .all-index-btn:hover, .all-index-btn.open {
+      background: var(--stamp-bg);
+      color: var(--stamp-fg);
+      box-shadow: inset 0 0 0 1px var(--stamp-border);
+    }
+    .all-index-btn svg { transition: transform var(--dur-normal) var(--ease-spring); }
+    .all-index-btn.open svg { transform: rotate(180deg); }
+
+    /* Overlay 34-Component Swiss Matrix Drawer */
+    .matrix-drawer {
+      position: absolute; top: 36px; left: 0; right: 0; z-index: 60;
+      display: grid; grid-template-rows: 0fr; background: var(--bg); box-shadow: var(--shadow);
+      transition: grid-template-rows 220ms var(--ease-enter);
+    }
+    .matrix-drawer.open { grid-template-rows: 1fr; border-bottom: 1px solid var(--line-strong); }
+    .matrix-inner { overflow: hidden; }
+    .matrix-top {
+      padding: 10px 20px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; background: var(--pane-right);
+    }
+    .matrix-search {
+      width: 280px; height: 28px; padding: 0 10px;
+      border: 1px solid var(--line-strong); background: var(--inset); color: var(--text);
+      font-family: var(--font-mono); font-size: 11.5px; outline: none;
+    }
+    .matrix-search:focus { border-color: var(--accent); }
+    .matrix-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .matrix-col { padding: 16px 20px; border-right: 1px solid var(--line); }
+    .matrix-col:last-child { border-right: none; }
+    .matrix-col-title { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--text-dim); margin-bottom: 10px; }
+    .matrix-links { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+    .m-link {
+      text-align: left; border: none; background: transparent; padding: 4px 6px; border-radius: 2px;
+      color: var(--text-muted); font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+    }
+    .m-link:hover { background: var(--surface); color: var(--text); }
+    .m-link.active {
+      background: var(--stamp-bg);
+      color: var(--stamp-fg);
+      box-shadow: inset 0 0 0 1px var(--stamp-border);
+      font-weight: 700;
+    }
+
+    /* ================= 3. VIEWS HOST (ZERO OUTER VERTICAL SCROLL) ================= */
+    .views-host { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .view { display: none; height: 100%; width: 100%; animation: viewSoft 180ms var(--ease-enter); }
+    .view.active { display: block; }
+    @keyframes viewSoft { from { opacity: 0.78; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .split-doc { display: grid; grid-template-columns: 1fr 1fr; height: 100%; min-height: 0; overflow: hidden; }
+    .doc-col { height: 100%; overflow-y: auto; padding: 36px 44px 56px; border-right: 1px solid var(--line); }
+    .stage-col { height: 100%; min-height: 0; background: var(--pane-right); display: flex; flex-direction: column; overflow: hidden; }
+
+    .doc-settle { animation: softSettle 160ms var(--ease-enter); }
+    @keyframes softSettle { from { opacity: 0.88; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+    .doc-h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 12px; }
+    .doc-p { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; max-width: 540px; }
+
+    .spec-block { padding-top: 22px; margin-top: 22px; border-top: 1px solid var(--line); }
+    .spec-h2 { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--text); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; }
+    .prop-list { border-top: 1px solid var(--line); }
+    .prop-row { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 116px 1fr; gap: 16px; }
+    .prop-name { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .prop-type { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); margin-bottom: 3px; }
+    .prop-desc { font-size: 13px; color: var(--text-muted); }
+
+    /* Guide clickable step cards */
+    .guide-step {
+      padding: 16px 18px; margin-top: 14px; border: 1px solid var(--line); background: var(--bg);
+      cursor: pointer; transition: border-color var(--dur-fast), background-color var(--dur-fast);
+    }
+    .guide-step:hover { background: var(--surface); border-color: var(--line-strong); }
+    .guide-step.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* ================= 4. OVERVIEW: 4-MASCOT ANIMATED SHOWCASE ================= */
+    .stagger { opacity: 0; transform: translateY(8px); }
+    .view.active .stagger { animation: heroUp 260ms var(--ease-enter) forwards; }
+    .view.active .s1 { animation-delay: 0ms; }
+    .view.active .s2 { animation-delay: 45ms; }
+    .view.active .s3 { animation-delay: 90ms; }
+    .view.active .s4 { animation-delay: 135ms; }
+    @keyframes heroUp { to { opacity: 1; transform: translateY(0); } }
+
+    .ov-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .ov-btn {
+      height: 36px; padding: 0 16px; border: 1px solid var(--line-strong);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: all var(--dur-fast);
+    }
+    .ov-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+    .ov-btn:active { transform: scale(0.96); }
+    .ov-btn-pri { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .ov-btn-pri:hover { opacity: 0.92; color: var(--accent-fg); }
+
+    .mascot-squad { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .mascot-card {
+      padding: 18px 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      background: var(--bg); display: flex; flex-direction: column; align-items: center; gap: 10px;
+      cursor: pointer; position: relative; transition: background-color var(--dur-fast);
+    }
+    .mascot-card:hover { background: var(--surface); }
+    .mascot-card.active { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
+    .m-avatar-wrap { position: relative; width: 52px; height: 52px; display: grid; place-items: center; }
+    .m-svg { width: 48px; height: 48px; image-rendering: pixelated; transition: transform var(--dur-fast) var(--ease-pop); }
+    .m-ground { width: 34px; height: 6px; border-radius: 50%; background: rgba(0,0,0,0.35); margin-top: -4px; transition: all var(--dur-normal); }
+    html[data-mode="light"] .m-ground { background: rgba(15,23,42,0.16); }
+    .mascot-card.active .m-ground { background: var(--accent); opacity: 0.45; transform: scaleX(1.15); filter: blur(2px); }
+
+    .anim-faye { animation: fayeFloat 3.4s ease-in-out infinite; }
+    .anim-prince { animation: princeIdle 2.8s ease-in-out infinite; }
+    .anim-princess { animation: princessFloat 3.1s ease-in-out infinite; }
+    .anim-cat { animation: catBounce 2.4s ease-in-out infinite; }
+    @keyframes fayeFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+    @keyframes princeIdle { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
+    @keyframes princessFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes catBounce { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(0.95) translateY(1.5px); } }
+
+    .mascot-card.reacting .m-svg { animation: reactJump 420ms var(--ease-pop); }
+    @keyframes reactJump {
+      0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.14, 0.92) translateY(-8px); }
+      70% { transform: scale(0.96, 1.04) translateY(0); } 100% { transform: scale(1) translateY(0); }
+    }
+    .m-bubble {
+      position: absolute; top: -8px; right: -4px; font-size: 12px; font-weight: 700; color: var(--accent-text);
+      opacity: 0; transform: scale(0.4) translateY(4px); pointer-events: none;
+    }
+    .mascot-card.reacting .m-bubble { animation: bubblePop 700ms var(--ease-pop) forwards; }
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: scale(0.4) translateY(4px); } 30% { opacity: 1; transform: scale(1.15) translateY(-6px); }
+      80% { opacity: 1; transform: scale(1) translateY(-10px); } 100% { opacity: 0; transform: scale(0.9) translateY(-14px); }
+    }
+    .m-name { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--text); }
+    .m-role { font-size: 11px; color: var(--text-dim); text-align: center; }
+
+    .hero-mascot-stage {
+      flex: 1; min-height: 160px;
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      border-bottom: 1px solid var(--line); position: relative; overflow: hidden;
+    }
+    .radar-wrap { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+    .radar-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--accent); opacity: 0; pointer-events: none; }
+    .radar-wrap.pulsing .radar-ring { animation: radarPulse 640ms var(--ease-enter); }
+    @keyframes radarPulse { 0% { transform: scale(0.55); opacity: 0.7; } 100% { transform: scale(1.75); opacity: 0; } }
+    .hero-svg { width: 84px; height: 84px; image-rendering: pixelated; cursor: pointer; transition: transform var(--dur-fast) var(--ease-pop); }
+    .hero-svg:hover { transform: translateY(-4px) scale(1.06); }
+    .hero-svg.swapping { animation: swapIn 220ms var(--ease-spring); }
+    @keyframes swapIn { from { transform: scale(0.88) translateY(4px); } to { transform: scale(1) translateY(0); } }
+    .hero-ground { width: 64px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0.32; filter: blur(4px); margin-top: -10px; }
+    .hero-caption { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+
+    /* ================= 5. UNIFIED STAGE & CODE PREVIEW MODULE ================= */
+    .stage-bar { flex-shrink: 0; height: 36px; padding: 0 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+    .live-canvas {
+      flex: 1; min-height: 160px;
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--hatch) 10px, var(--hatch) 11px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      padding: 24px; border-bottom: 1px solid var(--line);
+    }
+
+    /* Original Inline Stage Controls Pattern (Clean Swiss Props Bar — No Bloated 4-Col LED Grid) */
+    .stage-controls {
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stage-ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .prop-pill {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 3px;
+      background: var(--inset);
+      border: 1px solid var(--line-strong);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-std), transform var(--dur-instant);
+    }
+    .prop-pill:hover { border-color: var(--text-dim); color: var(--text); }
+    .prop-pill:active { transform: scale(0.95); }
+    .prop-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .ctrl-reset {
+      height: 24px;
+      padding: 0 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: color var(--dur-fast);
+    }
+    .ctrl-reset:hover { color: var(--text); }
+
+    /* Unified Code Preview Pane (Used Identically Across Overview, Guide & Component) */
+    .code-pane { flex-shrink: 0; height: 248px; background: var(--inset); display: flex; flex-direction: column; transition: height 220ms var(--ease-enter); }
+    .code-pane.expanded { height: 372px; }
+    .code-pane.full-height { flex: 1; height: auto; min-height: 0; }
+    .code-toolbar { flex-shrink: 0; height: 36px; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between; }
+    .code-tabs { position: relative; display: flex; align-items: stretch; }
+    .c-tab { padding: 0 14px; border: none; border-right: 1px solid var(--line); background: transparent; color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: color var(--dur-fast), background-color var(--dur-fast); }
+    .c-tab:hover { color: var(--text); }
+    .c-tab.active { color: var(--text); font-weight: 600; background: var(--surface); }
+    .code-tools { display: flex; align-items: stretch; }
+    .code-file { padding: 0 12px; display: flex; align-items: center; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); }
+    .code-act { padding: 0 12px; border: none; border-left: 1px solid var(--line); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer; transition: all var(--dur-fast); }
+    .code-act:hover { background: var(--surface); color: var(--text); }
+    .code-act.active { color: var(--accent-text); background: var(--accent-soft); }
+    .code-act.copied { color: #10B981; background: rgba(16, 185, 129, 0.14); }
+
+    .code-body { flex: 1; overflow: auto; padding: 12px 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.75; }
+    .code-body.wrap .cl-text { white-space: pre-wrap; word-break: break-all; }
+    .code-line { display: flex; padding: 0 18px 0 0; border-left: 2px solid transparent; transition: background-color 220ms var(--ease-std); }
+    .code-line.hl { border-left-color: var(--accent); background: var(--accent-soft); }
+    .code-line.flash { animation: lineFlash 420ms var(--ease-enter); }
+    @keyframes lineFlash { 0% { background: var(--accent-border); } 100% { background: var(--accent-soft); } }
+    .cl-num { width: 42px; flex-shrink: 0; text-align: right; padding-right: 14px; color: var(--text-dim); user-select: none; opacity: 0.55; font-size: 11px; }
+    .cl-text { white-space: pre; color: var(--text); }
+    .t-kw { color: var(--syn-kw); } .t-tag { color: var(--syn-tag); } .t-attr { color: var(--syn-attr); }
+    .t-str { color: var(--syn-str); } .t-fn { color: var(--syn-fn); } .t-punc { color: var(--syn-punc); } .t-cm { color: var(--syn-cm); font-style: italic; }
+
+    /* Toggle Component */
+    .rdt-toggle {
+      height: 36px; padding: 0 12px; border-radius: 5px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--text-muted); display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 500; cursor: pointer; user-select: none;
+      transition: all var(--dur-normal) var(--ease-spring);
+    }
+    .rdt-toggle:active:not(.is-disabled):not(.is-readonly) { transform: translateY(1px) scale(0.97); }
+    .rdt-toggle.is-pressed { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .rdt-toggle.is-readonly { border-style: dashed; cursor: default; }
+    .rdt-toggle.is-disabled { opacity: 0.5; cursor: not-allowed; }
+    .m-track { width: 24px; height: 13px; border-radius: 99px; background: var(--inset); border: 1px solid var(--line-strong); position: relative; transition: all var(--dur-normal); }
+    .m-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); position: absolute; top: 1px; left: 1.5px; transition: transform var(--dur-normal) var(--ease-spring), width var(--dur-fast); }
+    .rdt-toggle:active:not(.is-disabled):not(.is-readonly) .m-thumb { width: 12px; }
+    .rdt-toggle.is-pressed .m-track { background: var(--accent); border-color: var(--accent); }
+    .rdt-toggle.is-pressed .m-thumb { background: #FFF; transform: translateX(10px); }
+    .rdt-toggle-icon { width: 36px; height: 36px; padding: 0; justify-content: center; flex-direction: column; gap: 3px; }
+    .led-bar { width: 14px; height: 3px; border-radius: 99px; background: var(--inset); transition: all var(--dur-normal); }
+    .rdt-toggle-icon.is-pressed .led-bar { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    .net-row {
+      width: 100%; display: flex; justify-content: space-between; padding: 10px 18px;
+      border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; border-left: 2.5px solid transparent;
+    }
+    .net-row.err { border-left-color: #EF4444; background: rgba(239,68,68,0.08); }
+    .net-row.new-in { animation: rowSlide 220ms var(--ease-enter); }
+    @keyframes rowSlide { from { opacity: 0; transform: translateY(-8px); background: var(--accent-soft); } to { opacity: 1; transform: translateY(0); } }
+
+    .cmd-bd {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.48); backdrop-filter: blur(4px);
+      display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh;
+      opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-exit);
+    }
+    .cmd-bd.open { opacity: 1; pointer-events: auto; transition: opacity var(--dur-normal) var(--ease-enter); }
+    .cmd-box {
+      width: 520px; max-width: calc(100vw - 32px); background: var(--bg);
+      border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+      transform: scale(0.97) translateY(-8px); transition: transform var(--dur-fast) var(--ease-exit);
+    }
+    .cmd-bd.open .cmd-box { transform: scale(1) translateY(0); transition: transform var(--dur-normal) var(--ease-spring); }
+    .cmd-in { width: 100%; height: 46px; padding: 0 16px; border: none; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; outline: none; }
+    .cmd-it { padding: 10px 16px; display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); cursor: pointer; border-bottom: 1px solid var(--line); }
+    .cmd-it:last-child { border-bottom: none; }
+    .cmd-it:hover { background: var(--accent-soft); color: var(--text); }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .views-host, .split-doc, .doc-col, .stage-col { height: auto; overflow: visible; }
+      .split-doc { grid-template-columns: 1fr; }
+      .mascot-squad { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PRIMARY 44px TOPBAR (Soft Fill + Accent Underline) -->
+  <header class="top-strip">
+    <div class="strip-left">
+      <button class="strip-brand" onclick="switchView('overview')">
+        <span class="brand-dot"></span>
+        @rinova/devtools
+      </button>
+      <nav class="strip-nav" id="mainNav">
+        <button class="active" data-v="overview" onclick="switchView('overview')"><span class="nav-idx">01</span><span data-i18n="navOverview">总览</span></button>
+        <button data-v="guide" onclick="switchView('guide')"><span class="nav-idx">02</span><span data-i18n="navGuide">接入指南</span></button>
+        <button data-v="component" onclick="switchView('component')"><span class="nav-idx">03</span><span data-i18n="navComp">内置组件</span></button>
+        <button data-v="showcase" onclick="switchView('showcase')"><span class="nav-idx">04</span><span data-i18n="navShowcase">实战案例</span></button>
+        <div class="slide-bar" id="mainNavBar"></div>
+      </nav>
+    </div>
+
+    <div class="strip-right">
+      <div class="strip-cell">
+        <button class="swatch active" style="background:#3B82F6" onclick="setTheme('default', this)" title="default"></button>
+        <button class="swatch" style="background:#10B981" onclick="setTheme('emerald', this)" title="emerald"></button>
+        <button class="swatch" style="background:#8B5CF6" onclick="setTheme('violet', this)" title="violet"></button>
+        <button class="swatch" style="background:#F59E0B" onclick="setTheme('amber', this)" title="amber"></button>
+        <button class="swatch" style="background:#94A3B8" onclick="setTheme('slate', this)" title="slate"></button>
+      </div>
+      <button class="strip-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="strip-btn" id="modeBtn" onclick="toggleMode()">DARK</button>
+      <button class="strip-btn" onclick="openCmd()">⌘K</button>
+      <button class="strip-btn strip-btn-accent" onclick="switchView('showcase')" data-i18n="btnPanel">体验面板</button>
+    </div>
+  </header>
+
+  <!-- 2. SECONDARY 36px SWISS INDEX RULER (Solid Accent Stamp — Theme-Synced & Clearly Distinct) -->
+  <div class="comp-nav-shell" id="compNavShell" style="display:none;">
+    <div class="comp-nav-bar">
+      <div class="group-tabs" id="groupTabs">
+        <button class="g-tab active" onclick="selectGroup('form', this)"><span data-i18n="grpForm">表单</span><span class="g-cnt">15</span></button>
+        <button class="g-tab" onclick="selectGroup('data', this)"><span data-i18n="grpData">数据</span><span class="g-cnt">6</span></button>
+        <button class="g-tab" onclick="selectGroup('layout', this)"><span data-i18n="grpLayout">布局</span><span class="g-cnt">9</span></button>
+        <button class="g-tab" onclick="selectGroup('overlay', this)"><span data-i18n="grpOverlay">浮层</span><span class="g-cnt">4</span></button>
+        <div class="slide-bar" id="groupTabBar"></div>
+      </div>
+
+      <div class="comp-track-wrap">
+        <div class="comp-track" id="compTrack">
+          <div class="swiss-stamp" id="swissStamp"></div>
+        </div>
+      </div>
+
+      <button class="all-index-btn" id="matrixToggle" onclick="toggleMatrix()">
+        <span data-i18n="all34">INDEX 34</span>
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2.5 4.5L6 8L9.5 4.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="matrix-drawer" id="matrixDrawer">
+      <div class="matrix-inner">
+        <div class="matrix-top">
+          <input class="matrix-search" id="matrixSearch" placeholder="过滤 34 个内置组件..." oninput="filterMatrix(this.value)" />
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-dim);" data-i18n="escHint">按 ESC 收起 · 点击任意组件直达</span>
+        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. FULL-VIEWPORT VIEWS HOST -->
+  <main class="views-host">
+
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section class="view active" id="view-overview">
+      <div class="split-doc">
+        <div class="doc-col">
+          <div class="eyebrow stagger s1">01 / OVERVIEW · @rinova/devtools</div>
+          <h1 class="doc-h1 stagger s2" data-i18n="heroTitle">面向业务的精密<br/>应用内调试控制台</h1>
+          <p class="doc-p stagger s2" data-i18n="heroSub">零第三方 UI 依赖、Shadow DOM 强隔离、小于 35KB gzip。一行代码接入 Native、Vue 3 与 React 18+，内置 4 位专属像素角色探针与 34 个原生组件。</p>
+
+          <div class="ov-actions stagger s3">
+            <button class="ov-btn ov-btn-pri" onclick="switchView('guide')" data-i18n="ctaStart">3 分钟快速接入 →</button>
+            <button class="ov-btn" onclick="switchView('component')" data-i18n="ctaComp">浏览 34 个组件</button>
+            <button class="ov-btn" onclick="triggerTelemetry()" data-i18n="ctaPulse">触发遥测脉冲 ✦</button>
+          </div>
+
+          <div class="spec-block stagger s4" style="margin-top:8px;">
+            <div class="spec-h2" data-i18n="squadTitle">选择你的像素角色探针（点击互动并同步右侧代码）</div>
+            <div class="mascot-squad" id="mascotSquad"></div>
+          </div>
+
+          <div class="spec-block stagger s4">
+            <div class="spec-h2" data-i18n="coreSpecs">核心规格</div>
+            <div class="prop-list">
+              <div class="prop-row"><div class="prop-name">Adapters</div><div class="prop-desc">Native DOM · Vue 3 · React 18+</div></div>
+              <div class="prop-row"><div class="prop-name">Isolation</div><div class="prop-desc" data-i18n="specIso">Shadow DOM 零样式污染 · 严格 CSP 合规</div></div>
+              <div class="prop-row"><div class="prop-name">Components</div><div class="prop-desc" data-i18n="specComp">34 个内置组件 · 5 套内置主题 × 深浅正交</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-col">
+          <div class="stage-bar">
+            <span>LIVE MASCOT TELEMETRY</span>
+            <span id="heroAvatarBadge" style="color:var(--accent-text);">AVATAR: FAYE · ONLINE</span>
+          </div>
+          <div class="hero-mascot-stage">
+            <div class="radar-wrap" id="radarWrap">
+              <div class="radar-ring"></div>
+              <div id="heroMascotSlot" onclick="triggerTelemetry()"></div>
+            </div>
+            <div class="hero-ground"></div>
+            <div class="hero-caption" id="heroCaption"></div>
+          </div>
+          <!-- UNIFIED CODE PREVIEW PANE (Identical to Component & Guide) -->
+          <div class="code-pane" id="ovCodePane">
+            <div class="code-toolbar">
+              <div class="code-tabs" id="ovCodeTabs">
+                <button class="c-tab" data-fw="native" onclick="setGlobalFw('native')">Native</button>
+                <button class="c-tab active" data-fw="vue" onclick="setGlobalFw('vue')">Vue 3</button>
+                <button class="c-tab" data-fw="react" onclick="setGlobalFw('react')">React 18+</button>
+                <div class="slide-bar" id="ovCodeTabBar"></div>
+              </div>
+              <div class="code-tools">
+                <span class="code-file" id="ovCodeFile">App.vue</span>
+                <button class="code-act" onclick="togglePaneWrap('ovCodeBody', this)">WRAP</button>
+                <button class="code-act" onclick="togglePaneExpand('ovCodePane', this)">EXPAND</button>
+                <button class="code-act" onclick="copyPaneBtn(this)">COPY</button>
+              </div>
+            </div>
+            <div class="code-body" id="ovCodeBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: COMPONENT (SWISS 50/50 SPLIT + ZERO OUTER SCROLL) ==================== -->
+    <section class="view" id="view-component">
+      <div class="split-doc">
+        <div class="doc-col" id="docCol">
+          <div class="eyebrow" id="compEyebrow">03 / 表单控件 · RdtToggle</div>
+          <h1 class="doc-h1" id="compHeading">Toggle 锁存开关</h1>
+          <p class="doc-p" id="compDesc" data-i18n="toggleDesc">工具栏与面板内的二态锁存开关。通过内嵌微拨动轨或底部 LED 状态灯槽，与一次性动作（Button）及表单偏好项（Switch）建立清晰边界。</p>
+
+          <div class="spec-block">
+            <div class="spec-h2" data-i18n="apiTitle">01 · API 属性定义</div>
+            <div class="prop-list">
+              <div class="prop-row">
+                <div class="prop-name">pressed</div>
+                <div>
+                  <div class="prop-type">boolean · default: false</div>
+                  <div class="prop-desc" data-i18n="propPressed">受控开启状态，自动维护原生 <code>aria-pressed</code> 无障碍语义。</div>
+                </div>
+              </div>
+              <div class="prop-row">
+                <div class="prop-name">readonly</div>
+                <div>
+                  <div class="prop-type">boolean · default: false</div>
+                  <div class="prop-desc" data-i18n="propReadonly">S1 统一只读态：微凹底 + 1px 虚线外框 + 默认光标，可聚焦阅读但不可切换。</div>
+                </div>
+              </div>
+              <div class="prop-row">
+                <div class="prop-name">disabled</div>
+                <div>
+                  <div class="prop-type">boolean · default: false</div>
+                  <div class="prop-desc" data-i18n="propDisabled">禁用态，整体 <code>opacity: 0.55</code>，开/关位置仍清晰可辨。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-block">
+            <div class="spec-h2" data-i18n="boundaryTitle">02 · 选用边界准则</div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;" data-i18n="boundaryDo">
+              <strong style="color:var(--text);">使用 Toggle</strong>：工具栏中的状态锁存（保持日志、仅看异常、静音）。
+            </p>
+            <p style="font-size:13px; color:var(--text-muted);" data-i18n="boundaryDont">
+              <strong style="color:var(--text);">避免误用</strong>：触发一次性动作请用 <code>Button</code>；设置页布尔开关请用 <code>Switch</code>。
+            </p>
+          </div>
+        </div>
+
+        <div class="stage-col">
+          <div class="stage-bar">
+            <span>LIVE WORKBENCH</span>
+            <span id="stageStatus" style="color:var(--accent-text);">STATE: PRESSED</span>
+          </div>
+          <div class="live-canvas">
+            <div id="stageContent" style="display:flex; gap:14px; align-items:center;">
+              <button class="rdt-toggle is-pressed" id="t1" onclick="clickT(this)">
+                <span data-i18n="tLabel1">录制请求</span><span class="m-track"><span class="m-thumb"></span></span>
+              </button>
+              <button class="rdt-toggle" id="t2" onclick="clickT(this)">
+                <span data-i18n="tLabel2">仅看异常</span><span class="m-track"><span class="m-thumb"></span></span>
+              </button>
+              <button class="rdt-toggle rdt-toggle-icon is-pressed" id="t3" onclick="clickT(this)">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5"/></svg>
+                <span class="led-bar"></span>
+              </button>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-dim);" data-i18n="stageNote">主导航：淡底+底线 · 二级标尺：跟随主题色瑞士实心印章</span>
+          </div>
+
+          <!-- ORIGINAL INLINE PROPS CONTROL BAR -->
+          <div class="stage-controls">
+            <div class="stage-ctrl-left">
+              <span class="ctrl-label" data-i18n="ctrlLabel">状态控制</span>
+              <button class="prop-pill active" id="ctrlPressed" onclick="toggleCtrl('pressed')">pressed ✓</button>
+              <button class="prop-pill" id="ctrlReadonly" onclick="toggleCtrl('readonly')">readonly</button>
+              <button class="prop-pill" id="ctrlDisabled" onclick="toggleCtrl('disabled')">disabled</button>
+            </div>
+            <button class="ctrl-reset" onclick="resetCtrl()">↺ reset</button>
+          </div>
+
+          <!-- UNIFIED CODE PREVIEW PANE -->
+          <div class="code-pane" id="compCodePane">
+            <div class="code-toolbar">
+              <div class="code-tabs" id="compCodeTabs">
+                <button class="c-tab" data-fw="native" onclick="setGlobalFw('native')">Native</button>
+                <button class="c-tab active" data-fw="vue" onclick="setGlobalFw('vue')">Vue 3</button>
+                <button class="c-tab" data-fw="react" onclick="setGlobalFw('react')">React 18+</button>
+                <div class="slide-bar" id="compCodeTabBar"></div>
+              </div>
+              <div class="code-tools">
+                <span class="code-file" id="compCodeFile">ToggleDemo.vue</span>
+                <button class="code-act" onclick="togglePaneWrap('compCodeBody', this)">WRAP</button>
+                <button class="code-act" onclick="togglePaneExpand('compCodePane', this)">EXPAND</button>
+                <button class="code-act" onclick="copyPaneBtn(this)">COPY</button>
+              </div>
+            </div>
+            <div class="code-body" id="compCodeBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GUIDE ==================== -->
+    <section class="view" id="view-guide">
+      <div class="split-doc">
+        <div class="doc-col">
+          <div class="eyebrow">02 / INTEGRATION GUIDE</div>
+          <h1 class="doc-h1" data-i18n="guideTitle">3 分钟快速接入</h1>
+          <p class="doc-p" data-i18n="guideSub">左侧点击任意步骤，右侧统一代码预览同步高亮对应行，支持 Native / Vue 3 / React 18+ 一键切换。</p>
+
+          <div class="guide-step active" id="gStep1" onclick="selectGuideStep(1)">
+            <div class="spec-h2" style="margin-bottom:6px;" data-i18n="gStep1">Step 01 · 安装适配器</div>
+            <p class="doc-p" style="margin-bottom:0;" data-i18n="gStep1Desc">根据宿主框架选择 <code>@rinova/devtools</code>、<code>@rinova/devtools-vue</code> 或 <code>@rinova/devtools-react</code>。</p>
+          </div>
+
+          <div class="guide-step" id="gStep2" onclick="selectGuideStep(2)">
+            <div class="spec-h2" style="margin-bottom:6px;" data-i18n="gStep2">Step 02 · 挂载并开启面板</div>
+            <p class="doc-p" style="margin-bottom:0;" data-i18n="gStep2Desc">在根组件挂载后，自动启用配置、网络、存储、日志、动作与设置 6 大内置面板。</p>
+          </div>
+        </div>
+
+        <div class="stage-col">
+          <div class="stage-bar">
+            <span>INTEGRATION CODE</span>
+            <span id="guideStepBadge" style="color:var(--accent-text);">STEP 01 · INSTALL</span>
+          </div>
+          <!-- UNIFIED CODE PREVIEW PANE (Full Height) -->
+          <div class="code-pane full-height" id="guideCodePane">
+            <div class="code-toolbar">
+              <div class="code-tabs" id="guideCodeTabs">
+                <button class="c-tab" data-fw="native" onclick="setGlobalFw('native')">Native</button>
+                <button class="c-tab active" data-fw="vue" onclick="setGlobalFw('vue')">Vue 3</button>
+                <button class="c-tab" data-fw="react" onclick="setGlobalFw('react')">React 18+</button>
+                <div class="slide-bar" id="guideCodeTabBar"></div>
+              </div>
+              <div class="code-tools">
+                <span class="code-file" id="guideCodeFile">App.vue</span>
+                <button class="code-act" onclick="togglePaneWrap('guideCodeBody', this)">WRAP</button>
+                <button class="code-act" onclick="copyPaneBtn(this)">COPY</button>
+              </div>
+            </div>
+            <div class="code-body" id="guideCodeBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SHOWCASE ==================== -->
+    <section class="view" id="view-showcase">
+      <div class="split-doc">
+        <div class="doc-col">
+          <div class="eyebrow">04 / SHOWCASE · NETWORK</div>
+          <h1 class="doc-h1" data-i18n="scTitle">接口排查与网络诊断</h1>
+          <p class="doc-p" data-i18n="scSub">点击下方业务按钮触发模拟请求，右侧粘性面板同步滑入捕获行与异常红条。</p>
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:340px;">
+            <button class="rdt-toggle is-pressed" onclick="pushNet('GET', '/api/orders/1024', 200, '44ms', false)" data-i18n="scBtnOk">触发 200 正常订单请求</button>
+            <button class="rdt-toggle" style="border-color:#EF4444; color:#EF4444;" onclick="pushNet('POST', '/api/checkout', 500, '142ms', true)" data-i18n="scBtnErr">触发 500 结算异常</button>
+          </div>
+        </div>
+        <div class="stage-col">
+          <div class="stage-bar"><span>LIVE DEVTOOLS · NETWORK</span><span style="color:#10B981;">● SYNC</span></div>
+          <div id="netFeed" style="flex:1; overflow:auto;">
+            <div class="net-row err"><span><strong>POST</strong> /api/checkout</span><span style="color:#EF4444;">500 · 142ms</span></div>
+            <div class="net-row"><span><strong>GET</strong> /api/orders/1024</span><span style="color:#10B981;">200 · 48ms</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ⌘K MODAL -->
+  <div class="cmd-bd" id="cmdBd" onclick="if(event.target===this) closeCmd()">
+    <div class="cmd-box">
+      <input class="cmd-in" id="cmdIn" placeholder="输入组件名（如 Toggle / Table）或动作..." />
+      <div class="cmd-it" onclick="closeCmd(); switchView('component'); jumpToComp('form','Toggle')"><span>Toggle · 锁存开关</span><span style="font-family:var(--font-mono); font-size:11px;">FORM</span></div>
+      <div class="cmd-it" onclick="closeCmd(); switchView('component'); jumpToComp('data','Table')"><span>Table · 数据表</span><span style="font-family:var(--font-mono); font-size:11px;">DATA</span></div>
+      <div class="cmd-it" onclick="closeCmd(); toggleLang()"><span>切换语言（中文 / English）</span><span style="font-family:var(--font-mono); font-size:11px;">I18N</span></div>
+      <div class="cmd-it" onclick="closeCmd(); toggleMode()"><span>切换深浅模式（Dark / Light）</span><span style="font-family:var(--font-mono); font-size:11px;">THEME</span></div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= I18N ================= */
+    let lang = 'zh';
+    const I18N = {
+      zh: {
+        navOverview: '总览', navGuide: '接入指南', navComp: '内置组件', navShowcase: '实战案例',
+        btnPanel: '体验面板', grpForm: '表单', grpData: '数据', grpLayout: '布局', grpOverlay: '浮层',
+        all34: 'INDEX 34', escHint: '按 ESC 收起 · 点击任意组件直达',
+        heroTitle: '面向业务的精密<br/>应用内调试控制台',
+        heroSub: '零第三方 UI 依赖、Shadow DOM 强隔离、小于 35KB gzip。一行代码接入 Native、Vue 3 与 React 18+，内置 4 位专属像素角色探针与 34 个原生组件。',
+        ctaStart: '3 分钟快速接入 →', ctaComp: '浏览 34 个组件', ctaPulse: '触发遥测脉冲 ✦',
+        squadTitle: '选择你的像素角色探针（点击互动并同步右侧代码）', coreSpecs: '核心规格',
+        specIso: 'Shadow DOM 零样式污染 · 严格 CSP 合规', specComp: '34 个内置组件 · 5 套内置主题 × 深浅正交',
+        toggleDesc: '工具栏与面板内的二态锁存开关。通过内嵌微拨动轨或底部 LED 状态灯槽，与一次性动作（Button）及表单偏好项（Switch）建立清晰边界。',
+        apiTitle: '01 · API 属性定义', propPressed: '受控开启状态，自动维护原生 <code>aria-pressed</code> 无障碍语义。',
+        propReadonly: 'S1 统一只读态：微凹底 + 1px 虚线外框 + 默认光标，可聚焦阅读但不可切换。',
+        propDisabled: '禁用态，整体 <code>opacity: 0.55</code>，开/关位置仍清晰可辨。',
+        boundaryTitle: '02 · 选用边界准则',
+        boundaryDo: '<strong style="color:var(--text);">使用 Toggle</strong>：工具栏中的状态锁存（保持日志、仅看异常、静音）。',
+        boundaryDont: '<strong style="color:var(--text);">避免误用</strong>：触发一次性动作请用 <code>Button</code>；设置页布尔开关请用 <code>Switch</code>。',
+        tLabel1: '录制请求', tLabel2: '仅看异常', ctrlLabel: '状态控制',
+        stageNote: '主导航：淡底+底线 · 二级标尺：跟随主题色瑞士实心印章',
+        guideTitle: '3 分钟快速接入', guideSub: '左侧点击任意步骤，右侧统一代码预览同步高亮对应行，支持 Native / Vue 3 / React 18+ 一键切换。',
+        gStep1: 'Step 01 · 安装适配器', gStep1Desc: '根据宿主框架选择 <code>@rinova/devtools</code>、<code>@rinova/devtools-vue</code> 或 <code>@rinova/devtools-react</code>。',
+        gStep2: 'Step 02 · 挂载并开启面板', gStep2Desc: '在根组件挂载后，自动启用配置、网络、存储、日志、动作与设置 6 大内置面板。',
+        scTitle: '接口排查与网络诊断', scSub: '点击下方业务按钮触发模拟请求，右侧粘性面板同步滑入捕获行与异常红条。',
+        scBtnOk: '触发 200 正常订单请求', scBtnErr: '触发 500 结算异常'
+      },
+      en: {
+        navOverview: 'Overview', navGuide: 'Guide', navComp: 'Components', navShowcase: 'Showcase',
+        btnPanel: 'Live Panel', grpForm: 'Form', grpData: 'Data', grpLayout: 'Layout', grpOverlay: 'Overlay',
+        all34: 'INDEX 34', escHint: 'Press ESC to close · Click any component',
+        heroTitle: 'Precision In-App<br/>Business DevTools',
+        heroSub: 'Zero UI dependencies, Shadow DOM isolated, < 35KB gzip. One-line setup for Native, Vue 3 & React 18+ with 4 pixel mascots and 34 primitives.',
+        ctaStart: '3-Min Quick Start →', ctaComp: 'Browse 34 Components', ctaPulse: 'Telemetry Pulse ✦',
+        squadTitle: 'Pick Your Pixel Mascot Probe (Click to Sync Code)', coreSpecs: 'Core Specs',
+        specIso: 'Shadow DOM isolation · Strict CSP compliant', specComp: '34 built-in components · 5 themes × Dark/Light',
+        toggleDesc: 'Two-state latched toggle for toolbars with an embedded micro-switch track or bottom LED bar, clearly distinct from Button and Switch.',
+        apiTitle: '01 · API Props', propPressed: 'Controlled pressed state, exposing native <code>aria-pressed</code>.',
+        propReadonly: 'S1 unified readonly: inset fill + 1px dashed border + default cursor.',
+        propDisabled: 'Disabled state with <code>opacity: 0.55</code> while keeping on/off legible.',
+        boundaryTitle: '02 · Usage Boundaries',
+        boundaryDo: '<strong style="color:var(--text);">Use Toggle</strong> for latched toolbar states (Preserve Log, Errors Only, Mute).',
+        boundaryDont: '<strong style="color:var(--text);">Avoid</strong> for one-shot actions (use <code>Button</code>) or settings rows (use <code>Switch</code>).',
+        tLabel1: 'Record', tLabel2: 'Errors Only', ctrlLabel: 'PROPS',
+        stageNote: 'Primary: Soft Rail · Secondary: Theme-Synced Swiss Stamp',
+        guideTitle: '3-Minute Quick Start', guideSub: 'Click any step on the left to sync and highlight lines in the unified preview pane.',
+        gStep1: 'Step 01 · Install Adapter', gStep1Desc: 'Pick <code>@rinova/devtools</code>, <code>@rinova/devtools-vue</code>, or <code>@rinova/devtools-react</code>.',
+        gStep2: 'Step 02 · Mount Instance', gStep2Desc: 'Mount at app root to enable Config, Network, Storage, Logs, Actions, and Settings panels.',
+        scTitle: 'Network Diagnostics Recipe', scSub: 'Trigger mock business requests on the left and inspect live capture on the right.',
+        scBtnOk: 'Send 200 Order Request', scBtnErr: 'Trigger 500 Checkout Error'
+      }
+    };
+
+    function applyI18n() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+      document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.innerHTML = dict[k]; });
+      renderMascotSquad();
+      requestAnimationFrame(() => {
+        moveBar('mainNav', 'mainNavBar', 'button.active');
+        moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+      });
+    }
+    function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; applyI18n(); }
+
+    /* ================= 4 AUTHENTIC MASCOTS ================= */
+    const MASCOTS = {
+      faye: {
+        name: 'Faye', roleZh: '默认 · 赛博少女', roleEn: 'Default · Cyber Girl', bubble: '◈', anim: 'anim-faye',
+        palette: { K:'#1d1f27', k:'#4a5060', M:'#c3c8d2', R:'#d9455c', r:'#ff758c', d:'#9e2a3b', S:'#fde4d8', s:'#efc2b1', B:'#2b2e38', W:'#e8ebf0', w:'#9aa3b2', G:'#d9b25a', X:'#ff3b3b', C:'#6ff3ff' },
+        rows: ['.....kkkkkk.....','...kkRRRRRRkk...','..kRRrrRRRRRRk..','.kRRrRRRRRRRRRk.','.kRRRRRRRRRRRdk.','kkRRRdRRRRdRRRkk','kMRRSSSSSSSSRRMk','kMRRSSSSSSSSRRMk','kkRRSSSSSSSSRdkk','..RRSSSSSSSSRd..','..dRRSSSSSSRRd..','..dRR.sSSs.RRd..','..BBBKKMMKKBBB..','.WWWWBBKKBBBGGG.','WWXwWBBBBWBBBGGB','WwXwBBBBWWBXBBBB'],
+        eyes: [[5,6,'#2b3346'],[6,6,'#2b3346'],[5,7,'#2b3346'],[6,7,'#8fb3d9'],[9,6,'#2b3346'],[10,6,'#2b3346'],[9,7,'#8fb3d9'],[10,7,'#2b3346']],
+        mouth: [[7,9,'#d9455c'],[8,9,'#d9455c']]
+      },
+      prince: {
+        name: 'Prince', roleZh: '持剑王子', roleEn: 'Sword Prince', bubble: '✦', anim: 'anim-prince',
+        palette: { O:'#1d1a26', H:'#8a4b2d', h:'#b8693f', S:'#f8cfa6', s:'#e3a882', R:'#e03a3a', r:'#a92626', W:'#ffffff', B:'#6f7889', P:'#3a6fe0', F:'#3b3f4c' },
+        rows: ['....OO.OO.OO....','...OhHOhHOhHO...','..OHHhHHHHhHHO..','..OHHHHHHHHHHO..','..OHSHHSSHHSHO..','..OSHHSSSSHHSO..','..OSSSSSSSSSSO..','..OSSSSSSSSSSO..','..OsSSSSSSSSsO..','...OSSSSSSSSO...','....OOSSSSOO....','...ORRRWWRRRO...','..OSrRRRRRRrSO..','...OBBBBBBBBO...','...OPPPOOPPPO...','...OFFFOOFFFO...'],
+        eyes: [[5,6,'#1d1a26'],[5,7,'#1d1a26'],[10,6,'#1d1a26'],[10,7,'#1d1a26']],
+        mouth: [[7,9,'#a8452f'],[8,9,'#a8452f']]
+      },
+      princess: {
+        name: 'Princess', roleZh: '皇冠公主', roleEn: 'Crown Princess', bubble: '♥', anim: 'anim-princess',
+        palette: { O:'#7a4a1e', G:'#f5c542', J:'#ff5c8a', Y:'#f7d348', y:'#fff3a6', d:'#d9a62a', S:'#ffe4d2', C:'#ffb3ba', L:'#3b2a1e', W:'#ffffff', P:'#f78fb3', p:'#e8689a', H:'#e5484d' },
+        rows: ['.....G.GG.G.....','....OGGJJGGO....','...OYYYYYYYYO...','..OYYyyYYYYYYO..','.OYYYYYYYYYYYYO.','.OYYSSSSSSSSYYO.','.OYLSSSSSSSSLYO.','.OYYSSSSSSSSYYO.','.OYYCSSSSSSCYYO.','.OyYOSSSSSSOYyO.','OYYYYOSSSSOYYYYO','OYdYOWPPPPWOYdYO','.OYOPPPHHPPPOYO.','.OYOPPPPPPPPOYO.','..OPPPPPPPPPPO..','.OPpPpPpPpPpPpO.'],
+        eyes: [[5,6,'#ffffff'],[6,6,'#3b2a1e'],[5,7,'#3b2a1e'],[6,7,'#3b2a1e'],[9,6,'#3b2a1e'],[10,6,'#ffffff'],[9,7,'#3b2a1e'],[10,7,'#3b2a1e']],
+        mouth: [[7,9,'#e8707e'],[8,9,'#e8707e']]
+      },
+      cat: {
+        name: 'Cat', roleZh: '招财橘猫', roleEn: 'Lucky Cat', bubble: '♪', anim: 'anim-cat',
+        palette: { O:'#1b1b1f', A:'#f08a2c', a:'#9a4a1e', W:'#ffffff', K:'#f5a3a8', N:'#f27fa0', C:'#ff8fb1' },
+        rows: ['..OO........OO..','..OKO......OKO..','..OKAOOOOOOAKO..','..OAAAaAAaAAAO..','.OAAAAaAAaAAAAO.','.OAAAAAWWAAAAAO.','.OAAAAWWWWAAAAO.','OOAAAAWWWWAAAAOO','.OACWWWNNWWWCAO.','OOAWWWWWWWWWWAOO','..OOWWWWWWWWOO..','..OAWWWWWWWWAO..','.OAaAWWWWWWAaAO.','..OAAWWWWWWAAAO.','..OAWWOWWOWWAAO.','.OOOOOOOOOOOOOO.'],
+        eyes: [[4,5,'#ffffff'],[5,5,'#1b1b1f'],[4,6,'#1b1b1f'],[5,6,'#1b1b1f'],[10,5,'#1b1b1f'],[11,5,'#ffffff'],[10,6,'#1b1b1f'],[11,6,'#1b1b1f']],
+        mouth: [[6,9,'#1b1b1f'],[7,10,'#1b1b1f'],[8,10,'#1b1b1f'],[9,9,'#1b1b1f']]
+      }
+    };
+
+    function buildMascotSvg(id, cls = 'm-svg') {
+      const m = MASCOTS[id]; let rects = '';
+      m.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch !== '.' && m.palette[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${m.palette[ch]}"/>`; } });
+      m.eyes.forEach(([x, y, c]) => { rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; });
+      m.mouth.forEach(([x, y, c]) => { rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; });
+      return `<svg class="${cls} ${m.anim}" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    let activeAvatar = 'faye';
+    let curFw = 'vue';
+    let curGuideStep = 1;
+
+    function renderLinesHtml(lines) {
+      return lines.map((l, i) =>
+        `<div class="code-line ${l.hl ? 'hl' : ''} ${l.flash ? 'flash' : ''}"><span class="cl-num">${i + 1}</span><span class="cl-text">${l.t}</span></div>`
+      ).join('');
+    }
+
+    function renderMascotSquad() {
+      document.getElementById('mascotSquad').innerHTML = Object.entries(MASCOTS).map(([id, m]) => `
+        <div class="mascot-card ${id === activeAvatar ? 'active' : ''}" id="mc-${id}" onclick="selectMascot('${id}')">
+          <div class="m-avatar-wrap"><span class="m-bubble">${m.bubble}</span>${buildMascotSvg(id, 'm-svg')}</div>
+          <div class="m-ground"></div>
+          <div class="m-name">${m.name}</div>
+          <div class="m-role">${lang === 'zh' ? m.roleZh : m.roleEn}</div>
+        </div>
+      `).join('');
+      renderHeroMascot(false);
+    }
+
+    function selectMascot(id) {
+      activeAvatar = id;
+      document.querySelectorAll('.mascot-card').forEach(c => { c.classList.toggle('active', c.id === 'mc-' + id); c.classList.remove('reacting'); });
+      const card = document.getElementById('mc-' + id); void card.offsetWidth; card.classList.add('reacting');
+      renderHeroMascot(true); triggerTelemetry();
+    }
+
+    function renderHeroMascot(flash = false) {
+      const m = MASCOTS[activeAvatar];
+      document.getElementById('heroMascotSlot').innerHTML = buildMascotSvg(activeAvatar, 'hero-svg' + (flash ? ' swapping' : ''));
+      document.getElementById('heroAvatarBadge').textContent = `AVATAR: ${m.name.toUpperCase()} · ONLINE`;
+      document.getElementById('heroCaption').innerHTML = `<strong style="color:var(--text);">${m.name}</strong> · ${lang === 'zh' ? m.roleZh : m.roleEn}`;
+      renderOverviewCode(flash);
+    }
+
+    function renderOverviewCode(flash = false) {
+      document.getElementById('ovCodeFile').textContent = { native: 'main.ts', vue: 'App.vue', react: 'App.tsx' }[curFw];
+      let lines = [];
+      if (curFw === 'vue') {
+        lines = [
+          { t: `<span class="t-punc">&lt;</span><span class="t-tag">script</span> <span class="t-attr">setup</span> <span class="t-attr">lang</span>=<span class="t-str">"ts"</span><span class="t-punc">&gt;</span>` },
+          { t: `<span class="t-kw">import</span> { RinovaDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-vue'</span>` },
+          { t: `<span class="t-punc">&lt;/</span><span class="t-tag">script</span><span class="t-punc">&gt;</span>` },
+          { t: `` },
+          { t: `<span class="t-punc">&lt;</span><span class="t-tag">template</span><span class="t-punc">&gt;</span>` },
+          { t: `  <span class="t-punc">&lt;</span><span class="t-tag">RinovaDevTools</span> <span class="t-attr">title</span>=<span class="t-str">"Order Console"</span> <span class="t-attr">avatar</span>=<span class="t-str">"${activeAvatar}"</span> <span class="t-punc">/&gt;</span>`, hl: true, flash },
+          { t: `<span class="t-punc">&lt;/</span><span class="t-tag">template</span><span class="t-punc">&gt;</span>` }
+        ];
+      } else if (curFw === 'react') {
+        lines = [
+          { t: `<span class="t-kw">import</span> { RinovaDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-react'</span>` },
+          { t: `` },
+          { t: `<span class="t-kw">export function</span> <span class="t-fn">App</span>() {` },
+          { t: `  <span class="t-kw">return</span> <span class="t-punc">&lt;</span><span class="t-tag">RinovaDevTools</span> <span class="t-attr">title</span>=<span class="t-str">"Order Console"</span> <span class="t-attr">avatar</span>=<span class="t-str">"${activeAvatar}"</span> <span class="t-punc">/&gt;</span>`, hl: true, flash },
+          { t: `}` }
+        ];
+      } else {
+        lines = [
+          { t: `<span class="t-kw">import</span> { createDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools'</span>` },
+          { t: `` },
+          { t: `<span class="t-fn">createDevTools</span>({` },
+          { t: `  title: <span class="t-str">'Order Console'</span>,` },
+          { t: `  avatar: <span class="t-str">'${activeAvatar}'</span>, <span class="t-cm">// faye | prince | princess | cat</span>`, hl: true, flash },
+          { t: `})` }
+        ];
+      }
+      document.getElementById('ovCodeBody').innerHTML = renderLinesHtml(lines);
+    }
+
+    function renderGuideCode(flash = false) {
+      document.getElementById('guideCodeFile').textContent = { native: 'main.ts', vue: 'App.vue', react: 'App.tsx' }[curFw];
+      const pkg = { native: '@rinova/devtools', vue: '@rinova/devtools-vue', react: '@rinova/devtools-react' }[curFw];
+      let lines = [
+        { t: `<span class="t-cm"># Step 01 · 安装对应框架适配器</span>` },
+        { t: `<span class="t-fn">pnpm</span> add <span class="t-str">${pkg}</span>`, hl: curGuideStep === 1, flash: flash && curGuideStep === 1 },
+        { t: `` },
+        { t: `<span class="t-cm">// Step 02 · 在根应用挂载 DevTools</span>` }
+      ];
+      if (curFw === 'vue') {
+        lines.push(
+          { t: `<span class="t-kw">import</span> { RinovaDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-vue'</span>` },
+          { t: `` },
+          { t: `<span class="t-punc">&lt;</span><span class="t-tag">RinovaDevTools</span> <span class="t-attr">title</span>=<span class="t-str">"Order Admin"</span> <span class="t-attr">avatar</span>=<span class="t-str">"${activeAvatar}"</span> <span class="t-punc">/&gt;</span>`, hl: curGuideStep === 2, flash: flash && curGuideStep === 2 }
+        );
+      } else if (curFw === 'react') {
+        lines.push(
+          { t: `<span class="t-kw">import</span> { RinovaDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-react'</span>` },
+          { t: `` },
+          { t: `<span class="t-kw">export default function</span> <span class="t-fn">App</span>() {` },
+          { t: `  <span class="t-kw">return</span> <span class="t-punc">&lt;</span><span class="t-tag">RinovaDevTools</span> <span class="t-attr">title</span>=<span class="t-str">"Order Admin"</span> <span class="t-attr">avatar</span>=<span class="t-str">"${activeAvatar}"</span> <span class="t-punc">/&gt;</span>`, hl: curGuideStep === 2, flash: flash && curGuideStep === 2 },
+          { t: `}` }
+        );
+      } else {
+        lines.push(
+          { t: `<span class="t-kw">import</span> { createDevTools } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools'</span>` },
+          { t: `` },
+          { t: `<span class="t-fn">createDevTools</span>({ title: <span class="t-str">'Order Admin'</span>, avatar: <span class="t-str">'${activeAvatar}'</span> })`, hl: curGuideStep === 2, flash: flash && curGuideStep === 2 }
+        );
+      }
+      document.getElementById('guideCodeBody').innerHTML = renderLinesHtml(lines);
+    }
+
+    function selectGuideStep(step) {
+      curGuideStep = step;
+      document.getElementById('gStep1').classList.toggle('active', step === 1);
+      document.getElementById('gStep2').classList.toggle('active', step === 2);
+      document.getElementById('guideStepBadge').textContent = step === 1 ? 'STEP 01 · INSTALL' : 'STEP 02 · MOUNT';
+      renderGuideCode(true);
+    }
+
+    function triggerTelemetry() { const r = document.getElementById('radarWrap'); r.classList.remove('pulsing'); void r.offsetWidth; r.classList.add('pulsing'); }
+
+    /* ================= 34 COMPONENTS + THEME-SYNCED SWISS STAMP RULER ================= */
+    const GROUPS = {
+      form: { label: '表单控件 (15)', items: ['Button','Input','Textarea','Tag','Segmented','Switch','Toggle','Checkbox','Radio','CheckboxGroup','RadioGroup','Select','MultiSelect','DatePicker','Field'] },
+      data: { label: '数据展示 (6)', items: ['Table','JsonView','KeyValue','CodeEditor','Tabs','Empty'] },
+      layout: { label: '布局 (9)', items: ['Toolbar','StatusBar','TitleBar','WindowControls','SideNav','Section','ScrollArea','Splitter','Grid'] },
+      overlay: { label: '浮层 (4)', items: ['Tooltip','Popover','ContextMenu','Dialog'] }
+    };
+
+    let curGroup = 'form', curComp = 'Toggle';
+    const propsState = { pressed: true, readonly: false, disabled: false };
+
+    function moveBar(containerId, barId, activeSelector) {
+      const wrap = document.getElementById(containerId), bar = document.getElementById(barId);
+      if (!wrap || !bar) return;
+      const act = wrap.querySelector(activeSelector);
+      if (!act) return;
+      bar.style.width = act.offsetWidth + 'px';
+      bar.style.transform = `translateX(${act.offsetLeft}px)`;
+    }
+
+    function syncAllCodeTabBars() {
+      moveBar('ovCodeTabs', 'ovCodeTabBar', '.c-tab.active');
+      moveBar('compCodeTabs', 'compCodeTabBar', '.c-tab.active');
+      moveBar('guideCodeTabs', 'guideCodeTabBar', '.c-tab.active');
+    }
+
+    function setGlobalFw(fw) {
+      curFw = fw;
+      ['ovCodeTabs', 'compCodeTabs', 'guideCodeTabs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.querySelectorAll('.c-tab').forEach(b => b.classList.toggle('active', b.dataset.fw === fw));
+      });
+      syncAllCodeTabBars();
+      renderOverviewCode(false);
+      renderCompCode(false);
+      renderGuideCode(false);
+    }
+
+    function moveSwissStamp(instant = false) {
+      const track = document.getElementById('compTrack');
+      const stamp = document.getElementById('swissStamp');
+      const act = track.querySelector('.c-pill.active');
+      if (!stamp || !act) return;
+      if (instant) stamp.style.transition = 'none';
+      stamp.style.width = act.offsetWidth + 'px';
+      stamp.style.transform = `translateX(${act.offsetLeft}px)`;
+      if (instant) { void stamp.offsetWidth; stamp.style.transition = ''; }
+    }
+
+    function renderCompTrack(instant = false) {
+      const track = document.getElementById('compTrack');
+      track.querySelectorAll('.c-pill').forEach(el => el.remove());
+      GROUPS[curGroup].items.forEach(name => {
+        const btn = document.createElement('button');
+        btn.className = 'c-pill' + (name === curComp ? ' active' : '');
+        btn.textContent = name;
+        btn.onclick = () => pickComp(name);
+        track.appendChild(btn);
+      });
+      requestAnimationFrame(() => moveSwissStamp(instant));
+    }
+
+    function renderMatrix(filter = '') {
+      const q = filter.trim().toLowerCase();
+      document.getElementById('matrixGrid').innerHTML = Object.entries(GROUPS).map(([gk, g]) => {
+        const filtered = g.items.filter(n => n.toLowerCase().includes(q));
+        return `<div class="matrix-col"><div class="matrix-col-title">${g.label}</div><div class="matrix-links">${
+          filtered.map(n => `<button class="m-link ${n === curComp ? 'active' : ''}" onclick="jumpToComp('${gk}','${n}')">${n}</button>`).join('')
+        }</div></div>`;
+      }).join('');
+    }
+
+    function selectGroup(gk, btn) {
+      curGroup = gk;
+      document.querySelectorAll('#groupTabs .g-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+      if (!GROUPS[gk].items.includes(curComp)) curComp = GROUPS[gk].items[0];
+      renderCompTrack(true);
+      updateCompDoc();
+    }
+
+    function pickComp(name) {
+      if (curComp === name) return;
+      curComp = name;
+      document.querySelectorAll('#compTrack .c-pill').forEach(b => b.classList.toggle('active', b.textContent === name));
+      moveSwissStamp(false);
+      renderMatrix(document.getElementById('matrixSearch').value);
+      updateCompDoc();
+    }
+
+    function jumpToComp(gk, name) {
+      const groupChanged = curGroup !== gk;
+      curGroup = gk; curComp = name;
+      document.querySelectorAll('#groupTabs .g-tab').forEach((b, i) => b.classList.toggle('active', Object.keys(GROUPS)[i] === gk));
+      moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+      renderCompTrack(groupChanged);
+      renderMatrix();
+      updateCompDoc();
+      closeMatrix();
+    }
+
+    function updateCompDoc() {
+      const col = document.getElementById('docCol');
+      col.classList.remove('doc-settle'); void col.offsetWidth; col.classList.add('doc-settle');
+      document.getElementById('compEyebrow').textContent = `03 / ${GROUPS[curGroup].label.split(' ')[0]} · Rdt${curComp}`;
+      document.getElementById('compHeading').textContent = curComp === 'Toggle' ? (lang === 'zh' ? 'Toggle 锁存开关' : 'Toggle') : curComp;
+      renderCompCode(false);
+    }
+
+    function toggleMatrix() {
+      const open = document.getElementById('matrixDrawer').classList.toggle('open');
+      document.getElementById('matrixToggle').classList.toggle('open', open);
+      if (open) setTimeout(() => document.getElementById('matrixSearch').focus(), 80);
+    }
+    function closeMatrix() { document.getElementById('matrixDrawer').classList.remove('open'); document.getElementById('matrixToggle').classList.remove('open'); }
+    function filterMatrix(val) { renderMatrix(val); }
+
+    function renderCompCode(flashProp = false) {
+      const { pressed, readonly, disabled } = propsState;
+      document.getElementById('compCodeFile').textContent = { native:`${curComp}Demo.ts`, vue:`${curComp}Demo.vue`, react:`${curComp}Demo.tsx` }[curFw];
+      let lines = [];
+      if (curFw === 'vue') {
+        const attrs = [`<span class="t-attr">v-model:pressed</span>=<span class="t-str">"recording"</span>`, readonly ? `<span class="t-attr">readonly</span>` : '', disabled ? `<span class="t-attr">disabled</span>` : ''].filter(Boolean).join(' ');
+        lines = [
+          { t: `<span class="t-punc">&lt;</span><span class="t-tag">script</span> <span class="t-attr">setup</span> <span class="t-attr">lang</span>=<span class="t-str">"ts"</span><span class="t-punc">&gt;</span>` },
+          { t: `<span class="t-kw">import</span> { ref } <span class="t-kw">from</span> <span class="t-str">'vue'</span>` },
+          { t: `<span class="t-kw">import</span> { Rdt${curComp} } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-vue'</span>` },
+          { t: `<span class="t-kw">const</span> recording = <span class="t-fn">ref</span>(<span class="t-kw">${pressed}</span>)`, hl: flashProp === 'pressed', flash: flashProp === 'pressed' },
+          { t: `<span class="t-punc">&lt;/</span><span class="t-tag">script</span><span class="t-punc">&gt;</span>` },
+          { t: `` },
+          { t: `<span class="t-punc">&lt;</span><span class="t-tag">template</span><span class="t-punc">&gt;</span>` },
+          { t: `  <span class="t-punc">&lt;</span><span class="t-tag">Rdt${curComp}</span> ${attrs}<span class="t-punc">&gt;</span>录制请求<span class="t-punc">&lt;/</span><span class="t-tag">Rdt${curComp}</span><span class="t-punc">&gt;</span>`, hl: true, flash: !!flashProp },
+          { t: `<span class="t-punc">&lt;/</span><span class="t-tag">template</span><span class="t-punc">&gt;</span>` }
+        ];
+      } else if (curFw === 'react') {
+        const attrs = [`<span class="t-attr">pressed</span>={<span class="t-kw">${pressed}</span>}`, readonly ? `<span class="t-attr">readonly</span>` : '', disabled ? `<span class="t-attr">disabled</span>` : ''].filter(Boolean).join(' ');
+        lines = [
+          { t: `<span class="t-kw">import</span> { Rdt${curComp} } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools-react'</span>` },
+          { t: `` },
+          { t: `<span class="t-kw">export function</span> <span class="t-fn">Demo</span>() {` },
+          { t: `  <span class="t-kw">return</span> <span class="t-punc">&lt;</span><span class="t-tag">Rdt${curComp}</span> ${attrs}<span class="t-punc">&gt;</span>录制请求<span class="t-punc">&lt;/</span><span class="t-tag">Rdt${curComp}</span><span class="t-punc">&gt;</span>`, hl: true, flash: !!flashProp },
+          { t: `}` }
+        ];
+      } else {
+        lines = [
+          { t: `<span class="t-kw">import</span> { ${curComp} } <span class="t-kw">from</span> <span class="t-str">'@rinova/devtools'</span>` },
+          { t: `<span class="t-kw">const</span> el = <span class="t-kw">new</span> <span class="t-fn">${curComp}</span>({` },
+          { t: `  label: <span class="t-str">'录制请求'</span>, pressed: <span class="t-kw">${pressed}</span>, readonly: <span class="t-kw">${readonly}</span>, disabled: <span class="t-kw">${disabled}</span>`, hl: true, flash: !!flashProp },
+          { t: `})` }
+        ];
+      }
+      document.getElementById('compCodeBody').innerHTML = renderLinesHtml(lines);
+    }
+
+    function syncPropLabels() {
+      document.getElementById('ctrlPressed').textContent = propsState.pressed ? 'pressed ✓' : 'pressed';
+      document.getElementById('ctrlReadonly').textContent = propsState.readonly ? 'readonly ✓' : 'readonly';
+      document.getElementById('ctrlDisabled').textContent = propsState.disabled ? 'disabled ✓' : 'disabled';
+    }
+
+    function toggleCtrl(prop) {
+      propsState[prop] = !propsState[prop];
+      document.getElementById('ctrl' + prop[0].toUpperCase() + prop.slice(1)).classList.toggle('active', propsState[prop]);
+      syncPropLabels();
+      ['t1','t2','t3'].forEach(id => { if (prop === 'pressed' && id === 't2') return; document.getElementById(id).classList.toggle('is-' + prop, propsState[prop]); });
+      const activeList = Object.entries(propsState).filter(([,v]) => v).map(([k]) => k.toUpperCase());
+      document.getElementById('stageStatus').textContent = 'STATE: ' + (activeList.join(' · ') || 'DEFAULT');
+      renderCompCode(prop);
+    }
+
+    function resetCtrl() {
+      propsState.pressed = true; propsState.readonly = false; propsState.disabled = false;
+      document.getElementById('ctrlPressed').classList.add('active');
+      document.getElementById('ctrlReadonly').classList.remove('active');
+      document.getElementById('ctrlDisabled').classList.remove('active');
+      syncPropLabels();
+      ['t1','t2','t3'].forEach(id => { const el = document.getElementById(id); el.classList.remove('is-readonly','is-disabled'); el.classList.toggle('is-pressed', id !== 't2'); });
+      document.getElementById('stageStatus').textContent = 'STATE: PRESSED';
+      renderCompCode('pressed');
+    }
+
+    function clickT(el) { if (!el.classList.contains('is-readonly') && !el.classList.contains('is-disabled')) el.classList.toggle('is-pressed'); }
+
+    /* Unified Code Pane Helpers */
+    function togglePaneWrap(bodyId, btn) {
+      const wrapped = document.getElementById(bodyId).classList.toggle('wrap');
+      btn.classList.toggle('active', wrapped);
+    }
+    function togglePaneExpand(paneId, btn) {
+      const expanded = document.getElementById(paneId).classList.toggle('expanded');
+      btn.textContent = expanded ? 'COMPACT' : 'EXPAND';
+      btn.classList.toggle('active', expanded);
+    }
+    function copyPaneBtn(btn) {
+      btn.classList.add('copied'); btn.textContent = '✓ COPIED';
+      setTimeout(() => { btn.classList.remove('copied'); btn.textContent = 'COPY'; }, 1300);
+    }
+
+    function switchView(v) {
+      closeMatrix();
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+      document.getElementById('compNavShell').style.display = v === 'component' ? 'block' : 'none';
+      requestAnimationFrame(() => {
+        moveBar('mainNav', 'mainNavBar', 'button.active');
+        syncAllCodeTabBars();
+        if (v === 'component') {
+          moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+          moveSwissStamp(true);
+        }
+      });
+    }
+
+    function setTheme(t, btn) {
+      document.documentElement.setAttribute('data-theme', t);
+      btn.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function toggleMode() {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-mode', next);
+      document.getElementById('modeBtn').textContent = next.toUpperCase();
+    }
+    function pushNet(m, u, s, ms, err) {
+      const row = document.createElement('div'); row.className = 'net-row new-in' + (err ? ' err' : '');
+      row.innerHTML = `<span><strong>${m}</strong> ${u}</span><span style="color:${err ? '#EF4444' : '#10B981'}">${s} · ${ms}</span>`;
+      document.getElementById('netFeed').prepend(row);
+    }
+    function openCmd() { document.getElementById('cmdBd').classList.add('open'); setTimeout(() => document.getElementById('cmdIn').focus(), 40); }
+    function closeCmd() { document.getElementById('cmdBd').classList.remove('open'); }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('cmdBd').classList.contains('open') ? closeCmd() : openCmd(); }
+      else if (e.key === 'Escape') { closeCmd(); closeMatrix(); }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMascotSquad();
+      renderCompTrack(true);
+      renderMatrix();
+      renderCompCode(false);
+      renderGuideCode(false);
+      applyI18n();
+      moveBar('mainNav', 'mainNavBar', 'button.active');
+      moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+      syncAllCodeTabBars();
+    });
+    window.addEventListener('resize', () => {
+      moveBar('mainNav', 'mainNavBar', 'button.active');
+      moveBar('groupTabs', 'groupTabBar', '.g-tab.active');
+      moveSwissStamp(true);
+      syncAllCodeTabBars();
+    });
+  </script>
+</body>
+</html>

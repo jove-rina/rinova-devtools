@@ -138,7 +138,7 @@ describe('详情体区块直接使用 CodeEditor 格式化展示', () => {
     await mountNet('m3-plain', [{ url: '/api/plain', responseBody: 'plain text' }])
     click(netRows()[0])
     clickTab('response')
-    expect(q('.rdt-detail .rdt-json-view')).toBeNull()
+    expect(shadow().querySelector('.rdt-detail .rdt-json-view')).toBeNull()
     expect(codeOf(q('.rdt-net-code-editor'))).toBe('plain text')
   })
 

@@ -2,9 +2,12 @@ import '@rinova/devtools-styles'
 import './styles/playground.css'
 
 import { initDevtoolsHost } from './devtools-host'
+import { initIntroMotion } from './intro-motion'
+import { renderApiDocPage } from './pages/api-doc'
 import { renderComponentDocPage } from './pages/component-doc'
 import { renderGuidePage } from './pages/guide'
 import { renderOverviewPage } from './pages/overview'
+import { renderPluginsPage } from './pages/plugins'
 import { renderRecipePage } from './pages/recipe'
 import {
   closeMatrixDrawer,
@@ -38,7 +41,9 @@ initGlobalSearchShortcut()
 
 const shell = createSwissShell()
 const viewsHost = el('main', { className: 'views-host' })
-appRoot.replaceChildren(shell.topbar, shell.compRuler, viewsHost)
+const appContent = el('div', { className: 'app-content' }, [shell.topbar, shell.compRuler, shell.subRuler, viewsHost])
+appRoot.replaceChildren(appContent)
+initIntroMotion(appRoot, appContent)
 
 function renderView(animateSectionEnter: boolean, heroStagger: boolean, componentSettle: boolean): void {
   disposeActiveView()
@@ -52,6 +57,10 @@ function renderView(animateSectionEnter: boolean, heroStagger: boolean, componen
     viewEl = renderRecipePage(activeDisposers)
   } else if (s.route.section === 'components') {
     viewEl = renderComponentDocPage(activeDisposers, componentSettle)
+  } else if (s.route.section === 'plugins') {
+    viewEl = renderPluginsPage(activeDisposers, componentSettle)
+  } else if (s.route.section === 'api') {
+    viewEl = renderApiDocPage(activeDisposers, componentSettle)
   } else {
     viewEl = renderOverviewPage(activeDisposers, heroStagger)
   }
@@ -71,12 +80,14 @@ subscribeState((next, changed) => {
     closeSearchModal()
     closeMatrixDrawer()
     const sectionChanged = lastRenderedSection !== next.route.section
-    const compChanged = !sectionChanged && next.route.section === 'components'
+    const itemChanged =
+      !sectionChanged &&
+      (next.route.section === 'components' || next.route.section === 'plugins' || next.route.section === 'api')
     shell.sync(sectionChanged)
     renderView(
       sectionChanged,
       next.route.section === 'overview' && sectionChanged,
-      compChanged
+      itemChanged
     )
     return
   }

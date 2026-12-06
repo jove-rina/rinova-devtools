@@ -114,7 +114,7 @@ it('covers official React wrappers with props, slots and events', () => {
   expect(switchEvents).toContain(false)
 })
 
-it('Table 无齿轮按钮，右键与表头 Shift+F10 随 React 包装透传，columnSettings=false 关闭全部入口', () => {
+it('Table 表头可见列设置按钮、右键与表头 Shift+F10 随 React 包装透传，columnSettings=false 关闭全部入口', () => {
   const columns = [{ key: 'a', title: 'A', sortable: true }, { key: 'b', title: 'B' }]
   const rows = [{ id: 1, a: 1, b: 2 }]
   const node = render(
@@ -129,7 +129,8 @@ it('Table 无齿轮按钮，右键与表头 Shift+F10 随 React 包装透传，c
   ;(enabled as HTMLElement & { getClientRects(): DOMRectList }).getClientRects = () => [new DOMRect(0, 0, 200, 60)] as unknown as DOMRectList
   const menu = () => node.querySelector<HTMLElement>('.rdt-table__column-menu')
   const escape = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }))
-  expect(node.querySelector('.rdt-table__settings, button[aria-label="列设置"]')).toBeNull()
+  expect(enabled.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(false)
+  expect(off.querySelector<HTMLButtonElement>('.rdt-table__settings-btn[aria-label="列设置"]')?.hidden).toBe(true)
   // 右键入口
   const contextOpen = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })
   act(() => { enabled.querySelector('th[data-key="b"]')!.dispatchEvent(contextOpen) })

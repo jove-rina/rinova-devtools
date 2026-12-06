@@ -118,15 +118,25 @@ function position(rect: DOMRect, content: HTMLElement, options: PopupOptions, vi
     right: x + width - rect.right - offset
   }
   const maxWidth = Math.min(width, options.maxWidth ?? width)
-  content.style.maxWidth = `${maxWidth}px`
-  content.style.minWidth = options.matchAnchorWidth ? `${Math.min(maxWidth, rect.width)}px` : ''
-  const naturalHeight = Math.max(content.offsetHeight, content.scrollHeight + content.offsetHeight - content.clientHeight)
   const preferred = options.placement === 'auto'
     ? (Object.keys(room) as Array<keyof typeof room>).reduce((a, b) => room[a] >= room[b] ? a : b)
     : options.placement ?? 'bottom'
+  const isHorizontalPreferred = preferred === 'left' || preferred === 'right'
+  // Allow wrappable cards (e.g. Popover) to wrap inside available horizontal room when enough readable width exists.
+  const measureMaxWidth = isHorizontalPreferred && room[preferred] >= 160
+    ? Math.min(maxWidth, room[preferred])
+    : maxWidth
+  content.style.maxWidth = `${measureMaxWidth}px`
+  content.style.minWidth = options.matchAnchorWidth ? `${Math.min(maxWidth, rect.width)}px` : ''
+  const naturalHeight = Math.max(content.offsetHeight, content.scrollHeight + content.offsetHeight - content.clientHeight)
   const fits = preferred === 'top' || preferred === 'bottom' ? naturalHeight : content.offsetWidth
   const side = room[preferred] < fits && room[opposite[preferred]] > room[preferred]
     ? opposite[preferred] : preferred
+  if (side === 'left' || side === 'right') {
+    content.style.maxWidth = `${Math.max(0, Math.min(maxWidth, room[side]))}px`
+  } else {
+    content.style.maxWidth = `${maxWidth}px`
+  }
   content.style.maxHeight = `${side === 'top' || side === 'bottom' ? Math.max(0, Math.min(height, room[side])) : height}px`
   const popupWidth = content.offsetWidth
   const popupHeight = content.offsetHeight

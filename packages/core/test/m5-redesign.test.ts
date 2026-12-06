@@ -53,6 +53,7 @@ describe('M5 Design Tokens v2 与全样式零硬编码审计', () => {
       '--rdt-resize-origin-y',
       '--rdt-table-head-h',
       '--rdt-mascot-amp',
+      '--rdt-mascot-size',
       '--rdt-kv-cols',
       '--rdt-split-first',
       '--rdt-split-second'

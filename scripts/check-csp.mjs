@@ -74,8 +74,7 @@ import('./core.js').then(({ createDevtools }) => {
       {
         id: 'csp-emerald',
         label: 'CSP Emerald',
-        base: 'dark',
-        tokens: { '--rdt-accent': '#10b981' }
+        dark: { '--rdt-accent': '#10b981' }
       }
     ],
     theme: 'csp-emerald',

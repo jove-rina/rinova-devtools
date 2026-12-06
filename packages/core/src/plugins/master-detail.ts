@@ -53,6 +53,8 @@ export interface MasterDetail {
   relayout(): void
   /** 窄屏替换形态打开详情后，把焦点交给顶栏「返回」控件 */
   focusBack(): void
+  /** 更新详情区域的无障碍标签（语言切换时同步） */
+  setDetailLabel(label: string): void
   /** 把 Escape 监听挂到插件根（含工具栏、页签与详情），焦点在其中任一处都能先关详情 */
   bindEscape(scope: HTMLElement): void
   dispose(): void
@@ -235,6 +237,9 @@ export function createMasterDetail(options: MasterDetailOptions): MasterDetail {
     focusBack() {
       const target = back?.el ?? bar.querySelector<HTMLElement>('[data-detail-close]') ?? bar.querySelector<HTMLElement>('button')
       target?.focus({ preventScroll: true })
+    },
+    setDetailLabel(label: string) {
+      detail.setAttribute('aria-label', label)
     },
     bindEscape(scope) {
       escapeScope.removeEventListener('keydown', onKeydown)

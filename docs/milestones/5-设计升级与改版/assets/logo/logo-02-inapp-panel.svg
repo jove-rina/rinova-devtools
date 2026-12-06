@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Proposal 2: Embedded In-App DevTools Panel -->
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#0F172A"/>
+  <!-- Host App Window Frame -->
+  <rect x="12" y="14" width="40" height="36" rx="6" stroke="#475569" stroke-width="2.5"/>
+  <!-- Window Top Bar Divider -->
+  <path d="M12 23H52" stroke="#475569" stroke-width="2"/>
+  <circle cx="17.5" cy="18.5" r="1.5" fill="#64748B"/>
+  <circle cx="22.5" cy="18.5" r="1.5" fill="#64748B"/>
+  <!-- Docked DevTools Highlight Drawer (Built Right Into Your App) -->
+  <rect x="29" y="23" width="23" height="27" rx="4" fill="#2563EB"/>
+  <!-- Crisp Terminal Prompt Inside Panel -->
+  <path d="M35.5 32.5L40 36.5L35.5 40.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="42" y1="40.5" x2="46.5" y2="40.5" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

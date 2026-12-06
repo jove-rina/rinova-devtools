@@ -26,17 +26,17 @@ createDevtools({
   themeMode: '${mode}'
 }).mount()`,
       vue: `<script setup lang="ts">
-import { RinovaDevTools } from '@rinova/devtools-vue'
+import { RinovaDevtools } from '@rinova/devtools-vue'
 </script>
 
 <template>
-  <RinovaDevTools title="Order Console" avatar="${avatar}" theme="${theme}" />
+  <RinovaDevtools :options="{ appName: 'Order Console', avatar: '${avatar}', theme: '${theme}', themeMode: '${mode}' }" />
 </template>`,
-      react: `import { RinovaDevTools } from '@rinova/devtools-react'
+      react: `import { RinovaDevtools } from '@rinova/devtools-react'
 
 export function App() {
   return (
-    <RinovaDevTools title="Order Console" avatar="${avatar}" theme="${theme}" />
+    <RinovaDevtools appName="Order Console" avatar="${avatar}" theme="${theme}" themeMode="${mode}" />
   )
 }`
     },
@@ -104,7 +104,7 @@ export function renderOverviewPage(disposers: Array<() => void>, heroStagger = f
       if (avatar === 'bot' || avatar === 'faye') inst?.enter()
       else inst?.react(m.reaction)
     }
-    heroBadge.textContent = `AVATAR: ${m.name.toUpperCase()} · ONLINE`
+    heroBadge.textContent = `${uiText('stageAvatarPrefix')}: ${m.name.toUpperCase()} · ${uiText('stageOnlineLabel')}`
     const roleLabel = isEn ? m.roleEn : m.roleZh
     heroCaption.replaceChildren(
       el('strong', { style: 'color:var(--text);', text: m.name }),
@@ -198,7 +198,7 @@ export function renderOverviewPage(disposers: Array<() => void>, heroStagger = f
   disposers.push(offSub)
 
   const docCol = el('div', { className: 'doc-col' }, [
-    el('div', { className: 'eyebrow stagger s1', text: '01 / OVERVIEW · @rinova/devtools M5' }),
+    el('div', { className: 'eyebrow stagger s1', text: uiText('ovEyebrow') }),
     heroTitle,
     heroSub,
     el('div', { className: 'ov-actions stagger s3' }, [
@@ -229,15 +229,15 @@ export function renderOverviewPage(disposers: Array<() => void>, heroStagger = f
       el('div', { className: 'spec-h2', text: uiText('coreSpecs') }),
       el('div', { className: 'prop-list' }, [
         el('div', { className: 'prop-row' }, [
-          el('div', { className: 'prop-name', text: 'Adapters' }),
+          el('div', { className: 'prop-name', text: uiText('specAdaptersLabel') }),
           el('div', { className: 'prop-desc', text: 'Native DOM · Vue 3 · React 18+' })
         ]),
         el('div', { className: 'prop-row' }, [
-          el('div', { className: 'prop-name', text: 'Isolation' }),
+          el('div', { className: 'prop-name', text: uiText('specIsolationLabel') }),
           el('div', { className: 'prop-desc', text: uiText('specIso') })
         ]),
         el('div', { className: 'prop-row' }, [
-          el('div', { className: 'prop-name', text: 'Components' }),
+          el('div', { className: 'prop-name', text: uiText('specComponentsLabel') }),
           el('div', { className: 'prop-desc', text: uiText('specComp') })
         ])
       ])
@@ -246,7 +246,7 @@ export function renderOverviewPage(disposers: Array<() => void>, heroStagger = f
 
   const stageCol = el('div', { className: 'stage-col' }, [
     el('div', { className: 'stage-bar' }, [
-      el('span', { text: 'LIVE MASCOT TELEMETRY' }),
+      el('span', { text: uiText('stageMascotTelemetry') }),
       heroBadge
     ]),
     el('div', { className: 'hero-mascot-stage' }, [

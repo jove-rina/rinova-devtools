@@ -21,7 +21,7 @@ export function renderComponentDocPage(
   const controlsLeft = el('div', { className: 'stage-ctrl-left' })
   const eventBadge = el('span', {
     className: 'stage-bar__badge',
-    text: isEn ? 'SIZE: SYNCED' : 'STATE: READY'
+    text: uiText('stageStateReady')
   })
 
   const codePane = createCodePane({
@@ -55,13 +55,14 @@ export function renderComponentDocPage(
     disposeLiveDemo()
     stageMount.innerHTML = ''
     controlsLeft.replaceChildren()
-    eventBadge.textContent = isEn ? 'STATE: READY' : 'STATE: READY'
+    eventBadge.textContent = uiText('stageStateReady')
 
     let firstEmit = true
     demo.mountLive({
       stage: stageMount,
       inspector: controlsLeft,
       eventBadge,
+      isEn,
       onCodeUpdate: (next: Record<FrameworkTab, string>) => {
         const shouldFlash = !firstEmit || flashOnCode
         firstEmit = false
@@ -95,7 +96,7 @@ export function renderComponentDocPage(
 
   const stageCol = el('div', { className: 'stage-col' }, [
     el('div', { className: 'stage-bar' }, [
-      el('span', { text: 'LIVE WORKBENCH' }),
+      el('span', { text: uiText('stageLiveWorkbench') }),
       eventBadge
     ]),
     stage,
@@ -117,32 +118,35 @@ export function renderComponentDocPage(
     el(
       'div',
       { className: 'prop-list' },
-      meta.api.map((row) =>
-        el('div', { className: 'prop-row' }, [
+      meta.api.map((row) => {
+        const defVal = isEn ? (row.defaultValEn ?? row.defaultVal) : row.defaultVal
+        return el('div', { className: 'prop-row' }, [
           el('div', { className: 'prop-name', text: row.prop }),
           el('div', {}, [
             el('div', {
               className: 'prop-type',
-              text: `${row.type}${row.defaultVal !== '—' ? ` · default: ${row.defaultVal}` : ''}`
+              text: `${row.type}${defVal !== '—' ? ` · ${uiText('compDefaultPrefix')}: ${defVal}` : ''}`
             }),
-            el('div', { className: 'prop-desc', text: row.desc })
+            el('div', { className: 'prop-desc', text: isEn ? row.descEn : row.desc })
           ])
         ])
-      )
+      })
     )
   ])
 
+  const summaryText = isEn ? meta.summaryEn : meta.summary
+  const boundaryText = isEn ? (meta.boundaryNoteEn ?? meta.summaryEn) : (meta.boundaryNote ?? meta.summary)
+  const keysList = isEn ? (meta.a11yKeysEn ?? meta.a11yKeys) : meta.a11yKeys
+
   const boundaryBlock = el('div', { className: 'spec-block' }, [
     el('div', { className: 'spec-h2', text: uiText('boundaryTitle') }),
-    meta.boundaryNote
-      ? el('p', { className: 'prop-desc', style: 'margin:0;', text: meta.boundaryNote })
-      : el('p', { className: 'prop-desc', style: 'margin:0;', text: meta.summary }),
+    el('p', { className: 'prop-desc', style: 'margin:0;', text: boundaryText }),
     el('div', { className: 'a11y-row' }, [
       el('span', {
         style: 'font-family:var(--font-mono);font-size:11px;color:var(--text-dim);',
-        text: isEn ? 'Keys:' : '键盘交互：'
+        text: uiText('compKeysLabel')
       }),
-      ...meta.a11yKeys.map((k) => el('span', { className: 'a11y-chip', text: k }))
+      ...keysList.map((k) => el('span', { className: 'a11y-chip', text: k }))
     ])
   ])
 
@@ -171,7 +175,7 @@ export function renderComponentDocPage(
   const docCol = el('div', { className: componentSettle ? 'doc-col doc-settle' : 'doc-col' }, [
     eyebrow,
     el('h1', { className: 'doc-h1', text: headingText }),
-    el('p', { className: 'doc-p', text: meta.summary }),
+    el('p', { className: 'doc-p', text: summaryText }),
     apiBlock,
     boundaryBlock,
     pager

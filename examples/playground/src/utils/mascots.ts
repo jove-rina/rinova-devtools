@@ -14,7 +14,7 @@ export const MASCOT_META: Record<DevtoolsAvatar, MascotMeta> = {
   bot: {
     id: 'bot',
     name: 'BOT',
-    roleZh: '默认 · 悬浮探针',
+    roleZh: '默认 · 未来',
     roleEn: 'Default · Hover Probe',
     reaction: 'cheer'
   },

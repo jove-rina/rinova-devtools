@@ -20,6 +20,7 @@ const TONE_BADGE: Record<'ok' | 'err' | 'warn' | 'accent', string> = {
 
 export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   const s = getState()
+  const isEn = s.locale === 'en-US'
   const idx = Math.max(0, RECIPES.findIndex((r) => r.slug === s.route.slug))
   const recipe = RECIPES[idx]
   const dt = getDevtools()
@@ -39,7 +40,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
         el('div', { style: 'color:var(--text-muted);line-height:1.8;' }, [
           el('div', {
             style: 'font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;',
-            text: 'LIVE DEVTOOLS TELEMETRY'
+            text: uiText('scTelemetryTitle')
           }),
           el('div', {
             style: 'font-family:var(--font-mono);font-size:11.5px;',
@@ -60,7 +61,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       text: 'cURL',
       onClick: async () => {
         if (await copyToClipboard(toCurl(entry))) {
-          curlBtn.textContent = '✓ COPIED'
+          curlBtn.textContent = uiText('scCopied')
           curlBtn.classList.add('active')
           window.setTimeout(() => {
             curlBtn.textContent = 'cURL'
@@ -73,10 +74,10 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
     const replayBtn = el('button', {
       type: 'button',
       className: 'prop-pill',
-      text: 'Replay',
+      text: uiText('scReplay'),
       onClick: async () => {
         await dt.network.replay(entry.id)
-        dt.toast(`已重放 ${entry.method} ${entry.url}`, 'info')
+        dt.toast(`${uiText('scReplayedToast')} ${entry.method} ${entry.url}`, 'info')
         renderDock()
       }
     })
@@ -92,7 +93,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       detailEl.appendChild(
         el('div', {
           style: 'font-family:var(--font-mono);font-size:11px;color:var(--accent-text);margin-bottom:6px;',
-          text: 'Authorization: Bearer *** (Masked)'
+          text: uiText('scAuthMasked')
         })
       )
     }
@@ -124,7 +125,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       feedEl.appendChild(
         el('div', {
           style: 'padding:28px 18px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);text-align:center;',
-          text: 'NO REQUESTS YET — TRIGGER AN ACTION ON THE LEFT'
+          text: uiText('scNoRequests')
         })
       )
       renderDetail(null)
@@ -179,8 +180,8 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   const filterInput = el('input', {
     type: 'text',
     className: 'net-filter',
-    placeholder: 'Filter URL / status...',
-    'aria-label': 'Filter captured requests'
+    placeholder: uiText('scFilterPlaceholder'),
+    'aria-label': uiText('scFilterAriaLabel')
   })
   filterInput.addEventListener('input', () => {
     filterText = filterInput.value
@@ -199,13 +200,13 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       el('button', {
         type: 'button',
         className: r.slug === recipe.slug ? 'recipe-tab active' : 'recipe-tab',
-        text: r.tabLabel,
+        text: isEn ? r.tabLabelEn : r.tabLabel,
         onClick: () => navigate({ section: 'recipes', slug: r.slug })
       })
     )
   )
 
-  const triggers = recipe.getTriggers(() => renderDock())
+  const triggers = recipe.getTriggers(() => renderDock(), isEn)
   const triggerList = el(
     'div',
     { className: 'trigger-list' },
@@ -233,9 +234,10 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   )
 
   let codeOpen = false
+  const recipeCode = isEn ? (recipe.codeEn ?? recipe.code) : recipe.code
   const accordion = el('div', { className: 'recipe-accordion' }, [
     el('div', { className: 'recipe-accordion__inner' }, [
-      el('pre', { text: recipe.code })
+      el('pre', { text: recipeCode })
     ])
   ])
 
@@ -253,14 +255,14 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
         accordion.classList.toggle('is-open', codeOpen)
       }
     },
-    [collapseArrow, el('span', { text: recipe.codeToggleLabel })]
+    [collapseArrow, el('span', { text: isEn ? recipe.codeToggleLabelEn : recipe.codeToggleLabel })]
   )
 
   const openPanelCta = el('div', { className: 'recipe-panel-cta' }, [
     el('button', {
       type: 'button',
       className: 'recipe-panel-btn',
-      text: recipe.openPanelLabel,
+      text: isEn ? recipe.openPanelLabelEn : recipe.openPanelLabel,
       onClick: () => {
         if (recipe.targetPlugin === 'order-inspector') ensureOrderInspectorPlugin()
         openPanel(recipe.targetPlugin)
@@ -269,10 +271,10 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   ])
 
   const docCol = el('div', { className: 'doc-col' }, [
-    el('div', { className: 'eyebrow', text: `04 / SHOWCASE · ${recipe.tabNum}` }),
+    el('div', { className: 'eyebrow', text: `${uiText('scEyebrow')} · ${recipe.tabNum}` }),
     recipeTabs,
-    el('h1', { className: 'doc-h1', text: recipe.title }),
-    el('p', { className: 'doc-p', text: recipe.desc }),
+    el('h1', { className: 'doc-h1', text: isEn ? recipe.titleEn : recipe.title }),
+    el('p', { className: 'doc-p', text: isEn ? recipe.descEn : recipe.desc }),
     openPanelCta,
     triggerList,
     collapseBtn,
@@ -280,7 +282,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
     el('p', {
       className: 'prop-desc',
       style: 'margin-top:16px;',
-      text: recipe.observeNote
+      text: isEn ? recipe.observeNoteEn : recipe.observeNote
     }),
     el('div', { className: 'spec-block' }, [
       el('div', { className: 'spec-h2', text: uiText('scTitle') }),
@@ -289,14 +291,15 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
   ])
 
   /* --- Right Stage Column --- */
+  const panelTitle = isEn ? recipe.panelLabelEn : recipe.panelLabel
   const stageCol = el('div', { className: 'stage-col' }, [
     el('div', { className: 'stage-bar' }, [
-      el('span', { text: `LIVE DEVTOOLS · ${recipe.panelLabel.toUpperCase()}` }),
+      el('span', { text: `${uiText('scStagePrefix')} · ${panelTitle.toUpperCase()}` }),
       el('button', {
         type: 'button',
         className: 'sync-link',
-        text: '● SYNC',
-        title: `打开完整「${recipe.targetPlugin}」面板`,
+        text: uiText('scSyncLabel'),
+        title: isEn ? `Open full "${recipe.targetPlugin}" panel` : `打开完整「${recipe.targetPlugin}」面板`,
         onClick: () => openPanel(recipe.targetPlugin)
       })
     ]),
@@ -305,7 +308,7 @@ export function renderRecipePage(disposers: Array<() => void>): HTMLElement {
       el('button', {
         type: 'button',
         className: 'prop-pill',
-        text: 'Clear',
+        text: uiText('scClear'),
         onClick: () => {
           dt.network.clear()
           seenIds.clear()

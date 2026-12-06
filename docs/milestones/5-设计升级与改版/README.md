@@ -1,7 +1,18 @@
 # 里程碑 5：设计升级与改版
 
-> 状态：**需求 1–8 已全部完成开发（待测试验收）**（2026-12-05 立项，同日增补并完成需求 8 Playground 重构开发；工作分支 `feature_milestone_5`，日期按 Asia/Shanghai）。
-> 本里程碑需求 1–7 的 [PRD.md](./PRD.md)、[设计规范.md](./设计规范.md) 及 40 份 SVG 设计稿已确认定稿并同步回写根目录设计基线（`docs/设计规范.md`、`docs/components/Toggle.md`、`docs/components/Table.md`）；需求 8「面向消费端的全新 Playground 重构设计」已完成设计规范（[设计规范.md](./设计规范.md) §7）、5 份 SVG 设计稿与全新重构实现，所有开发任务见 [开发任务.md](./开发任务.md)，现整体待测试工程师验收。
+> 本目录已归档，只作参考。现行规则以 `docs/` 根目录基线为准。
+> 状态：**已完成并归档（2026-12-06，测试阶段按仓库所有者指示标记为跳过）**（2026-12-05 立项，2026-12-06 收口归档；工作分支 `feature_milestone_5`，日期按 Asia/Shanghai）。
+> 本里程碑需求 1–8、新增默认形象 `bot`、网络详情 5 页签卡片、表格工程网格与设置分组卡片均已完成开发与设计定稿；消费端 Playground 已清理全部内部文档引用与过期描述，代码过期类型与死样式已完成治理；最终结论与基线回写见文末「归档结论（2026-12-06）」。
+
+## 归档结论（2026-12-06）
+
+- **测试阶段决定**：按仓库所有者指示，里程碑 5 测试验收阶段标记为**跳过**。归档前已完成三包与 Playground 构建（`pnpm build` / `@rinova/devtools-playground build`）、全仓库静态类型检查（`pnpm typecheck`）与 Playground/基线文档静态引用扫描，并已修复 M5 改版遗留的旧断言/用例漂移，使 `pnpm test`（core 666 项 / vue 38 项 / react 33 项）全部通过；E2E 与完整测试工程师验收阶段按指示跳过。
+- **基线同步情况**：
+  - 产品规则已回写 [docs/PRD.md](../../PRD.md)。
+  - 设计与组件/框架/页面规范已回写 [docs/设计规范.md](../../设计规范.md)、[docs/components/README.md](../../components/README.md)（36 个组件，新增 `Mascot.md` 与 `SegmentedTabs.md`，自包含化 `Toggle.md` 与 `Table.md`）、[docs/frameworks/Launcher.md](../../frameworks/Launcher.md)、[docs/pages/设置.md](../../pages/设置.md) 与 [docs/pages/网络详情.md](../../pages/网络详情.md)。
+  - 架构、API 与更新日志已同步至 [docs/架构设计.md](../../架构设计.md)、[docs/API与使用说明.md](../../API与使用说明.md)、[CHANGELOG.md](../../../CHANGELOG.md) 与 [CHANGELOG.zh-CN.md](../../../CHANGELOG.zh-CN.md)。
+- **Playground 与过期治理**：`examples/playground/` 已移除全部 `M5`/设计方案编号/`docs/` 路径引用、修正组件总数（36）及错误 API 示例；代码侧移除已失效的 `@deprecated` 选项（`dock`/`density`/`width`/`minWidth`/`maxWidth`）、未使用类型（`DockSide`/`DevtoolsDensity`/`DevtoolsBuiltinTheme`）、死 CSS 规则与未使用的 10 个 i18n 键。
+- **归档日志**：[2026-12-06-里程碑5归档.md](../../logs/owner/2026-12-06-里程碑5归档.md)。
 
 ## 改版目标与视觉方向
 
@@ -63,7 +74,8 @@
 
 | 角色 | 职责与交付 | 状态 |
 | --- | --- | --- |
-| **产品经理** | 产出并维护 [PRD.md](./PRD.md)（需求 1–8 已定稿）。归档时回写根目录 `PRD.md` | 需求 1–8 已写入 PRD；根目录回写待归档 |
-| **设计师** | 需求 1–7 [设计规范.md](./设计规范.md) 与 40 份 SVG 设计稿已定稿并回写基线；需求 8 Playground 方案 B 极简版设计规范（§7）、5 份 SVG 与动效规范已定稿 | 需求 1–8 设计已定稿 |
-| **开发工程师** | 拆解 [开发任务.md](./开发任务.md)，已完成需求 1–7 与需求 8（方案 B）实施及配套单测 | 需求 1–8 开发完成，待测试验收 |
-| **测试工程师** | 需求 1–7 的 `测试用例.md` 与 E2E 脚本已编写、尚未执行；需求 8（Playground）用例与增量验收尚未编写。验收通过后更新 `功能验收.md` 并归档 | 待补需求 8 用例并执行验收 |
+| **产品经理** | 产出并维护 [PRD.md](./PRD.md)（需求 1–8 已定稿）并回写根目录 `PRD.md` | 已完成并回写基线 |
+| **设计师** | 需求 1–8 设计规范、SVG 设计稿与原型已定稿，并回写根目录设计/组件/框架/页面基线 | 已完成并回写基线 |
+| **开发工程师** | 拆解 [开发任务.md](./开发任务.md)，完成需求 1–8（M5-T1～T15）、Playground 去内链治理、过期清理与 API/架构/Changelog 同步 | 已完成并回写基线 |
+| **测试工程师** | 需求 1–7 的 `测试用例.md` 与 E2E 脚本已编写 | 已跳过（经仓库所有者确认） |
+| **仓库所有者** | 核验归档条件、标记测试跳过、汇总基线同步与归档记录 | 已归档（2026-12-06） |
