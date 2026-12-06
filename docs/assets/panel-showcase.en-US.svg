@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" fill="none">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="1200" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07090e"/>
+      <stop offset="55%" stop-color="#0c1018"/>
+      <stop offset="100%" stop-color="#0a0e16"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="65%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="panelShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#000000" flood-opacity="0.62"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <pattern id="swissGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1"/>
+    </pattern>
+    <clipPath id="panelClip">
+      <rect x="76" y="106" width="1048" height="516" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <!-- Backdrop -->
+  <rect width="1200" height="680" fill="url(#canvasBg)"/>
+  <rect width="1200" height="680" fill="url(#swissGrid)"/>
+  <rect width="1200" height="680" fill="url(#topGlow)"/>
+
+  <!-- Top Brand Strip -->
+  <g transform="translate(76, 34)">
+    <g transform="scale(0.5625)">
+      <rect x="4" y="4" width="56" height="56" rx="12" fill="#090B10" stroke="#263144" stroke-width="2"/>
+      <path d="M14 18C14 15.8 15.8 14 18 14H29V24L24 29H14V18Z" fill="#E2E8F0"/>
+      <path d="M35 14H46C48.2 14 50 15.8 50 18V29H40L35 24V14Z" fill="#94A3B8"/>
+      <path d="M14 35H24L29 40V50H18C15.8 50 14 48.2 14 46V35Z" fill="#94A3B8"/>
+      <path d="M40 35H50V46C50 48.2 48.2 50 46 50H35V40L40 35Z" fill="#3B82F6"/>
+      <rect x="27.75" y="27.75" width="8.5" height="8.5" rx="1" transform="rotate(45 32 32)" fill="#38E8FF"/>
+    </g>
+    <text x="48" y="16" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Rinova DevTools</text>
+    <text x="48" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif" font-size="12" fill="#94a3b8">Precision DevTools, Built Right Into Your App.</text>
+
+    <g transform="translate(684, 4)">
+      <rect x="0" y="0" width="106" height="24" rx="12" fill="#141820" stroke="rgba(255,255,255,0.1)"/>
+      <circle cx="14" cy="12" r="3" fill="#3fb950"/>
+      <text x="24" y="16" font-family="Menlo, Monaco, monospace" font-size="10.5" fill="#cbd5e1">Shadow DOM</text>
+
+      <rect x="116" y="0" width="142" height="24" rx="12" fill="#141820" stroke="rgba(255,255,255,0.1)"/>
+      <text x="187" y="16" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="10.5" fill="#cbd5e1">Vue · React · DOM</text>
+
+      <rect x="268" y="0" width="96" height="24" rx="12" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.4)"/>
+      <text x="316" y="16" text-anchor="middle" font-family="-apple-system, Menlo, sans-serif" font-size="10.5" font-weight="600" fill="#60a5fa">5 Themes</text>
+    </g>
+  </g>
+
+  <!-- Main DevTools Shell Panel -->
+  <g filter="url(#panelShadow)">
+    <rect x="76" y="106" width="1048" height="516" rx="12" fill="#0e1117"/>
+  </g>
+
+  <g clip-path="url(#panelClip)">
+    <!-- 1. TitleBar (42px) -->
+    <rect x="76" y="106" width="1048" height="42" fill="#141820"/>
+    <line x1="76" y1="148" x2="1124" y2="148" stroke="rgba(255,255,255,0.08)"/>
+
+    <!-- Mini BOT Brand Mark (20x20 crisp pixel art) -->
+    <g transform="translate(90, 117) scale(1.25)" shape-rendering="crispEdges">
+      <rect x="7" y="0" width="2" height="1" fill="#38E8FF"/>
+      <rect x="7" y="1" width="2" height="1" fill="#1B1F2A"/>
+      <rect x="4" y="2" width="8" height="1" fill="#1B1F2A"/>
+      <rect x="3" y="3" width="10" height="6" fill="#EEF2F8"/>
+      <rect x="2" y="4" width="12" height="5" fill="#0C1018"/>
+      <rect x="5" y="6" width="2" height="2" fill="#38E8FF"/>
+      <rect x="9" y="6" width="2" height="2" fill="#38E8FF"/>
+      <rect x="4" y="9" width="8" height="1" fill="#EEF2F8"/>
+      <rect x="5" y="10" width="6" height="1" fill="#94A3B8"/>
+      <rect x="3" y="11" width="10" height="2" fill="#EEF2F8"/>
+      <rect x="6" y="12" width="4" height="1" fill="#38E8FF"/>
+      <rect x="5" y="13" width="6" height="1" fill="#94A3B8"/>
+      <rect x="6" y="14" width="4" height="1" fill="#475569"/>
+      <rect x="6" y="15" width="4" height="1" fill="#38E8FF"/>
+    </g>
+    <text x="118" y="131" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#edf2f7">My App</text>
+    <rect x="176" y="117" width="58" height="20" rx="10" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.38)"/>
+    <text x="205" y="131" text-anchor="middle" font-family="Menlo, monospace" font-size="10.5" font-weight="600" fill="#60a5fa">staging</text>
+
+    <!-- Center Current Page Name (exact i18n network.title) -->
+    <text x="600" y="131" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#edf2f7">Network</text>
+
+    <!-- Right WindowControls (Maximize & Close only) -->
+    <g transform="translate(1056, 114)">
+      <path d="M9 17L17 9M12 9H17V14M14 17H9V12" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M39 9L47 17M47 9L39 17" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- 2. Left SideNav Icon Rail (44px) -->
+    <rect x="76" y="148" width="44" height="448" fill="#141820"/>
+    <line x1="120" y1="148" x2="120" y2="596" stroke="rgba(255,255,255,0.08)"/>
+
+    <!-- Built-in plugin icons: Config, Actions, Network (Active + badge 1), Storage, Logs -->
+    <g transform="translate(88, 162)" stroke="#64748b" stroke-width="1.6" stroke-linecap="round">
+      <line x1="4" y1="5" x2="16" y2="5"/><circle cx="8" cy="5" r="2" fill="#141820"/>
+      <line x1="4" y1="10" x2="16" y2="10"/><circle cx="13" cy="10" r="2" fill="#141820"/>
+      <line x1="4" y1="15" x2="16" y2="15"/><circle cx="7" cy="15" r="2" fill="#141820"/>
+    </g>
+    <g transform="translate(88, 200)" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 2 4 11 10 11 9 18 16 9 10 9 11 2"/>
+    </g>
+    <!-- Active Network (icon: activity + 2px left indicator + badge 1) -->
+    <rect x="76" y="236" width="2.5" height="28" rx="1" fill="#edf2f7"/>
+    <g transform="translate(88, 240)" stroke="#edf2f7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="17 10 14 10 12 16 8 4 6 10 3 10"/>
+    </g>
+    <circle cx="110" cy="242" r="6" fill="#f85149" stroke="#141820" stroke-width="1.5"/>
+    <text x="110" y="245" text-anchor="middle" font-family="Menlo, monospace" font-size="8.5" font-weight="700" fill="#ffffff">1</text>
+
+    <g transform="translate(88, 280)" stroke="#64748b" stroke-width="1.6">
+      <ellipse cx="10" cy="5" rx="6.5" ry="2.5"/>
+      <path d="M3.5 5V15C3.5 16.4 6.4 17.5 10 17.5C13.6 17.5 16.5 16.4 16.5 15V5"/>
+    </g>
+    <g transform="translate(88, 320)" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6L9 10L4 14M11 14H16"/>
+    </g>
+
+    <!-- Rail Footer: Theme & Settings -->
+    <g transform="translate(88, 520)" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 11.5A5.5 5.5 0 1 1 8.5 5a4.5 4.5 0 0 0 6.5 6.5z"/>
+    </g>
+    <g transform="translate(88, 558)" stroke="#94a3b8" stroke-width="1.5">
+      <circle cx="10" cy="10" r="2.6"/>
+      <circle cx="10" cy="10" r="6.5" stroke-dasharray="2.5 2.5"/>
+    </g>
+
+    <!-- 3. Network Toolbar (exact network.ts layout: ToolbarSearch + filterbar chips + Capture Switch + Clear trash) -->
+    <rect x="120" y="148" width="1004" height="38" fill="#0e1117"/>
+    <line x1="120" y1="186" x2="1124" y2="186" stroke="rgba(255,255,255,0.08)"/>
+
+    <!-- ToolbarSearch (collapsed icon button) -->
+    <rect x="132" y="155" width="26" height="24" rx="5" fill="#141820" stroke="rgba(255,255,255,0.1)"/>
+    <circle cx="144" cy="166" r="4" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="147" y1="169" x2="150" y2="172" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Filterbar Chips (exact 5 filters from network.ts) -->
+    <g transform="translate(168, 155)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11">
+      <rect x="0" y="0" width="54" height="24" rx="5" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.42)"/>
+      <text x="20" y="16" text-anchor="middle" font-weight="600" fill="#60a5fa">All</text>
+      <text x="42" y="16" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#60a5fa">6</text>
+
+      <rect x="60" y="0" width="84" height="24" rx="5" fill="#141820" stroke="rgba(255,255,255,0.08)"/>
+      <text x="94" y="16" text-anchor="middle" fill="#94a3b8">Fetch/XHR</text>
+      <text x="134" y="16" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#64748b">5</text>
+
+      <rect x="150" y="0" width="66" height="24" rx="5" fill="#141820" stroke="rgba(255,255,255,0.08)"/>
+      <text x="176" y="16" text-anchor="middle" fill="#94a3b8">Failed</text>
+      <text x="204" y="16" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#f85149">1</text>
+
+      <rect x="222" y="0" width="54" height="24" rx="5" fill="#141820" stroke="rgba(255,255,255,0.08)"/>
+      <text x="242" y="16" text-anchor="middle" fill="#94a3b8">IMG</text>
+      <text x="266" y="16" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#64748b">1</text>
+
+      <rect x="282" y="0" width="68" height="24" rx="5" fill="#141820" stroke="rgba(255,255,255,0.08)"/>
+      <text x="308" y="16" text-anchor="middle" fill="#94a3b8">Socket</text>
+      <text x="340" y="16" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#64748b">0</text>
+    </g>
+
+    <!-- Right Toolbar Actions: Capture Switch + Trash Clear Button -->
+    <text x="1034" y="171" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Capture</text>
+    <rect x="1042" y="159" width="32" height="17" rx="8.5" fill="#3b82f6"/>
+    <circle cx="1065" cy="167.5" r="6.5" fill="#ffffff"/>
+    <!-- Clear Trash Icon Button -->
+    <g transform="translate(1088, 159)" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="2 4 14 4"/>
+      <path d="M5 4V2.5C5 2 5.4 1.5 6 1.5H10C10.6 1.5 11 2 11 2.5V4"/>
+      <path d="M3.5 4L4.2 13.5C4.2 14.2 4.8 14.8 5.5 14.8H10.5C11.2 14.8 11.8 14.2 11.8 13.5L12.5 4"/>
+    </g>
+
+    <!-- 4. Left Pane: Network Table (exact COLUMNS order: Path | Method | Status | Duration | Start time; columnSettingsButton: false) -->
+    <rect x="120" y="186" width="562" height="32" fill="#141820"/>
+    <line x1="120" y1="218" x2="682" y2="218" stroke="rgba(255,255,255,0.1)"/>
+    <line x1="342" y1="186" x2="342" y2="218" stroke="rgba(255,255,255,0.07)"/>
+    <line x1="412" y1="186" x2="412" y2="218" stroke="rgba(255,255,255,0.07)"/>
+    <line x1="474" y1="186" x2="474" y2="218" stroke="rgba(255,255,255,0.07)"/>
+    <line x1="598" y1="186" x2="598" y2="218" stroke="rgba(255,255,255,0.07)"/>
+
+    <text x="134" y="206" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Path</text>
+    <text x="352" y="206" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Method</text>
+    <text x="422" y="206" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Status</text>
+    <text x="588" y="206" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#edf2f7">Duration ↓</text>
+    <text x="670" y="206" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Start time</text>
+
+    <!-- Row 1: 500 Failed (Active Selected + 3px Red Bar + renderDurationBar >150ms red) -->
+    <rect x="120" y="218" width="562" height="32" fill="rgba(59,130,246,0.14)"/>
+    <rect x="120" y="218" width="3" height="32" fill="#f85149"/>
+    <line x1="120" y1="250" x2="682" y2="250" stroke="rgba(255,255,255,0.06)"/>
+    <text x="134" y="238" font-family="Menlo, monospace" font-size="11.5" fill="#edf2f7">/api/orders/checkout</text>
+    <text x="352" y="238" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#3fb950">POST</text>
+    <text x="422" y="238" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#f85149">500</text>
+    <rect x="484" y="231" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="231" width="44" height="5" rx="2.5" fill="#f85149"/>
+    <text x="588" y="238" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#edf2f7">186 ms</text>
+    <text x="670" y="238" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">14:21:10</text>
+
+    <!-- Row 2: 429 Warn (3px Amber Bar + renderDurationBar >100ms amber) -->
+    <rect x="120" y="250" width="562" height="32" fill="#0e1117"/>
+    <rect x="120" y="250" width="3" height="32" fill="#e3a830"/>
+    <line x1="120" y1="282" x2="682" y2="282" stroke="rgba(255,255,255,0.05)"/>
+    <text x="134" y="270" font-family="Menlo, monospace" font-size="11.5" fill="#cbd5e1">/api/inventory/check?sku=01</text>
+    <text x="352" y="270" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#60a5fa">GET</text>
+    <text x="422" y="270" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#e3a830">429</text>
+    <rect x="484" y="263" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="263" width="34" height="5" rx="2.5" fill="#e3a830"/>
+    <text x="588" y="270" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#cbd5e1">142 ms</text>
+    <text x="670" y="270" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#64748b">14:21:09</text>
+
+    <!-- Row 3: 200 PUT -->
+    <rect x="120" y="282" width="562" height="32" fill="#0e1117"/>
+    <line x1="120" y1="314" x2="682" y2="314" stroke="rgba(255,255,255,0.05)"/>
+    <text x="134" y="302" font-family="Menlo, monospace" font-size="11.5" fill="#cbd5e1">/api/cart/items/99182</text>
+    <text x="352" y="302" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#e3a830">PUT</text>
+    <text x="422" y="302" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#3fb950">200</text>
+    <rect x="484" y="295" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="295" width="16" height="5" rx="2.5" fill="#3b82f6"/>
+    <text x="588" y="302" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">64 ms</text>
+    <text x="670" y="302" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#64748b">14:21:08</text>
+
+    <!-- Row 4: 200 GET -->
+    <rect x="120" y="314" width="562" height="32" fill="#0e1117"/>
+    <line x1="120" y1="346" x2="682" y2="346" stroke="rgba(255,255,255,0.05)"/>
+    <text x="134" y="334" font-family="Menlo, monospace" font-size="11.5" fill="#cbd5e1">/api/user/profile</text>
+    <text x="352" y="334" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#60a5fa">GET</text>
+    <text x="422" y="334" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#3fb950">200</text>
+    <rect x="484" y="327" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="327" width="10" height="5" rx="2.5" fill="#3b82f6"/>
+    <text x="588" y="334" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">38 ms</text>
+    <text x="670" y="334" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#64748b">14:21:06</text>
+
+    <!-- Row 5: 200 POST -->
+    <rect x="120" y="346" width="562" height="32" fill="#0e1117"/>
+    <line x1="120" y1="378" x2="682" y2="378" stroke="rgba(255,255,255,0.05)"/>
+    <text x="134" y="366" font-family="Menlo, monospace" font-size="11.5" fill="#cbd5e1">/api/auth/refresh</text>
+    <text x="352" y="366" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#3fb950">POST</text>
+    <text x="422" y="366" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#3fb950">200</text>
+    <rect x="484" y="359" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="359" width="13" height="5" rx="2.5" fill="#3b82f6"/>
+    <text x="588" y="366" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">51 ms</text>
+    <text x="670" y="366" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#64748b">14:21:04</text>
+
+    <!-- Row 6: 204 DELETE -->
+    <rect x="120" y="378" width="562" height="32" fill="#0e1117"/>
+    <line x1="120" y1="410" x2="682" y2="410" stroke="rgba(255,255,255,0.05)"/>
+    <text x="134" y="398" font-family="Menlo, monospace" font-size="11.5" fill="#cbd5e1">/api/sessions/legacy</text>
+    <text x="352" y="398" font-family="Menlo, monospace" font-size="11" font-weight="700" fill="#f85149">DELETE</text>
+    <text x="422" y="398" font-family="Menlo, monospace" font-size="11.5" font-weight="700" fill="#3fb950">204</text>
+    <rect x="484" y="391" width="44" height="5" rx="2.5" fill="#1b212c"/>
+    <rect x="484" y="391" width="7" height="5" rx="2.5" fill="#3b82f6"/>
+    <text x="588" y="398" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">29 ms</text>
+    <text x="670" y="398" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#64748b">14:20:59</text>
+
+    <!-- Splitter Divider -->
+    <line x1="682" y1="186" x2="682" y2="596" stroke="rgba(255,255,255,0.1)"/>
+    <rect x="680" y="374" width="4" height="32" rx="2" fill="#242c3a"/>
+
+    <!-- 5. Right Pane: Network Detail (exact network.ts structure) -->
+    <!-- Detail Top Bar: Method + Path | cURL btn + Close X -->
+    <rect x="682" y="186" width="442" height="36" fill="#141820"/>
+    <line x1="682" y1="222" x2="1124" y2="222" stroke="rgba(255,255,255,0.08)"/>
+    <text x="696" y="208" font-family="Menlo, monospace" font-size="12" font-weight="700" fill="#3fb950">POST</text>
+    <text x="734" y="208" font-family="Menlo, monospace" font-size="12" fill="#edf2f7">/api/orders/checkout</text>
+
+    <!-- Copy cURL Button (exact label "cURL" + copy icon) -->
+    <rect x="1024" y="192" width="60" height="24" rx="5" fill="#1b212c" stroke="rgba(255,255,255,0.12)"/>
+    <rect x="1033" y="200" width="7" height="8" rx="1" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="1062" y="208" text-anchor="middle" font-family="Menlo, monospace" font-size="11" fill="#edf2f7">cURL</text>
+    <path d="M1098 200L1106 208M1106 200L1098 208" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- SegmentedTabs (exact 5 tabs) -->
+    <rect x="696" y="232" width="388" height="28" rx="7" fill="#090b0f" stroke="rgba(255,255,255,0.08)"/>
+    <rect x="699" y="235" width="68" height="22" rx="5" fill="#1b212c"/>
+    <text x="733" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#edf2f7">Overview</text>
+    <text x="812" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Headers 10</text>
+    <text x="894" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Payload</text>
+    <text x="966" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Response</text>
+    <text x="1042" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Replay</text>
+
+    <!-- Overview Card 1: Exact 5 KV rows from renderOverviewTab -->
+    <rect x="696" y="272" width="414" height="180" rx="10" fill="#141820" stroke="rgba(255,255,255,0.09)"/>
+    <line x1="696" y1="308" x2="1110" y2="308" stroke="rgba(255,255,255,0.05)"/>
+    <line x1="696" y1="344" x2="1110" y2="344" stroke="rgba(255,255,255,0.05)"/>
+    <line x1="696" y1="380" x2="1110" y2="380" stroke="rgba(255,255,255,0.05)"/>
+    <line x1="696" y1="416" x2="1110" y2="416" stroke="rgba(255,255,255,0.05)"/>
+
+    <!-- Row 1 hover with Copy mini button -->
+    <rect x="697" y="273" width="412" height="34" rx="8" fill="rgba(255,255,255,0.03)"/>
+    <text x="710" y="294" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Request URL</text>
+    <text x="798" y="294" font-family="Menlo, monospace" font-size="11" fill="#edf2f7">https://gw.internal/api/orders/checkout</text>
+    <rect x="1062" y="280" width="38" height="20" rx="4" fill="#1b212c" stroke="rgba(255,255,255,0.12)"/>
+    <text x="1081" y="294" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#cbd5e1">Copy</text>
+
+    <text x="710" y="330" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Status</text>
+    <rect x="798" y="316" width="194" height="21" rx="5" fill="rgba(248,81,73,0.14)"/>
+    <circle cx="808" cy="326.5" r="3" fill="#f85149"/>
+    <text x="818" y="330.5" font-family="Menlo, monospace" font-size="11" font-weight="600" fill="#f85149">500 Internal Server Error</text>
+
+    <text x="710" y="366" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Duration</text>
+    <text x="798" y="366" font-family="Menlo, monospace" font-size="11.5" fill="#edf2f7">186 ms</text>
+
+    <text x="710" y="402" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Transfer Size</text>
+    <text x="798" y="402" font-family="Menlo, monospace" font-size="11.5" fill="#edf2f7">312 B</text>
+
+    <text x="710" y="438" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" fill="#94a3b8">Timestamp</text>
+    <text x="798" y="438" font-family="Menlo, monospace" font-size="11.5" fill="#94a3b8">2026-12-05 14:21:10</text>
+
+    <!-- Overview Card 2: Exact Error Card rendered when entry.error is present -->
+    <rect x="696" y="464" width="414" height="106" rx="10" fill="#141820" stroke="rgba(248,81,73,0.32)"/>
+    <text x="710" y="486" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#f85149">Error</text>
+    <rect x="710" y="496" width="386" height="60" rx="6" fill="#090b0f"/>
+    <text x="722" y="518" font-family="Menlo, monospace" font-size="11" fill="#ff7b72">HTTP 500: UPSTREAM_INVENTORY_TIMEOUT</text>
+    <text x="722" y="538" font-family="Menlo, monospace" font-size="11" fill="#94a3b8">Inventory reservation timed out after 140ms</text>
+
+    <!-- 6. Bottom StatusBar (exact shell status format: capturing + requests + logs | Search ⌘K) -->
+    <rect x="76" y="596" width="1048" height="26" fill="#141820"/>
+    <line x1="76" y1="596" x2="1124" y2="596" stroke="rgba(255,255,255,0.08)"/>
+    <circle cx="92" cy="609" r="3.5" fill="#3fb950"/>
+    <text x="103" y="613" font-family="Menlo, Monaco, 'PingFang SC', sans-serif" font-size="11" fill="#94a3b8">Capturing · Requests: 6 · Logs: 12</text>
+    <text x="1108" y="613" text-anchor="end" font-family="Menlo, Monaco, 'PingFang SC', sans-serif" font-size="11" fill="#64748b">Search ⌘K</text>
+  </g>
+
+  <!-- 1px Top Optical Highlight + Glass Outer Border -->
+  <rect x="76.5" y="106.5" width="1047" height="515" rx="12" stroke="rgba(255,255,255,0.12)"/>
+  <line x1="88" y1="107" x2="1112" y2="107" stroke="rgba(255,255,255,0.14)"/>
+
+  <!-- Floating Borderless BOT Launcher (Bottom-Left) -->
+  <g transform="translate(20, 616)">
+    <ellipse cx="22" cy="40" rx="15" ry="4" fill="#3b82f6" fill-opacity="0.45"/>
+    <g transform="translate(6, 4) scale(2)" shape-rendering="crispEdges">
+      <rect x="7" y="0" width="2" height="1" fill="#38E8FF"/>
+      <rect x="7" y="1" width="2" height="1" fill="#1B1F2A"/>
+      <rect x="4" y="2" width="8" height="1" fill="#1B1F2A"/>
+      <rect x="3" y="3" width="10" height="6" fill="#EEF2F8"/>
+      <rect x="2" y="4" width="12" height="5" fill="#0C1018"/>
+      <rect x="1" y="6" width="1" height="2" fill="#38E8FF"/>
+      <rect x="14" y="6" width="1" height="2" fill="#38E8FF"/>
+      <rect x="5" y="6" width="2" height="2" fill="#38E8FF"/>
+      <rect x="9" y="6" width="2" height="2" fill="#38E8FF"/>
+      <rect x="5" y="6" width="1" height="1" fill="#FFFFFF"/>
+      <rect x="9" y="6" width="1" height="1" fill="#FFFFFF"/>
+      <rect x="4" y="9" width="8" height="1" fill="#EEF2F8"/>
+      <rect x="5" y="10" width="6" height="1" fill="#94A3B8"/>
+      <rect x="3" y="11" width="10" height="2" fill="#EEF2F8"/>
+      <rect x="6" y="12" width="4" height="1" fill="#38E8FF"/>
+      <rect x="5" y="13" width="6" height="1" fill="#94A3B8"/>
+      <rect x="6" y="14" width="4" height="1" fill="#475569"/>
+      <rect x="6" y="15" width="4" height="1" fill="#38E8FF"/>
+    </g>
+    <circle cx="38" cy="8" r="8" fill="#f85149" stroke="#090b10" stroke-width="2"/>
+    <text x="38" y="11.5" text-anchor="middle" font-family="Menlo, monospace" font-size="9.5" font-weight="700" fill="#ffffff">1</text>
+    <circle cx="8" cy="34" r="4" fill="#3fb950" stroke="#090b10" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-在线体验：[jove-rina.github.io/rinova-devtools](https://jove-rina.github.io/rinova-devtools/)
+在线体验：[devtools.jove-rina.top](https://devtools.jove-rina.top)
 
 **把调试台装进你的业务应用。** 框架无关的前端调试面板，一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
 
@@ -16,7 +16,7 @@
 - 只支持 Chromium 内核（Chrome / Edge 111+），不承诺 Firefox / Safari
 - 内置面板与业务插件同构，新增一个面板 ≤ 40 行
 
-![内置面板](./docs/assets/panel-dark.png)
+![页内调试面板概念图](./docs/assets/panel-showcase.zh-CN.svg)
 
 ## 安装
 
@@ -105,7 +105,7 @@ createDevtools({
 })
 ```
 
-也可以在运行时用 `registerTheme()` 动态添加。完整 token 列表见 [docs/设计规范.md](./docs/设计规范.md)。
+也可以在运行时用 `registerTheme()` 动态添加。
 
 ## 包
 
@@ -134,21 +134,6 @@ pnpm release      # verify + 全部发布前检查
 ```
 
 要求 Node ≥ 22.12，pnpm 12。更新记录见 [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)。
-
-## 文档
-
-从 [docs/README.md](./docs/README.md) 开始：
-
-- [产品定义](./docs/PRD.md)
-- [架构设计](./docs/架构设计.md)
-- [配置与状态](./docs/API与使用说明.md)
-- [插件开发](./docs/API与使用说明.md)
-- [框架接入](./docs/API与使用说明.md)
-- [内置面板](./docs/API与使用说明.md)
-- [决策与路线图](./docs/PRD.md)
-- [测试计划与用例](./docs/测试用例.md)
-- [设计系统与 Design Tokens](./docs/设计规范.md)
-- [设计稿、Demo 与跨组件规则](./docs/design/README.md)
 
 ## 浏览器支持
 

@@ -1,67 +1,115 @@
 # @rinova/devtools-react
 
-[@rinova/devtools](https://github.com/jove-rina/rinova-devtools) 的 React 适配器：`Provider`、`useDevtools()` 与 `<RinovaDevtools>` 组件。内核与 UI 全部来自框架无关的 `@rinova/devtools`，这里只做生命周期与状态订阅。
+Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
 
-## 安装
+![Concept of the in-page debugging panel](../../docs/assets/panel-showcase.en-US.svg)
+
+React 18+ adapter for `@rinova/devtools`. Provides `createReactDevtools()` with a Context Provider, `useSyncExternalStore`-backed `useDevtools()` hook, drop-in `<RinovaDevtools />` component, and 36 `Rdt*` React components.
+
+## Installation
 
 ```bash
-pnpm add @rinova/devtools @rinova/devtools-react react react-dom
+pnpm add @rinova/devtools-react
+# or
+npm install @rinova/devtools-react
 ```
 
-要求 React ≥ 18（`useSyncExternalStore`）。
+> **Peer dependencies**: `react >= 18.0.0` and `react-dom >= 18.0.0`. `@rinova/devtools` is installed automatically as a direct dependency.
 
-## 用法一：Provider + hook
+## Quick Start (Provider + Hook)
+
+Create a single DevTools instance outside your render tree and wrap your app with `<Provider>`:
 
 ```tsx
+// main.tsx
+import { createRoot } from 'react-dom/client'
 import { createReactDevtools, useDevtools } from '@rinova/devtools-react'
 
-const { Provider, devtools } = createReactDevtools({
-  appName: 'My App',
+const { Provider } = createReactDevtools({
+  appName: 'My React App',
   enabled: import.meta.env.DEV,
+  theme: 'default',
+  themeMode: 'auto',
   config: [
-    { key: 'gateway', type: 'select', label: '网关', options: [...] },
-    { key: 'token', type: 'text', label: 'TOKEN', persist: false }
+    { key: 'apiBase', type: 'text', label: 'API Base', defaultValue: 'http://localhost:8080' },
+    { key: 'mockMode', type: 'switch', label: 'Mock Mode', defaultValue: false }
   ]
 })
 
-root.render(
+function App() {
+  const { values, isOpen, open, setValue } = useDevtools()
+
+  return (
+    <div>
+      <p>
+        API Base: {String(values.apiBase)} (Panel open: {String(isOpen)})
+      </p>
+      <button onClick={() => open('network')}>Open Network Panel</button>
+      <button onClick={() => setValue('mockMode', !values.mockMode)}>Toggle Mock</button>
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
   <Provider>
     <App />
   </Provider>
 )
-
-function App() {
-  const { values, isOpen, setValue } = useDevtools()
-  return <span>{String(values.gateway)}</span>
-}
 ```
 
-> `Provider` 在 effect 中 `mount()`，卸载时 `destroy()`；悬浮球行为与 Vue / 原生接入一致。
+## Drop-In Component Usage
 
-## 用法二：即插即用组件
+Mount `<RinovaDevtools>` directly to tie the instance lifecycle to a React subtree (children can still call `useDevtools()`):
 
 ```tsx
 import { RinovaDevtools } from '@rinova/devtools-react'
 
-root.render(
-  <RinovaDevtools appName="My App" enabled={import.meta.env.DEV}>
-    <App />
-  </RinovaDevtools>
-)
+export function Root() {
+  return (
+    <RinovaDevtools
+      appName="My React App"
+      enabled={import.meta.env.DEV}
+      onReady={(devtools) => console.log('Ready:', devtools.getLocale())}
+    >
+      <App />
+    </RinovaDevtools>
+  )
+}
 ```
 
-`options` 只在首次渲染读取；动态修改请调用 `devtools.setValue()` / `registerPlugin()`。
+## Using Official `Rdt*` Components
 
-## API
+All 36 built-in DevTools UI primitives are exported as typed React components:
 
-| 导出 | 说明 |
+```tsx
+import { useState } from 'react'
+import { RdtButton, RdtSection, RdtSwitch } from '@rinova/devtools-react'
+
+export function DebugPanel() {
+  const [enabled, setEnabled] = useState(true)
+
+  return (
+    <RdtSection title="Debug Controls">
+      <RdtSwitch value={enabled} onChange={setEnabled} ariaLabel="Enable feature" />
+      <RdtButton label="Clear Cache" tone="danger" confirm="Confirm clear?" onClick={() => {}} />
+    </RdtSection>
+  )
+}
+```
+
+## API Reference
+
+| Export | Description |
 | --- | --- |
-| `createReactDevtools(options)` | 返回 `{ devtools, Provider }`，与 Vue 的 `createVueDevtools` 对齐 |
-| `useDevtools()` | 返回 `{ devtools, values, isOpen, locale, open, close, toggle, getValue, setValue, setLocale, t }` |
-| `RinovaDevtools` | 包裹子组件的即插即用组件 |
+| `createReactDevtools(options)` | Returns `{ devtools, Provider }`. `Provider` mounts on effect, destroys on unmount, and supports `autoMount` and `onReady`. |
+| `useDevtools()` | Subscribes via `useSyncExternalStore` and returns `{ devtools, values, isOpen, locale, open, close, toggle, getValue, setValue, setLocale, t }`. |
+| `RinovaDevtools` | Drop-in component accepting `DevtoolsOptions`, `autoMount`, `onReady`, and `children`. |
+| `Rdt*` Components (36) | `RdtButton`, `RdtInput`, `RdtTextarea`, `RdtTag`, `RdtSegmented`, `RdtSwitch`, `RdtToggle`, `RdtCheckbox`, `RdtRadio`, `RdtCheckboxGroup`, `RdtRadioGroup`, `RdtSelect`, `RdtMultiSelect`, `RdtDatePicker`, `RdtField`, `RdtTable`, `RdtJsonView`, `RdtKeyValue`, `RdtCodeEditor`, `RdtTabs`, `RdtSegmentedTabs`, `RdtEmpty`, `RdtMascot`, `RdtToolbar`, `RdtStatusBar`, `RdtTitleBar`, `RdtWindowControls`, `RdtSideNav`, `RdtSection`, `RdtScrollArea`, `RdtSplitter`, `RdtGrid`, `RdtGridItem`, `RdtTooltip`, `RdtPopover`, `RdtContextMenu`, `RdtDialog`. |
 
-`useDevtools()` 内部用 `useSyncExternalStore` 订阅 `config:change` / `open` / `close`，并发渲染下不会丢更新。
+## Browser Support
 
-## 许可
+**Chromium 111+ only** (Chrome, Edge, and Chromium-based browsers).
+
+## License
 
 MIT

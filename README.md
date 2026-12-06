@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-Live demo: [jove-rina.github.io/rinova-devtools](https://jove-rina.github.io/rinova-devtools/)
+Live demo: [devtools.jove-rina.top](https://devtools.jove-rina.top)
 
 **Precision DevTools, Built Right Into Your App.** A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
 storage, console and quick actions, and lets your app extend it with its own debugging plugins.
@@ -18,7 +18,7 @@ storage, console and quick actions, and lets your app extend it with its own deb
 - Chromium only (Chrome / Edge 111+); Firefox and Safari are not supported
 - Built-in panels and app plugins share one shape; a new panel takes 40 lines or fewer
 
-![Built-in panels](./docs/assets/panel-dark.png)
+![Concept of the in-page debugging panel](./docs/assets/panel-showcase.en-US.svg)
 
 ## Install
 
@@ -109,8 +109,7 @@ createDevtools({
 })
 ```
 
-Themes can also be added at runtime with `registerTheme()`. The full token list is in
-[docs/设计规范.md](./docs/设计规范.md) (Chinese).
+Themes can also be added at runtime with `registerTheme()`.
 
 ## Packages
 
@@ -139,21 +138,6 @@ pnpm release      # verify + all pre-release checks
 ```
 
 Requires Node ≥ 22.12 and pnpm 12. See [CHANGELOG.md](./CHANGELOG.md) for release notes.
-
-## Documentation
-
-Start from [docs/README.md](./docs/README.md). The documents are written in Chinese:
-
-- [Product definition](./docs/PRD.md)
-- [Architecture](./docs/架构设计.md)
-- [Config and state](./docs/API与使用说明.md)
-- [Plugin development](./docs/API与使用说明.md)
-- [Framework integration](./docs/API与使用说明.md)
-- [Built-in panels](./docs/API与使用说明.md)
-- [Decisions and roadmap](./docs/PRD.md)
-- [Test plan and cases](./docs/测试用例.md)
-- [Design system and Design Tokens](./docs/设计规范.md)
-- [Design specs, SVGs and interactive demos](./docs/design/README.md)
 
 ## Browser support
 

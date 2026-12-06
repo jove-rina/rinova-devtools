@@ -1,7 +1,7 @@
 {
   "name": "@rinova/devtools",
   "version": "1.0.0",
-  "description": "框架无关的开发者调试工具：环境配置、网络、存储、日志与插件扩展",
+  "description": "Framework-agnostic developer tools for environment config, network, storage, logs, and plugins",
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
