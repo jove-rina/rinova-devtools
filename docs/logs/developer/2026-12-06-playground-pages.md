@@ -65,8 +65,16 @@
 - Vite 8 的 `configLoader: native` 会对 `import './mock/mock-api'` 无扩展名报警告。改为 `./mock/mock-api.ts` 并在 playground `tsconfig.json` 打开 `allowImportingTsExtensions`（`noEmit: true` 下合法）。
 - playground 的 `tsconfig.json` 不含 WebWorker lib，`ServiceWorkerGlobalScope` / `FetchEvent` 都不可用。`src/sw.ts` 改为自定义最小接口（`location` / `registration` / `clients` / `skipWaiting` / 两个 `addEventListener` 签名），不引额外 lib，避免与 DOM lib 的 `self` 声明冲突。
 
+## 自定义域名（devtools.jove-rina.top）
+
+`actions/configure-pages` 的 `base_path` 来自 Pages API 的 `html_url`（源码 `new URL(pageObject.html_url).pathname`），仓库配好自定义域名后该值变成空串，workflow 自然按 `/` 构建，不需要改代码。同时移除了 `enablement: true`：`action.yml` 写明该选项需要非 `GITHUB_TOKEN` 的凭据，默认 token 下会失败；首次启用 Pages 改为手动勾选。另加仓库变量 `PLAYGROUND_BASE` 作为强制覆盖。
+
+本地按根路径形态验证：不传 `PLAYGROUND_BASE` 构建，`index.html` 引用 `/assets/main-Cn2SokbF.js`；`vite preview` 在 `http://localhost:4174/` 下 SW scope 为站点根，`/api/orders` 返回 200 / 258 B，点「内置组件」后 URL 为 `/components/toggle` 并正确渲染。
+
+GitHub 侧顺序（官方文档要求先占域名再加 DNS）：Settings → Pages 填 `devtools.jove-rina.top` → Cloudflare 加 CNAME `devtools` → `jove-rina.github.io` → 等 DNS check 通过 → 推 `master` → 证书签发后勾 Enforce HTTPS。自定义域名下 **不需要 CNAME 文件**，官方明确「用自定义 Actions workflow 发布时 CNAME 文件会被忽略」。
+
 ## 下次接着做
 
-- 首次 push 后确认 Actions 里 `configure-pages` 是否成功自动开启 Pages；失败则在仓库 Settings → Pages 把 Source 设为「GitHub Actions」后重跑。
+- 首次部署前必须先手动启用 Pages（Settings → Pages → Source 选「GitHub Actions」），否则 `configure-pages` 会报 `Get Pages site failed`。
 - 线上首访时 SW 注册到接管有 ~100ms 窗口，若在此时点击请求演示仍可能 404；实际使用上方可忽略，如需彻底消除可在启动时 await `navigator.serviceWorker.ready`。
 - `dist` 主 chunk 仍 >500 kB（构建警告），属既有状况，未在本次处理。

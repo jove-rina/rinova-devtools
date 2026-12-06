@@ -27,11 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # enablement: true 允许首次部署自动开启 Pages（Source 选 GitHub Actions）
+      # 读取 Pages 站点信息：配了自定义域名时 base_path 为 ""，项目页为 "/<repo>"。
+      # 首次需在 Settings → Pages 把 Source 设为 GitHub Actions，否则这一步会 404。
+      # 不能加 enablement: true —— 它要求非 GITHUB_TOKEN 的凭据。
       - id: pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: pnpm/action-setup@v4
         with:
@@ -46,10 +46,11 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # 仓库变量 PLAYGROUND_BASE 可强制指定（自定义域名填 "/"）；未设置时按 Pages 设置推导
       - name: Build playground
         run: pnpm --filter @rinova/devtools-playground build
         env:
-          PLAYGROUND_BASE: ${{ steps.pages.outputs.base_path }}/
+          PLAYGROUND_BASE: ${{ vars.PLAYGROUND_BASE || format('{0}/', steps.pages.outputs.base_path) }}
 
       - name: Verify output
         run: |
