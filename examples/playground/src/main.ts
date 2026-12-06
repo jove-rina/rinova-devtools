@@ -3,6 +3,7 @@ import './styles/playground.css'
 
 import { initDevtoolsHost } from './devtools-host'
 import { initIntroMotion } from './intro-motion'
+import { registerMockServiceWorker } from './sw-register'
 import { renderApiDocPage } from './pages/api-doc'
 import { renderComponentDocPage } from './pages/component-doc'
 import { renderGuidePage } from './pages/guide'
@@ -36,6 +37,7 @@ function disposeActiveView(): void {
 }
 
 initDevtoolsHost()
+void registerMockServiceWorker()
 initRouter()
 initGlobalSearchShortcut()
 

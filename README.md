@@ -2,6 +2,8 @@
 
 English | [简体中文](./README.zh-CN.md)
 
+Live demo: [jove-rina.github.io/rinova-devtools](https://jove-rina.github.io/rinova-devtools/)
+
 **Precision DevTools, Built Right Into Your App.** A framework-agnostic in-page debugging panel. One line to install. It provides environment config, network,
 storage, console and quick actions, and lets your app extend it with its own debugging plugins.
 

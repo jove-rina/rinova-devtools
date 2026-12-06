@@ -2,6 +2,8 @@
 
 [English](./README.md) | 简体中文
 
+在线体验：[jove-rina.github.io/rinova-devtools](https://jove-rina.github.io/rinova-devtools/)
+
 **把调试台装进你的业务应用。** 框架无关的前端调试面板，一行接入，提供环境配置、网络、存储、日志与快捷操作，并允许业务用插件扩展自己的调试能力。
 
 - 内核只依赖 DOM，**Vue / React / Svelte / 原生页面同一套能力**

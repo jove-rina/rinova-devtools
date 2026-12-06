@@ -75,8 +75,18 @@ function saveStored(s: PlaygroundState): void {
   }
 }
 
+/**
+ * 站点 base（GitHub Pages 项目页是 `/rinova-devtools/`），去掉结尾斜杠；根路径部署时为空串。
+ * 路由既是 URL 的一部分，跨 base 部署（本地 `/`、项目页子路径）必须带上前缀。
+ */
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+
 export function parsePath(pathname: string): PlaygroundRoute {
-  const clean = pathname.replace(/\/index\.html$/, '').replace(/^\/+|\/+$/g, '')
+  let rest = pathname
+  if (BASE_PATH && (rest === BASE_PATH || rest.startsWith(`${BASE_PATH}/`))) {
+    rest = rest.slice(BASE_PATH.length)
+  }
+  const clean = rest.replace(/\/index\.html$/, '').replace(/^\/+|\/+$/g, '')
   if (!clean) return { section: 'overview', slug: '' }
   const parts = clean.split('/').filter(Boolean)
   const head = parts[0]
@@ -90,8 +100,8 @@ export function parsePath(pathname: string): PlaygroundRoute {
 }
 
 export function toPath(route: PlaygroundRoute): string {
-  if (route.section === 'overview') return '/'
-  return `/${route.section}/${route.slug}`
+  if (route.section === 'overview') return BASE_PATH || '/'
+  return `${BASE_PATH}/${route.section}/${route.slug}`
 }
 
 const stored = loadStored()

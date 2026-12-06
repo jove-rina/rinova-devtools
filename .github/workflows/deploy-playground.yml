@@ -1,0 +1,75 @@
+name: Deploy Playground
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'examples/playground/**'
+      - 'packages/core/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - '.github/workflows/deploy-playground.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # enablement: true 允许首次部署自动开启 Pages（Source 选 GitHub Actions）
+      - id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+
+      # --ignore-scripts 跳过根 package.json 的 prepare（pnpm build），playground 只需要 core 源码
+      - name: Install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build playground
+        run: pnpm --filter @rinova/devtools-playground build
+        env:
+          PLAYGROUND_BASE: ${{ steps.pages.outputs.base_path }}/
+
+      - name: Verify output
+        run: |
+          set -e
+          cd examples/playground/dist
+          test -f index.html
+          test -f 404.html
+          test -f sw.js
+          node -e "const h=require('fs').readFileSync('index.html','utf8'); if(!/assets\/[^\"]+\.js/.test(h)) { console.error('entry script missing'); process.exit(1) }"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: examples/playground/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

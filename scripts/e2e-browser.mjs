@@ -186,7 +186,10 @@ function connect(wsUrl) {
 }
 
 async function openPage(url) {
-  const response = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(url)}`, {
+  // rdt-nosw：构建产物在静态托管下会注册 mock 用的 Service Worker，e2e 的 mock 由本地 server 提供，必须关掉
+  const pageUrl = new URL(url)
+  pageUrl.searchParams.set('rdt-nosw', '1')
+  const response = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(pageUrl.href)}`, {
     method: 'PUT'
   })
   assert.ok(response.ok, `创建标签页失败：${response.status}`)
