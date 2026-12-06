@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools-vue",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Vue 3 adapter for @rinova/devtools, with a plugin, composables, and a drop-in component",
   "type": "module",
   "license": "MIT",

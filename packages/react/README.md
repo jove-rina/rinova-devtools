@@ -2,7 +2,7 @@
 
 Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
 
-![Concept of the in-page debugging panel](../../docs/assets/panel-showcase.en-US.svg)
+![Concept of the in-page debugging panel](https://devtools.jove-rina.top/panel-showcase.en-US.svg)
 
 React 18+ adapter for `@rinova/devtools`. Provides `createReactDevtools()` with a Context Provider, `useSyncExternalStore`-backed `useDevtools()` hook, drop-in `<RinovaDevtools />` component, and 36 `Rdt*` React components.
 

@@ -2,7 +2,7 @@
 
 Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
 
-![Concept of the in-page debugging panel](../../docs/assets/panel-showcase.en-US.svg)
+![Concept of the in-page debugging panel](https://devtools.jove-rina.top/panel-showcase.en-US.svg)
 
 **Precision DevTools, Built Right Into Your App.**
 

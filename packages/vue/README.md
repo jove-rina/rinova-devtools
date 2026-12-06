@@ -2,7 +2,7 @@
 
 Documentation: [devtools.jove-rina.top](https://devtools.jove-rina.top)
 
-![Concept of the in-page debugging panel](../../docs/assets/panel-showcase.en-US.svg)
+![Concept of the in-page debugging panel](https://devtools.jove-rina.top/panel-showcase.en-US.svg)
 
 Vue 3 adapter for `@rinova/devtools`. Provides a Vue plugin, reactive composable (`useDevtools`), drop-in `<RinovaDevtools />` component, and 36 `Rdt*` Vue components that match the DevTools design system.
 

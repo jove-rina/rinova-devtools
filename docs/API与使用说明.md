@@ -2,7 +2,7 @@
 
 # API 与使用说明
 
-> 状态：现行 API 与使用说明基线（包版本 1.0.0，对应当前仓库实现与 36 个官方内置组件）。
+> 状态：现行 API 与使用说明基线（包版本 1.0.1，对应当前仓库实现与 36 个官方内置组件）。
 > 关联：[架构设计](./架构设计.md) 记录选型与方案；[PRD](./PRD.md) 记录现行产品需求与交互口径。
 
 本文面向在官方面板或自定义插件里使用 `@rinova/devtools` 组件，以及 `@rinova/devtools-vue` / `@rinova/devtools-react` 薄封装的开发者。
@@ -1005,7 +1005,7 @@ createDevtools({
 | 方式 | 适用 | 做法 |
 | --- | --- | --- |
 | 私有 npm registry | 团队日常（推荐） | `pnpm release` 通过后 `pnpm -r --filter './packages/*' publish --access restricted` |
-| tarball / `file:` | 离线、内网无 registry | 每个包 `pnpm pack` 生成 `.tgz`，使用方 `pnpm add ./rinova-devtools-1.0.0.tgz` |
+| tarball / `file:` | 离线、内网无 registry | 每个包 `pnpm pack` 生成 `.tgz`，使用方 `pnpm add ./rinova-devtools-1.0.1.tgz` |
 | workspace 源码 | 本仓库内示例 | `workspace:^`，Vite alias 指向 `src` |
 
 仓库根目录的 `prepare` 会在 `pnpm install` 后构建三个包，`file:` 指向包目录时也能拿到 `dist`；发布前 `prepack` 会重新构建。`pnpm test:pack` 会校验三包版本一致、tarball 只含 `dist + README + LICENSE`、`workspace:^` 已改写为真实版本范围、解包后 ESM 可导入。

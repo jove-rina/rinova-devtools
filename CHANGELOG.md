@@ -11,6 +11,12 @@ All notable changes to this project are documented here. The three packages
 
 - Playground published to GitHub Pages: <https://jove-rina.github.io/rinova-devtools/>. Every push to `master` is built and deployed by `.github/workflows/deploy-playground.yml`. Deep links work and survive reload under the sub-path deployment (`404.html` fallback), and the `/api/*` endpoints missing from a static host are served by a Service Worker with the same status codes, delays and upload summaries as `pnpm dev`.
 
+## 1.0.1 - 2026-12-06
+
+### Changed
+
+- Package READMEs load the panel showcase from <https://devtools.jove-rina.top/panel-showcase.en-US.svg>, and link documentation to <https://devtools.jove-rina.top>.
+
 ## 1.0.0 - 2026-12-06
 
 First stable release. `@rinova/devtools`, `@rinova/devtools-vue` and `@rinova/devtools-react` move together from `0.12.5` to `1.0.0`. This version ships the internationalization and in-panel keyboard experience, and the visual redesign, that had been listed under Unreleased.

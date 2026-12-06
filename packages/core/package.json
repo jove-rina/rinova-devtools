@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Framework-agnostic developer tools for environment config, network, storage, logs, and plugins",
   "type": "module",
   "license": "MIT",

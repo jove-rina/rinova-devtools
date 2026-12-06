@@ -1,6 +1,6 @@
 {
   "name": "@rinova/devtools-react",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React adapter for @rinova/devtools, with a Provider, hooks, and a drop-in component",
   "type": "module",
   "license": "MIT",

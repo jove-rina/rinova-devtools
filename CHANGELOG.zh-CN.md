@@ -10,6 +10,12 @@
 
 - Playground 发布到 GitHub Pages：<https://jove-rina.github.io/rinova-devtools/>。push `master` 后由 `.github/workflows/deploy-playground.yml` 构建发布。子路径部署下路由可直达、可刷新（`404.html` 兜底）；静态站缺失的 `/api/*` 由 Service Worker 接管，状态码、延迟与上传摘要与 `pnpm dev` 一致。
 
+## 1.0.1 - 2026-12-06
+
+### 变更
+
+- 三个发布包的 README 从 <https://devtools.jove-rina.top/panel-showcase.en-US.svg> 加载展示图，文档链接指向 <https://devtools.jove-rina.top>。
+
 ## 1.0.0 - 2026-12-06
 
 首个稳定版本。`@rinova/devtools`、`@rinova/devtools-vue`、`@rinova/devtools-react` 由 `0.12.5` 同步升至 `1.0.0`。本版纳入此前记在「未发布」中的国际化与面板内键盘体验，以及视觉改版。
