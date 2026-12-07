@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <pattern id="v3Grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#0f172a" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="#f7f8fb"/>
+  <rect width="1280" height="640" fill="url(#v3Grid)"/>
+
+  <rect x="44" y="44" width="1192" height="552" fill="none" stroke="#0f172a" stroke-opacity="0.16" stroke-width="1.2"/>
+  <line x1="44" y1="108" x2="1236" y2="108" stroke="#0f172a" stroke-opacity="0.12" stroke-width="1"/>
+  <line x1="712" y1="108" x2="712" y2="596" stroke="#0f172a" stroke-opacity="0.12" stroke-width="1"/>
+  <line x1="44" y1="532" x2="1236" y2="532" stroke="#0f172a" stroke-opacity="0.12" stroke-width="1"/>
+
+  <rect x="44" y="44" width="10" height="64" fill="#0ea5e9"/>
+  <text x="72" y="83" fill="#0f172a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="0.06em">@RINOVA/DEVTOOLS  //  IN-PAGE DEBUGGING SYSTEM</text>
+  <text x="1212" y="83" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">SPEC 1280×640 · MIT</text>
+
+  <!-- Left Swiss Editorial Poster -->
+  <g transform="translate(76, 184)">
+    <text x="0" y="0" fill="#0ea5e9" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="0.1em">FRAMEWORK-AGNOSTIC · SHADOW DOM</text>
+    <text x="0" y="76" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Inter', sans-serif" font-size="76" font-weight="800" letter-spacing="-0.04em">Rinova</text>
+    <text x="0" y="152" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Inter', sans-serif" font-size="76" font-weight="800" letter-spacing="-0.04em">DevTools</text>
+    <rect x="0" y="176" width="84" height="5" fill="#0ea5e9"/>
+
+    <text x="0" y="218" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="20" font-weight="500">Precision DevTools, Built Right Into Your App.</text>
+
+    <g transform="translate(0, 260)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="600">
+      <text x="0" y="0" fill="#0ea5e9">01</text><text x="28" y="0" fill="#0f172a">Config</text>
+      <text x="116" y="0" fill="#0ea5e9">02</text><text x="144" y="0" fill="#0f172a">Network</text>
+      <text x="242" y="0" fill="#0ea5e9">03</text><text x="270" y="0" fill="#0f172a">Storage</text>
+      <text x="366" y="0" fill="#0ea5e9">04</text><text x="394" y="0" fill="#0f172a">Console</text>
+      <text x="488" y="0" fill="#0ea5e9">05</text><text x="516" y="0" fill="#0f172a">Plugins</text>
+    </g>
+  </g>
+
+  <!-- Right Blueprint Specimen Box -->
+  <g>
+    <text x="742" y="144" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.06em">FIG 01. BUILT-IN PIXEL MASCOTS (16×16)</text>
+
+    <rect x="742" y="164" width="228" height="256" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="984" y="164" width="228" height="256" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+    <line x1="742" y1="292" x2="754" y2="292" stroke="#0ea5e9" stroke-width="1.2"/>
+    <line x1="958" y1="292" x2="970" y2="292" stroke="#0ea5e9" stroke-width="1.2"/>
+    <line x1="984" y1="292" x2="996" y2="292" stroke="#0ea5e9" stroke-width="1.2"/>
+    <line x1="1200" y1="292" x2="1212" y2="292" stroke="#0ea5e9" stroke-width="1.2"/>
+
+    <!-- BOT Specimen (Light-mode Cyan LED) -->
+    <g transform="translate(768, 200) scale(11)" shape-rendering="crispEdges">
+      <rect x="7" y="0" width="2" height="1" fill="#0ea5e9"/>
+      <rect x="7" y="1" width="2" height="1" fill="#1b1f2a"/>
+      <rect x="4" y="2" width="8" height="1" fill="#1b1f2a"/>
+      <rect x="3" y="3" width="10" height="1" fill="#1b1f2a"/><rect x="4" y="3" width="8" height="1" fill="#eef2f8"/>
+      <rect x="2" y="4" width="12" height="1" fill="#1b1f2a"/><rect x="3" y="4" width="10" height="1" fill="#eef2f8"/><rect x="5" y="4" width="6" height="1" fill="#0c1018"/>
+      <rect x="1" y="5" width="14" height="4" fill="#1b1f2a"/><rect x="3" y="5" width="10" height="4" fill="#0c1018"/>
+      <rect x="2" y="6" width="1" height="2" fill="#0ea5e9"/><rect x="13" y="6" width="1" height="2" fill="#0ea5e9"/>
+      <rect x="5" y="6" width="2" height="2" fill="#0ea5e9"/><rect x="5" y="6" width="1" height="1" fill="#ffffff"/>
+      <rect x="9" y="6" width="2" height="2" fill="#0ea5e9"/><rect x="10" y="6" width="1" height="1" fill="#ffffff"/>
+      <rect x="2" y="9" width="12" height="1" fill="#1b1f2a"/><rect x="3" y="9" width="10" height="1" fill="#94a3b8"/><rect x="4" y="9" width="8" height="1" fill="#eef2f8"/>
+      <rect x="3" y="10" width="10" height="1" fill="#1b1f2a"/><rect x="5" y="10" width="6" height="1" fill="#94a3b8"/>
+      <rect x="2" y="11" width="12" height="2" fill="#1b1f2a"/><rect x="4" y="11" width="8" height="1" fill="#94a3b8"/><rect x="4" y="11" width="2" height="1" fill="#eef2f8"/><rect x="10" y="11" width="2" height="1" fill="#eef2f8"/>
+      <rect x="3" y="12" width="10" height="1" fill="#94a3b8"/><rect x="3" y="12" width="1" height="1" fill="#eef2f8"/><rect x="12" y="12" width="1" height="1" fill="#eef2f8"/><rect x="6" y="12" width="4" height="1" fill="#0ea5e9"/>
+      <rect x="3" y="13" width="10" height="1" fill="#1b1f2a"/><rect x="5" y="13" width="6" height="1" fill="#94a3b8"/>
+      <rect x="5" y="14" width="6" height="1" fill="#1b1f2a"/><rect x="7" y="14" width="2" height="1" fill="#475569"/>
+      <rect x="6" y="15" width="4" height="1" fill="#0ea5e9"/>
+    </g>
+
+    <!-- New Faye Specimen -->
+    <g transform="translate(1010, 200) scale(11)" shape-rendering="crispEdges">
+      <rect x="4" y="0" width="8" height="1" fill="#252a38"/>
+      <rect x="3" y="1" width="10" height="1" fill="#252a38"/><rect x="4" y="1" width="8" height="1" fill="#e6ecf5"/><rect x="6" y="1" width="1" height="1" fill="#ffffff"/><rect x="10" y="1" width="1" height="1" fill="#ffffff"/>
+      <rect x="2" y="2" width="12" height="1" fill="#252a38"/><rect x="3" y="2" width="10" height="1" fill="#e6ecf5"/><rect x="6" y="2" width="1" height="1" fill="#b7c3d9"/><rect x="9" y="2" width="1" height="1" fill="#b7c3d9"/>
+      <rect x="1" y="3" width="14" height="1" fill="#252a38"/><rect x="2" y="3" width="11" height="1" fill="#e6ecf5"/><rect x="3" y="3" width="1" height="1" fill="#ffffff"/><rect x="5" y="3" width="1" height="1" fill="#b7c3d9"/><rect x="6" y="3" width="4" height="1" fill="#fde4d8"/><rect x="10" y="3" width="1" height="1" fill="#b7c3d9"/><rect x="12" y="3" width="1" height="1" fill="#ffffff"/>
+      <rect x="1" y="4" width="1" height="1" fill="#252a38"/><rect x="2" y="4" width="12" height="1" fill="#e6ecf5"/><rect x="4" y="4" width="8" height="1" fill="#fde4d8"/><rect x="14" y="4" width="1" height="1" fill="#252a38"/><rect x="15" y="4" width="1" height="2" fill="#0ea5e9"/>
+      <rect x="0" y="5" width="1" height="7" fill="#5b657d"/><rect x="1" y="5" width="13" height="6" fill="#e6ecf5"/><rect x="3" y="5" width="10" height="5" fill="#fde4d8"/><rect x="13" y="5" width="1" height="2" fill="#e6ecf5"/><rect x="14" y="5" width="1" height="3" fill="#252a38"/><rect x="15" y="6" width="1" height="1" fill="#0284c7"/><rect x="15" y="7" width="1" height="1" fill="#252a38"/>
+      <rect x="2" y="7" width="1" height="2" fill="#b7c3d9"/><rect x="13" y="7" width="1" height="2" fill="#b7c3d9"/><rect x="14" y="8" width="1" height="3" fill="#e6ecf5"/><rect x="15" y="8" width="1" height="4" fill="#5b657d"/>
+      <rect x="2" y="9" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="1" height="1" fill="#5b657d"/><rect x="12" y="9" width="1" height="1" fill="#5b657d"/><rect x="13" y="9" width="1" height="1" fill="#ffffff"/>
+      <rect x="2" y="10" width="1" height="3" fill="#b7c3d9"/><rect x="3" y="10" width="1" height="2" fill="#e6ecf5"/><rect x="4" y="10" width="8" height="1" fill="#5b657d"/><rect x="5" y="10" width="6" height="1" fill="#fde4d8"/><rect x="12" y="10" width="1" height="1" fill="#e6ecf5"/><rect x="13" y="10" width="1" height="1" fill="#b7c3d9"/>
+      <rect x="4" y="6" width="3" height="1" fill="#2f3548"/><rect x="5" y="7" width="2" height="1" fill="#2f3548"/><rect x="5" y="6" width="1" height="1" fill="#ffffff"/>
+      <rect x="9" y="6" width="3" height="1" fill="#2f3548"/><rect x="9" y="7" width="2" height="1" fill="#2f3548"/><rect x="10" y="6" width="1" height="1" fill="#ffffff"/>
+      <rect x="4" y="8" width="1" height="1" fill="#f69aa6" opacity="0.8"/><rect x="11" y="8" width="1" height="1" fill="#f69aa6" opacity="0.8"/>
+      <rect x="7" y="9" width="2" height="1" fill="#e06b76"/>
+      <rect x="5" y="11" width="6" height="1" fill="#232a3e"/><rect x="7" y="11" width="2" height="1" fill="#f0f4fa"/><rect x="12" y="11" width="3" height="1" fill="#0ea5e9"/>
+      <rect x="0" y="12" width="1" height="1" fill="#5b657d"/><rect x="1" y="12" width="1" height="1" fill="#e6ecf5"/><rect x="4" y="12" width="8" height="1" fill="#f0f4fa"/><rect x="6" y="12" width="1" height="1" fill="#e8b948"/><rect x="9" y="12" width="1" height="1" fill="#e8b948"/><rect x="12" y="12" width="1" height="1" fill="#0284c7"/><rect x="13" y="12" width="1" height="1" fill="#0ea5e9"/><rect x="14" y="12" width="1" height="1" fill="#232a3e"/><rect x="15" y="12" width="1" height="1" fill="#5b657d"/>
+      <rect x="1" y="13" width="1" height="2" fill="#5b657d"/><rect x="2" y="13" width="1" height="1" fill="#b7c3d9"/><rect x="4" y="13" width="10" height="2" fill="#232a3e"/><rect x="5" y="13" width="6" height="1" fill="#f0f4fa"/><rect x="7" y="13" width="2" height="1" fill="#ffe57f"/><rect x="12" y="13" width="1" height="1" fill="#e8b948"/><rect x="14" y="13" width="1" height="2" fill="#5b657d"/>
+      <rect x="5" y="14" width="1" height="1" fill="#f0f4fa"/><rect x="7" y="14" width="2" height="1" fill="#f0f4fa"/><rect x="10" y="14" width="1" height="1" fill="#f0f4fa"/><rect x="12" y="14" width="1" height="1" fill="#ffe57f"/>
+      <rect x="4" y="15" width="8" height="1" fill="#232a3e"/><rect x="5" y="15" width="6" height="1" fill="#f0f4fa"/><rect x="7" y="15" width="2" height="1" fill="#e8b948"/>
+    </g>
+
+    <text x="758" y="404" fill="#0f172a" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">BOT · DEFAULT</text>
+    <text x="954" y="404" text-anchor="end" fill="#0ea5e9" font-family="ui-monospace, Menlo, monospace" font-size="11">16×16</text>
+
+    <text x="1000" y="404" fill="#0f172a" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">FAYE · CYBER</text>
+    <text x="1196" y="404" text-anchor="end" fill="#0ea5e9" font-family="ui-monospace, Menlo, monospace" font-size="11">16×16</text>
+
+    <text x="742" y="456" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.06em">5 DESIGN TOKEN THEMES · DARK &amp; LIGHT</text>
+    <g transform="translate(742, 470)">
+      <rect x="0" y="0" width="84" height="32" rx="4" fill="#0ea5e9"/>
+      <rect x="96" y="0" width="84" height="32" rx="4" fill="#10b981"/>
+      <rect x="192" y="0" width="84" height="32" rx="4" fill="#8b5cf6"/>
+      <rect x="288" y="0" width="84" height="32" rx="4" fill="#f59e0b"/>
+      <rect x="384" y="0" width="86" height="32" rx="4" fill="#475569"/>
+      <g fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">
+        <text x="42" y="20">CYAN</text>
+        <text x="138" y="20">EMERALD</text>
+        <text x="234" y="20">VIOLET</text>
+        <text x="330" y="20">AMBER</text>
+        <text x="427" y="20">SLATE</text>
+      </g>
+    </g>
+  </g>
+
+  <text x="72" y="570" fill="#0f172a" font-family="ui-monospace, Menlo, monospace" font-size="13.5" font-weight="600">Vue 3  ·  React 18+  ·  Svelte  ·  Vanilla TS</text>
+  <text x="1212" y="570" text-anchor="end" fill="#64748b" font-family="ui-monospace, Menlo, monospace" font-size="13.5" font-weight="600">devtools.jove-rina.top</text>
+</svg>

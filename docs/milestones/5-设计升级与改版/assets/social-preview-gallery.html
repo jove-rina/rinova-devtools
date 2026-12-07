@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rinova DevTools · GitHub Social Preview（1280×640）4 套 SVG 方案预览</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      padding: 24px 28px 48px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .head {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .head h1 { font-size: 17px; font-weight: 650; }
+    .head p { font-size: 12.5px; color: #8b949e; margin-top: 3px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.featured { border-color: rgba(56, 232, 255, 0.55); }
+    .card-top {
+      padding: 12px 16px;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-top h2 { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(56, 232, 255, 0.14); color: #38e8ff; border: 1px solid rgba(56, 232, 255, 0.3);
+    }
+    .preview-box {
+      background: #010409;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .svg-frame {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #30363d;
+      background: #090d16;
+    }
+    .svg-frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .gh-sim {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #8b949e;
+      padding: 0 2px;
+    }
+    .card-foot {
+      padding: 12px 16px;
+      border-top: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-foot p { font-size: 12px; color: #8b949e; flex: 1; min-width: 200px; }
+    .btn-row { display: flex; gap: 7px; }
+    .btn {
+      appearance: none;
+      border: 1px solid #30363d;
+      background: #21262d;
+      color: #e6edf3;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: #38e8ff; color: #38e8ff; }
+    .btn.primary { background: #238636; border-color: #2ea043; color: #ffffff; }
+    .btn.primary:hover { background: #2ea043; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>Rinova DevTools · GitHub Social Preview（1280×640 推荐规范）</h1>
+        <p>共 4 套独立 SVG 方案（2:1 比例 + 安全留白）。点击「打开 SVG」可全屏查看，点击「导出 1280×640 PNG」可直接生成 GitHub 后台上传用的高清 PNG。</p>
+      </div>
+      <div style="font-size:12px;color:#8b949e">独立 SVG 目录：<code>assets/social-preview/</code></div>
+    </header>
+
+    <main class="grid">
+      <article class="card featured">
+        <div class="card-top">
+          <h2>方案 1 · 5 角色全家福舞台版 <span class="tag">全家照 · 推荐</span></h2>
+          <span style="font-size:11px;color:#8b949e">social-preview-v1-family.svg</span>
+        </div>
+        <div class="preview-box">
+          <div class="svg-frame"><img id="img-v1" src="./social-preview/social-preview-v1-family.svg" alt="v1 family"/></div>
+          <div class="gh-sim"><span>@rinova/devtools</span><span>1280 × 640 · 2:1</span></div>
+        </div>
+        <div class="card-foot">
+          <p>BOT（居中 C 位）+ 新银发 Faye + 公主 + 王子 + 肥猫五人同台合影，社交分享记忆点最强。</p>
+          <div class="btn-row">
+            <a class="btn" href="./social-preview/social-preview-v1-family.svg" target="_blank">打开 SVG</a>
+            <button class="btn primary" onclick="exportImg('img-v1', 'rinova-devtools-social-v1-family.png')">导出 1280×640 PNG</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h2>方案 2 · 极客面板实景版 <span class="tag">产品力直观</span></h2>
+          <span style="font-size:11px;color:#8b949e">social-preview-v2-panel-hud.svg</span>
+        </div>
+        <div class="preview-box">
+          <div class="svg-frame"><img id="img-v2" src="./social-preview/social-preview-v2-panel-hud.svg" alt="v2 hud"/></div>
+          <div class="gh-sim"><span>@rinova/devtools</span><span>1280 × 640 · 2:1</span></div>
+        </div>
+        <div class="card-foot">
+          <p>左文右图经典开源海报：直观展示 Network / Live Config 面板与右下角 BOT 悬浮球。</p>
+          <div class="btn-row">
+            <a class="btn" href="./social-preview/social-preview-v2-panel-hud.svg" target="_blank">打开 SVG</a>
+            <button class="btn primary" onclick="exportImg('img-v2', 'rinova-devtools-social-v2-hud.png')">导出 1280×640 PNG</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h2>方案 3 · 瑞士建筑网格浅色版 <span class="tag">呼应 Playground 方案 E</span></h2>
+          <span style="font-size:11px;color:#8b949e">social-preview-v3-swiss-grid.svg</span>
+        </div>
+        <div class="preview-box">
+          <div class="svg-frame"><img id="img-v3" src="./social-preview/social-preview-v3-swiss-grid.svg" alt="v3 swiss"/></div>
+          <div class="gh-sim"><span>@rinova/devtools</span><span>1280 × 640 · 2:1</span></div>
+        </div>
+        <div class="card-foot">
+          <p>浅色建筑网格 + 01–05 能力索引 + BOT / 新 Faye 像素图鉴 + 5 套主题色卡，在暗色信息流中极显高级。</p>
+          <div class="btn-row">
+            <a class="btn" href="./social-preview/social-preview-v3-swiss-grid.svg" target="_blank">打开 SVG</a>
+            <button class="btn primary" onclick="exportImg('img-v3', 'rinova-devtools-social-v3-swiss.png')">导出 1280×640 PNG</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <h2>方案 4 · 暗夜双子光棱极简版 <span class="tag">品牌感强</span></h2>
+          <span style="font-size:11px;color:#8b949e">social-preview-v4-minimal-duo.svg</span>
+        </div>
+        <div class="preview-box">
+          <div class="svg-frame"><img id="img-v4" src="./social-preview/social-preview-v4-minimal-duo.svg" alt="v4 duo"/></div>
+          <div class="gh-sim"><span>@rinova/devtools</span><span>1280 × 640 · 2:1</span></div>
+        </div>
+        <div class="card-foot">
+          <p>极简大字标居中，BOT（左）与新银发 Faye（右）对称悬浮在发光圆环内，缩略图下依然利落清晰。</p>
+          <div class="btn-row">
+            <a class="btn" href="./social-preview/social-preview-v4-minimal-duo.svg" target="_blank">打开 SVG</a>
+            <button class="btn primary" onclick="exportImg('img-v4', 'rinova-devtools-social-v4-duo.png')">导出 1280×640 PNG</button>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+<script>
+function exportImg(imgId, filename) {
+  const img = document.getElementById(imgId);
+  if (!img || !img.complete) return;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 640;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 1280, 640);
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  } catch (e) {
+    alert('当前浏览器在本地 file:// 下限制了画布导出，你可以直接点「打开 SVG」后截图或用本地预览服务导出 PNG。');
+  }
+}
+</script>
+</body>
+</html>
